@@ -23,7 +23,7 @@ unset -f _denny_roninui_lan_details
 # explicit Knots selection must use its namespaced values in that situation.
 _ronin_bitcoin_choice=""
 if [[ -f "${EXPORTS_APP_DIR}/settings.yml" ]]; then
-  _ronin_bitcoin_choice="$(yq -r '.dependencies.bitcoin // ""' "${EXPORTS_APP_DIR}/settings.yml")"
+  _ronin_bitcoin_choice="$(yq e '.dependencies.bitcoin // ""' "${EXPORTS_APP_DIR}/settings.yml")"
 fi
 _ronin_bitcoin_prefix=APP_BITCOIN
 APP_DENNY_RONINUI_BITCOIN_APP_ID=bitcoin

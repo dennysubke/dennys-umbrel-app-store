@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-roninui
 category: bitcoin
 name: RoninDojo
-version: "3.1.0-umbrel.3"
+version: "3.1.0-umbrel.4"
 tagline: Pair your Bitcoin wallet with your own Dojo
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/logo.png
 description: >-
@@ -16,7 +16,7 @@ description: >-
 
 
   This installation has its own wallet index and Tor address. Wallets previously connected to another Dojo need to pair again. Keep the existing backend running until balances and transaction histories match. Use the same chain for Bitcoin and the Electrum server. Mainnet, testnet, testnet4 and signet are supported. Changing chains stops the tracker to protect the existing index.
-releaseNotes: RoninUI for Umbrel is now called RoninDojo and has a black samurai logo. Updating the existing app preserves its data, password, Tor address and wallet pairings.
+releaseNotes: Fixes an installation failure when umbrelOS reads the selected Bitcoin provider.
 developer: RoninDojo and Dojo Open Source Project
 website: https://ronindojo.io/
 repo: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-roninui
