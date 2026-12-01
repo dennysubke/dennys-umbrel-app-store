@@ -147,6 +147,7 @@ services:
       - ${APP_DATA_DIR}/data/dojo/config:/dojo-config:ro
       - ${APP_DATA_DIR}/data/dojo/onion:/var/lib/tor/hsv3dojo:ro
       - ${APP_DATA_DIR}/data/dojo/explorer:/var/lib/tor/hsv3explorer:ro
+      - ${APP_DATA_DIR}/hooks/backend/bitcoin-rpc-client.js:/home/node/app/lib/bitcoind-rpc/rpc-client.js:ro
     environment:
       HOME: /home/node
       COMMON_BTC_NETWORK: ${APP_DENNY_RONINUI_NETWORK}
