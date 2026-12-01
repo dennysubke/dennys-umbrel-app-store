@@ -361,7 +361,7 @@ This repository contains my custom Umbrel App Store. Unlike the official store, 
 | 324 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zipline/logo.png" /> | [Zipline](https://github.com/diced/zipline) | An advanced solution for seamless and secure file sharing | 3472 |
 | 325 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 |
 | 326 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-putzonaut/logo.png" /> | [Putzonaut](https://putzonaut.de) | Turn household chores into shared missions | 8876 |
-| 327 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/logo.png" /> | [RoninUI](denny-roninui) | The RoninDojo dashboard with its own Dojo wallet backend, database and Tor pairing address | 8470 |
+| 327 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/logo.png" /> | [RoninDojo](denny-roninui) | A community port with the RoninUI dashboard, its own Dojo wallet backend and Tor pairing | 8470 |
 
 🔄 All Apps are continually updated and new Apps are added over time.
 
