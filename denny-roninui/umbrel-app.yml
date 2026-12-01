@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-roninui
+category: bitcoin
+name: RoninUI
+version: "3.1.0-umbrel.2"
+tagline: Pair your Bitcoin wallet with your own Dojo
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/master/denny-roninui/icon.svg
+description: >-
+  Run the RoninDojo dashboard and your own Dojo wallet backend on Umbrel. This app includes the Dojo tracker, MariaDB database, Soroban and a private Tor wallet endpoint. It uses your existing Bitcoin Node or Bitcoin Knots and your selected Electrum server (Electrs or Fulcrum). Fulcrum supports batched wallet imports.
+
+
+  Sign in to RoninUI with the initial app password shown in Umbrel. Scan the pairing code in your wallet, check synchronization and fees, inspect transactions and rescan accounts. Under System, inspect the device and open your Umbrel owner's restart, shutdown, update and log controls.
+
+
+  The wallet endpoint works over Tor independently of remote dashboard access. Paired wallets use your own Mempool onion when Mempool is installed and remote access is enabled. Otherwise their explorer link points to mempool.space over Tor. Soroban relays outgoing transactions with inbound public relay announcements disabled.
+
+
+  This installation has its own wallet index and Tor address. Wallets previously connected to another Dojo need to pair again. Keep the existing backend running until balances and transaction histories match. Use the same chain for Bitcoin and the Electrum server. Mainnet, testnet, testnet4 and signet are supported. Changing chains stops the tracker to protect the existing index.
+releaseNotes: Bundles Dojo 1.29.3 with an independent wallet index and Tor identity. Existing RoninUI passwords are preserved. Wallets using a separate Dojo need to pair with this installation.
+developer: RoninDojo and Dojo Open Source Project
+website: https://ronindojo.io/
+repo: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-roninui
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies:
+  - bitcoin
+  - electrs
+port: 8470
+path: ""
+storage:
+  dataRoot: data
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/master/denny-roninui/gallery/overview.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/master/denny-roninui/gallery/system.webp
+defaultUsername: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/130

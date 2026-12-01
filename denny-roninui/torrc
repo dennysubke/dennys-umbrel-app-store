@@ -1,0 +1,5 @@
+DataDirectory /data/state
+SocksPort 0
+Log notice stdout
+HiddenServiceDir /data/wallet
+HiddenServicePort 80 127.0.0.1:8080
