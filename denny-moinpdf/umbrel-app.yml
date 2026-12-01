@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-moinpdf
 name: MoinPDF
-tagline: A complete PDF workspace with local document processing
+tagline: An all-in-one PDF toolbox for your browser
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moinpdf/logo.png
 category: files & productivity
 version: "0.36.0"
