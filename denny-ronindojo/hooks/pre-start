@@ -30,7 +30,7 @@ if [[ -f "$data_root/password" && ! -L "$data_root/password" && ! -e "$data_root
   rm -f "$temp"
 fi
 
-case "${APP_DENNY_RONINUI_CHAIN}" in
+case "${APP_DENNY_RONINDOJO_CHAIN}" in
   mainnet|testnet|testnet4|signet) ;;
   *) echo "Unsupported or unconfigured Bitcoin network. The Dojo tracker will remain stopped." >&2; exit 1 ;;
 esac
@@ -40,17 +40,17 @@ if [[ ! -e "$dojo/config/chain" ]]; then
     exit 1
   fi
   temp="$(mktemp "$dojo/config/.chain.XXXXXX")"
-  printf '%s\n' "$APP_DENNY_RONINUI_CHAIN" > "$temp"
+  printf '%s\n' "$APP_DENNY_RONINDOJO_CHAIN" > "$temp"
   chmod 0644 "$temp"
   ln -T "$temp" "$dojo/config/chain" || test -f "$dojo/config/chain"
   rm -f "$temp"
 fi
-if [[ -L "$dojo/config/chain" || "$(cat "$dojo/config/chain")" != "$APP_DENNY_RONINUI_CHAIN" ]]; then
+if [[ -L "$dojo/config/chain" || "$(cat "$dojo/config/chain")" != "$APP_DENNY_RONINDOJO_CHAIN" ]]; then
   echo "This Dojo database belongs to another chain. Restore its Bitcoin network to resume." >&2
   exit 1
 fi
 
 temp="$(mktemp "$dojo/explorer/.hostname.XXXXXX")"
-printf '%s\n' "$APP_DENNY_RONINUI_EXPLORER" > "$temp"
+printf '%s\n' "$APP_DENNY_RONINDOJO_EXPLORER" > "$temp"
 chmod 0644 "$temp"
 mv -Tf "$temp" "$dojo/explorer/hostname"

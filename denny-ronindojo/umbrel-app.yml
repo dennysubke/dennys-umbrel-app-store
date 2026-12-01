@@ -1,10 +1,10 @@
 manifestVersion: "2.0"
-id: denny-roninui
+id: denny-ronindojo
 category: bitcoin
 name: RoninDojo
-version: "3.1.0-umbrel.5"
+version: "3.1.0-umbrel.6"
 tagline: Pair your Bitcoin wallet with your own Dojo
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/logo.png
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ronindojo/logo.png
 description: >-
   A community port of RoninDojo for Umbrel, with the RoninUI dashboard and its own Dojo wallet backend. This app includes the Dojo tracker, MariaDB database, Soroban and a private Tor wallet endpoint. It uses your existing Bitcoin Node or Bitcoin Knots and your selected Electrum server (Electrs or Fulcrum). Fulcrum supports batched wallet imports.
 
@@ -15,11 +15,12 @@ description: >-
   The wallet endpoint works over Tor independently of remote dashboard access. Paired wallets use your own Mempool onion when Mempool is installed and remote access is enabled. Otherwise their explorer link points to mempool.space over Tor. Soroban relays outgoing transactions with inbound public relay announcements disabled.
 
 
-  This installation has its own wallet index and Tor address. Wallets previously connected to another Dojo need to pair again. Keep the existing backend running until balances and transaction histories match. Use the same chain for Bitcoin and the Electrum server. Mainnet, testnet, testnet4 and signet are supported. Changing chains stops the tracker to protect the existing index.
-releaseNotes: Fixes a blank sign-in page when opening RoninDojo over HTTP on a local Umbrel.
+  This installation has its own wallet index and Tor address. Wallets previously connected to another Dojo need to pair again. Verify wallet balances and transaction histories after pairing. Use the same chain for Bitcoin and the Electrum server. Mainnet, testnet, testnet4 and signet are supported. Changing chains stops the tracker to protect the existing index.
+releaseNotes: >-
+  This package uses the new app ID denny-ronindojo. Umbrel treats it as a separate installation. If you already use RoninUI or RoninDojo on port 8470, back up the old installation before switching and stop it before starting this one. A fresh installation creates a new Dojo index, wallet pairing code and Tor address.
 developer: RoninDojo and Dojo Open Source Project
 website: https://ronindojo.io/
-repo: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-roninui
+repo: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-ronindojo
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 dependencies:
   - bitcoin
@@ -29,10 +30,10 @@ path: ""
 storage:
   dataRoot: data
 gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/1.webp
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/2.webp
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/3.webp
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ronindojo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ronindojo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ronindojo/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ronindojo/4.webp
 defaultUsername: ""
 deterministicPassword: true
 submitter: dennysubke
