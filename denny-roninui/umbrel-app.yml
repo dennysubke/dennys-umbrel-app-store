@@ -4,7 +4,7 @@ category: bitcoin
 name: RoninUI
 version: "3.1.0-umbrel.2"
 tagline: Pair your Bitcoin wallet with your own Dojo
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/master/denny-roninui/icon.svg
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/logo.png
 description: >-
   Run the RoninDojo dashboard and your own Dojo wallet backend on Umbrel. This app includes the Dojo tracker, MariaDB database, Soroban and a private Tor wallet endpoint. It uses your existing Bitcoin Node or Bitcoin Knots and your selected Electrum server (Electrs or Fulcrum). Fulcrum supports batched wallet imports.
 
@@ -29,8 +29,10 @@ path: ""
 storage:
   dataRoot: data
 gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/master/denny-roninui/gallery/overview.webp
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/master/denny-roninui/gallery/system.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roninui/4.webp
 defaultUsername: ""
 deterministicPassword: true
 submitter: dennysubke
