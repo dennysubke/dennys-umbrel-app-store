@@ -1,0 +1,245 @@
+# Dojo image digests and service contracts follow getumbrel/umbrel-apps
+# commit 820fb6156beb589893d2b5f1e5368345874c7da9, dojo/docker-compose.yml.
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-roninui_web_1
+      APP_PORT: "8470"
+
+  web:
+    image: node:24.22.0-bookworm-slim@sha256:91acba91b842bec0bf7ea6f5e09c644c7ccad72c4996ed9616d861d1c7cd60d4
+    entrypoint: ["/bin/sh", "/release/launch"]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    networks: [default, dojo]
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "8470"
+      APP_ID: ${APP_ID}
+      USE_REAL_DATA: "true"
+      JWT_SECRET: ${APP_SEED}
+      RONINUI_PASSWORD: ${APP_PASSWORD}
+      DOJO_HOST: ${APP_ID}_tor_1
+      DOJO_NETWORK: ${APP_DENNY_RONINUI_NETWORK}
+      BITCOIN_NETWORK: ${APP_DENNY_RONINUI_CHAIN}
+      DOJO_ADMIN_KEY: ${APP_DENNY_RONINUI_ADMIN_KEY}
+      BITCOIND_RPC_HOST: ${APP_DENNY_RONINUI_BITCOIN_NODE_IP}
+      BITCOIND_RPC_PORT: ${APP_DENNY_RONINUI_BITCOIN_RPC_PORT}
+      BITCOIND_RPC_USER: ${APP_DENNY_RONINUI_BITCOIN_RPC_USER}
+      BITCOIND_RPC_PASSWORD: ${APP_DENNY_RONINUI_BITCOIN_RPC_PASS}
+      ELECTRUM_HOST: ${APP_ELECTRS_NODE_IP}
+      ELECTRUM_PORT: ${APP_ELECTRS_NODE_PORT}
+      INDEXER_BATCH_SUPPORT: ${APP_DENNY_RONINUI_BATCH_SUPPORT}
+      TOR_PROXY_IP: ${TOR_PROXY_IP}
+      TOR_PROXY_PORT: ${TOR_PROXY_PORT}
+      UMBREL_BITCOIN_APP_ID: ${APP_DENNY_RONINUI_BITCOIN_APP_ID}
+      UMBREL_HOSTNAME: ${DEVICE_DOMAIN_NAME}
+      UMBREL_LAN_HOST: ${DEVICE_DOMAIN_NAME}
+      UMBREL_LAN_DETAILS: ${APP_DENNY_RONINUI_LAN_DETAILS:-}
+      UMBREL_LAN_IPV4: ${APP_DENNY_RONINUI_LAN_IPV4:-}
+      UMBREL_DOJO_INDEXER_BATCH_SUPPORT: ${APP_DENNY_RONINUI_BATCH_SUPPORT}
+      UMBREL_ELECTRUM_ONION: ${APP_DENNY_RONINUI_ELECTRUM_ONION:-}
+      UMBREL_ELECTRUM_PORT: ${APP_ELECTRS_NODE_PORT}
+      UMBREL_MEMPOOL_INSTALLED: ${APP_DENNY_RONINUI_MEMPOOL_INSTALLED}
+      UMBREL_MEMPOOL_ONION: ${APP_DENNY_RONINUI_MEMPOOL_ONION:-}
+      UMBREL_RONINUI_ONION: ${APP_HIDDEN_SERVICE:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${APP_DATA_DIR}/hooks/runtime:/release:ro
+      - ${APP_DATA_DIR}/data/roninui:/data
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: ghcr.io/dojo-open-source-project/dojo-db:1.7.0-umbrel19@sha256:b0f0574d7f54e9d223b7c846d3c4091e0ea7f4e0062f0279094e5ddc42610aea
+    init: true
+    restart: on-failure
+    user: "1000:1000"
+    networks: [dojo]
+    stop_grace_period: 5m
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$$DOJO_CHAIN" = unsupported ] || [ "$$(cat /dojo-config/chain)" != "$$DOJO_CHAIN" ]; then
+          echo "Refusing to open the Dojo database on an unsupported or different Bitcoin network." >&2
+          exit 78
+        fi
+        exec docker-entrypoint.sh mariadbd
+    environment:
+      DOJO_CHAIN: ${APP_DENNY_RONINUI_CHAIN}
+      MYSQL_DATABASE: samourai-main
+      MYSQL_USER: samourai
+      MYSQL_PASSWORD: ${APP_DENNY_RONINUI_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_RONINUI_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/dojo/config:/dojo-config:ro
+      - ${APP_DATA_DIR}/data/dojo/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 1m
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # The only public onion port leads to the wallet API. nginx shares this
+  # namespace so Tor can target loopback without a reserved Umbrel subnet IP.
+  tor:
+    image: ghcr.io/getumbrel/tor:0.4.9.11@sha256:e382b8629c0dfef6ceb396b062622d4e4e955b19d6f16b883fd2c0723ad5671a
+    init: true
+    user: "1000:1000"
+    restart: on-failure
+    networks: [dojo]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        (until [ -s /data/wallet/hostname ]; do sleep 1; done
+         cp /data/wallet/hostname /onion/hostname.new && mv -f /onion/hostname.new /onion/hostname) &
+        exec tor -f /etc/tor/torrc
+    environment:
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/torrc:/etc/tor/torrc:ro
+      - ${APP_DATA_DIR}/data/dojo/tor:/data
+      - ${APP_DATA_DIR}/data/dojo/onion:/onion
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /onion/hostname && cmp -s /data/wallet/hostname /onion/hostname"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 15s
+
+  node:
+    image: ghcr.io/dojo-open-source-project/dojo-nodejs:1.29.3-umbrel19@sha256:f98d39ba3c3b3f426748cf53cbd2e9e0cec5f5234a4488d080ef43e8b7c704da
+    init: true
+    restart: on-failure
+    user: "1000:1000"
+    networks: [default, dojo]
+    depends_on:
+      db:
+        condition: service_healthy
+      tor:
+        condition: service_healthy
+    # Umbrel swallows nonzero pre-start hooks. Check the persisted chain here
+    # too, before any Dojo process can write to an index for another chain.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$DOJO_CHAIN" = unsupported ] || [ "$$(cat /dojo-config/chain)" != "$$DOJO_CHAIN" ]; then
+          echo "Dojo index network does not match the selected Bitcoin network. See the app instructions." >&2
+          exit 78
+        fi
+        exec /home/node/app/wait-for-it.sh "$$NET_DOJO_MYSQL_IPV4:3306" --timeout=720 --strict -- /home/node/app/restart.sh
+    volumes:
+      - ${APP_DATA_DIR}/data/dojo/config:/dojo-config:ro
+      - ${APP_DATA_DIR}/data/dojo/onion:/var/lib/tor/hsv3dojo:ro
+      - ${APP_DATA_DIR}/data/dojo/explorer:/var/lib/tor/hsv3explorer:ro
+    environment:
+      HOME: /home/node
+      COMMON_BTC_NETWORK: ${APP_DENNY_RONINUI_NETWORK}
+      DOJO_CHAIN: ${APP_DENNY_RONINUI_CHAIN}
+      DOJO_VERSION_TAG: 1.29.3
+      NET_DOJO_MYSQL_IPV4: ${APP_ID}_db_1
+      NET_DOJO_TOR_IPV4: ${TOR_PROXY_IP}
+      TOR_SOCKS_PORT: ${TOR_PROXY_PORT}
+      MYSQL_DATABASE: samourai-main
+      MYSQL_USER: samourai
+      MYSQL_PASSWORD: ${APP_DENNY_RONINUI_DB_PASSWORD}
+      BITCOIND_IP: ${APP_DENNY_RONINUI_BITCOIN_NODE_IP}
+      BITCOIND_RPC_PORT: ${APP_DENNY_RONINUI_BITCOIN_RPC_PORT}
+      BITCOIND_RPC_USER: ${APP_DENNY_RONINUI_BITCOIN_RPC_USER}
+      BITCOIND_RPC_PASSWORD: ${APP_DENNY_RONINUI_BITCOIN_RPC_PASS}
+      BITCOIND_ZMQ_RAWTXS: ${APP_DENNY_RONINUI_BITCOIN_ZMQ_RAWTX_PORT}
+      BITCOIND_ZMQ_BLK_HASH: ${APP_DENNY_RONINUI_BITCOIN_ZMQ_HASHBLOCK_PORT}
+      NODE_ACTIVE_INDEXER: local_indexer
+      INDEXER_IP: ${APP_ELECTRS_NODE_IP}
+      INDEXER_RPC_PORT: ${APP_ELECTRS_NODE_PORT}
+      INDEXER_PROTOCOL: tcp
+      INDEXER_BATCH_SUPPORT: ${APP_DENNY_RONINUI_BATCH_SUPPORT}
+      EXPLORER_INSTALL: "on"
+      EXPLORER_TYPE: mempool_space
+      SOROBAN_INSTALL: "on"
+      SOROBAN_ANNOUNCE: "off"
+      NET_DOJO_SOROBAN_IPV4: ${APP_ID}_soroban_1
+      SOROBAN_PORT: "4242"
+      SOROBAN_ANNOUNCE_KEY_MAIN: soroban.cluster.mainnet.nodes
+      SOROBAN_ANNOUNCE_KEY_TEST: soroban.cluster.testnet.nodes
+      NODE_PANDOTX_PUSH: "on"
+      NODE_PANDOTX_PROCESS: "off"
+      NODE_PANDOTX_FALLBACK_MODE: convenient
+      NODE_PANDOTX_NB_RETRIES: 2
+      NODE_API_KEY: ${APP_DENNY_RONINUI_API_KEY}
+      NODE_ADMIN_KEY: ${APP_DENNY_RONINUI_ADMIN_KEY}
+      NODE_JWT_SECRET: ${APP_DENNY_RONINUI_DOJO_JWT}
+      NODE_PAYMENT_CODE: ""
+      NODE_GAP_EXTERNAL: 100
+      NODE_GAP_INTERNAL: 100
+      NODE_ADDR_FILTER_THRESHOLD: 1000
+      NODE_ADDR_DERIVATION_MIN_CHILD: 2
+      NODE_ADDR_DERIVATION_MAX_CHILD: 2
+      NODE_ADDR_DERIVATION_THRESHOLD: 10
+      NODE_TXS_SCHED_MAX_ENTRIES: 10
+      NODE_TXS_SCHED_MAX_DELTA_HEIGHT: 18
+      NODE_JWT_ACCESS_EXPIRES: 900
+      NODE_JWT_REFRESH_EXPIRES: 7200
+      NODE_PREFIX_STATUS: status
+      NODE_PREFIX_SUPPORT: support
+      NODE_PREFIX_STATUS_PUSHTX: status
+      NODE_TRACKER_MEMPOOL_PERIOD: 10000
+      NODE_TRACKER_UNCONF_TXS_PERIOD: 300000
+      NODE_FEE_TYPE: ECONOMICAL
+      NODE_URL_OXT_API: https://api.oxt.me
+      NODE_URL_ESPLORA_API: https://blockstream.info/testnet
+
+  soroban:
+    image: ghcr.io/dojo-open-source-project/dojo-soroban:0.4.2-umbrel19@sha256:068f261aaecfda41257ea25c28d2b7a3099efaccb99fd3c3ee0ccb1882ee317c
+    init: true
+    user: "1000:1000"
+    restart: on-failure
+    networks: [dojo]
+    env_file:
+      - ${APP_DATA_DIR}/soroban.env
+    environment:
+      HOME: /home/soroban
+      COMMON_BTC_NETWORK: ${APP_DENNY_RONINUI_NETWORK}
+      NET_DOJO_SOROBAN_IPV4: ${APP_ID}_soroban_1
+      SOROBAN_PORT: "4242"
+      SOROBAN_ANNOUNCE: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/dojo/soroban:/home/soroban/data
+
+  nginx:
+    image: ghcr.io/dojo-open-source-project/dojo-nginx:1.29.3-umbrel19@sha256:ade532acc2e8e85bfc554757405d3cc6eb89983279a539a2c677808b941abc24
+    init: true
+    restart: on-failure
+    user: "1000:1000"
+    network_mode: service:tor
+    depends_on:
+      - node
+    environment:
+      COMMON_BTC_NETWORK: ${APP_DENNY_RONINUI_NETWORK}
+      DOJO_CHAIN: ${APP_DENNY_RONINUI_CHAIN}
+      DOJO_VERSION_TAG: 1.29.3
+      NODE_HOST: ${APP_ID}_node_1
+      NODE_PREFIX_SUPPORT: support
+      # RoninUI authenticates directly against the Dojo API. The optional
+      # upstream Connect page on 8081 never receives the admin credential.
+      NODE_ADMIN_KEY: ""
+    volumes:
+      - ${APP_DATA_DIR}/data/dojo/onion:/var/lib/tor/hsv3dojo:ro
+
+networks:
+  dojo: {}

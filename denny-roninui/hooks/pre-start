@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+data_root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+dojo="$data_root/dojo"
+
+# Umbrel may pre-create bind source directories. Set ownership explicitly.
+# Do not follow links left by older versions whose UI could write to data/.
+for directory in "$data_root/roninui" "$dojo" "$dojo/config" "$dojo/mysql" "$dojo/tor" "$dojo/onion" "$dojo/explorer" "$dojo/soroban"; do
+  if [[ -L "$directory" ]]; then
+    echo "Unexpected symlink in RoninUI app data: $directory" >&2
+    exit 1
+  fi
+done
+install -d -m 0755 "$dojo" "$dojo/config"
+install -d -m 0700 -o 1000 -g 1000 "$data_root/roninui" "$dojo/mysql" "$dojo/tor" "$dojo/onion" "$dojo/explorer" "$dojo/soroban"
+
+# Older UI-only releases stored a password hash at data/password. Publish a
+# validated copy once. Preserve the old hash and any newer standalone hash.
+if [[ -f "$data_root/password" && ! -L "$data_root/password" && ! -e "$data_root/roninui/password" ]]; then
+  old_hash="$(cat "$data_root/password")"
+  if [[ ! "$old_hash" =~ ^[0-9a-f]{32}:[0-9a-f]{64}$ ]]; then
+    echo "Invalid existing RoninUI password hash. Leaving credentials untouched." >&2
+    exit 1
+  fi
+  temp="$(mktemp "$data_root/roninui/.password.XXXXXX")"
+  printf '%s' "$old_hash" > "$temp"
+  chown 1000:1000 "$temp"
+  ln -T "$temp" "$data_root/roninui/password" || test -f "$data_root/roninui/password"
+  rm -f "$temp"
+fi
+
+case "${APP_DENNY_RONINUI_CHAIN}" in
+  mainnet|testnet|testnet4|signet) ;;
+  *) echo "Unsupported or unconfigured Bitcoin network. The Dojo tracker will remain stopped." >&2; exit 1 ;;
+esac
+if [[ ! -e "$dojo/config/chain" ]]; then
+  if [[ -d "$dojo/mysql/mysql" ]]; then
+    echo "Existing Dojo database has no network marker. Check the original network before starting the tracker." >&2
+    exit 1
+  fi
+  temp="$(mktemp "$dojo/config/.chain.XXXXXX")"
+  printf '%s\n' "$APP_DENNY_RONINUI_CHAIN" > "$temp"
+  chmod 0644 "$temp"
+  ln -T "$temp" "$dojo/config/chain" || test -f "$dojo/config/chain"
+  rm -f "$temp"
+fi
+if [[ -L "$dojo/config/chain" || "$(cat "$dojo/config/chain")" != "$APP_DENNY_RONINUI_CHAIN" ]]; then
+  echo "This Dojo database belongs to another chain. Restore its Bitcoin network to resume." >&2
+  exit 1
+fi
+
+temp="$(mktemp "$dojo/explorer/.hostname.XXXXXX")"
+printf '%s\n' "$APP_DENNY_RONINUI_EXPLORER" > "$temp"
+chmod 0644 "$temp"
+mv -Tf "$temp" "$dojo/explorer/hostname"
