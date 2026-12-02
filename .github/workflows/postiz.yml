@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dennysubke/umbrel-apps
-          ref: 839f392fb0a35a221ea4699a7856fb7e69b76978
+          ref: 5a87e785d23a2f0aeec06c37f7207cadb99c3cf2
           path: official-candidate
           sparse-checkout: postiz
           persist-credentials: false
