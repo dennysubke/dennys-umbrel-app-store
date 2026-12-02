@@ -63,6 +63,10 @@ fs.writeFileSync('customize/www/umbrel-open.html', `<!doctype html><html lang="e
 // Keep an operator's existing override and the original Node.js module in the image.
 const browserAdapter = 'customize/www/common/store-interface.js';
 fs.mkdirSync(path.dirname(browserAdapter), {recursive: true});
+// The built-in LAN gateway uses Umbrel's local CA. Chrome can load both pages
+// while a background worker is unable to establish the drive connection.
+const useTabForDrive = !process.env.CRYPTPAD_MAIN_URL || !process.env.CRYPTPAD_SANDBOX_URL;
+fs.writeFileSync('customize/www/common/umbrel-store-settings.js', `define({useTabForDrive: ${useTabForDrive}});\n`);
 try {
   fs.symlinkSync(path.relative(path.dirname(browserAdapter), 'config/browser-store.js'), browserAdapter);
 } catch (error) {

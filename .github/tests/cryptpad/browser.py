@@ -59,8 +59,11 @@ def rich_text_body(page):
     return body
 
 
-def rich_text_without_workers(browser):
+def custom_domain_worker_fallback(browser):
     page = browser.new_page()
+    # Exercise the custom-domain worker policy against the same isolated TLS endpoints.
+    page.route('**/common/umbrel-store-settings.js*', lambda route: route.fulfill(
+        content_type='application/javascript', body='define({useTabForDrive: false});'))
     # Keep both browser APIs available, but make the actual bundle request fail asynchronously.
     # Fetching the same bundle as a normal script must still work in the tab.
     page.add_init_script("""
@@ -116,22 +119,15 @@ def local_certificate_session(pw):
             tab.locator('#details-button').click(timeout=10000)
             tab.locator('#proceed-link').click(timeout=10000)
         expect(tab.locator('body')).to_contain_text('httpSafeOrigin')
-    tab.on('console', lambda message: print('Drive startup:', message.text[:160], flush=True)
-           if message.text.startswith(('CryptPad could not start', 'Failed to fetch a worker', 'Outer ready', 'Posting CONNECT')) else None)
     tab.goto(main + '/pad/')
-    try:
-        body = rich_text_body(tab)
-    except Exception:
-        # Compare with the native in-page store when the worker loaded but its network connection stalled.
-        print('Checking the in-page store with the same browser certificate decisions.', flush=True)
-        tab.evaluate("localStorage.setItem('CryptPad_noWorkers', '1')")
-        tab.goto(main + '/pad/')
-        body = rich_text_body(tab)
-        print('The in-page store reached the editor.', flush=True)
-        raise
+    body = rich_text_body(tab)
     body.click()
     tab.keyboard.insert_text('Local rich text')
     expect(body).to_contain_text('Local rich text')
+    tab.wait_for_function('location.hash.length > 20')
+    peer = tab.context.new_page()
+    peer.goto(tab.url)
+    expect(rich_text_body(peer)).to_contain_text('Local rich text', timeout=60000)
     browser.close()
 
 
@@ -170,7 +166,7 @@ with sync_playwright() as pw:
         expect(writable_editor(page)).to_contain_text(marker, timeout=60000)
     frame = page.frame(name='sbox-iframe')
     assert frame.evaluate('location.origin') == sandbox and frame.evaluate('isSecureContext')
-    rich_text_without_workers(browser)
+    custom_domain_worker_fallback(browser)
     browser.close()
     if mode == 'create':
         local_certificate_session(pw)

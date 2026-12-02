@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Browser adapter for the SharedWorker, Worker and in-page stores in CryptPad's own bundle.
-define(['/common/common-util.js'], function (Util) {
+define(['/common/common-util.js', '/common/umbrel-store-settings.js'], function (Util, settings) {
     'use strict';
 
     function connectWorker(worker, shared, config) {
@@ -73,7 +73,7 @@ define(['/common/common-util.js'], function (Util) {
         const config = {AppConfig, ApiConfig, Messages, Broadcast};
         const bundle = localStorage.CryptPad_noMin === '1' ? '/common/worker.bundle.js?' : '/common/worker.bundle.min.js?';
         const url = bundle + (ApiConfig.requireConf?.urlArgs || '');
-        if (!noWorker) {
+        if (!settings.useTabForDrive && !noWorker) {
             for (const shared of [true, false]) {
                 const WorkerType = shared ? window.SharedWorker : window.Worker;
                 if (!WorkerType || (shared && noSharedWorker)) continue;

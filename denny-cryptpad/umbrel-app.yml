@@ -14,7 +14,7 @@ description: |-
 
   For remote collaboration, configure two HTTPS hostnames in the app settings. Documents, spreadsheets and presentations using the optional Euro-Office editors can be enabled there as well.
 releaseNotes: |-
-  Fixes the “Load drive” screen when a browser cannot start a background worker. CryptPad tries a dedicated worker and can open the drive in the browser tab when both worker types are unavailable. Users updating from the 2024 preview should follow the backup instructions in the package README.
+  Fixes documents getting stuck at “Load drive” on the local Umbrel gateway. Each browser tab now connects its drive directly. Installations with custom HTTPS domains can also recover from failed background workers. Users updating from the 2024 preview should follow the backup instructions in the package README.
 developer: XWiki SAS
 website: https://cryptpad.org/
 repo: https://github.com/cryptpad/cryptpad
