@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as BrowserError, expect, sync_playwright
 
 root = Path(os.environ['RUNNER_TEMP'])
 config = json.loads(re.search(r'return (\{.*\});', (root / 'cryptpad-config.js').read_text(), re.S)[1])
@@ -47,6 +47,18 @@ def writable_editor(tab):
     return content
 
 
+def rich_text_body(page):
+    inner = page.frame_locator('#sbox-iframe')
+    controls = inner.locator('.cp-creation-create button:visible, iframe.cke_wysiwyg_frame:visible')
+    controls.first.wait_for(timeout=90000)
+    create = inner.locator('.cp-creation-create button')
+    if create.is_visible():
+        create.click()
+    body = inner.frame_locator('iframe.cke_wysiwyg_frame').locator('body[contenteditable="true"]')
+    expect(body).to_be_visible(timeout=90000)
+    return body
+
+
 def rich_text_without_workers(browser):
     page = browser.new_page()
     # Keep both browser APIs available, but make the actual bundle request fail asynchronously.
@@ -69,14 +81,7 @@ def rich_text_without_workers(browser):
     """)
     saved_link = root / 'cryptpad-rich-text-link'
     page.goto(main + '/pad/' if mode == 'create' else saved_link.read_text())
-    inner = page.frame_locator('#sbox-iframe')
-    create = inner.locator('.cp-creation-create button')
-    frame = inner.locator('iframe.cke_wysiwyg_frame')
-    expect(create.or_(frame).first).to_be_visible(timeout=90000)
-    if create.is_visible():
-        create.click()
-    body = inner.frame_locator('iframe.cke_wysiwyg_frame').locator('body[contenteditable="true"]')
-    expect(body).to_be_visible(timeout=90000)
+    body = rich_text_body(page)
     assert page.evaluate('window.failedWorkerTypes') == ['SharedWorker', 'Worker']
     if mode == 'create':
         body.click()
@@ -93,6 +98,41 @@ def rich_text_without_workers(browser):
     else:
         expect(body).to_contain_text(marker, timeout=60000)
     page.close()
+
+
+def local_certificate_session(pw):
+    # This disposable namespace can reach only the test Umbrel. Both TLS identities
+    # were verified above against that host's own CA before exercising Chrome's UI.
+    browser = pw.chromium.launch(channel='chromium', args=[
+        '--no-proxy-server', f'--host-resolver-rules=MAP {urlsplit(main).hostname} {server_ip}',
+    ])
+    tab = browser.new_page()
+    for origin in (main, sandbox):
+        try:
+            tab.goto(origin + '/api/config')
+        except BrowserError as error:
+            if 'ERR_CERT_AUTHORITY_INVALID' not in str(error):
+                raise
+            tab.locator('#details-button').click(timeout=10000)
+            tab.locator('#proceed-link').click(timeout=10000)
+        expect(tab.locator('body')).to_contain_text('httpSafeOrigin')
+    tab.on('console', lambda message: print('Drive startup:', message.text[:160], flush=True)
+           if message.text.startswith(('CryptPad could not start', 'Failed to fetch a worker', 'Outer ready', 'Posting CONNECT')) else None)
+    tab.goto(main + '/pad/')
+    try:
+        body = rich_text_body(tab)
+    except Exception:
+        # Compare with the native in-page store when the worker loaded but its network connection stalled.
+        print('Checking the in-page store with the same browser certificate decisions.', flush=True)
+        tab.evaluate("localStorage.setItem('CryptPad_noWorkers', '1')")
+        tab.goto(main + '/pad/')
+        body = rich_text_body(tab)
+        print('The in-page store reached the editor.', flush=True)
+        raise
+    body.click()
+    tab.keyboard.insert_text('Local rich text')
+    expect(body).to_contain_text('Local rich text')
+    browser.close()
 
 
 with sync_playwright() as pw:
@@ -132,3 +172,5 @@ with sync_playwright() as pw:
     assert frame.evaluate('location.origin') == sandbox and frame.evaluate('isSecureContext')
     rich_text_without_workers(browser)
     browser.close()
+    if mode == 'create':
+        local_certificate_session(pw)
