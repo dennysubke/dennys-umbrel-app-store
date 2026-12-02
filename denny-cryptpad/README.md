@@ -4,9 +4,19 @@ Install **CryptPad** from Denny’s Community Store. The app ID is `denny-cryptp
 
 ## Open your workspace
 
-On umbrelOS 2, open **Settings → HTTPS Access** and follow the instructions to trust your Umbrel’s local certificate on each device. Open the CryptPad tile. On a typical home network the main address is `https://umbrel.local:3790` and the sandbox uses the Umbrel’s LAN IPv4 address on port `3790`. Both addresses must be reachable from each collaborator’s device. If the LAN address changes, restart the app. A DHCP reservation keeps the address stable.
+On the device you use for CryptPad, open your Umbrel dashboard and go to **Settings → Advanced settings → Network**. Under **HTTPS access**, select **How to use HTTPS → Advanced certificate settings**. Choose your platform under **Set up on** and follow the instructions to trust your own Umbrel’s certificate. Restart your browser and open the CryptPad tile. On a typical home network the main address is `https://umbrel.local:3790` and the sandbox uses the Umbrel’s LAN IPv4 address on port `3790`. Both addresses must be reachable from each collaborator’s device. If the LAN address changes, restart the app. A DHCP reservation keeps the address stable.
 
 For the first administrator, open the CryptPad app logs in Umbrel and visit the private `/install/#…` link printed by the `cryptpad` service. Keep that link private. The setup wizard lets you create the administrator, choose apps and set registration policy. The instance checkup lives at `/checkup/` on the main address.
+
+### A new document opens a gray error page
+
+If the main page opens but the editor fails, open `https://<umbrel-lan-ip>:3790/api/config` in a separate tab on the same device. Use the IP shown in the error. A working endpoint displays configuration text.
+
+- A certificate warning such as `NET::ERR_CERT_AUTHORITY_INVALID` means the browser does not trust the sandbox connection. Follow the certificate steps above. On Windows, import `umbrel-local-ca.crt` from your own Umbrel into **Trusted Root Certification Authorities**, then fully restart Chrome.
+- A timeout or connection refusal points to a connectivity issue. Check the current IPv4 address in Umbrel’s network settings and confirm that the client can reach it on port `3790`. Restart CryptPad if the Umbrel’s address has changed.
+- If the configuration text opens without a warning and the editor still fails, open `/checkup/` on the main CryptPad address to see which check fails.
+
+[Umbrel HTTPS and certificate instructions](https://umbrel.com/support/basics/accessing-your-umbrel-over-https)
 
 ## Use your own domains
 
