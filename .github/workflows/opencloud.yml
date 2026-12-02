@@ -17,7 +17,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Boot a disposable Umbrel host
         run: |
           docker run -d --name opencloud-host --hostname umbrel --privileged --network host --cgroupns host \
@@ -40,3 +40,7 @@ jobs:
         run: |
           docker exec opencloud-host docker ps -a || true
           docker exec opencloud-host umbreld client apps.state.query --appId denny-opencloud || true
+          docker exec opencloud-host bash -c 'stat -c "%u:%g %a %n" /home/umbrel/umbrel/app-data/denny-opencloud/data/{config,storage} /home/umbrel/umbrel/lan-ingress/ca.pem' || true
+          docker exec opencloud-host docker logs --tail 160 denny-opencloud_web_1 2>&1 |
+            grep -Ei 'error|fatal|denied|failed|not supported|already contains|no such file|unable to|refused|timeout' |
+            grep -Eiv 'password|secret|token|authorization|cookie' | tail -35 || true

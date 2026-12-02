@@ -49,6 +49,11 @@ for attempt in $(seq 1 90); do
       $effective == (.issuer + "/.well-known/openid-configuration")' "$result/discovery.json" >/dev/null; then
     exit 0
   fi
+  restarts=$(docker exec opencloud-host docker inspect --format '{{.RestartCount}}' denny-opencloud_web_1 2>/dev/null || true)
+  if [[ ${restarts:-0} -gt 3 ]]; then
+    echo 'OpenCloud restarted repeatedly before HTTPS discovery was available.' >&2
+    exit 1
+  fi
   sleep 2
 done
 echo 'HTTPS discovery did not return the canonical OpenCloud issuer through the Umbrel gateway.' >&2
