@@ -25,6 +25,8 @@ umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 umbrel apps.install.mutate --appId denny-cryptpad
 for attempt in $(seq 1 90); do
   if curl -kfsS --noproxy '*' https://127.0.0.1:3790/api/config 2>/dev/null | grep -q 'httpSafeOrigin'; then break; fi
+  restarts=$(docker exec cryptpad-host docker inspect --format '{{.RestartCount}}' denny-cryptpad_cryptpad_1 2>/dev/null || true)
+  if [[ ${restarts:-0} -gt 1 ]]; then echo 'The CryptPad server has restarted twice during setup.' >&2; exit 1; fi
   sleep 3
 done
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$RUNNER_TEMP/cryptpad-ca.crt"

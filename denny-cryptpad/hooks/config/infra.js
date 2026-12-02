@@ -16,7 +16,12 @@ if (new URL(main).hostname === new URL(sandbox).hostname) {
   throw new Error('CryptPad needs different hostnames for the main and sandbox origins.');
 }
 
+// All upstream nodes run in this container. Use the same address family for their listeners and clients.
+const loopback = nodes => nodes.map(node => ({...node, host: '127.0.0.1'}));
 module.exports = {
   ...defaults,
+  core: loopback(defaults.core),
+  front: loopback(defaults.front),
+  storage: loopback(defaults.storage),
   public: {...defaults.public, httpHost: '0.0.0.0', origin: main, sandboxOrigin: sandbox},
 };

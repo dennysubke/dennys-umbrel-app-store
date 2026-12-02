@@ -43,4 +43,4 @@ jobs:
           docker exec cryptpad-host umbreld client apps.state.query --appId denny-cryptpad || true
           docker exec cryptpad-host docker inspect --format '{{.State.Status}} {{.State.Error}} {{.RestartCount}} {{json .State.Health}}' denny-cryptpad_cryptpad_1 || true
           docker exec cryptpad-host journalctl -u umbrel-startup -u umbreld -n 90 --no-pager 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g' || true
-          docker exec cryptpad-host docker logs denny-cryptpad_cryptpad_1 2>&1 | grep -Ei 'error|fail|read.only|EACCES|EPERM|ready|address|permission|ENOENT|fatal' | tail -60 || true
+          docker exec cryptpad-host docker logs denny-cryptpad_cryptpad_1 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g; /^(Creating|Parsing|Linking|Copying|Generating) /d' | tail -90 || true
