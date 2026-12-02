@@ -2,10 +2,10 @@
 set -euo pipefail
 
 umbrel() { docker exec craft-test umbreld client "$@"; }
-inside() { docker exec craft-test docker exec denny-craft-apps_web_1 "$@"; }
+inside() { docker exec craft-test docker exec artcraft_desktop_1 "$@"; }
 wait_for_desktop() {
   for attempt in $(seq 1 90); do
-    if inside sh -c 'curl -fsS -o /dev/null http://127.0.0.1:3000/ && test -f /config/Desktop/ai.storyteller.photocraft.desktop' 2>/dev/null; then
+    if inside sh -c 'curl -fsS --user "$CUSTOM_USER:$PASSWORD" -o /dev/null http://127.0.0.1:3000/ && test -f /config/Desktop/ai.storyteller.photocraft.desktop' 2>/dev/null; then
       return 0
     fi
     sleep 3
@@ -23,7 +23,8 @@ umbrel user.register.mutate --name Craft --password local-craft-test-password >/
 fixture="$RUNNER_TEMP/craft-store"
 repository="$fixture/repositories/umbrel-apps.git"
 mkdir -p "$repository"
-cp -r denny-craft-apps umbrel-app-store.yml "$repository/"
+cp -r official-pr/artcraft "$repository/"
+printf 'id: artcraft\nname: ArtCraft integration test\n' > "$repository/umbrel-app-store.yml"
 git -C "$repository" init -q --initial-branch=main
 git -C "$repository" add .
 git -C "$repository" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Test package'
@@ -36,13 +37,15 @@ for attempt in $(seq 1 30); do
   sleep 1
 done
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-umbrel apps.install.mutate --appId denny-craft-apps
+umbrel apps.install.mutate --appId artcraft
 wait_for_desktop
 
+inside sh -ec 'test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/)" = 401'
+umbrel apps.details.query --appId artcraft | jq -e '.version=="0.23.1-ls21" and .credentials.username=="umbrel" and (.credentials.password | length > 0) and .requiresHttps' >/dev/null
 inside sh -ec 'for app in photocraft vectorcraft filmcraft lightcraft pdfcraft effectcraft designcraft figcraft texturecraft materialcraft; do command -v "$app"; test -s "/config/Desktop/ai.storyteller.$app.desktop"; done'
 inside s6-setuidgid abc sh -ec 'echo saved > /config/craft-restart-test'
-umbrel apps.stop.mutate --appId denny-craft-apps
-umbrel apps.start.mutate --appId denny-craft-apps
+umbrel apps.stop.mutate --appId artcraft
+umbrel apps.start.mutate --appId artcraft
 wait_for_desktop
 inside s6-setuidgid abc sh -ec 'test "$(cat /config/craft-restart-test)" = saved'
 
@@ -52,7 +55,7 @@ if inside mountpoint -q /projects; then
   exit 1
 fi
 umbrel files.createDirectory.mutate --path /Home/Craft-test >/dev/null
-umbrel apps.setSettings.mutate --appId denny-craft-apps \
+umbrel apps.setSettings.mutate --appId artcraft \
   --folderAccess '[{"id":"projects","sourcePath":"/Home/Craft-test"}]' >/dev/null
 # Settings saves return while Umbrel is still recreating the container.
 for attempt in $(seq 1 90); do

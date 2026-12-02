@@ -1,10 +1,7 @@
 name: Verify Craft Apps on Umbrel
 on:
-  pull_request:
-    paths:
-      - denny-craft-apps/**
-      - .github/tests/craft-apps/**
-      - .github/workflows/craft-apps.yml
+  push:
+    branches: ['ci/artcraft-official-29c63ab']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +15,14 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the exact official PR revision
+        uses: actions/checkout@v4
+        with:
+          repository: dennysubke/umbrel-apps
+          ref: 29c63ab32dc9a7a4d4a4432fb3df6968cebca321
+          path: official-pr
+          sparse-checkout: artcraft
+          persist-credentials: false
       - name: Boot a disposable Umbrel host
         run: |
           docker run -d --name craft-test --privileged --network host --cgroupns host \
@@ -35,4 +40,3 @@ jobs:
         if: failure()
         run: |
           docker exec craft-test docker ps -a || true
-          docker exec craft-test docker logs --tail 70 denny-craft-apps_web_1 || true
