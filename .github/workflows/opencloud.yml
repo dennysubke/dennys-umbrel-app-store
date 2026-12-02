@@ -1,10 +1,5 @@
 name: Verify OpenCloud on Umbrel
 on:
-  push:
-    paths:
-      - denny-opencloud/**
-      - .github/tests/opencloud/**
-      - .github/workflows/opencloud.yml
   pull_request:
     paths:
       - denny-opencloud/**
@@ -15,7 +10,6 @@ permissions:
   contents: read
 jobs:
   install:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       fail-fast: false
       matrix:

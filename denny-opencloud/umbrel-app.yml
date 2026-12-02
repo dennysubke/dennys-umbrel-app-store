@@ -17,7 +17,7 @@ website: https://opencloud.eu/
 repo: https://github.com/opencloud-eu/opencloud
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-opencloud
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/137
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opencloud/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opencloud/2.webp
