@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     networks: [default, backend]
     environment:
-      POSTIZ_LAN_URL: http://${DEVICE_DOMAIN_NAME}:4007
+      POSTIZ_LAN_URL: https://${DEVICE_DOMAIN_NAME}:4007
       JWT_SECRET: ${APP_SEED}
       DATABASE_URL: postgresql://postiz:${APP_SEED}@denny-postiz-db:5432/postiz
       REDIS_URL: redis://denny-postiz-cache:6379
@@ -27,12 +27,13 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/postiz/config:/config
       - ${APP_DATA_DIR}/data/postiz/uploads:/uploads
-      - ${APP_DATA_DIR}/hooks/runtime/ecosystem.config.js:/opt/umbrel/ecosystem.config.js:ro
+      - ${APP_DATA_DIR}/hooks/runtime:/opt/umbrel:ro
     command:
       - sh
       - -ec
       - |
-        nginx
+        node /opt/umbrel/nginx.cjs > /run/postiz-nginx.conf
+        nginx -c /run/postiz-nginx.conf
         ./node_modules/.bin/prisma db push --schema ./libraries/nestjs-libraries/src/database/prisma/schema.prisma
         exec pm2-runtime /opt/umbrel/ecosystem.config.js
     depends_on:
