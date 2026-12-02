@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-craft-apps
+name: Craft Apps
+tagline: A creative suite for photos, video, vectors and 3D textures
+category: media
+version: "0.23.1-ls21"
+port: 8946
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/logo.png
+description: |-
+  Open a creative desktop in your browser and launch any of the ten ArtCraft editors. Retouch images with PhotoCraft, draw illustrations with VectorCraft, develop RAW photos with LightCraft, or cut footage and add motion graphics with FilmCraft and EffectCraft.
+
+  Lay out publications in DesignCraft, work on PDFs in PdfCraft, design interfaces in FigCraft, paint 3D models in TextureCraft, and build procedural materials in MaterialCraft.
+
+  Open Craft Apps over HTTPS and sign in with Umbrel. Projects saved in the desktop home folder and your editor settings persist across restarts. To edit files from Umbrel Files, select a folder under the app’s folder access settings and open /projects in an editor. Everyone with access to this app shares the same desktop and files.
+releaseNotes: Initial community store release with ten ArtCraft editors in the LinuxServer.io desktop image.
+developer: ArtCraft and LinuxServer.io
+website: https://getartcraft.com/apps
+repo: https://github.com/linuxserver/docker-craft-apps
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/131
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/4.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: projects
+    name: Creative projects
+    note: Choose a folder to open and save project files from any editor. It appears at /projects on the Craft Apps desktop.
+    mounts:
+      - service: web
+        targetPath: /projects
+        readOnly: false
