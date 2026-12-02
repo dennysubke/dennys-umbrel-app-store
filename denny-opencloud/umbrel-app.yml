@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-opencloud
+name: OpenCloud
+tagline: A private cloud for syncing and sharing files
+category: files
+version: "9.2.0"
+port: 8845
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opencloud/logo.png
+description: |-
+  Keep documents and photos on your Umbrel and access them from a browser or the OpenCloud desktop and mobile apps. Organize projects in shared Spaces, invite people to collaborate, and send links with passwords and expiration dates.
+
+  On umbrelOS 2, trust your Umbrel's HTTPS certificate on each device, then open OpenCloud from the dashboard. Sign in as admin with the password shown by Umbrel. Use the same local HTTPS address for client apps. People opening a share link need access to your local network.
+releaseNotes: Initial community store release with shared Spaces, file synchronization, photo previews and password-protected links.
+developer: OpenCloud GmbH
+website: https://opencloud.eu/
+repo: https://github.com/opencloud-eu/opencloud
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-opencloud
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opencloud/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opencloud/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opencloud/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
