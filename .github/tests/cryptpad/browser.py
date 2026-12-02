@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as BrowserError, expect, sync_playwright
 
 root = Path(os.environ['RUNNER_TEMP'])
 config = json.loads(re.search(r'return (\{.*\});', (root / 'cryptpad-config.js').read_text(), re.S)[1])
@@ -47,6 +47,91 @@ def writable_editor(tab):
     return content
 
 
+def rich_text_body(page):
+    inner = page.frame_locator('#sbox-iframe')
+    controls = inner.locator('.cp-creation-create button:visible, iframe.cke_wysiwyg_frame:visible')
+    controls.first.wait_for(timeout=90000)
+    create = inner.locator('.cp-creation-create button')
+    if create.is_visible():
+        create.click()
+    body = inner.frame_locator('iframe.cke_wysiwyg_frame').locator('body[contenteditable="true"]')
+    expect(body).to_be_visible(timeout=90000)
+    return body
+
+
+def custom_domain_worker_fallback(browser):
+    page = browser.new_page()
+    # Exercise the custom-domain worker policy against the same isolated TLS endpoints.
+    page.route('**/common/umbrel-store-settings.js*', lambda route: route.fulfill(
+        content_type='application/javascript', body='define({useTabForDrive: false});'))
+    # Keep both browser APIs available, but make the actual bundle request fail asynchronously.
+    # Fetching the same bundle as a normal script must still work in the tab.
+    page.add_init_script("""
+        window.failedWorkerTypes = [];
+        for (const kind of ['SharedWorker', 'Worker']) {
+            const NativeWorker = window[kind];
+            if (!NativeWorker) continue;
+            window[kind] = new Proxy(NativeWorker, {
+                construct(target, args) {
+                    if (new URL(args[0], location.href).pathname.startsWith('/common/worker.bundle')) {
+                        window.failedWorkerTypes.push(kind);
+                        args[0] = '/common/umbrel-ci-unavailable-worker.js';
+                    }
+                    return Reflect.construct(target, args);
+                }
+            });
+        }
+    """)
+    saved_link = root / 'cryptpad-rich-text-link'
+    page.goto(main + '/pad/' if mode == 'create' else saved_link.read_text())
+    body = rich_text_body(page)
+    assert page.evaluate('window.failedWorkerTypes') == ['SharedWorker', 'Worker']
+    if mode == 'create':
+        body.click()
+        page.keyboard.insert_text(marker)
+        expect(body).to_contain_text(marker)
+        page.wait_for_function('location.hash.length > 20')
+        saved_link.write_text(page.url)
+        # A browser with working workers must see the rich-text edit from the fallback client.
+        peer = browser.new_page()
+        peer.goto(page.url)
+        peer_body = peer.frame_locator('#sbox-iframe').frame_locator('iframe.cke_wysiwyg_frame').locator('body')
+        expect(peer_body).to_contain_text(marker, timeout=60000)
+        peer.close()
+    else:
+        expect(body).to_contain_text(marker, timeout=60000)
+    page.close()
+
+
+def local_certificate_session(pw):
+    # This disposable namespace can reach only the test Umbrel. Both TLS identities
+    # were verified above against that host's own CA before exercising Chrome's UI.
+    browser = pw.chromium.launch(channel='chromium', args=[
+        '--no-proxy-server', f'--host-resolver-rules=MAP {urlsplit(main).hostname} {server_ip}',
+    ])
+    context = browser.new_context()
+    tab = context.new_page()
+    for origin in (main, sandbox):
+        try:
+            tab.goto(origin + '/api/config')
+        except BrowserError as error:
+            if 'ERR_CERT_AUTHORITY_INVALID' not in str(error):
+                raise
+            tab.locator('#details-button').click(timeout=10000)
+            tab.locator('#proceed-link').click(timeout=10000)
+        expect(tab.locator('body')).to_contain_text('httpSafeOrigin')
+    tab.goto(main + '/pad/')
+    body = rich_text_body(tab)
+    body.click()
+    tab.keyboard.insert_text('Local rich text')
+    expect(body).to_contain_text('Local rich text')
+    tab.wait_for_function('location.hash.length > 20')
+    peer = context.new_page()
+    peer.goto(tab.url)
+    expect(rich_text_body(peer)).to_contain_text('Local rich text', timeout=60000)
+    browser.close()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=[
         '--no-proxy-server', f'--ignore-certificate-errors-spki-list={trusted_key}',
@@ -82,4 +167,7 @@ with sync_playwright() as pw:
         expect(writable_editor(page)).to_contain_text(marker, timeout=60000)
     frame = page.frame(name='sbox-iframe')
     assert frame.evaluate('location.origin') == sandbox and frame.evaluate('isSecureContext')
+    custom_domain_worker_fallback(browser)
     browser.close()
+    if mode == 'create':
+        local_certificate_session(pw)
