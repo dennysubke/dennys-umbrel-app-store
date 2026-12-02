@@ -34,6 +34,19 @@ trusted_key = base64.b64encode(hashlib.sha256(spki).digest()).decode()
 mode = sys.argv[1]
 marker = 'Shared notes survive a CryptPad restart'
 link_file = root / 'cryptpad-test-link'
+
+
+def writable_editor(tab):
+    content = tab.frame_locator('#sbox-iframe').locator('.CodeMirror-code')
+    expect(content).to_be_visible(timeout=90000)
+    # CryptPad shows CodeMirror in read-only mode until it joins the encrypted channel.
+    tab.frame(name='sbox-iframe').wait_for_function(
+        "() => document.querySelector('.CodeMirror')?.CodeMirror?.getOption('readOnly') === false",
+        timeout=90000,
+    )
+    return content
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=[
         '--no-proxy-server', f'--ignore-certificate-errors-spki-list={trusted_key}',
@@ -53,15 +66,20 @@ with sync_playwright() as pw:
         expect(create.or_(editor).first).to_be_visible(timeout=90000)
         if create.is_visible():
             create.click()
-        editor.click()
-        page.keyboard.insert_text(marker)
+        author = writable_editor(page)
         page.wait_for_function("location.hash.length > 20")
         link_file.write_text(page.url)
-        # A second client must actually receive the edit over the WebSocket.
+        # Connect both anonymous clients before typing to verify live collaboration.
         peer = browser.new_page()
         peer.goto(page.url)
-        expect(peer.frame_locator('#sbox-iframe').locator('.CodeMirror-code')).to_contain_text(marker, timeout=60000)
-    expect(inner.locator('.CodeMirror-code')).to_contain_text(marker, timeout=60000)
+        reader = writable_editor(peer)
+        page.bring_to_front()
+        author.click()
+        page.keyboard.insert_text(marker)
+        expect(author).to_contain_text(marker, timeout=15000)
+        expect(reader).to_contain_text(marker, timeout=60000)
+    else:
+        expect(writable_editor(page)).to_contain_text(marker, timeout=60000)
     frame = page.frame(name='sbox-iframe')
     assert frame.evaluate('location.origin') == sandbox and frame.evaluate('isSecureContext')
     browser.close()
