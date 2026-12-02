@@ -99,6 +99,7 @@ services:
       discovery.type: single-node
       xpack.security.enabled: "false"
       node.store.allow_mmap: "false"
+      ingest.geoip.downloader.enabled: "false"
       ES_JAVA_OPTS: "-Xms256m -Xmx256m"
       cluster.routing.allocation.disk.watermark.low: 512mb
       cluster.routing.allocation.disk.watermark.high: 256mb
