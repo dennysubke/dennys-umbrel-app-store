@@ -1,0 +1,42 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const {public: {origin}} = require('./infra.js');
+
+// Only the upstream customize directory is served publicly. Put migration state in private app data.
+const legacy = '/umbrel/legacy-customize';
+const migrated = 'data/.umbrel-customize-migrated';
+if (!fs.existsSync(migrated)) {
+  if (fs.existsSync(legacy)) {
+    fs.cpSync(legacy, 'customize', {
+      recursive: true, force: false,
+      filter(source) {
+        const stat = fs.lstatSync(source);
+        if (stat.isDirectory()) return true;
+        if (!stat.isFile()) return false;
+        if (source !== path.join(legacy, 'application_config.js')) return true;
+        // The stock preview file referenced an undefined global and never exported an AMD module.
+        const digest = crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex');
+        return digest !== 'a846f4469ee77e556373c25017b6bfd2f304283e02a7d7b552ae99b2f5d32841';
+      },
+    });
+  }
+  fs.writeFileSync(migrated, '1\n');
+}
+
+const appConfig = 'customize/application_config.js';
+if (!fs.existsSync(appConfig)) {
+  // Changing the login salt breaks existing accounts. Stock accounts without a customization used the empty salt.
+  const hasAccounts = fs.readdirSync('block', {withFileTypes: true}).some(entry => entry.isDirectory() && !entry.name.startsWith('.'));
+  const salt = hasAccounts ? '' : crypto.randomBytes(32).toString('hex');
+  const template = fs.readFileSync('customize.dist/application_config.js', 'utf8');
+  const marker = 'return AppConfig;';
+  if (!template.includes(marker)) throw new Error('Unrecognized upstream application config template');
+  fs.writeFileSync(`${appConfig}.tmp`, template.replace(marker, `AppConfig.loginSalt = ${JSON.stringify(salt)};\n    ${marker}`));
+  fs.renameSync(`${appConfig}.tmp`, appConfig);
+}
+
+// The Umbrel tile also works when the dashboard was opened by IP or a custom hostname.
+const target = `${origin}/`.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+fs.mkdirSync('customize/www', {recursive: true});
+fs.writeFileSync('customize/www/umbrel-open.html', `<!doctype html><html lang="en"><meta charset="utf-8"><title>Open CryptPad</title><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">Open CryptPad</a></html>\n`);
