@@ -1,4 +1,4 @@
-"""Exercise the published login path, account policy, and media across a real app restart."""
+"""Exercise dashboard launches, account policy, and media across a real app restart."""
 import base64
 import os
 import sys
@@ -22,19 +22,54 @@ def open_channel_picker(page):
     page.get_by_role("button", name="Add Channel", exact=True).click()
     page.get_by_text("Bluesky", exact=True).first.wait_for()
 
+def open_from_dashboard(dashboard):
+    icon = dashboard.get_by_role("button").filter(has=dashboard.get_by_text("Postiz", exact=True))
+    with dashboard.expect_popup() as opened:
+        icon.click()
+        if urlparse(dashboard.url).scheme == "http":
+            dashboard.get_by_role("button", name="Open over HTTPS", exact=True).click()
+    return opened.value
+
+
+def check_channel_popup(calendar):
+    # This is the return URL used after adding a channel. It must still notify the
+    # calendar and close its own popup even when the main tab came from Umbrel.
+    calendar.evaluate("""() => {
+        const callback = window.open('/launches?added=true', '_blank');
+        window.channelCallback = callback;
+        window.addEventListener('message', function receive(event) {
+            if (event.origin === location.origin && event.source === callback && event.data?.success === true) {
+                window.channelAdded = true;
+                window.removeEventListener('message', receive);
+            }
+        });
+    }""")
+    calendar.wait_for_function("() => window.channelAdded && window.channelCallback.closed")
+
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    page = browser.new_page(ignore_https_errors=secure)
-    page.set_default_timeout(60000)
-    # Postiz renders the HTML form before React attaches the submit handler.
-    # Its variable context is published in a useEffect after hydration.
+    context = browser.new_context(ignore_https_errors=secure)
+    context.set_default_timeout(60000)
+    dashboard = None
+    if mode in ("register", "login"):
+        dashboard = context.new_page()
+        scheme = "http" if register else "https"
+        dashboard.goto(f"{scheme}://{host}/", wait_until="domcontentloaded")
+        owner_password = dashboard.locator('input[type="password"]')
+        owner_password.fill("disposable-postiz-host")
+        owner_password.press("Enter")
+        page = open_from_dashboard(dashboard)
+    else:
+        page = context.new_page()
+        page.goto(entry + "/auth/login", wait_until="commit")
+
     page.on("requestfailed", lambda request: print(
         "Request failed:", request.method, urlparse(request.url).path, request.failure, flush=True))
     page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0][:240], flush=True))
-    page.goto(entry + "/auth/login", wait_until="commit")
     page.wait_for_url(origin + "/auth/login")
     assert page.evaluate("window.isSecureContext") == secure
+    # Wait until React has hydrated the sign-in form.
     page.wait_for_function("() => typeof window.vars?.backendUrl === 'string'")
     backend, secured = page.evaluate("() => [window.vars.backendUrl, window.vars.isSecured]")
     assert urljoin(origin, backend) == origin + "/api", (origin, backend)
@@ -55,6 +90,16 @@ with sync_playwright() as playwright:
     assert auth["secure"] == secure and auth["httpOnly"] == secure
     if secure:
         assert submitted.value.header_value("auth") is None
+
+    if dashboard:
+        # A returning user clicks the same icon with a Postiz session already set.
+        page.close()
+        page = open_from_dashboard(dashboard)
+        page.wait_for_url(origin + "/launches**")
+        open_channel_picker(page)
+        assert page.evaluate("window.opener === null")
+        if register:
+            check_channel_popup(page)
 
     # Reopen the original HTTP bookmark with the existing account, then use the hydrated calendar.
     page.goto(entry + "/auth/login", wait_until="commit")

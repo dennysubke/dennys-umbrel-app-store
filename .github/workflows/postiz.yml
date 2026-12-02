@@ -33,7 +33,7 @@ jobs:
             ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
       - name: Install from the community store
         run: bash .github/tests/postiz/host.sh install
-      - name: Open an HTTP bookmark, register on HTTPS and use the calendar
+      - name: Open the dashboard icon, register on HTTPS and reopen the calendar
         run: |
           echo '127.0.0.1 umbrel.local umbrel' | sudo tee -a /etc/hosts
           python3 -m pip install playwright==1.55.0
