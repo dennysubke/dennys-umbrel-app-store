@@ -3,7 +3,7 @@ import base64
 import os
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +19,16 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     page = browser.new_page(ignore_https_errors=secure)
     page.set_default_timeout(60000)
+    # Postiz renders the HTML form before React attaches the submit handler.
+    # Its variable context is published in a useEffect after hydration.
+    page.on("requestfailed", lambda request: print(
+        "Request failed:", request.method, urlparse(request.url).path, request.failure, flush=True))
+    page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0][:240], flush=True))
     page.goto(origin + "/auth/login", wait_until="domcontentloaded")
+    page.wait_for_function("() => typeof window.vars?.backendUrl === 'string'")
+    backend, secured = page.evaluate("() => [window.vars.backendUrl, window.vars.isSecured]")
+    assert urljoin(origin, backend) == origin + "/api", (origin, backend)
+    assert secured == secure, (origin, secured)
     if register:
         page.get_by_role("link", name="Sign Up", exact=True).click()
         page.locator('input[name="company"]').fill("Community Studio")
