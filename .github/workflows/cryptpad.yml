@@ -1,10 +1,7 @@
-name: Verify CryptPad on Umbrel
+name: Verify official CryptPad on Umbrel
 on:
-  pull_request:
-    paths:
-      - denny-cryptpad/**
-      - .github/tests/cryptpad/**
-      - .github/workflows/cryptpad.yml
+  push:
+    branches: [verify/official-cryptpad-2026.10.2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +14,24 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - name: Check out the official CryptPad candidate
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          repository: dennysubke/umbrel-apps
+          ref: 6474a367d5378c17181ac5564112832f4619e9f5
+          path: official-candidate
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Lint the official package, image and platform support
+        if: matrix.runner == 'ubuntu-24.04'
+        working-directory: official-candidate
+        run: |
+          git diff --check 301ec916f7b017ec8a2cf36347494a657ebdf835 HEAD -- cryptpad
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint:apps -- --changed 301ec916f7b017ec8a2cf36347494a657ebdf835...HEAD --check-images
       - name: Boot a disposable umbrelOS 2 host
         run: |
           bash .github/tests/cryptpad/lan-client.sh setup
@@ -25,7 +39,7 @@ jobs:
             --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
             -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
             ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
-      - name: Install from the community store and verify the HTTPS gateway
+      - name: Install the official cryptpad package and verify the HTTPS gateway
         run: bash .github/tests/cryptpad/install.sh
       - name: Create a document on the isolated editor origin
         run: |
@@ -34,14 +48,14 @@ jobs:
           bash .github/tests/cryptpad/lan-client.sh create
       - name: Restart the app and reopen the saved document
         run: |
-          docker exec cryptpad-host umbreld client apps.stop.mutate --appId denny-cryptpad
-          docker exec cryptpad-host umbreld client apps.start.mutate --appId denny-cryptpad
+          docker exec cryptpad-host umbreld client apps.stop.mutate --appId cryptpad
+          docker exec cryptpad-host umbreld client apps.start.mutate --appId cryptpad
           bash .github/tests/cryptpad/lan-client.sh reopen
       - name: Show container state on failure
         if: failure()
         run: |
           docker exec cryptpad-host docker ps -a || true
-          docker exec cryptpad-host umbreld client apps.state.query --appId denny-cryptpad || true
-          docker exec cryptpad-host docker inspect --format '{{.State.Status}} {{.State.Error}} {{.RestartCount}} {{json .State.Health}}' denny-cryptpad_cryptpad_1 || true
+          docker exec cryptpad-host umbreld client apps.state.query --appId cryptpad || true
+          docker exec cryptpad-host docker inspect --format '{{.State.Status}} {{.State.Error}} {{.RestartCount}} {{json .State.Health}}' cryptpad_cryptpad_1 || true
           docker exec cryptpad-host journalctl -u umbrel-startup -u umbreld -n 90 --no-pager 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g' || true
-          docker exec cryptpad-host docker logs denny-cryptpad_cryptpad_1 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g; /^(Creating|Parsing|Linking|Copying|Generating) /d' | tail -90 || true
+          docker exec cryptpad-host docker logs cryptpad_cryptpad_1 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g; /^(Creating|Parsing|Linking|Copying|Generating) /d' | tail -90 || true
