@@ -2,12 +2,10 @@ name: Verify Postiz on Umbrel
 on:
   push:
     paths:
-      - denny-postiz/**
       - .github/tests/postiz/**
       - .github/workflows/postiz.yml
   pull_request:
     paths:
-      - denny-postiz/**
       - .github/tests/postiz/**
       - .github/workflows/postiz.yml
   workflow_dispatch:
@@ -25,13 +23,21 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the exact package proposed to the official store
+        uses: actions/checkout@v4
+        with:
+          repository: dennysubke/umbrel-apps
+          ref: 839f392fb0a35a221ea4699a7856fb7e69b76978
+          path: official-candidate
+          sparse-checkout: postiz
+          persist-credentials: false
       - name: Boot a disposable Umbrel host
         run: |
           docker run -d --name postiz-test --hostname umbrel --privileged --network host --cgroupns host \
             --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
             -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
             ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
-      - name: Install from the community store
+      - name: Install the official postiz package on Umbrel
         run: bash .github/tests/postiz/host.sh install
       - name: Open the dashboard icon, register on HTTPS and reopen the calendar
         run: |
@@ -55,7 +61,7 @@ jobs:
         if: failure()
         run: |
           docker exec postiz-test docker ps -a || true
-          docker exec postiz-test sh -c 'docker ps -aq --filter label=com.docker.compose.project=denny-postiz | xargs -r docker inspect --format "{{.Name}} {{.State.Status}} {{.State.Error}}"' || true
+          docker exec postiz-test sh -c 'docker ps -aq --filter label=com.docker.compose.project=postiz | xargs -r docker inspect --format "{{.Name}} {{.State.Status}} {{.State.Error}}"' || true
           for service in postiz temporal temporal-elasticsearch postgres; do
-            docker exec postiz-test docker logs --tail 65 "denny-postiz_${service}_1" 2>&1 | sed -E 's#(postgresql|redis)://[^ ]+#\1://[redacted]#g' || true
+            docker exec postiz-test docker logs --tail 65 "postiz_${service}_1" 2>&1 | sed -E 's#(postgresql|redis)://[^ ]+#\1://[redacted]#g' || true
           done

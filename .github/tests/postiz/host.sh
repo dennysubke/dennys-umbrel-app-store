@@ -12,7 +12,8 @@ if [[ "$1" == install ]]; then
   fixture="$RUNNER_TEMP/postiz-store"
   repository="$fixture/repositories/umbrel-apps.git"
   mkdir -p "$repository"
-  cp -r denny-postiz umbrel-app-store.yml "$repository/"
+  cp -a official-candidate/postiz "$repository/"
+  printf '%s\n' 'id: postiz' 'name: Postiz test repository' > "$repository/umbrel-app-store.yml"
   git -C "$repository" init -q --initial-branch=main
   git -C "$repository" add .
   git -C "$repository" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Test Postiz package'
@@ -25,26 +26,26 @@ if [[ "$1" == install ]]; then
     sleep 1
   done
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-  umbrel apps.install.mutate --appId denny-postiz
-  umbrel apps.list.query | jq -e 'any(.[]; .id == "denny-postiz" and .requiresHttps == true)' >/dev/null
+  umbrel apps.install.mutate --appId postiz
+  umbrel apps.list.query | jq -e 'any(.[]; .id == "postiz" and .requiresHttps == true)' >/dev/null
 elif [[ "$1" == https || "$1" == http ]]; then
   canonical="$1://localhost:4007"
-  umbrel apps.setSettings.mutate --appId denny-postiz \
+  umbrel apps.setSettings.mutate --appId postiz \
     --environment "$(jq -cn --arg url "$canonical" '[{name:"POSTIZ_PUBLIC_URL",value:$url}]')" >/dev/null
   for attempt in $(seq 1 90); do
-    if [[ "$(docker exec postiz-test docker exec denny-postiz_postiz_1 printenv POSTIZ_PUBLIC_URL 2>/dev/null || true)" == "$canonical" ]]; then break; fi
+    if [[ "$(docker exec postiz-test docker exec postiz_postiz_1 printenv POSTIZ_PUBLIC_URL 2>/dev/null || true)" == "$canonical" ]]; then break; fi
     sleep 2
   done
 else
-  umbrel apps.stop.mutate --appId denny-postiz
-  umbrel apps.start.mutate --appId denny-postiz
+  umbrel apps.stop.mutate --appId postiz
+  umbrel apps.start.mutate --appId postiz
 fi
 
 for attempt in $(seq 1 150); do
   if curl -fsS --max-time 4 http://127.0.0.1:4007/api/auth/can-register 2>/dev/null | jq -e '(.register | type) == "boolean"' >/dev/null; then
-    docker exec postiz-test docker exec denny-postiz_temporal_1 temporal operator namespace describe --address temporal:7233 --namespace default >/dev/null
+    docker exec postiz-test docker exec postiz_temporal_1 temporal operator namespace describe --address temporal:7233 --namespace default >/dev/null
     # Confirm that Postiz itself has a workflow worker polling the main queue.
-    if docker exec postiz-test docker exec denny-postiz_postiz_1 node -e '
+    if docker exec postiz-test docker exec postiz_postiz_1 node -e '
       const {Connection} = require("@temporalio/client");
       (async () => {
         const c = await Connection.connect({address: process.env.TEMPORAL_ADDRESS});
@@ -56,11 +57,11 @@ for attempt in $(seq 1 150); do
     '; then
       if [[ "$1" == install ]]; then
         # Check the package's new-install credential contract without printing any values.
-        docker exec postiz-test docker exec denny-postiz_postiz_1 node -e '
+        docker exec postiz-test docker exec postiz_postiz_1 node -e '
           const connection = new URL(process.env.DATABASE_URL);
           if (!connection.password || !process.env.JWT_SECRET || connection.password === process.env.JWT_SECRET) process.exit(1);'
-        appdb="$(docker exec postiz-test docker exec denny-postiz_postgres_1 printenv POSTGRES_PASSWORD)"
-        workflowdb="$(docker exec postiz-test docker exec denny-postiz_temporal-postgres_1 printenv POSTGRES_PASSWORD)"
+        appdb="$(docker exec postiz-test docker exec postiz_postgres_1 printenv POSTGRES_PASSWORD)"
+        workflowdb="$(docker exec postiz-test docker exec postiz_temporal-postgres_1 printenv POSTGRES_PASSWORD)"
         [[ -n "$appdb" && -n "$workflowdb" && "$appdb" != "$workflowdb" ]]
       fi
       exit 0
