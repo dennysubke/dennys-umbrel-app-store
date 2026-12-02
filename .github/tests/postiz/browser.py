@@ -7,7 +7,8 @@ from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
-origin = "http://127.0.0.1:4007"
+secure = sys.argv[1] == "https"
+origin = "https://localhost:4007" if secure else "http://127.0.0.1:4007"
 email = "editor@example.org"
 password = "Disposable-editor-2026!"
 media_path = Path(os.environ["RUNNER_TEMP"]) / "postiz-test-media-path"
@@ -16,7 +17,7 @@ register = sys.argv[1] == "register"
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    page = browser.new_page()
+    page = browser.new_page(ignore_https_errors=secure)
     page.set_default_timeout(60000)
     page.goto(origin + "/auth/login", wait_until="domcontentloaded")
     if register:
@@ -29,7 +30,10 @@ with sync_playwright() as playwright:
         page.locator('button[type="submit"]').click()
     assert submitted.value.status == 200, (action, submitted.value.status)
     page.wait_for_url("**/launches**")
-    assert urlparse(page.url).netloc == "127.0.0.1:4007"
+    assert urlparse(page.url)[:2] == urlparse(origin)[:2]
+    if secure:
+        auth = next(c for c in page.context.cookies() if c["name"] == "auth")
+        assert auth["secure"] and auth["httpOnly"]
     assert page.request.get(origin + "/api/auth/can-register").json() == {"register": False}
     if register:
         upload = page.request.post(origin + "/api/media/upload-simple", multipart={

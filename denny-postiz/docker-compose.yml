@@ -27,7 +27,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/postiz/config:/config
       - ${APP_DATA_DIR}/data/postiz/uploads:/uploads
-      - ${APP_DATA_DIR}/runtime/ecosystem.config.js:/opt/umbrel/ecosystem.config.js:ro
+      - ${APP_DATA_DIR}/hooks/runtime/ecosystem.config.js:/opt/umbrel/ecosystem.config.js:ro
     command:
       - sh
       - -ec
@@ -45,10 +45,13 @@ services:
         - node
         - -e
         - >-
-          Promise.all(['/auth/login', '/api/auth/can-register'].map(async path => {
-            const response = await fetch('http://127.0.0.1:5000' + path, {signal: AbortSignal.timeout(8000)});
-            if (!response.ok) throw Error(response.status);
-            if (path.startsWith('/api') && typeof (await response.json()).register !== 'boolean') throw Error('API unavailable');
+          Promise.all([
+            ['http://127.0.0.1:5000/auth/login'],
+            ['http://127.0.0.1:5000/api/auth/can-register', body => typeof body.register === 'boolean'],
+            ['http://127.0.0.1:3002/health/status', body => body.status === 'ok']
+          ].map(async ([url, validate]) => {
+            const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
+            if (!response.ok || (validate && !validate(await response.json()))) throw Error(url);
           })).catch(() => process.exit(1))
       interval: 30s
       timeout: 10s
@@ -142,7 +145,7 @@ services:
       ES_VERSION: v7
       TEMPORAL_NAMESPACE: default
     volumes:
-      - ${APP_DATA_DIR}/runtime/development-sql.yaml:/etc/temporal/config/dynamicconfig/development-sql.yaml:ro
+      - ${APP_DATA_DIR}/hooks/runtime/development-sql.yaml:/etc/temporal/config/dynamicconfig/development-sql.yaml:ro
     depends_on:
       temporal-postgres: {condition: service_healthy}
       temporal-elasticsearch: {condition: service_healthy}

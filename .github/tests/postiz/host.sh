@@ -26,6 +26,13 @@ if [[ "$1" == install ]]; then
   done
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
   umbrel apps.install.mutate --appId denny-postiz
+elif [[ "$1" == https ]]; then
+  umbrel apps.setSettings.mutate --appId denny-postiz \
+    --environment '[{"name":"POSTIZ_PUBLIC_URL","value":"https://localhost:4007"}]' >/dev/null
+  for attempt in $(seq 1 90); do
+    if [[ "$(docker exec postiz-test docker exec denny-postiz_postiz_1 printenv POSTIZ_PUBLIC_URL 2>/dev/null || true)" == "https://localhost:4007" ]]; then break; fi
+    sleep 2
+  done
 else
   umbrel apps.stop.mutate --appId denny-postiz
   umbrel apps.start.mutate --appId denny-postiz

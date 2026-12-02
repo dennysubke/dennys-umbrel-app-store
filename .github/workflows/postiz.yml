@@ -35,6 +35,10 @@ jobs:
         run: |
           bash .github/tests/postiz/host.sh restart
           python3 .github/tests/postiz/browser.py login
+      - name: Set a canonical HTTPS origin and verify secure login
+        run: |
+          bash .github/tests/postiz/host.sh https
+          python3 .github/tests/postiz/browser.py https
       - name: Show service state on failure
         if: failure()
         run: |
