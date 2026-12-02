@@ -17,7 +17,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Boot a disposable umbrelOS 2 host
         run: |
           docker run -d --name cryptpad-host --hostname umbrel --privileged --network host --cgroupns host \
@@ -40,5 +40,7 @@ jobs:
         if: failure()
         run: |
           docker exec cryptpad-host docker ps -a || true
-          docker exec cryptpad-host docker logs --tail 40 denny-cryptpad_permissions_1 || true
-          docker exec cryptpad-host docker logs --tail 60 denny-cryptpad_cryptpad_1 2>&1 | sed -E 's#(/install/\#)[[:alnum:]]+#\1[redacted]#g' || true
+          docker exec cryptpad-host umbreld client apps.state.query --appId denny-cryptpad || true
+          docker exec cryptpad-host docker inspect --format '{{.State.Status}} {{.State.Error}} {{.RestartCount}} {{json .State.Health}}' denny-cryptpad_cryptpad_1 || true
+          docker exec cryptpad-host journalctl -u umbrel-startup -u umbreld -n 90 --no-pager 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g' || true
+          docker exec cryptpad-host docker logs denny-cryptpad_cryptpad_1 2>&1 | grep -Ei 'error|fail|read.only|EACCES|EPERM|ready|address|permission|ENOENT|fatal' | tail -60 || true

@@ -1,5 +1,3 @@
-x-cryptpad-image: &cryptpad-image cryptpad/cryptpad:version-2026.10.2@sha256:b6755f9337ffbf84636ab76031362896547ade43cab5c56023132b592d9486e7
-
 services:
   app_proxy:
     environment:
@@ -8,31 +6,14 @@ services:
       # The isolated editor frame and shared links use CryptPad's own authentication.
       PROXY_AUTH_ADD: "false"
 
-  permissions:
-    image: *cryptpad-image
-    user: "0:0"
-    network_mode: none
-    read_only: true
-    cap_drop: [ALL]
-    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
-    security_opt: [no-new-privileges:true]
-    entrypoint: ["/bin/sh", "/umbrel/permissions.sh"]
-    volumes:
-      - ${APP_DATA_DIR}/data:/state
-      - ${APP_DATA_DIR}/hooks/permissions.sh:/umbrel/permissions.sh:ro
-    restart: "no"
-
   cryptpad:
-    image: *cryptpad-image
+    image: cryptpad/cryptpad:version-2026.10.2@sha256:b6755f9337ffbf84636ab76031362896547ade43cab5c56023132b592d9486e7
     user: "4001:4001"
     init: true
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    depends_on:
-      permissions:
-        condition: service_completed_successfully
     environment:
       UMBREL_MAIN_HOST: ${APP_DENNY_CRYPTPAD_HOST:-${DEVICE_DOMAIN_NAME}}
       UMBREL_SANDBOX_HOST: ${APP_DENNY_CRYPTPAD_SANDBOX_HOST:-${DEVICE_HOSTNAME}}

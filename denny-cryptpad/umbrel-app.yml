@@ -20,7 +20,7 @@ website: https://cryptpad.org/
 repo: https://github.com/cryptpad/cryptpad
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-cryptpad
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/133
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/1.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/2.jpg

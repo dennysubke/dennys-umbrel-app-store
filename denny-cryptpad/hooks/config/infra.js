@@ -17,8 +17,6 @@ if (new URL(main).hostname === new URL(sandbox).hostname) {
 }
 
 module.exports = {
+  ...defaults,
   public: {...defaults.public, httpHost: '0.0.0.0', origin: main, sandboxOrigin: sandbox},
-  front: [defaults.front[0]],
-  core: [defaults.core[0]],
-  storage: [defaults.storage[0]],
 };

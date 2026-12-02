@@ -24,10 +24,11 @@ done
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 umbrel apps.install.mutate --appId denny-cryptpad
 for attempt in $(seq 1 90); do
-  if curl -kfsS --noproxy '*' https://127.0.0.1:3790/api/config | grep -q 'httpSafeOrigin'; then break; fi
+  if curl -kfsS --noproxy '*' https://127.0.0.1:3790/api/config 2>/dev/null | grep -q 'httpSafeOrigin'; then break; fi
   sleep 3
 done
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$RUNNER_TEMP/cryptpad-ca.crt"
 curl --cacert "$RUNNER_TEMP/cryptpad-ca.crt" -fsS https://127.0.0.1:3790/api/config > "$RUNNER_TEMP/cryptpad-config.js"
 test "$(docker exec cryptpad-host docker exec denny-cryptpad_cryptpad_1 id -u)" = '4001'
-docker exec cryptpad-host docker inspect -f '{{.State.ExitCode}}' denny-cryptpad_permissions_1 | grep -qx 0
+# Upstream prints this only on an instance awaiting its first administrator.
+docker exec cryptpad-host docker logs denny-cryptpad_cryptpad_1 2>&1 | grep -E '/install/#[0-9a-f]{64}' > /dev/null

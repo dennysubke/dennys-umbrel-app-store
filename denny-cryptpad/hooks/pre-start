@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd /state
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
 for directory in blob block app_data files customize onlyoffice-dist onlyoffice-conf; do
   if [ -L "$directory" ]; then
     echo "Expected a directory in CryptPad storage: $directory" >&2
