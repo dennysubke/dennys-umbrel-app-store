@@ -18,6 +18,10 @@ If the main page opens but the editor fails, open `https://<umbrel-lan-ip>:3790/
 
 [Umbrel HTTPS and certificate instructions](https://umbrel.com/support/basics/accessing-your-umbrel-over-https)
 
+### A document stops at “Load drive”
+
+Update CryptPad in the Community Store and reopen the document. Starting with package `2026.10.2-umbrel.1`, CryptPad waits for its browser worker to start before connecting the drive. If the browser rejects the shared worker, the app tries a dedicated worker and then the built-in in-page store. In either fallback mode, each tab opens its own connection.
+
 ## Use your own domains
 
 In the app’s Umbrel settings, set `CRYPTPAD_MAIN_URL` and `CRYPTPAD_SANDBOX_URL` to two distinct HTTPS hostnames, such as `https://pad.example.com` and `https://sandbox.example.com`. Configure DNS and trusted certificates for both. Route both domains at the root path to `http://denny-cryptpad_cryptpad_1:3000` from the Umbrel Docker network or to `http://<umbrel-lan-ip>:3790` from a LAN reverse proxy. Forward WebSocket upgrades on the same route. Save the settings and open the main address. Keep the two hostnames stable so shared links continue to work. Collaborators use CryptPad’s own access controls. An additional Umbrel login on the app gateway would also intercept the sandbox iframe.

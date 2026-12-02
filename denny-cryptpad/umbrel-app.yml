@@ -3,7 +3,7 @@ id: denny-cryptpad
 name: CryptPad
 tagline: An all-in-one encrypted workspace for your team
 category: files & productivity
-version: "2026.10.2"
+version: "2026.10.2-umbrel.1"
 port: 3790
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/logo.png
@@ -14,7 +14,7 @@ description: |-
 
   For remote collaboration, configure two HTTPS hostnames in the app settings. Documents, spreadsheets and presentations using the optional Euro-Office editors can be enabled there as well.
 releaseNotes: |-
-  Updates the community preview to CryptPad 2026.10.2 and enables separate HTTPS origins for local collaboration. This release fixes office document eviction and the instance checkup page. Preview users with existing documents should follow the backup and recovery instructions in the package README before updating.
+  Fixes the “Load drive” screen when a browser cannot start a background worker. CryptPad tries a dedicated worker and can open the drive in the browser tab when both worker types are unavailable. Users updating from the 2024 preview should follow the backup instructions in the package README.
 developer: XWiki SAS
 website: https://cryptpad.org/
 repo: https://github.com/cryptpad/cryptpad

@@ -58,3 +58,13 @@ if (!fs.existsSync(appConfig)) {
 const target = `${origin}/`.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 fs.mkdirSync('customize/www', {recursive: true});
 fs.writeFileSync('customize/www/umbrel-open.html', `<!doctype html><html lang="en"><meta charset="utf-8"><title>Open CryptPad</title><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">Open CryptPad</a></html>\n`);
+
+// Expose the packaged browser adapter through CryptPad's static customization directory.
+// Keep an operator's existing override and the original Node.js module in the image.
+const browserAdapter = 'customize/www/common/store-interface.js';
+fs.mkdirSync(path.dirname(browserAdapter), {recursive: true});
+try {
+  fs.symlinkSync(path.relative(path.dirname(browserAdapter), 'config/browser-store.js'), browserAdapter);
+} catch (error) {
+  if (error.code !== 'EEXIST') throw error;
+}
