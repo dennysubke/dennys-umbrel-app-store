@@ -1,15 +1,11 @@
 """Exercise the dashboard launch, both TLS identities and a real shared pad across a restart."""
 import base64
 import hashlib
-import http.client
 import json
 import os
 import re
-import socket
-import ssl
 import subprocess
 import sys
-import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -20,27 +16,17 @@ config = json.loads(re.search(r'return (\{.*\});', (root / 'cryptpad-config.js')
 main, sandbox = config['httpUnsafeOrigin'], config['httpSafeOrigin']
 assert urlsplit(main).hostname != urlsplit(sandbox).hostname
 server_ip = urlsplit(sandbox).hostname
-trust = ssl.create_default_context(cafile=str(root / 'cryptpad-ca.crt'))
-for _ in range(90):
-    conn = http.client.HTTPSConnection(server_ip, 3790, context=trust, timeout=3)
-    try:
-        conn.request('GET', '/api/config')
-        if conn.getresponse().status == 200:
-            break
-    except OSError:
-        pass
-    finally:
-        conn.close()
-    time.sleep(2)
-else:
-    raise RuntimeError('CryptPad did not become ready through the Umbrel gateway')
-
 for origin in (main, sandbox):
     url = urlsplit(origin)
     assert url.scheme == 'https' and url.port == 3790
-    with socket.create_connection((server_ip, url.port), 10) as conn:
-        with trust.wrap_socket(conn, server_hostname=url.hostname) as tls:
-            certificate = ssl.DER_cert_to_PEM_cert(tls.getpeercert(binary_form=True)).encode()
+    details = subprocess.check_output([
+        'curl', '--silent', '--fail', '--noproxy', '*', '--tlsv1.2',
+        '--cacert', str(root / 'cryptpad-ca.crt'), '--resolve', f'{url.hostname}:{url.port}:{server_ip}',
+        '--connect-timeout', '3', '--max-time', '8', '--retry', '90', '--retry-delay', '2',
+        '--retry-all-errors', '--retry-max-time', '180', '--output', '/dev/null',
+        '--write-out', '%{certs}', origin + '/api/config',
+    ])
+    certificate = re.search(rb'-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----', details, re.S)[0]
 public = subprocess.check_output(['openssl', 'x509', '-pubkey', '-noout'], input=certificate)
 spki = subprocess.check_output(['openssl', 'pkey', '-pubin', '-outform', 'DER'], input=public)
 trusted_key = base64.b64encode(hashlib.sha256(spki).digest()).decode()
