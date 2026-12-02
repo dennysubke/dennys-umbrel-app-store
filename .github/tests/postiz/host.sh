@@ -53,7 +53,18 @@ for attempt in $(seq 1 150); do
           if (!q.pollers.length) process.exitCode = 1;
         } finally { await c.close(); }
       })().catch(() => { process.exitCode = 1; });
-    '; then exit 0; fi
+    '; then
+      if [[ "$1" == install ]]; then
+        # Check the package's new-install credential contract without printing any values.
+        docker exec postiz-test docker exec denny-postiz_postiz_1 node -e '
+          const connection = new URL(process.env.DATABASE_URL);
+          if (!connection.password || !process.env.JWT_SECRET || connection.password === process.env.JWT_SECRET) process.exit(1);'
+        appdb="$(docker exec postiz-test docker exec denny-postiz_postgres_1 printenv POSTGRES_PASSWORD)"
+        workflowdb="$(docker exec postiz-test docker exec denny-postiz_temporal-postgres_1 printenv POSTGRES_PASSWORD)"
+        [[ -n "$appdb" && -n "$workflowdb" && "$appdb" != "$workflowdb" ]]
+      fi
+      exit 0
+    fi
   fi
   sleep 3
 done

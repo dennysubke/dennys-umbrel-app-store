@@ -1,42 +1,43 @@
 manifestVersion: "2.0"
 id: denny-postiz
-name: Postiz
-tagline: A social media calendar for planning and publishing posts
-category: social
-version: "2.26.1-umbrel.2"
-port: 4007
-requiresHttps: true
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/logo.png
-description: |-
-  Draft a post, choose its channels and schedule it from a visual calendar. Tailor the text and media for each network, keep reusable images in your media library and check engagement on supported channels.
-
-  Open Postiz and create your first account. Public registration closes after that account is created. The calendar, uploaded media and publishing workflows are stored on your Umbrel.
-
-  Connect Bluesky directly with a handle and an app password. For networks such as LinkedIn or Instagram, configure a public HTTPS address and the network’s developer credentials. You can set the public URL and provider keys in the app settings. AI features use your own optional provider keys.
-releaseNotes: |-
-  Fixes the calendar tab closing when you open Postiz from the Umbrel dashboard after creating an account or signing in.
-developer: Postiz
-website: https://postiz.com/
-repo: https://github.com/gitroomhq/postiz-app
-support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
-submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/132
-gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/2.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/3.jpg
-dependencies: []
-path: "/umbrel-launch"
-defaultUsername: ""
-defaultPassword: ""
 storage:
   dataRoot: data
 environment:
   - name: POSTIZ_PUBLIC_URL
     services: [postiz]
-    note: The address used in OAuth callbacks and media links, for example https://postiz.example.com or https://192.168.1.20:4007.
+    note: The address used for channel callbacks and media links, for example https://postiz.example.com.
   - name: DISABLE_REGISTRATION
     services: [postiz]
     default: "true"
     options: ["true", "false"]
-    note: By default only the first account can register. Choose false to allow additional sign-ups.
+    note: Only the first account can register by default. Choose false to allow additional sign-ups.
+category: social
+name: Postiz
+version: "2.26.1"
+tagline: A social media calendar for planning and publishing posts
+description: >-
+  Plan posts for multiple social networks in one calendar. Write a draft, tailor it to each channel, attach images or video, and choose when to publish.
+
+
+  Open Postiz over HTTPS and select Sign Up to create the first account. Public registration then closes automatically. Your calendar, uploaded media and publishing workflows are stored on your Umbrel.
+
+
+  Connect Bluesky with your handle and an app password. For networks such as LinkedIn or Instagram, set a public HTTPS address and the network’s developer credentials in the app settings. AI features are optional and use your own provider keys.
+releaseNotes: ""
+
+developer: Postiz
+website: https://postiz.com
+dependencies: []
+repo: https://github.com/gitroomhq/postiz-app
+support: https://github.com/gitroomhq/postiz-app/issues
+
+port: 4007
+requiresHttps: true
+gallery: []
+path: "/umbrel-launch"
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: dennysubke
+submission: https://github.com/getumbrel/umbrel-apps/pulls

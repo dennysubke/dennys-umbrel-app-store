@@ -74,6 +74,8 @@ with sync_playwright() as playwright:
     backend, secured = page.evaluate("() => [window.vars.backendUrl, window.vars.isSecured]")
     assert urljoin(origin, backend) == origin + "/api", (origin, backend)
     assert secured == secure, (origin, secured)
+    anonymous = page.request.get(origin + "/api/user/self", max_redirects=0)
+    assert anonymous.status in (401, 403), anonymous.status
     if register:
         page.get_by_role("link", name="Sign Up", exact=True).click()
         page.locator('input[name="company"]').fill("Community Studio")

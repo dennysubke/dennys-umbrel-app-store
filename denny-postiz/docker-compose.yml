@@ -7,12 +7,12 @@ services:
 
   postiz:
     image: ghcr.io/gitroomhq/postiz-app:v2.26.1@sha256:7db231e7a04a0ec8a39b37c1d38cfad70d73fee746148cbbecd86d235657ecdf
-    restart: unless-stopped
+    restart: on-failure
     networks: [default, backend]
     environment:
-      POSTIZ_LAN_URL: https://${DEVICE_DOMAIN_NAME}:4007
+      POSTIZ_LAN_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       JWT_SECRET: ${APP_SEED}
-      DATABASE_URL: postgresql://postiz:${APP_SEED}@denny-postiz-db:5432/postiz
+      DATABASE_URL: postgresql://postiz:${APP_DENNY_POSTIZ_DB_PASSWORD}@denny-postiz-db:5432/postiz
       REDIS_URL: redis://denny-postiz-cache:6379
       TEMPORAL_ADDRESS: denny-postiz-workflows:7233
       TEMPORAL_NAMESPACE: default
@@ -27,7 +27,11 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/postiz/config:/config
       - ${APP_DATA_DIR}/data/postiz/uploads:/uploads
-      - ${APP_DATA_DIR}/hooks/runtime:/opt/umbrel:ro
+      - ${APP_DATA_DIR}/ecosystem.config.js:/opt/umbrel/ecosystem.config.js:ro
+      - ${APP_DATA_DIR}/launch.html:/opt/umbrel/launch.html:ro
+      - ${APP_DATA_DIR}/nginx.cjs:/opt/umbrel/nginx.cjs:ro
+      - ${APP_DATA_DIR}/origin.cjs:/opt/umbrel/origin.cjs:ro
+      - ${APP_DATA_DIR}/umbrel-https.js:/opt/umbrel/umbrel-https.js:ro
     command:
       - sh
       - -ec
@@ -61,13 +65,13 @@ services:
 
   postgres:
     image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
-    restart: unless-stopped
+    restart: on-failure
     networks:
       backend:
         aliases: [denny-postiz-db]
     environment:
       POSTGRES_USER: postiz
-      POSTGRES_PASSWORD: ${APP_SEED}
+      POSTGRES_PASSWORD: ${APP_DENNY_POSTIZ_DB_PASSWORD}
       POSTGRES_DB: postiz
     volumes:
       - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
@@ -79,7 +83,7 @@ services:
 
   redis:
     image: redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
-    restart: unless-stopped
+    restart: on-failure
     networks:
       backend:
         aliases: [denny-postiz-cache]
@@ -94,7 +98,7 @@ services:
 
   temporal-elasticsearch:
     image: elasticsearch:7.17.27@sha256:9a6443f55243f6acbfeb4a112d15eb3b9aac74bf25e0e39fa19b3ddd3a6879d0
-    restart: unless-stopped
+    restart: on-failure
     networks: [backend]
     environment:
       discovery.type: single-node
@@ -116,11 +120,11 @@ services:
 
   temporal-postgres:
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
-    restart: unless-stopped
+    restart: on-failure
     networks: [backend]
     environment:
       POSTGRES_USER: temporal
-      POSTGRES_PASSWORD: ${APP_SEED}
+      POSTGRES_PASSWORD: ${APP_DENNY_POSTIZ_TEMPORAL_DB_PASSWORD}
     volumes:
       - ${APP_DATA_DIR}/data/temporal/postgres:/var/lib/postgresql/data
     healthcheck:
@@ -131,7 +135,7 @@ services:
 
   temporal:
     image: temporalio/auto-setup:1.28.1@sha256:607d68caa111338d754771efb876c92dfcdae06d056e4530bb31cd0f37406e6a
-    restart: unless-stopped
+    restart: on-failure
     networks:
       backend:
         aliases: [denny-postiz-workflows]
@@ -139,7 +143,7 @@ services:
       DB: postgres12
       DB_PORT: "5432"
       POSTGRES_USER: temporal
-      POSTGRES_PWD: ${APP_SEED}
+      POSTGRES_PWD: ${APP_DENNY_POSTIZ_TEMPORAL_DB_PASSWORD}
       POSTGRES_SEEDS: temporal-postgres
       DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
       ENABLE_ES: "true"
@@ -147,7 +151,7 @@ services:
       ES_VERSION: v7
       TEMPORAL_NAMESPACE: default
     volumes:
-      - ${APP_DATA_DIR}/hooks/runtime/development-sql.yaml:/etc/temporal/config/dynamicconfig/development-sql.yaml:ro
+      - ${APP_DATA_DIR}/development-sql.yaml:/etc/temporal/config/dynamicconfig/development-sql.yaml:ro
     depends_on:
       temporal-postgres: {condition: service_healthy}
       temporal-elasticsearch: {condition: service_healthy}
