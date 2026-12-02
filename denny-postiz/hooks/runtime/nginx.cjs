@@ -16,12 +16,11 @@ let config = after(upstream, 'http {', `
     proxy_cookie_flags ~^(auth|showorg|impersonate|oauth_state|org)$ $postiz_onion_secure $postiz_onion_samesite;`)
 
 if (origin.protocol === 'https:') {
-  // Only LAN navigations without TLS get the small bootstrap. A browser behind an HTTPS tunnel
-  // knows its real scheme even when the last hop into Umbrel uses plain HTTP.
+  // The browser knows its real scheme when a reverse proxy reaches Umbrel over HTTP.
   config = after(config, 'http {', `
     map $http_x_forwarded_proto $postiz_bootstrap {
-        default "";
-        http '<script src="/umbrel-https.js"></script>';
+        https "";
+        default '<script src="/umbrel-https.js"></script>';
     }
     map $postiz_bootstrap $postiz_accept_encoding {
         "" $http_accept_encoding;

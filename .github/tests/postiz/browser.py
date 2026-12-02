@@ -18,6 +18,11 @@ media_path = Path(os.environ["RUNNER_TEMP"]) / "postiz-test-media-path"
 png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a94kAAAAASUVORK5CYII=")
 register = mode == "register"
 
+def open_channel_picker(page):
+    page.get_by_role("button", name="Add Channel", exact=True).click()
+    page.get_by_text("Bluesky", exact=True).first.wait_for()
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     page = browser.new_page(ignore_https_errors=secure)
@@ -55,8 +60,15 @@ with sync_playwright() as playwright:
     page.goto(entry + "/auth/login", wait_until="commit")
     page.wait_for_url(origin + "/launches**")
     page.reload(wait_until="domcontentloaded")
-    page.get_by_role("button", name="Add Channel", exact=True).click()
-    page.get_by_text("YouTube", exact=True).first.wait_for()
+    open_channel_picker(page)
+    if mode == "login":
+        with browser.new_context(**playwright.devices["Pixel 7"], ignore_https_errors=True,
+                                 storage_state=page.context.storage_state()) as mobile:
+            phone = mobile.new_page()
+            phone.set_default_timeout(60000)
+            phone.goto(entry + "/auth/login", wait_until="commit")
+            phone.wait_for_url(origin + "/launches**")
+            open_channel_picker(phone)
     assert page.request.get(origin + "/api/auth/can-register").json() == {"register": False}
     if register:
         upload = page.request.post(origin + "/api/media/upload-simple", multipart={
