@@ -34,7 +34,17 @@ fi
 for attempt in $(seq 1 150); do
   if curl -fsS --max-time 4 http://127.0.0.1:4007/api/auth/can-register 2>/dev/null | jq -e '(.register | type) == "boolean"' >/dev/null; then
     docker exec postiz-test docker exec denny-postiz_temporal_1 temporal operator namespace describe --address temporal:7233 --namespace default >/dev/null
-    exit 0
+    # Confirm that Postiz itself has a workflow worker polling the main queue.
+    if docker exec postiz-test docker exec denny-postiz_postiz_1 node -e '
+      const {Connection} = require("@temporalio/client");
+      (async () => {
+        const c = await Connection.connect({address: process.env.TEMPORAL_ADDRESS});
+        try {
+          const q = await c.workflowService.describeTaskQueue({namespace:"default", taskQueue:{name:"main"}, taskQueueType:1});
+          if (!q.pollers.length) process.exitCode = 1;
+        } finally { await c.close(); }
+      })().catch(() => { process.exitCode = 1; });
+    '; then exit 0; fi
   fi
   sleep 3
 done

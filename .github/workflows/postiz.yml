@@ -39,6 +39,7 @@ jobs:
         if: failure()
         run: |
           docker exec postiz-test docker ps -a || true
+          docker exec postiz-test sh -c 'docker ps -aq --filter label=com.docker.compose.project=denny-postiz | xargs -r docker inspect --format "{{.Name}} {{.State.Status}} {{.State.Error}}"' || true
           for service in postiz temporal temporal-elasticsearch postgres; do
             docker exec postiz-test docker logs --tail 65 "denny-postiz_${service}_1" 2>&1 | sed -E 's#(postgresql|redis)://[^ ]+#\1://[redacted]#g' || true
           done

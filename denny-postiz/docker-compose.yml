@@ -5,24 +5,6 @@ services:
       APP_PORT: 5000
       PROXY_AUTH_ADD: "false"
 
-  permissions:
-    image: busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-    network_mode: none
-    restart: "no"
-    volumes:
-      - ${APP_DATA_DIR}/data:/data
-    command:
-      - sh
-      - -ec
-      - |
-        mkdir -p /data/postiz/config /data/postiz/uploads /data/postgres /data/redis \
-          /data/temporal/postgres /data/temporal/elasticsearch
-        # The old store template shipped this empty file. initdb needs an empty directory.
-        if [ ! -e /data/postgres/PG_VERSION ] && [ -f /data/postgres/.gitkeep ] && [ ! -s /data/postgres/.gitkeep ]; then
-          rm /data/postgres/.gitkeep
-        fi
-        chown 1000:0 /data/temporal/elasticsearch
-
   postiz:
     image: ghcr.io/gitroomhq/postiz-app:v2.26.1@sha256:7db231e7a04a0ec8a39b37c1d38cfad70d73fee746148cbbecd86d235657ecdf
     restart: unless-stopped
@@ -85,8 +67,6 @@ services:
       POSTGRES_DB: postiz
     volumes:
       - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
-    depends_on:
-      permissions: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postiz", "-d", "postiz"]
       interval: 10s
@@ -102,8 +82,6 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - ${APP_DATA_DIR}/data/redis:/data
-    depends_on:
-      permissions: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 10s
@@ -124,8 +102,6 @@ services:
       cluster.routing.allocation.disk.watermark.flood_stage: 128mb
     volumes:
       - ${APP_DATA_DIR}/data/temporal/elasticsearch:/usr/share/elasticsearch/data
-    depends_on:
-      permissions: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"]
       interval: 10s
@@ -142,8 +118,6 @@ services:
       POSTGRES_PASSWORD: ${APP_SEED}
     volumes:
       - ${APP_DATA_DIR}/data/temporal/postgres:/var/lib/postgresql/data
-    depends_on:
-      permissions: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "temporal"]
       interval: 10s

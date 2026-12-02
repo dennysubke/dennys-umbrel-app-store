@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+data_root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+# Check each parent before touching a descendant. This hook runs on the Umbrel host.
+for path in postiz postiz/config postiz/uploads postgres redis temporal temporal/postgres temporal/elasticsearch; do
+  directory="$data_root/$path"
+  if [[ -L "$directory" ]]; then
+    echo "Unexpected symlink in Postiz app data: $path" >&2
+    exit 1
+  fi
+  mkdir -p -- "$directory"
+done
+
+# An empty marker in the old store template prevents initdb from creating a fresh database.
+marker="$data_root/postgres/.gitkeep"
+if [[ ! -e "$data_root/postgres/PG_VERSION" && -f "$marker" && ! -L "$marker" && ! -s "$marker" ]]; then
+  rm -- "$marker"
+fi
+chown --no-dereference 1000:0 "$data_root/temporal/elasticsearch"

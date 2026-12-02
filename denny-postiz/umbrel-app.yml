@@ -19,7 +19,7 @@ website: https://postiz.com/
 repo: https://github.com/gitroomhq/postiz-app
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-postiz
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/132
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/1.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/2.jpg
