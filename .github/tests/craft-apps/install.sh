@@ -47,10 +47,19 @@ wait_for_desktop
 inside s6-setuidgid abc sh -ec 'test "$(cat /config/craft-restart-test)" = saved'
 
 # Start with a private desktop, then grant precisely one folder through Umbrel Files.
-inside test ! -e /projects/Craft-proof.png
+if inside mountpoint -q /projects; then
+  echo 'A fresh install already has a projects mount' >&2
+  exit 1
+fi
 umbrel files.createDirectory.mutate --path /Home/Craft-test >/dev/null
 umbrel apps.setSettings.mutate --appId denny-craft-apps \
   --folderAccess '[{"id":"projects","sourcePath":"/Home/Craft-test"}]' >/dev/null
+# Settings saves return while Umbrel is still recreating the container.
+for attempt in $(seq 1 90); do
+  if inside mountpoint -q /projects 2>/dev/null; then break; fi
+  sleep 2
+done
+inside mountpoint -q /projects
 wait_for_desktop
 inside s6-setuidgid abc cp /usr/share/icons/hicolor/48x48/apps/ai.storyteller.photocraft.png /projects/Craft-proof.png
 umbrel files.list.query --path /Home/Craft-test | jq -e 'any(.. | objects; .name? == "Craft-proof.png")' >/dev/null
