@@ -1,0 +1,47 @@
+name: Verify CryptPad on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-cryptpad/**
+      - .github/tests/cryptpad/**
+      - .github/workflows/cryptpad.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS 2 host
+        run: |
+          bash .github/tests/cryptpad/lan-client.sh setup
+          docker run -d --name cryptpad-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install from the community store and verify the HTTPS gateway
+        run: bash .github/tests/cryptpad/install.sh
+      - name: Create a document on the isolated editor origin
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          bash .github/tests/cryptpad/lan-client.sh create
+      - name: Restart the app and reopen the saved document
+        run: |
+          docker exec cryptpad-host umbreld client apps.stop.mutate --appId denny-cryptpad
+          docker exec cryptpad-host umbreld client apps.start.mutate --appId denny-cryptpad
+          bash .github/tests/cryptpad/lan-client.sh reopen
+      - name: Show container state on failure
+        if: failure()
+        run: |
+          docker exec cryptpad-host docker ps -a || true
+          docker exec cryptpad-host umbreld client apps.state.query --appId denny-cryptpad || true
+          docker exec cryptpad-host docker inspect --format '{{.State.Status}} {{.State.Error}} {{.RestartCount}} {{json .State.Health}}' denny-cryptpad_cryptpad_1 || true
+          docker exec cryptpad-host journalctl -u umbrel-startup -u umbreld -n 90 --no-pager 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g' || true
+          docker exec cryptpad-host docker logs denny-cryptpad_cryptpad_1 2>&1 | sed -E 's|(/install/#)[[:alnum:]]+|\1[redacted]|g; /^(Creating|Parsing|Linking|Copying|Generating) /d' | tail -90 || true

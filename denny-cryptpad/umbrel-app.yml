@@ -1,38 +1,45 @@
-manifestVersion: 1
+manifestVersion: "2.0"
 id: denny-cryptpad
 name: CryptPad
 tagline: An all-in-one encrypted workspace for your team
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/logo.png
-category: In Progress
-version: "2024.12.0"
+category: files & productivity
+version: "2026.10.2"
 port: 3790
-description: >-
-  🛡️ CryptPad is an innovative, privacy-first collaboration platform designed to provide secure, encrypted tools for individuals and teams to work together without compromising their data. Unlike traditional cloud-based services, CryptPad employs end-to-end encryption, meaning that all your data is encrypted locally in your browser before being uploaded to the server. This ensures that no one, not even the platform's operators, can access your files or see your activities. Your data is truly your own.
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/logo.png
+description: |-
+  Write together in real time, collect responses with forms and organize projects on Kanban boards. CryptPad encrypts document content in the browser. Share a link with view or edit access, or use CryptDrive to keep documents and folders together.
 
+  On umbrelOS 2, trust your Umbrel HTTPS certificate on each device and open CryptPad from the dashboard. The main site uses your Umbrel’s local hostname and its isolated editor uses the LAN IP on the same port. To create the first administrator, open the private setup link from the CryptPad app logs.
 
-  CryptPad offers a wide range of features to support both personal and professional workflows. Its suite of tools includes collaborative text editors, spreadsheets, presentations, Kanban boards, polls, code editors, and more. All of these tools operate in real-time, allowing users to collaborate seamlessly while maintaining full control over their privacy. Whether you're brainstorming ideas, managing a project, or organizing sensitive data, CryptPad provides a safe, efficient, and user-friendly environment.
-
-
-  One of CryptPad's key strengths is its focus on anonymity and accessibility. The platform can be used without creating an account, enabling instant access to its tools without the need to share personal information. For users who need to save and organize their work over multiple sessions, accounts with secure login options are available. Paid plans are also offered for those requiring additional storage or advanced features.
-
-
-  As an open-source platform, CryptPad is transparent and community-driven. It complies with strict privacy regulations, including the GDPR, and avoids the use of trackers, ads, or intrusive data collection practices. CryptPad is ideal for anyone who values privacy, whether you're a journalist handling sensitive information, a team working on confidential projects, an educator collaborating with students, or an individual seeking a secure workspace.
-
-
-  CryptPad is more than just a tool; it's a commitment to redefining how we work together in a world where privacy matters. With its robust features and security guarantees, it empowers users to focus on their work without worrying about their data being exploited.
+  For remote collaboration, configure two HTTPS hostnames in the app settings. Documents, spreadsheets and presentations using the optional Euro-Office editors can be enabled there as well.
+releaseNotes: |-
+  Updates the community preview to CryptPad 2026.10.2 and enables separate HTTPS origins for local collaboration. This release fixes office document eviction and the instance checkup page. Preview users with existing documents should follow the backup and recovery instructions in the package README before updating.
 developer: XWiki SAS
-website: https://cryptpad.fr/
-submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/pull/
+website: https://cryptpad.org/
 repo: https://github.com/cryptpad/cryptpad
-support: https://github.com/cryptpad/cryptpad/issues
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/133
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/1.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cryptpad/3.jpg
-releaseNotes: >-
-  This version delivers fixes and improvements across CryptPad. We are particularly happy to release a fix of our OnlyOffice integration that could address long-standing issues with documents becoming corrupted. If confirmed at scale, this fix could dramatically improve the use of OnlyOffice apps in CryptPad.
-dependencies:
-path: ""
+dependencies: []
+path: /umbrel-open.html
 defaultUsername: ""
 defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: CRYPTPAD_MAIN_URL
+    services: [cryptpad]
+    note: "Optional main HTTPS origin, for example https://pad.example.com. Set the sandbox URL as well when using a reverse proxy."
+  - name: CRYPTPAD_SANDBOX_URL
+    services: [cryptpad]
+    note: "HTTPS origin on a different hostname, for example https://sandbox.example.com. Route both domains to the same CryptPad service with WebSocket support."
+  - name: CPAD_INSTALL_OFFICE
+    services: [cryptpad]
+    default: "no"
+    options: ["no", "yes"]
+    note: "Choose yes after reviewing the upstream Office licenses linked in the package README. Installs the document, spreadsheet and presentation editors on startup. The download can take several minutes."
