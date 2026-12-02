@@ -45,3 +45,31 @@ umbrel apps.stop.mutate --appId denny-craft-apps
 umbrel apps.start.mutate --appId denny-craft-apps
 wait_for_desktop
 inside s6-setuidgid abc sh -ec 'test "$(cat /config/craft-restart-test)" = saved'
+
+# Start with a private desktop, then grant precisely one folder through Umbrel Files.
+inside test ! -e /projects/Craft-proof.png
+umbrel files.createDirectory.mutate --path /Home/Craft-test >/dev/null
+umbrel apps.setSettings.mutate --appId denny-craft-apps \
+  --folderAccess '[{"id":"projects","sourcePath":"/Home/Craft-test"}]' >/dev/null
+wait_for_desktop
+inside s6-setuidgid abc cp /usr/share/icons/hicolor/48x48/apps/ai.storyteller.photocraft.png /projects/Craft-proof.png
+umbrel files.list.query --path /Home/Craft-test | jq -e 'any(.. | objects; .name? == "Craft-proof.png")' >/dev/null
+
+# Use the same inner desktop as a launch from the app menu. Check for a rendered
+# Wayland toplevel or a visible XWayland window, whichever the editor selected.
+inside s6-setuidgid abc env HOME=/config XDG_RUNTIME_DIR=/config/.XDG WAYLAND_DISPLAY=wayland-0 DISPLAY=:0 sh -ec '
+  WAYLAND_DEBUG=client photocraft /projects/Craft-proof.png >/tmp/craft-photocraft-test.log 2>&1 &
+  editor_pid=$!
+  for attempt in $(seq 1 60); do
+    if { grep -Eiq "xdg_toplevel.*set_title.*(PhotoCraft|Craft-proof)" /tmp/craft-photocraft-test.log &&
+         grep -Eq "wl_surface.*attach\\(wl_buffer" /tmp/craft-photocraft-test.log; } ||
+       xdotool search --onlyvisible --name "(PhotoCraft|Craft-proof)" >/dev/null 2>&1; then
+      echo "PhotoCraft rendered a project window on the streamed desktop."
+      exit 0
+    fi
+    kill -0 "$editor_pid" 2>/dev/null || break
+    sleep 1
+  done
+  tail -n 25 /tmp/craft-photocraft-test.log >&2
+  exit 1
+'
