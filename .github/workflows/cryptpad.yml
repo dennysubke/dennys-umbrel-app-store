@@ -21,9 +21,9 @@ jobs:
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
           repository: dennysubke/umbrel-apps
-          ref: 6474a367d5378c17181ac5564112832f4619e9f5
+          ref: 24ff771c2a62c17a8002d79544373b5e1dbe98d9
           path: official-candidate
-          fetch-depth: 5
+          fetch-depth: 12
           persist-credentials: false
       - name: Lint the official package, image and platform support
         if: matrix.runner == 'ubuntu-24.04'
