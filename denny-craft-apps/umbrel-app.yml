@@ -19,7 +19,7 @@ website: https://getartcraft.com/apps
 repo: https://github.com/linuxserver/docker-craft-apps
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-craft-apps
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/131
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-craft-apps/2.webp
