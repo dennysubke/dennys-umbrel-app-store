@@ -20,7 +20,7 @@ If the main page opens but the editor fails, open `https://<umbrel-lan-ip>:3790/
 
 ### A document stops at “Load drive”
 
-Update CryptPad in the Community Store, close the old tabs and open the document again. Starting with package `2026.10.2-umbrel.1`, the local Umbrel gateway uses CryptPad’s built-in in-page store. Each tab makes its own encrypted drive connection. With two custom HTTPS domains, tabs share a background worker when available. If it cannot start, CryptPad tries a dedicated worker and then the in-page store.
+Update CryptPad in the Community Store, close the old tabs and open the document again. Starting with package `2026.10.2-umbrel.1`, the local Umbrel gateway uses CryptPad’s built-in in-page store. This also applies if you entered your Umbrel hostname and LAN IP manually. Each tab makes its own encrypted drive connection. With two separate custom HTTPS domains, tabs share a background worker when available. If it cannot start, CryptPad tries a dedicated worker and then the in-page store.
 
 ## Use your own domains
 

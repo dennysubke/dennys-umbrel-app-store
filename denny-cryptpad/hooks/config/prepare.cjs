@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {public: {origin}} = require('./infra.js');
+const {public: {origin, sandboxOrigin}} = require('./infra.js');
 
 // CryptPad 2026.10 can wait for its own HTTP worker when broadcasting the first
 // decrees during startup. Persist the same records before the workers connect.
@@ -65,7 +65,9 @@ const browserAdapter = 'customize/www/common/store-interface.js';
 fs.mkdirSync(path.dirname(browserAdapter), {recursive: true});
 // The built-in LAN gateway uses Umbrel's local CA. Chrome can load both pages
 // while a background worker is unable to establish the drive connection.
-const useTabForDrive = !process.env.CRYPTPAD_MAIN_URL || !process.env.CRYPTPAD_SANDBOX_URL;
+const canonicalHost = host => host.toLowerCase().replace(/\.$/, '');
+const gatewayHosts = [process.env.UMBREL_MAIN_HOST, process.env.UMBREL_SANDBOX_HOST].filter(Boolean).map(canonicalHost);
+const useTabForDrive = [origin, sandboxOrigin].some(url => gatewayHosts.includes(canonicalHost(new URL(url).hostname)));
 fs.writeFileSync('customize/www/common/umbrel-store-settings.js', `define({useTabForDrive: ${useTabForDrive}});\n`);
 try {
   fs.symlinkSync(path.relative(path.dirname(browserAdapter), 'config/browser-store.js'), browserAdapter);
