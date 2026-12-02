@@ -15,6 +15,12 @@ let config = after(upstream, 'http {', `
     map $host $postiz_onion_samesite { default ""; ~*\\.onion$ samesite=lax; }
     proxy_cookie_flags ~^(auth|showorg|impersonate|oauth_state|org)$ $postiz_onion_secure $postiz_onion_samesite;`)
 
+config = after(config, 'server_name _;', `
+        location = /umbrel-launch {
+            alias /opt/umbrel/launch.html;
+            default_type text/html;
+        }`)
+
 if (origin.protocol === 'https:') {
   // The browser knows its real scheme when a reverse proxy reaches Umbrel over HTTP.
   config = after(config, 'http {', `
