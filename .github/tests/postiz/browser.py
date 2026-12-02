@@ -1,6 +1,8 @@
 """Exercise the published login path, account policy, and media across a real app restart."""
 import base64
+import ipaddress
 import os
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -8,7 +10,9 @@ from urllib.parse import urljoin, urlparse
 from playwright.sync_api import sync_playwright
 
 secure = sys.argv[1] == "https"
-origin = "https://localhost:4007" if secure else "http://127.0.0.1:4007"
+lan_ip = next(ip for ip in subprocess.check_output(["hostname", "-I"], text=True).split()
+              if ipaddress.ip_address(ip).version == 4 and not ipaddress.ip_address(ip).is_loopback)
+origin = "https://localhost:4007" if secure else f"http://{lan_ip}:4007"
 email = "editor@example.org"
 password = "Disposable-editor-2026!"
 media_path = Path(os.environ["RUNNER_TEMP"]) / "postiz-test-media-path"
@@ -25,6 +29,7 @@ with sync_playwright() as playwright:
         "Request failed:", request.method, urlparse(request.url).path, request.failure, flush=True))
     page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0][:240], flush=True))
     page.goto(origin + "/auth/login", wait_until="domcontentloaded")
+    assert page.evaluate("window.isSecureContext") == secure
     page.wait_for_function("() => typeof window.vars?.backendUrl === 'string'")
     backend, secured = page.evaluate("() => [window.vars.backendUrl, window.vars.isSecured]")
     assert urljoin(origin, backend) == origin + "/api", (origin, backend)
@@ -39,6 +44,7 @@ with sync_playwright() as playwright:
         page.locator('button[type="submit"]').click()
     assert submitted.value.status == 200, (action, submitted.value.status)
     page.wait_for_url("**/launches**")
+    page.get_by_text("No channels yet", exact=True).first.wait_for()
     assert urlparse(page.url)[:2] == urlparse(origin)[:2]
     if secure:
         auth = next(c for c in page.context.cookies() if c["name"] == "auth")
