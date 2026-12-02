@@ -1,0 +1,45 @@
+"""Exercise the published login path, account policy, and media across a real app restart."""
+import base64
+import os
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+origin = "http://127.0.0.1:4007"
+email = "editor@example.org"
+password = "Disposable-editor-2026!"
+media_path = Path(os.environ["RUNNER_TEMP"]) / "postiz-test-media-path"
+png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a94kAAAAASUVORK5CYII=")
+register = sys.argv[1] == "register"
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    page = browser.new_page()
+    page.set_default_timeout(60000)
+    page.goto(origin + "/auth/login", wait_until="domcontentloaded")
+    if register:
+        page.get_by_role("link", name="Sign Up", exact=True).click()
+        page.locator('input[name="company"]').fill("Community Studio")
+    page.locator('input[name="email"]').fill(email)
+    page.locator('input[name="password"]').fill(password)
+    action = "register" if register else "login"
+    with page.expect_response(lambda response: response.url == origin + "/api/auth/" + action) as submitted:
+        page.locator('button[type="submit"]').click()
+    assert submitted.value.status == 200, (action, submitted.value.status)
+    page.wait_for_url("**/launches**")
+    assert urlparse(page.url).netloc == "127.0.0.1:4007"
+    assert page.request.get(origin + "/api/auth/can-register").json() == {"register": False}
+    if register:
+        upload = page.request.post(origin + "/api/media/upload-simple", multipart={
+            "file": {"name": "community.png", "mimeType": "image/png", "buffer": png}
+        })
+        assert upload.ok, (upload.status, upload.text()[:300])
+        path = urlparse(upload.json()["path"]).path
+        assert path.startswith("/uploads/"), path
+        media_path.write_text(path)
+    uploaded = page.request.get(origin + media_path.read_text())
+    assert uploaded.ok and uploaded.body() == png
+    browser.close()
+    print(f"Passed {action}, account policy and media round trip through port 4007.")

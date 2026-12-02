@@ -1,266 +1,166 @@
-version: "3.7"
-
 services:
   app_proxy:
-    depends_on:
-      postiz:
-        condition: service_healthy
     environment:
       APP_HOST: denny-postiz_postiz_1
       APP_PORT: 5000
       PROXY_AUTH_ADD: "false"
 
   permissions:
-    image: busybox:1.38.0@sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d
-    user: "0:0"
+    image: busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+    network_mode: none
     restart: "no"
-    command:
-      - sh
-      - -c
-      - |
-        mkdir -p \
-          /data/postiz/config \
-          /data/postiz/uploads \
-          /data/postgres \
-          /data/redis \
-          /data/temporal/postgres \
-          /data/temporal/elasticsearch \
-          /data/temporal/dynamicconfig
-
-        cat > /data/temporal/dynamicconfig/development-sql.yaml <<'EOF'
-        limit.maxIDLength:
-          - value: 255
-            constraints: {}
-        system.forceSearchAttributesCacheRefreshOnRead:
-          - value: true
-            constraints: {}
-        EOF
-
-        chown -R 1000:1000 \
-          /data/postiz \
-          /data/redis \
-          /data/temporal/elasticsearch \
-          /data/temporal/dynamicconfig
-
-        chmod -R u+rwX \
-          /data/postiz \
-          /data/redis \
-          /data/temporal/elasticsearch \
-          /data/temporal/dynamicconfig
     volumes:
       - ${APP_DATA_DIR}/data:/data
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir -p /data/postiz/config /data/postiz/uploads /data/postgres /data/redis \
+          /data/temporal/postgres /data/temporal/elasticsearch
+        # The old store template shipped this empty file. initdb needs an empty directory.
+        if [ ! -e /data/postgres/PG_VERSION ] && [ -f /data/postgres/.gitkeep ] && [ ! -s /data/postgres/.gitkeep ]; then
+          rm /data/postgres/.gitkeep
+        fi
+        chown 1000:0 /data/temporal/elasticsearch
 
   postiz:
-    image: ghcr.io/gitroomhq/postiz-app:v2.21.10@sha256:1d5a5dc6b896747d1483c01dc2562165bd313ad601b32f6cabb7f7dd08a911a9
-    restart: on-failure
+    image: ghcr.io/gitroomhq/postiz-app:v2.26.1@sha256:7db231e7a04a0ec8a39b37c1d38cfad70d73fee746148cbbecd86d235657ecdf
+    restart: unless-stopped
+    networks: [default, backend]
     environment:
-      # Canonical Umbrel address used for links and OAuth callbacks.
-      MAIN_URL: "http://${DEVICE_DOMAIN_NAME}:4007"
-      FRONTEND_URL: "http://${DEVICE_DOMAIN_NAME}:4007"
-      NEXT_PUBLIC_BACKEND_URL: "http://${DEVICE_DOMAIN_NAME}:4007/api"
-      BACKEND_URL: "http://${DEVICE_DOMAIN_NAME}:4007/api"
-
-      # Use the address currently open in the browser for normal API requests.
-      # This makes login work through the LAN IP, umbrel.local, and custom local names.
-      NEXT_PUBLIC_OVERRIDE_BACKEND_URL: "/api"
-      BACKEND_INTERNAL_URL: "http://localhost:3000"
-
-      # Required because the normal Umbrel LAN connection uses HTTP.
-      NOT_SECURED: "true"
-
-      JWT_SECRET: "${APP_SEED}"
-      DATABASE_URL: "postgresql://postiz:${APP_SEED}@postgres:5432/postiz"
-      REDIS_URL: "redis://redis:6379"
-
-      TEMPORAL_ADDRESS: "temporal:7233"
-      TEMPORAL_NAMESPACE: "default"
-
+      POSTIZ_LAN_URL: http://${DEVICE_DOMAIN_NAME}:4007
+      JWT_SECRET: ${APP_SEED}
+      DATABASE_URL: postgresql://postiz:${APP_SEED}@denny-postiz-db:5432/postiz
+      REDIS_URL: redis://denny-postiz-cache:6379
+      TEMPORAL_ADDRESS: denny-postiz-workflows:7233
+      TEMPORAL_NAMESPACE: default
+      BACKEND_INTERNAL_URL: http://127.0.0.1:3000
       IS_GENERAL: "true"
-      DISABLE_REGISTRATION: "false"
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY: /uploads
       RUN_CRON: "true"
-      DISALLOW_PLUS: "true"
       API_LIMIT: "90"
-
-      STORAGE_PROVIDER: "local"
-      UPLOAD_DIRECTORY: "/uploads"
-      NEXT_PUBLIC_UPLOAD_DIRECTORY: "/uploads"
-      NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY: "/uploads"
-
-      OPENAI_API_KEY: ""
-      NEXT_PUBLIC_POLOTNO: ""
-      NEXT_PUBLIC_DISCORD_SUPPORT: ""
-
-      X_API_KEY: ""
-      X_API_SECRET: ""
-      X_URL: "https://x.com"
-      LINKEDIN_CLIENT_ID: ""
-      LINKEDIN_CLIENT_SECRET: ""
-      FACEBOOK_APP_ID: ""
-      FACEBOOK_APP_SECRET: ""
-      INSTAGRAM_APP_ID: ""
-      INSTAGRAM_APP_SECRET: ""
-      THREADS_APP_ID: ""
-      THREADS_APP_SECRET: ""
-      YOUTUBE_CLIENT_ID: ""
-      YOUTUBE_CLIENT_SECRET: ""
-      GOOGLE_GMB_CLIENT_ID: ""
-      GOOGLE_GMB_CLIENT_SECRET: ""
-      TIKTOK_CLIENT_ID: ""
-      TIKTOK_CLIENT_SECRET: ""
-      REDDIT_CLIENT_ID: ""
-      REDDIT_CLIENT_SECRET: ""
-      PINTEREST_CLIENT_ID: ""
-      PINTEREST_CLIENT_SECRET: ""
-      DISCORD_CLIENT_ID: ""
-      DISCORD_CLIENT_SECRET: ""
-      DISCORD_BOT_TOKEN_ID: ""
-      SLACK_ID: ""
-      SLACK_SECRET: ""
-      SLACK_SIGNING_SECRET: ""
-      TELEGRAM_TOKEN: ""
-      TELEGRAM_BOT_NAME: ""
-      MASTODON_URL: "https://mastodon.social"
-      MASTODON_CLIENT_ID: ""
-      MASTODON_CLIENT_SECRET: ""
-      DRIBBBLE_CLIENT_ID: ""
-      DRIBBBLE_CLIENT_SECRET: ""
-      NEYNAR_CLIENT_ID: ""
-      NEYNAR_SECRET_KEY: ""
-      NEYNAR_LOGIN_URL: ""
-      MEWE_HOST: ""
-      MEWE_APP_ID: ""
-      MEWE_API_KEY: ""
-      TWITCH_CLIENT_ID: ""
-      TWITCH_CLIENT_SECRET: ""
-      KICK_CLIENT_ID: ""
-      KICK_SECRET: ""
-      VK_ID: ""
-      WHOP_CLIENT_ID: ""
-      GITHUB_CLIENT_ID: ""
-      GITHUB_CLIENT_SECRET: ""
-      BEEHIIVE_API_KEY: ""
-      BEEHIIVE_PUBLICATION_ID: ""
-      LISTMONK_DOMAIN: ""
-      LISTMONK_USER: ""
-      LISTMONK_API_KEY: ""
-      LISTMONK_LIST_ID: ""
-      LISTMONK_WELCOME_TEMPLATE_ID: ""
-
-      NX_ADD_PLUGINS: "false"
-
     volumes:
       - ${APP_DATA_DIR}/data/postiz/config:/config
       - ${APP_DATA_DIR}/data/postiz/uploads:/uploads
+      - ${APP_DATA_DIR}/runtime/ecosystem.config.js:/opt/umbrel/ecosystem.config.js:ro
+    command:
+      - sh
+      - -ec
+      - |
+        nginx
+        ./node_modules/.bin/prisma db push --schema ./libraries/nestjs-libraries/src/database/prisma/schema.prisma
+        exec pm2-runtime /opt/umbrel/ecosystem.config.js
     depends_on:
-      permissions:
-        condition: service_completed_successfully
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      temporal:
-        condition: service_healthy
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      temporal: {condition: service_healthy}
     healthcheck:
       test:
         - CMD
         - node
         - -e
         - >-
-          const r=require('http').get('http://localhost:5000/',res=>process.exit(res.statusCode<500?0:1));
-          r.on('error',()=>process.exit(1));
-          r.setTimeout(4000,()=>{r.destroy();process.exit(1)});
-      interval: 10s
+          Promise.all(['/auth/login', '/api/auth/can-register'].map(async path => {
+            const response = await fetch('http://127.0.0.1:5000' + path, {signal: AbortSignal.timeout(8000)});
+            if (!response.ok) throw Error(response.status);
+            if (path.startsWith('/api') && typeof (await response.json()).register !== 'boolean') throw Error('API unavailable');
+          })).catch(() => process.exit(1))
+      interval: 30s
       timeout: 10s
-      retries: 12
-      start_period: 120s
+      retries: 5
+      start_period: 3m
 
   postgres:
-    image: postgres:17-alpine
-    restart: on-failure
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    networks:
+      backend:
+        aliases: [denny-postiz-db]
     environment:
       POSTGRES_USER: postiz
-      POSTGRES_PASSWORD: "${APP_SEED}"
+      POSTGRES_PASSWORD: ${APP_SEED}
       POSTGRES_DB: postiz
     volumes:
       - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
     depends_on:
-      permissions:
-        condition: service_completed_successfully
+      permissions: {condition: service_completed_successfully}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postiz -d postiz"]
+      test: ["CMD", "pg_isready", "-U", "postiz", "-d", "postiz"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 10s
 
   redis:
-    image: redis:7.2-alpine
-    restart: on-failure
-    command: redis-server --appendonly yes
+    image: redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
+    restart: unless-stopped
+    networks:
+      backend:
+        aliases: [denny-postiz-cache]
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - ${APP_DATA_DIR}/data/redis:/data
     depends_on:
-      permissions:
-        condition: service_completed_successfully
+      permissions: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 5s
 
   temporal-elasticsearch:
-    image: elasticsearch:7.17.27
-    restart: on-failure
+    image: elasticsearch:7.17.27@sha256:9a6443f55243f6acbfeb4a112d15eb3b9aac74bf25e0e39fa19b3ddd3a6879d0
+    restart: unless-stopped
+    networks: [backend]
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
+      node.store.allow_mmap: "false"
       ES_JAVA_OPTS: "-Xms256m -Xmx256m"
-      cluster.routing.allocation.disk.threshold_enabled: "true"
-      cluster.routing.allocation.disk.watermark.low: "512mb"
-      cluster.routing.allocation.disk.watermark.high: "256mb"
-      cluster.routing.allocation.disk.watermark.flood_stage: "128mb"
+      cluster.routing.allocation.disk.watermark.low: 512mb
+      cluster.routing.allocation.disk.watermark.high: 256mb
+      cluster.routing.allocation.disk.watermark.flood_stage: 128mb
     volumes:
       - ${APP_DATA_DIR}/data/temporal/elasticsearch:/usr/share/elasticsearch/data
     depends_on:
-      permissions:
-        condition: service_completed_successfully
+      permissions: {condition: service_completed_successfully}
     healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          curl -fsS "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s" || exit 1
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"]
       interval: 10s
       timeout: 10s
-      retries: 10
+      retries: 12
       start_period: 60s
 
   temporal-postgres:
-    image: postgres:16-alpine
-    restart: on-failure
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    networks: [backend]
     environment:
       POSTGRES_USER: temporal
-      POSTGRES_PASSWORD: "${APP_SEED}"
+      POSTGRES_PASSWORD: ${APP_SEED}
     volumes:
       - ${APP_DATA_DIR}/data/temporal/postgres:/var/lib/postgresql/data
     depends_on:
-      permissions:
-        condition: service_completed_successfully
+      permissions: {condition: service_completed_successfully}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U temporal"]
+      test: ["CMD", "pg_isready", "-U", "temporal"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 10s
 
   temporal:
-    image: temporalio/auto-setup:1.28.1
-    restart: on-failure
+    image: temporalio/auto-setup:1.28.1@sha256:607d68caa111338d754771efb876c92dfcdae06d056e4530bb31cd0f37406e6a
+    restart: unless-stopped
+    networks:
+      backend:
+        aliases: [denny-postiz-workflows]
     environment:
       DB: postgres12
       DB_PORT: "5432"
       POSTGRES_USER: temporal
-      POSTGRES_PWD: "${APP_SEED}"
+      POSTGRES_PWD: ${APP_SEED}
       POSTGRES_SEEDS: temporal-postgres
       DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
       ENABLE_ES: "true"
@@ -268,24 +168,17 @@ services:
       ES_VERSION: v7
       TEMPORAL_NAMESPACE: default
     volumes:
-      - ${APP_DATA_DIR}/data/temporal/dynamicconfig:/etc/temporal/config/dynamicconfig:ro
+      - ${APP_DATA_DIR}/runtime/development-sql.yaml:/etc/temporal/config/dynamicconfig/development-sql.yaml:ro
     depends_on:
-      permissions:
-        condition: service_completed_successfully
-      temporal-postgres:
-        condition: service_healthy
-      temporal-elasticsearch:
-        condition: service_healthy
+      temporal-postgres: {condition: service_healthy}
+      temporal-elasticsearch: {condition: service_healthy}
     healthcheck:
-      test:
-        - CMD
-        - temporal
-        - operator
-        - cluster
-        - health
-        - --address
-        - temporal:7233
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 15
+      start_period: 45s
+
+networks:
+  backend:
+    internal: true
