@@ -1,8 +1,6 @@
 """Exercise the published login path, account policy, and media across a real app restart."""
 import base64
-import ipaddress
 import os
-import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -10,9 +8,7 @@ from urllib.parse import urljoin, urlparse
 from playwright.sync_api import sync_playwright
 
 secure = sys.argv[1] == "https"
-lan_ip = next(ip for ip in subprocess.check_output(["hostname", "-I"], text=True).split()
-              if ipaddress.ip_address(ip).version == 4 and not ipaddress.ip_address(ip).is_loopback)
-origin = "https://localhost:4007" if secure else f"http://{lan_ip}:4007"
+origin = "https://localhost:4007" if secure else "http://umbrel.local:4007"
 email = "editor@example.org"
 password = "Disposable-editor-2026!"
 media_path = Path(os.environ["RUNNER_TEMP"]) / "postiz-test-media-path"

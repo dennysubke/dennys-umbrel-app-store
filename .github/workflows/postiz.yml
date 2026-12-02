@@ -35,6 +35,7 @@ jobs:
         run: bash .github/tests/postiz/host.sh install
       - name: Register through the LAN gateway and upload a file
         run: |
+          echo '127.0.0.1 umbrel.local' | sudo tee -a /etc/hosts
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
           python3 .github/tests/postiz/browser.py register
