@@ -7,13 +7,16 @@ from urllib.parse import urljoin, urlparse
 
 from playwright.sync_api import sync_playwright
 
-secure = sys.argv[1] == "https"
-origin = "https://localhost:4007" if secure else "http://umbrel.local:4007"
+mode = sys.argv[1]
+secure = mode != "http"
+host = {"register": "umbrel.local", "login": "umbrel", "https": "127.0.0.1", "http": "umbrel.local"}[mode]
+entry = f"http://{host}:4007"
+origin = f"https://{host}:4007" if secure else entry
 email = "editor@example.org"
 password = "Disposable-editor-2026!"
 media_path = Path(os.environ["RUNNER_TEMP"]) / "postiz-test-media-path"
 png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a94kAAAAASUVORK5CYII=")
-register = sys.argv[1] == "register"
+register = mode == "register"
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
@@ -24,7 +27,8 @@ with sync_playwright() as playwright:
     page.on("requestfailed", lambda request: print(
         "Request failed:", request.method, urlparse(request.url).path, request.failure, flush=True))
     page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0][:240], flush=True))
-    page.goto(origin + "/auth/login", wait_until="domcontentloaded")
+    page.goto(entry + "/auth/login", wait_until="commit")
+    page.wait_for_url(origin + "/auth/login")
     assert page.evaluate("window.isSecureContext") == secure
     page.wait_for_function("() => typeof window.vars?.backendUrl === 'string'")
     backend, secured = page.evaluate("() => [window.vars.backendUrl, window.vars.isSecured]")
@@ -42,9 +46,17 @@ with sync_playwright() as playwright:
     page.wait_for_url("**/launches**")
     page.get_by_text("No channels yet", exact=True).first.wait_for()
     assert urlparse(page.url)[:2] == urlparse(origin)[:2]
+    auth = next(c for c in page.context.cookies(origin) if c["name"] == "auth")
+    assert auth["secure"] == secure and auth["httpOnly"] == secure
     if secure:
-        auth = next(c for c in page.context.cookies() if c["name"] == "auth")
-        assert auth["secure"] and auth["httpOnly"]
+        assert submitted.value.header_value("auth") is None
+
+    # Reopen the original HTTP bookmark with the existing account, then use the hydrated calendar.
+    page.goto(entry + "/auth/login", wait_until="commit")
+    page.wait_for_url(origin + "/launches**")
+    page.reload(wait_until="domcontentloaded")
+    page.get_by_role("button", name="Add Channel", exact=True).click()
+    page.get_by_text("YouTube", exact=True).first.wait_for()
     assert page.request.get(origin + "/api/auth/can-register").json() == {"register": False}
     if register:
         upload = page.request.post(origin + "/api/media/upload-simple", multipart={

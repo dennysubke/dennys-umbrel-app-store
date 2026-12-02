@@ -3,8 +3,9 @@ id: denny-postiz
 name: Postiz
 tagline: A social media calendar for planning and publishing posts
 category: social
-version: "2.26.1"
+version: "2.26.1-umbrel.1"
 port: 4007
+requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postiz/logo.png
 description: |-
   Draft a post, choose its channels and schedule it from a visual calendar. Tailor the text and media for each network, keep reusable images in your media library and check engagement on supported channels.
@@ -13,7 +14,7 @@ description: |-
 
   Connect Bluesky directly with a handle and an app password. For networks such as LinkedIn or Instagram, configure a public HTTPS address and the network’s developer credentials. You can set the public URL and provider keys in the app settings. AI features use your own optional provider keys.
 releaseNotes: |-
-  Publishes Postiz 2.26.1 in the community store with the Temporal scheduler, persistent uploads and support for a custom public URL. Existing installations of the Temporal-based preview keep their database, workflow history and media paths.
+  Opens Postiz over HTTPS from Umbrel and upgrades local HTTP bookmarks in the browser. The calendar uses the same address as the login form, including when you reopen Postiz with an existing account.
 developer: Postiz
 website: https://postiz.com/
 repo: https://github.com/gitroomhq/postiz-app
@@ -33,7 +34,7 @@ storage:
 environment:
   - name: POSTIZ_PUBLIC_URL
     services: [postiz]
-    note: The address used in OAuth callbacks and media links, for example https://postiz.example.com or http://192.168.1.20:4007. Open Postiz at this address after saving.
+    note: The address used in OAuth callbacks and media links, for example https://postiz.example.com or https://192.168.1.20:4007.
   - name: DISABLE_REGISTRATION
     services: [postiz]
     default: "true"

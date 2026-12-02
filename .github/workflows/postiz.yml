@@ -33,9 +33,9 @@ jobs:
             ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
       - name: Install from the community store
         run: bash .github/tests/postiz/host.sh install
-      - name: Register through the LAN gateway and upload a file
+      - name: Open an HTTP bookmark, register on HTTPS and use the calendar
         run: |
-          echo '127.0.0.1 umbrel.local' | sudo tee -a /etc/hosts
+          echo '127.0.0.1 umbrel.local umbrel' | sudo tee -a /etc/hosts
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
           python3 .github/tests/postiz/browser.py register
@@ -47,6 +47,10 @@ jobs:
         run: |
           bash .github/tests/postiz/host.sh https
           python3 .github/tests/postiz/browser.py https
+      - name: Verify an explicitly configured HTTP installation
+        run: |
+          bash .github/tests/postiz/host.sh http
+          python3 .github/tests/postiz/browser.py http
       - name: Show service state on failure
         if: failure()
         run: |
