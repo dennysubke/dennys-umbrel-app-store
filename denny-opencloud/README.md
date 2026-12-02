@@ -6,4 +6,8 @@ OpenCloud uses a fixed HTTPS address for sign-in and sync, for example `https://
 
 Files, accounts and settings are stored under the app's `data/` directory. Back up `config/` and `storage/` together. The default POSIX storage driver requires a filesystem with extended attributes. Online office editing requires a separate office integration.
 
+## Moving from the October 2025 preview
+
+The retired test package used the same app ID with a different storage layout and fixed credentials. Before updating a working preview, download your files through the old instance, record your accounts and sharing permissions, and make a backup of the entire app directory while OpenCloud is stopped. Keep that backup outside the app directory. Install this release with fresh app data, create the accounts, upload the exported files and recreate the shares. If you have already updated and startup reports existing storage, keep the old directories intact and recover the files from the matching preview installation or backup.
+
 [OpenCloud documentation](https://docs.opencloud.eu/) · [OpenCloud on GitHub](https://github.com/opencloud-eu/opencloud)
