@@ -21,6 +21,20 @@ main, sandbox = config['httpUnsafeOrigin'], config['httpSafeOrigin']
 assert urlsplit(main).hostname != urlsplit(sandbox).hostname
 server_ip = urlsplit(sandbox).hostname
 trust = ssl.create_default_context(cafile=str(root / 'cryptpad-ca.crt'))
+for _ in range(90):
+    conn = http.client.HTTPSConnection(server_ip, 3790, context=trust, timeout=3)
+    try:
+        conn.request('GET', '/api/config')
+        if conn.getresponse().status == 200:
+            break
+    except OSError:
+        pass
+    finally:
+        conn.close()
+    time.sleep(2)
+else:
+    raise RuntimeError('CryptPad did not become ready through the Umbrel gateway')
+
 for origin in (main, sandbox):
     url = urlsplit(origin)
     assert url.scheme == 'https' and url.port == 3790
@@ -42,19 +56,6 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.on('requestfailed', lambda req: print('Request failed:', urlsplit(req.url).path, req.failure, flush=True))
     page.set_default_timeout(60000)
-    for _ in range(90):
-        conn = http.client.HTTPSConnection(server_ip, 3790, context=trust, timeout=3)
-        try:
-            conn.request('GET', '/api/config')
-            if conn.getresponse().status == 200:
-                break
-        except OSError:
-            pass
-        finally:
-            conn.close()
-        time.sleep(2)
-    else:
-        raise RuntimeError('CryptPad did not become ready through the Umbrel gateway')
     page.goto(sandbox + '/umbrel-open.html')
     page.wait_for_url(main + '/')
     assert page.evaluate('isSecureContext')
