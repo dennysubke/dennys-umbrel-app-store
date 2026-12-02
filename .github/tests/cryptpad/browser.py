@@ -109,7 +109,8 @@ def local_certificate_session(pw):
     browser = pw.chromium.launch(channel='chromium', args=[
         '--no-proxy-server', f'--host-resolver-rules=MAP {urlsplit(main).hostname} {server_ip}',
     ])
-    tab = browser.new_page()
+    context = browser.new_context()
+    tab = context.new_page()
     for origin in (main, sandbox):
         try:
             tab.goto(origin + '/api/config')
@@ -125,7 +126,7 @@ def local_certificate_session(pw):
     tab.keyboard.insert_text('Local rich text')
     expect(body).to_contain_text('Local rich text')
     tab.wait_for_function('location.hash.length > 20')
-    peer = tab.context.new_page()
+    peer = context.new_page()
     peer.goto(tab.url)
     expect(rich_text_body(peer)).to_contain_text('Local rich text', timeout=60000)
     browser.close()
