@@ -30,12 +30,12 @@ jobs:
         run: |
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
-          python3 .github/tests/cryptpad/browser.py create
+          bash .github/tests/cryptpad/lan-client.sh create
       - name: Restart the app and reopen the saved document
         run: |
           docker exec cryptpad-host umbreld client apps.stop.mutate --appId denny-cryptpad
           docker exec cryptpad-host umbreld client apps.start.mutate --appId denny-cryptpad
-          python3 .github/tests/cryptpad/browser.py reopen
+          bash .github/tests/cryptpad/lan-client.sh reopen
       - name: Show container state on failure
         if: failure()
         run: |
