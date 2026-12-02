@@ -27,5 +27,3 @@ path: ""
 defaultUsername: admin
 defaultPassword: ""
 deterministicPassword: true
-storage:
-  dataRoot: data

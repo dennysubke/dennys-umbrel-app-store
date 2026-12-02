@@ -35,7 +35,11 @@ services:
       - |
         umask 077
         if [ ! -e /etc/opencloud/opencloud.yaml ]; then
-          # Preserve existing files if their matching config is missing (including the 2025 preview).
+          if [ "$$OPENCLOUD_LEGACY_PREVIEW" = "true" ]; then
+            echo "Found the retired OpenCloud preview. Follow the migration instructions in the package README before starting a new instance." >&2
+            exit 1
+          fi
+          # Never initialize a new identity over existing data without its config.
           existing_data="$$(find /var/lib/opencloud -mindepth 1 -maxdepth 1 ! -name .gitkeep ! -name lost+found -print)"
           if [ -n "$$existing_data" ]; then
             echo "OpenCloud storage already contains data. Restore its matching configuration or see the package README for preview migration." >&2
@@ -46,6 +50,7 @@ services:
         exec opencloud server
     environment:
       OC_URL: https://${APP_DENNY_OPENCLOUD_HOST}:${APP_PROXY_PORT}
+      OPENCLOUD_LEGACY_PREVIEW: ${APP_DENNY_OPENCLOUD_LEGACY_PREVIEW:-false}
       OC_CONFIG_DIR: /etc/opencloud
       OC_BASE_DATA_PATH: /var/lib/opencloud
       OC_INSECURE: "false"
@@ -60,7 +65,7 @@ services:
       - ${APP_DENNY_OPENCLOUD_HOST}:host-gateway
     volumes:
       - ${APP_DATA_DIR}/data/config:/etc/opencloud
-      - ${APP_DATA_DIR}/data/storage:/var/lib/opencloud
+      - ${APP_DATA_DIR}/data/files:/var/lib/opencloud
       - ${UMBREL_ROOT}/lan-ingress/ca.pem:/run/umbrel-ca.pem:ro
     depends_on:
       thumbnails: {condition: service_healthy}

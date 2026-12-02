@@ -5,3 +5,9 @@ unset _opencloud_mdns
 
 # Preserve Nginx variables while Umbrel expands the top-level configuration template.
 export APP_DENNY_OPENCLOUD_DOLLAR='$'
+
+# The retired preview kept its generated config outside the current data root.
+export APP_DENNY_OPENCLOUD_LEGACY_PREVIEW=false
+if [ -f "${EXPORTS_APP_DIR}/config/opencloud.yaml" ]; then
+  export APP_DENNY_OPENCLOUD_LEGACY_PREVIEW=true
+fi

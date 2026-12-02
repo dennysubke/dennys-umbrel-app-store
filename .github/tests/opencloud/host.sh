@@ -47,6 +47,9 @@ for attempt in $(seq 1 90); do
       'http://127.0.0.1:8845/.well-known/openid-configuration') &&
       jq -e --arg effective "$effective" '(.issuer | test("^https://[a-zA-Z0-9.-]+\\.local:8845$")) and
       $effective == (.issuer + "/.well-known/openid-configuration")' "$result/discovery.json" >/dev/null; then
+    # Verify the effective Docker bind, including umbrelOS path rewrites used during install.
+    mount_source=$(docker exec opencloud-host docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/opencloud"}}{{.Source}}{{end}}{{end}}' denny-opencloud_web_1)
+    [[ "$mount_source" == */app-data/denny-opencloud/data/files ]] || { echo "Unexpected OpenCloud data mount: $mount_source" >&2; exit 1; }
     exit 0
   fi
   restarts=$(docker exec opencloud-host docker inspect --format '{{.RestartCount}}' denny-opencloud_web_1 2>/dev/null || true)
