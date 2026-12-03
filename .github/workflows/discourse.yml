@@ -32,6 +32,16 @@ jobs:
         run: |
           bash .github/tests/discourse/host.sh restart
           python3 .github/tests/discourse/forum.py reopen
+      - name: Verify the test email arrived
+        run: |
+          docker exec discourse-host docker exec denny-discourse_web_1 \
+            curl -fsS http://discourse-test-mail:8025/api/v1/messages | \
+            jq -e 'any(.messages[]; .From.Address == "notifications@forum.example.org" and any(.To[]; .Address == "recipient@forum.example.org"))'
+      - name: Open the published topic in Chromium
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/discourse/browser.py
       - name: Show app state on failure
         if: failure()
         run: |

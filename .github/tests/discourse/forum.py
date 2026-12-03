@@ -46,4 +46,8 @@ else:
     topic = request("/t/" + (state / "topic").read_text() + ".json")
     assert topic["title"] == title
     assert any(reply_text in post["cooked"] for post in topic["post_stream"]["posts"])
+    profile = request("/u/forumadmin.json")["user"]
+    assert profile["email"] == "owner@forum.example.org"
+    sent = request("/admin/email/test.json", {"email_address": "recipient@forum.example.org"})
+    assert sent["sent_test_email_message"]
 print("Administrator login and topic checks passed.")

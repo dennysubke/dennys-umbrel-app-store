@@ -19,7 +19,7 @@ website: https://www.discourse.org/
 repo: https://github.com/discourse/discourse
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-discourse
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/145
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-discourse/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-discourse/2.webp

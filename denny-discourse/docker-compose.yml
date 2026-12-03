@@ -26,6 +26,13 @@ services:
       UNICORN_SIDEKIQS: "1"
       RAISE_SEED_ERRORS: "1"
       DISABLE_LETSENCRYPT: "1"
+    # Apply Discourse's per-IP limits to the address supplied by the Umbrel gateway.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        printf 'set_real_ip_from %s;\nreal_ip_header X-Forwarded-For;\nreal_ip_recursive on;\n' "${GATEWAY_IP}" > /etc/nginx/conf.d/outlets/server/15-umbrel-gateway.conf
+        exec /sbin/boot
     depends_on:
       db: {condition: service_healthy}
       cache: {condition: service_healthy}

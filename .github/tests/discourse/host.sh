@@ -30,6 +30,15 @@ if [[ $1 == install ]]; then
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
   umbrel apps.install.mutate --appId "$app"
 else
+  # Exercise mail settings with a disposable inbox on the test host.
+  docker exec discourse-host docker run -d --name discourse-test-mail --network umbrel_main_network \
+    axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d >/dev/null
+  umbrel apps.setSettings.mutate --appId "$app" --environment '[
+    {"name":"UMBREL_ADMIN_EMAIL","value":"owner@forum.example.org"},
+    {"name":"DISCOURSE_SMTP_ADDRESS","value":"discourse-test-mail"},
+    {"name":"DISCOURSE_SMTP_PORT","value":"1025"},
+    {"name":"DISCOURSE_NOTIFICATION_EMAIL","value":"notifications@forum.example.org"}
+  ]' >/dev/null
   umbrel apps.stop.mutate --appId "$app"
   umbrel apps.start.mutate --appId "$app"
 fi
