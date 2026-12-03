@@ -30,7 +30,7 @@ def open_room(page, origin, credentials, room):
 
 def join_room(page, invite, name):
     page.goto(invite, wait_until="domcontentloaded")
-    page.locator("#usernameInput").fill(name)
+    page.locator('input#usernameInput[type="text"]:visible').fill(name)
     page.get_by_role("button", name="Join meeting", exact=True).click()
 
 

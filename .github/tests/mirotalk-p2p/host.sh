@@ -49,6 +49,8 @@ for attempt in {1..90}; do
   sleep 2
 done
 grep -Fq 'id="loginButton"' "$state/login.html"
+test "$(host docker exec denny-mirotalk-p2p_web_1 node -p 'require("./package.json").version')" = 2.3.95
+curl --noproxy '*' -fsS --cacert "$state/ca.crt" "$origin/stats" | jq -e '.enabled == false' >/dev/null
 # The leaf key is used only for the test browser's local Umbrel certificate.
 domain=${origin#https://}
 domain=${domain%:*}
