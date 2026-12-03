@@ -24,9 +24,20 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(args=[f'--host-resolver-rules=MAP {urlsplit(origin).hostname} 127.0.0.1'])
     page = browser.new_page(ignore_https_errors=True, locale='en-US')
     page.set_default_timeout(60000)
-    page.on('requestfailed', lambda req: print('Request failed:', req.method, urlsplit(req.url).path, req.failure, flush=True))
+    page.on('requestfailed', lambda req: print('Failed API request:', req.method, urlsplit(req.url).path, req.failure, flush=True) if '/api/' in req.url else None)
     page.on('pageerror', lambda error: print('Browser error:', str(error)[:250], flush=True))
+    # The login form is server-rendered. Wait until Nuxt attaches its handlers
+    # before clicking links or submitting the displayed fields on a cold start.
+    def hydrated():
+        page.wait_for_function("""() => {
+          const nuxt = document.getElementById('__nuxt')?.__vue_app__?.config.globalProperties.$nuxt;
+          return nuxt && !nuxt.isHydrating;
+        }""")
+        actual = page.evaluate("document.getElementById('__nuxt').__vue_app__.config.globalProperties.$nuxt.$config.public.baseApi")
+        assert actual == origin, f'The frontend advertised a different API origin: {actual}'
+
     page.goto('http://127.0.0.1:8294/login', wait_until='domcontentloaded')
+    hydrated()
     assert page.url.startswith(origin + '/'), 'The browser opened a different origin from the gateway'
     if mode == 'write':
         page.locator('a[href$="/signup"]').first.click()
@@ -34,18 +45,19 @@ with sync_playwright() as playwright:
         # Both views have username and password fields. Wait for the sign-up form
         # to mount before typing, or Vue can discard values entered on the old form.
         page.locator('#confirmPassword').wait_for()
+        hydrated()
         page.locator('#username').fill(state['username'])
         page.locator('#password').fill(state['password'])
         page.locator('#confirmPassword').fill(state['password'])
         with page.expect_response(lambda r: r.url == origin + '/api/users' and r.request.method == 'POST') as signup:
-            page.locator('button[type="submit"]').click()
+            page.locator('form button.btn').click()
         assert signup.value.status == 201, 'Sign-up failed'
         page.wait_for_url('**/login')
         page.locator('#confirmPassword').wait_for(state='detached')
     page.locator('#username').fill(state['username'])
     page.locator('#password').fill(state['password'])
     with page.expect_response(lambda r: r.url == origin + '/api/auth' and r.request.method == 'POST') as login:
-        page.locator('button[type="submit"]').click()
+        page.locator('form button.btn').click()
     assert login.value.ok, 'Browser login failed'
     page.wait_for_url('**/dashboard**')
     cookies = {c['name']: c for c in page.context.cookies()}
@@ -84,7 +96,7 @@ with sync_playwright() as playwright:
             time.sleep(1)
         assert job['status'] == 'completed', job.get('error', job['status'])
         url = urlsplit(job['download_url'])
-        assert 'https://' + url.netloc == origin and url.path.startswith('/alexandrie-backups/')
+        assert url.scheme == 'https' and 'https://' + url.netloc == origin and url.path.startswith('/alexandrie-backups/')
         archive = page.evaluate('''async url => {
           const r = await fetch(url);
           if (!r.ok) throw Error('Signed backup returned ' + r.status);
