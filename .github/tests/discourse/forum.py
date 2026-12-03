@@ -31,6 +31,10 @@ update_csrf()
 request("/session", {"login": creds["defaultUsername"], "password": creds["defaultPassword"]})
 user = request("/session/current.json")["current_user"]
 assert user["username"] == "forumadmin" and user["admin"]
+avatar = user["avatar_template"].replace("{size}", "48")
+assert avatar.startswith("/letter_avatar/")
+with client.open(origin + avatar, timeout=30) as reply:
+    assert reply.headers.get_content_type() == "image/png" and reply.read(8) == b"\x89PNG\r\n\x1a\n"
 update_csrf()
 title = "Planning the first community meetup"
 reply_text = "Saturday afternoon works well for our first meetup."
