@@ -54,3 +54,20 @@ environment:
     services: [backend, worker]
     options: ["true", "false"]
     note: Set to true for implicit TLS. Use only one TLS mode.
+  - name: AI_FEATURE_ENABLED
+    services: [backend]
+    options: ["true", "false"]
+    note: Enable optional writing assistance after configuring the provider URL, key and model. Off by default.
+  - name: OPENAI_SDK_BASE_URL
+    services: [backend]
+    note: Base URL of the OpenAI-compatible service that will receive writing requests.
+  - name: OPENAI_SDK_API_KEY
+    services: [backend]
+    note: API key for the configured writing assistant.
+  - name: AI_MODEL
+    services: [backend]
+    note: Model identifier supplied by your writing assistant provider.
+  - name: AI_FEATURE_BLOCKNOTE_ENABLED
+    services: [backend]
+    options: ["true", "false"]
+    note: Enable the optional inline AI toolbar when AI writing assistance is active.

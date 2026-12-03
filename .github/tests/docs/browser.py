@@ -17,7 +17,9 @@ attachment = b'The illustrated edition is ready for review.\n'
 
 
 def sign_in(page):
-    page.goto(origin + '/api/v1.0/authenticate/')
+    page.goto(origin)
+    login = page.get_by_role('button', name=re.compile(r'^(start writing|sign in|proconnect login)$', re.I))
+    login.or_(page.get_by_role('link', name='Sign in', exact=True)).first.click()
     page.locator('input[name="username"]').fill(creds['defaultUsername'])
     page.locator('input[name="password"]').fill(creds['defaultPassword'])
     page.locator('button[type="submit"],input[type="submit"]').first.click()
@@ -29,6 +31,8 @@ def sign_in(page):
 def check_attachment(context, url):
     response = context.request.get(url)
     assert response.ok and response.body() == attachment, response.status
+    head = context.request.head(url)
+    assert head.ok and int(head.headers['content-length']) == len(attachment), head.status
 
 
 with sync_playwright() as pw:
@@ -37,6 +41,8 @@ with sync_playwright() as pw:
     context = browser.new_context(ignore_https_errors=True, locale='en-US')
     page = context.new_page()
     page.set_default_timeout(45000)
+    page.add_locator_handler(page.get_by_test_id('onboarding-modal'),
+                             lambda modal: modal.get_by_role('button', name=re.compile('skip', re.I)).click())
     sign_in(page)
     if sys.argv[1] == 'write':
         page.goto(origin + '/docs/new/?title=Editorial+calendar')
