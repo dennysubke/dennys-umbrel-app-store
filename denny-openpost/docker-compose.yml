@@ -1,0 +1,37 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openpost_server_1
+      APP_PORT: 8080
+      # OpenPost authenticates provider callbacks, webhooks and signed media links.
+      PROXY_AUTH_WHITELIST: >-
+        /media/*,
+        /api/v1/accounts/x/callback,
+        /api/v1/accounts/linkedin/callback,
+        /api/v1/accounts/threads/callback,
+        /api/v1/accounts/discord/callback,
+        /api/v1/accounts/facebook/callback,
+        /api/v1/accounts/googlebusiness/callback,
+        /api/v1/accounts/instagram/callback,
+        /api/v1/accounts/pinterest/callback,
+        /api/v1/accounts/tiktok/callback,
+        /api/v1/accounts/youtube/callback,
+        /api/v1/accounts/mastodon/callback,
+        /api/v1/accounts/pixelfed/callback,
+        /api/v1/provider-inbox/meta/*,
+        /api/v1/webhooks/telegram,
+        /api/v1/webhooks/x/messaging,
+        /api/v1/email/delivery/webhook
+
+  server:
+    image: ghcr.io/getopenpost/openpost:v9.0.2@sha256:f80704d7664049a97916399a4eb2065bef64e62cc6f8f2fc8d60e9de23bb4b84
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      OPENPOST_APP_URL: https://${APP_DENNY_OPENPOST_HOST}:${APP_PROXY_PORT}
+      OPENPOST_EXTRA_CORS_ORIGINS: https://${APP_DENNY_OPENPOST_HOST}:${APP_PROXY_PORT}
+      OPENPOST_TRUSTED_PROXY_CIDRS: ${GATEWAY_IP}/32
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

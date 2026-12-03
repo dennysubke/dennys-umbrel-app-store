@@ -1,0 +1,45 @@
+name: Verify OpenPost on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-openpost/**
+      - .github/tests/openpost/**
+      - .github/workflows/openpost.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name openpost-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install OpenPost from the fixture store
+        run: bash .github/tests/openpost/host.sh install
+      - name: Register in the browser and save a draft with media
+        run: |
+          echo "127.0.0.1 umbrel.local umbrel" | sudo tee -a /etc/hosts
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/openpost/browser.py create
+      - name: Restart OpenPost and reopen the saved draft
+        run: |
+          bash .github/tests/openpost/host.sh restart
+          python3 .github/tests/openpost/browser.py reopen
+      - name: Apply a public origin through the Umbrel settings
+        run: bash .github/tests/openpost/host.sh public-url
+      - name: Show app state after failure
+        if: failure()
+        run: |
+          docker exec openpost-host docker ps -a || true
+          docker exec openpost-host docker logs --tail 40 denny-openpost_server_1 || true
