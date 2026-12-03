@@ -1,0 +1,47 @@
+name: Verify mailcow on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-mailcow/**
+      - .github/tests/mailcow/**
+      - .github/workflows/mailcow.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot an isolated umbrelOS host
+        run: |
+          docker run -d --name mailcow-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1 /sbin/init
+      - name: Install mailcow from the community store fixture
+        run: bash .github/tests/mailcow/host.sh install
+      - name: Sign in, create a mailbox and deliver a message
+        run: |
+          echo '127.0.0.1 umbrel.local' | sudo tee -a /etc/hosts
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/mailcow/mail.py create
+      - name: Change the hostname, restart and retrieve the same message
+        run: |
+          bash .github/tests/mailcow/host.sh restart
+          python3 .github/tests/mailcow/mail.py reopen
+      - name: Show container state and startup errors
+        if: failure()
+        run: |
+          docker exec mailcow-host docker ps -a --format '{{.Names}} {{.Status}}' || true
+          for name in unbound nginx php-fpm sogo dovecot postfix; do
+            docker exec mailcow-host docker logs --tail 70 "denny-mailcow_${name}-mailcow_1" 2>&1 |
+              grep -Ei 'wait|error|fail|unhealthy|refused|denied|fatal|not found' |
+              grep -Eiv 'password|secret|token|cookie|authorization' | tail -15 || true
+          done
