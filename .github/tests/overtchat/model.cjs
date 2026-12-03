@@ -23,4 +23,4 @@ http.createServer(async (req, res) => {
   }
   res.writeHead(200, {'Content-Type': 'application/json'})
   res.end(JSON.stringify({...base, object: 'chat.completion', choices: [{index: 0, message: {role: 'assistant', content: text}, finish_reason: 'stop'}]}))
-}).listen(8172, '0.0.0.0')
+}).listen(11434, '0.0.0.0')

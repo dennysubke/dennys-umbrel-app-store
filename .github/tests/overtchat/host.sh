@@ -30,11 +30,13 @@ if [[ $1 == install ]]; then
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
   umbrel apps.install.mutate --appId denny-overtchat
 else
+  engine rm -f overtchat-ci-model >/dev/null
   umbrel apps.stop.mutate --appId denny-overtchat
   umbrel apps.start.mutate --appId denny-overtchat
 fi
 
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$result/ca.crt"
+rm -f -- "$result/origin" "$result/ping.json"
 for attempt in $(seq 1 90); do
   if effective=$(curl --silent --fail --location --max-redirs 3 --max-time 5 --noproxy '*' \
        --connect-to '::127.0.0.1:' --proto-redir '=https' --cacert "$result/ca.crt" \
@@ -61,6 +63,6 @@ if [[ $1 == install ]]; then
     sleep 2
   done
   image=$(engine inspect --format '{{.Config.Image}}' denny-overtchat_web_1)
-  network=$(engine inspect --format '{{range $name, $value := .NetworkSettings.Networks}}{{$name}}{{end}}' denny-overtchat_cache_1)
-  engine run --detach --name overtchat-ci-model --network "$network" --entrypoint node "$image" -e "$(cat .github/tests/overtchat/model.cjs)" >/dev/null
+  # Exercise the same Docker hostname and OpenAI endpoint documented for the official Ollama app.
+  engine run --detach --name overtchat-ci-model --network umbrel_main_network --network-alias ollama_ollama_1 --entrypoint node "$image" -e "$(cat .github/tests/overtchat/model.cjs)" >/dev/null
 fi

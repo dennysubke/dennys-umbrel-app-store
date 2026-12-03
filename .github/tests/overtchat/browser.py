@@ -1,5 +1,4 @@
 """Run setup, model streaming and persistence checks through the Umbrel HTTPS gateway."""
-import json
 import os
 import sys
 import uuid
@@ -46,7 +45,7 @@ with sync_playwright() as playwright:
         project = api('/api/projects', {'name': 'Umbrel install test'})['project']
         model = api('/api/model-configs', {
             'label': 'Test model', 'providerId': 'custom', 'apiFormat': 'openai-chat',
-            'baseUrl': 'http://overtchat-ci-model:8172/v1', 'model': 'umbrel-test-model',
+            'baseUrl': 'http://ollama_ollama_1:11434/v1', 'model': 'umbrel-test-model',
             'toolCallingEnabled': False,
         })['modelConfig']
         chat_id = str(uuid.uuid4())
