@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-monline
+name: Monline
+tagline: A budget planner for subscriptions and recurring payments
+category: finance
+version: "1.22.1"
+port: 8848
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-monline/logo.png
+description: |-
+  See which subscriptions renew next and how much of your budget they use. Monline puts recurring bills and one-off payments on a calendar. Mark a bill as paid, enter a future price change, or use the spending breakdown to see where your money goes.
+
+  On first launch, create your administrator account and choose your currency and monthly budget. You can also restore a full Monline backup from this screen. Each account has its own records, and you can share individual subscriptions with another user or a group. For payment reminders, configure a delivery channel in Administration and choose when to be notified in Settings.
+
+  Your database, logos and payment attachments are stored on your Umbrel. Download a full instance backup from Import/Export, or export just your account as JSON.
+releaseNotes: |-
+  Initial community store release. Monline 1.22.1 lets you review existing payments from the same month when importing a supported bank statement and restores compatibility with older instance backups.
+developer: Caglar Yalcin
+website: https://github.com/caglaryalcin/Monline
+repo: https://github.com/caglaryalcin/Monline
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/153
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-monline/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-monline/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-monline/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-monline/4.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
