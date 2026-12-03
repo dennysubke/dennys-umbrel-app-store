@@ -28,12 +28,21 @@ if [[ "$1" == install ]]; then
   done
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
   umbrel apps.install.mutate --appId "$app"
+elif [[ "$1" == public-url ]]; then
+  public=https://post.example.org
+  umbrel apps.setSettings.mutate --appId "$app" \
+    --environment "$(jq -cn --arg url "$public" '[{name:"OPENPOST_APP_URL",value:$url}]')" >/dev/null
 else
   umbrel apps.stop.mutate --appId "$app"
   umbrel apps.start.mutate --appId "$app"
 fi
 
 for attempt in $(seq 1 100); do
+  if [[ "$1" == public-url ]] && [[ $(engine exec denny-openpost_server_1 printenv OPENPOST_APP_URL 2>/dev/null || true) != "$public" ]]; then
+    [[ $attempt -lt 100 ]] || { echo "Public origin was not applied"; exit 1; }
+    sleep 3
+    continue
+  fi
   if engine exec denny-openpost_server_1 wget -qO- http://127.0.0.1:8080/api/v1/ready 2>/dev/null |
       jq -e 'select(.status == "ready" and .database == "ok")' >/dev/null; then break; fi
   [[ $attempt -lt 100 ]] || { echo 'OpenPost did not become ready'; exit 1; }

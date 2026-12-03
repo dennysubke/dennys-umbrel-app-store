@@ -28,6 +28,7 @@ jobs:
         run: bash .github/tests/openpost/host.sh install
       - name: Register in the browser and save a draft with media
         run: |
+          echo "127.0.0.1 umbrel.local umbrel" | sudo tee -a /etc/hosts
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
           python3 .github/tests/openpost/browser.py create
@@ -35,6 +36,8 @@ jobs:
         run: |
           bash .github/tests/openpost/host.sh restart
           python3 .github/tests/openpost/browser.py reopen
+      - name: Apply a public origin through the Umbrel settings
+        run: bash .github/tests/openpost/host.sh public-url
       - name: Show app state after failure
         if: failure()
         run: |

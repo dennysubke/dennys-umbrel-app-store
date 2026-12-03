@@ -12,8 +12,8 @@ workspace = "Community Studio"
 title = "Community calendar draft"
 text = "A photo for the community calendar."
 image = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8"
-    "/x8AAwMCAO+a94kAAAAASUVORK5CYII="
+    "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGPc7sPKQApgI"
+    "kn1qIZRDUNKAwBbXwEobZNQWwAAAABJRU5ErkJggg=="
 )
 
 def checked(response):
@@ -58,15 +58,16 @@ with sync_playwright() as pw:
         checked(created.value)
 
     request = context.request
+    same_origin = {"Origin": origin, "Sec-Fetch-Site": "same-origin"}
     assert checked(request.get(api + "/auth/me"))["email"] == email
     workspace_id = next(item["id"] for item in checked(request.get(api + "/workspaces")) if item["name"] == workspace)
     if create:
-        second = request.post(api + "/auth/register", data={"email": "second@example.org", "password": password})
-        assert second.status == 403, second.status
-        media = checked(request.post(api + "/media/upload", multipart={
+        second = request.post(api + "/auth/register", headers=same_origin, data={"email": "second@example.org", "password": password})
+        assert second.status == 403 and "registrations" in second.text().lower(), second.status
+        media = checked(request.post(api + "/media/upload", headers=same_origin, multipart={
             "workspace_id": workspace_id, "file": {"name": "calendar.png", "mimeType": "image/png", "buffer": image}
         }))
-        draft = checked(request.post(api + "/publications", data={
+        draft = checked(request.post(api + "/publications", headers=same_origin, data={
             "workspace_id": workspace_id, "title": title, "content_profile": "custom", "source_text": text,
             "media": [{"media_id": media["id"]}]
         }))
@@ -77,11 +78,14 @@ with sync_playwright() as pw:
     asset_id = draft["media"][0]["id"]
     content = request.get(origin + "/media/" + asset_id)
     assert content.ok and content.body() == image
-    with pw.request.new_context(ignore_https_errors=True) as anonymous:
+    anonymous = pw.request.new_context(ignore_https_errors=True)
+    try:
         private = anonymous.get(origin + "/media/" + asset_id, max_redirects=0)
         assert private.status in (401, 403, 404), private.status
         # The admin and workspace API still sit behind Umbrel login.
         gated = anonymous.get(api + "/workspaces", max_redirects=0)
         assert gated.status in (302, 303, 307, 401, 403), gated.status
+    finally:
+        anonymous.dispose()
     browser.close()
     print("Verified OpenPost account, workspace, draft, private media and access policy.")
