@@ -25,7 +25,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/2.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/3.webp
 dependencies: []
-path: /admin
+path: /admin/
 defaultUsername: admin
 defaultPassword: ""
 deterministicPassword: true

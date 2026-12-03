@@ -4,7 +4,7 @@ This package runs mailcow: dockerized **2026-11b** on 64-bit Intel/AMD and ARM U
 
 ## First sign-in
 
-Open **mailcow** from the Umbrel dashboard and sign in as **admin** with the password in the app details. The first start downloads the pinned mailcow source and container images and initializes the database and filters. Trust your Umbrel's local HTTPS certificate when prompted. On a device named umbrel, the admin link is `https://umbrel.local:12480/admin`. The mailbox login and SOGo webmail are at `/` and `/SOGo/` on the same origin.
+Open **mailcow** from the Umbrel dashboard and sign in as **admin** with the password in the app details. The first start downloads the pinned mailcow source and container images and initializes the database and filters. Trust your Umbrel's local HTTPS certificate when prompted. On a device named umbrel, the admin link is `https://umbrel.local:12480/admin/`. The mailbox login and SOGo webmail are at `/` and `/SOGo/` on the same origin.
 
 Allow at least **6 GiB RAM, 1 GiB swap and 20 GiB disk** for mailcow, plus room for mail and your other apps. Public delivery and filtering require outbound DNS (UDP and TCP 53). Local startup checks the resolver directly. Upstream's separate Internet check also uses ICMP, so blocked pings can appear in the Unbound logs. This package uses IPv4, a private `172.30.94.0/24` Docker network and the upstream `br-mailcow` bridge. Reserve these for this app. Mailcow's netfilter runs with host firewall access. Its internal Docker API and scheduler use the Docker socket.
 
@@ -13,7 +13,7 @@ Allow at least **6 GiB RAM, 1 GiB swap and 20 GiB disk** for mailcow, plus room 
 1. Choose a hostname such as `mail.example.org`. Open the app settings on Umbrel, set **MAILCOW_HOSTNAME** to that DNS name and save. Use an ordinary DNS-only A record targeting your public IPv4 address. Leave out AAAA records for this IPv4 package. Ask your IP provider to set PTR to the same hostname. Direct Internet mail requires a reachable public address and inbound and outbound TCP 25.
 2. Forward the public ports below to your Umbrel's LAN IPv4 address. Public 80 serves the certificate challenge and redirects other requests to HTTPS. Public 443 goes directly to mailcow with its own certificate. Keep the Umbrel dashboard port 12480 on your LAN.
 3. Once DNS and the TCP 80 forward work, set **SKIP_LETS_ENCRYPT** to **n** and save. The ACME service requests and renews the certificate for the configured mail hostname. Check the certificate at `https://mail.example.org` and in a TLS mail client. Until issuance, the mail protocols present a unique local certificate. Use the same mail hostname for IMAP and SMTP.
-4. Sign in under `/admin`, open **E-Mail → Configuration**, and add your mail domain and a mailbox. Publish your MX pointing to the mail hostname, the DKIM public key from mailcow, and your SPF and DMARC records. Switch an existing domain's MX when the new mailbox is ready. Autodiscover and other additional hostnames need matching DNS and certificate coverage if you choose to use them.
+4. Sign in under `/admin/`, open **E-Mail → Configuration**, and add your mail domain and a mailbox. Publish your MX pointing to the mail hostname, the DKIM public key from mailcow, and your SPF and DMARC records. Switch an existing domain's MX when the new mailbox is ready. Autodiscover and other additional hostnames need matching DNS and certificate coverage if you choose to use them.
 
 | Service | Public TCP | Umbrel TCP |
 | --- | ---: | ---: |

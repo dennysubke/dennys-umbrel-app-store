@@ -31,11 +31,13 @@ else
   umbrel apps.start.mutate --appId "$app"
 fi
 
-for attempt in $(seq 1 180); do
-  if curl -ksS --max-time 5 https://127.0.0.1:12480/admin | grep 'name="login_user"' >/dev/null; then
-    break
-  fi
-  [[ $attempt -lt 180 ]] || { echo 'The admin login did not become ready'; exit 1; }
+login_page="$RUNNER_TEMP/mailcow-login.html"
+for attempt in $(seq 1 120); do
+  status=$(curl -ksSL --noproxy '*' --resolve umbrel.local:12480:127.0.0.1 \
+    --max-time 8 -o "$login_page" -w '%{http_code}' https://umbrel.local:12480/admin/ || true)
+  if [[ "$status" == 200 ]] && grep -q 'name="login_user"' "$login_page"; then break; fi
+  if (( attempt % 10 == 0 )); then echo "Waiting for the admin form (HTTP $status)"; fi
+  [[ $attempt -lt 120 ]] || { echo 'The admin login did not become ready'; exit 1; }
   sleep 3
 done
 umbrel apps.list.query | jq -e 'any(.[]; .id == "denny-mailcow" and .port == 12480 and .requiresHttps)' >/dev/null

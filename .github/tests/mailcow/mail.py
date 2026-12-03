@@ -36,7 +36,7 @@ origin = "https://umbrel.local:12480"
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(ignore_https_errors=True)
-    page.goto(origin + "/admin", wait_until="domcontentloaded")
+    page.goto(origin + "/admin/", wait_until="domcontentloaded")
     page.locator("#login_user").fill(credentials["defaultUsername"])
     page.locator("#pass_user").fill(credentials["defaultPassword"])
     page.locator("#pass_user").press("Enter")
