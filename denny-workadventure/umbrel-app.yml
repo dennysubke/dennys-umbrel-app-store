@@ -1,0 +1,54 @@
+manifestVersion: "2.0"
+id: denny-workadventure
+name: WorkAdventure
+tagline: A virtual office where walking up to someone starts a conversation
+category: social
+version: "1.35.2"
+port: 4785
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workadventure/logo.png
+description: |-
+  Pick a pixel avatar and meet in a shared office. Walk up to a colleague to talk, share your screen or chat with people nearby. A doorway connects the office to a separate conference room, and both maps are stored on your Umbrel.
+
+  On umbrelOS 2, trust your Umbrel's HTTPS certificate on each device. Open WorkAdventure, choose a name and share the room link with people on the same network. Anyone who can reach the office can join as a guest. The map uploader uses the admin password shown by Umbrel.
+
+  LiveKit handles larger conversations. To invite people over the internet, configure a public HTTPS address and media ports as described in the package README. Persistent direct messages require a separately configured Matrix server and identity provider.
+releaseNotes: Initial community store release with a local office, conference room, proximity chat, screen sharing and LiveKit group calls.
+developer: WorkAdventure
+website: https://workadventu.re/
+repo: https://github.com/workadventure/workadventure
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workadventure/1.jpg
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workadventure/2.jpg
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workadventure/3.jpg
+dependencies: []
+path: /umbrel-launch
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: WA_PUBLIC_URL
+    services: [gateway, play, back, map-storage]
+    note: Optional public HTTPS origin, for example https://office.example.com. Defaults to your Umbrel's local HTTPS address.
+  - name: NODE_IP
+    services: [livekit]
+    note: IPv4 address that participants can reach for group media. Defaults to the Umbrel's LAN address. Set your public IPv4 when forwarding the media ports.
+  - name: MAP_EDITOR_ALLOW_ALL_USERS
+    services: [play]
+    default: "false"
+    options: ["false", "true"]
+    note: Allow every participant to edit your stored maps. Enable only for a trusted group.
+  - name: STUN_SERVER
+    services: [play]
+    note: Optional STUN URL for peer connections across networks.
+  - name: TURN_SERVER
+    services: [play]
+    note: Optional comma-separated TURN relay URLs for peer calls from restricted networks.
+  - name: TURN_STATIC_AUTH_SECRET
+    services: [play]
+    note: Shared secret from your TURN server for generating short-lived credentials.
