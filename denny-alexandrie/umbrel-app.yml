@@ -1,0 +1,54 @@
+manifestVersion: "2.0"
+id: denny-alexandrie
+name: Alexandrie
+tagline: A private workspace for Markdown notes and team wikis
+category: files & productivity
+version: "8.14.4"
+port: 8294
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-alexandrie/logo.png
+description: |-
+  Write notes in Markdown with a live preview, add diagrams and equations, and organize documents into a searchable wiki. Use Kanban boards to track work and give teammates read or edit access to individual documents and workspaces.
+
+  Open Alexandrie from your Umbrel and create your own account. To grant administrator access, copy your numeric ID from your Alexandrie profile into ADMIN_ACCOUNTS in the Umbrel app settings. You can close registration once everyone has joined.
+
+  Notes, attachments and backups stay on your Umbrel. You can download a ZIP of your workspace from Alexandrie. Anyone with a direct attachment link and access to your Umbrel can open that file.
+releaseNotes: |-
+  Returns Alexandrie to the community store with the 8.14.4 Markdown editor, team permissions, local file storage and downloadable ZIP backups. The package keeps the previous app ID, port and data directories and uses installation-specific credentials.
+developer: Smaug6739
+website: https://alexandrie-hub.fr
+repo: https://github.com/Smaug6739/Alexandrie
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-alexandrie
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-alexandrie/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-alexandrie/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-alexandrie/3.webp
+dependencies: []
+path: /login
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: ADMIN_ACCOUNTS
+    services: [backend]
+    note: Comma-separated numeric Alexandrie user IDs to grant administrator access. Copy your ID from Settings → Profile.
+  - name: CONFIG_DISABLE_SIGNUP
+    services: [frontend, backend]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true to close registration after creating your accounts.
+  - name: SMTP_HOST
+    services: [backend]
+    note: Optional SMTP hostname for password reset emails. Alexandrie uses implicit TLS.
+  - name: SMTP_MAIL
+    services: [backend]
+    note: SMTP login and default sender address.
+  - name: SMTP_PASSWORD
+    services: [backend]
+    note: Password for the SMTP account.
+  - name: SMTP_MAIL_FROM
+    services: [backend]
+    note: Optional sender address when it differs from the SMTP login.
