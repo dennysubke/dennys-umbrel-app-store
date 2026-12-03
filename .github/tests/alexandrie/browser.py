@@ -64,7 +64,7 @@ with sync_playwright() as playwright:
         }''', attachment)
         state['attachment'] = '/alexandrie/' + str(upload['user_id']) + '/' + upload['metadata']['transformed_path']
         state_path.write_text(json.dumps(state))
-    assert api('nodes/' + str(state['note']))['content'] == marker
+    assert api('nodes/' + str(state['note']))['node']['content'] == marker
     assert page.evaluate('async path => (await fetch(path)).text()', state['attachment']) == attachment
 
     if mode == 'read':
