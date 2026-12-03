@@ -43,11 +43,14 @@ case "$1" in
     ;;
   public)
     umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"PIXELFED_PUBLIC_DOMAIN","value":"photos.example.org"}]' >/dev/null
-    # Simulate the public TLS-terminating reverse proxy from inside the test host.
+    # Send the request to the Umbrel gateway exactly as a TLS-terminating proxy does.
+    origin=$(cat "$state/origin")
     for attempt in $(seq 1 50); do
-      if inner exec denny-pixelfed_web_1 curl -fsS -H 'Host: photos.example.org' -H 'X-Forwarded-Proto: https' \
-        'http://localhost:8080/.well-known/webfinger?resource=acct:photoadmin@photos.example.org' 2>/dev/null | \
-        jq -e '.subject == "acct:photoadmin@photos.example.org" and any(.links[]; .rel == "self" and (.href | startswith("https://photos.example.org/")))'; then
+      location=$(curl --noproxy '*' --cacert "$state/ca.crt" --max-time 8 -sS -o /dev/null -w '%{redirect_url}' "$origin/login" || true)
+      if [[ $location == https://photos.example.org/login ]] &&
+        curl --noproxy '*' -fsS --max-time 8 -H 'Host: photos.example.org' -H 'X-Forwarded-Proto: https' \
+          'http://127.0.0.1:4588/.well-known/webfinger?resource=acct:photoadmin@photos.example.org' 2>/dev/null | \
+          jq -e '.subject == "acct:photoadmin@photos.example.org" and any(.links[]; .rel == "self" and (.href | startswith("https://photos.example.org/")))'; then
         exit 0
       fi
       sleep 3
