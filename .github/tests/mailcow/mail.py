@@ -59,7 +59,8 @@ with sync_playwright() as pw:
             assert any(row.get("type") == "success" for row in rows), (kind, [row.get("msg") for row in rows])
 
         add("domain", {"domain": domain, "description": "Disposable CI domain", "aliases": 4,
-                       "mailboxes": 2, "defquota": 32, "maxquota": 64, "quota": 128, "active": 1})
+                       "mailboxes": 2, "defquota": 32, "maxquota": 64, "quota": 128,
+                       "restart_sogo": 1, "active": 1})
         add("mailbox", {"domain": domain, "local_part": "reader", "name": "Test Reader",
                         "password": mailbox_password, "password2": mailbox_password,
                         "quota": 32, "active": 1, "force_pw_update": 0})
@@ -107,14 +108,23 @@ with sync_playwright() as pw:
             target = urlsplit(response.url)
             print("Webmail navigation", response.status, target.scheme, target.netloc, target.path, flush=True)
 
+    def trace_failure(request):
+        if request.is_navigation_request():
+            print("Webmail navigation failed", urlsplit(request.url).path, request.failure, flush=True)
+
+    def sogo_ready():
+        # New domains take effect when the groupware workers have restarted.
+        response = page.request.get(origin + "/SOGo/so/", max_redirects=0)
+        assert response.status in (200, 301, 302, 303), response.status
+
+    retry(sogo_ready)
     page.on("response", trace_document)
-    page.on("requestfailed", lambda request: print("Webmail navigation failed", urlsplit(request.url).path,
-            request.failure, flush=True) if request.is_navigation_request() else None)
+    page.on("requestfailed", trace_failure)
     page.goto(origin + "/", wait_until="domcontentloaded")
     page.locator("#login_user").fill(address)
     page.locator("#pass_user").fill(mailbox_password)
     page.locator("#pass_user").press("Enter")
-    page.wait_for_url(re.compile(r"/SOGo/so/.+/Mail/view"), timeout=90000)
+    page.wait_for_url(re.compile(r"/SOGo/so/.+/Mail/view"), wait_until="domcontentloaded", timeout=90000)
     page.get_by_text(marker, exact=True).first.wait_for(timeout=90000)
     browser.close()
 print("Delivered message visible in SOGo webmail", mode)

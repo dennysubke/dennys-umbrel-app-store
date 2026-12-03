@@ -40,14 +40,6 @@ for attempt in $(seq 1 120); do
   [[ $attempt -lt 120 ]] || { echo 'The admin login did not become ready'; exit 1; }
   sleep 3
 done
-for attempt in $(seq 1 70); do
-  # PHP can accept a login before the independent SOGo workers are ready.
-  status=$(curl -ksS --noproxy '*' --resolve umbrel.local:12480:127.0.0.1 \
-    --max-time 8 -o /dev/null -w '%{http_code}' https://umbrel.local:12480/SOGo/so/ || true)
-  case "$status" in 200|301|302|303) break ;; esac
-  [[ $attempt -lt 70 ]] || { echo "SOGo did not become ready (HTTP $status)"; exit 1; }
-  sleep 3
-done
 umbrel apps.list.query | jq -e 'any(.[]; .id == "denny-mailcow" and .port == 12480 and .requiresHttps)' >/dev/null
 if [[ "$1" == restart ]]; then
   for service in php-fpm sogo dovecot postfix nginx acme watchdog; do
