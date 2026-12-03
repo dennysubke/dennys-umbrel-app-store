@@ -1,0 +1,85 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-overtchat_gateway_1
+      APP_PORT: 8080
+      # Native clients and browsers use OvertChat's own accounts.
+      PROXY_AUTH_ADD: "false"
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    networks: [default, backend]
+    environment:
+      OVERTCHAT_PUBLIC_URL: https://${APP_DENNY_OVERTCHAT_HOST}:${APP_PROXY_PORT}
+    volumes:
+      - ${APP_DATA_DIR}/config/gateway.conf:/etc/overtchat/gateway.conf:ro
+    read_only: true
+    tmpfs: [/tmp]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export OVERTCHAT_PUBLIC_URL="$${OVERTCHAT_PUBLIC_URL%/}"
+        envsubst '$$OVERTCHAT_PUBLIC_URL' < /etc/overtchat/gateway.conf > /tmp/nginx.conf
+        exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+    depends_on: [web]
+
+  web:
+    image: ghcr.io/yoloyash/overtchat-app:0.37.0@sha256:942e3abbe8d09d2323880379d4ff14d966fe2162a71499872478bd592c130fb2
+    restart: on-failure
+    networks:
+      default: {}
+      backend:
+        aliases: [denny-overtchat-web]
+    environment:
+      OVERTCHAT_PUBLIC_URL: https://${APP_DENNY_OVERTCHAT_HOST}:${APP_PROXY_PORT}
+      BETTER_AUTH_SECRET: ${APP_SEED}
+      REDIS_URL: redis://denny-overtchat-cache:6379
+      SEARXNG_URL: http://searxng:8080
+      OVERTCHAT_INSTALLED_CAPABILITIES: search
+      TTS_PROVIDER: disabled
+      OVERTCHAT_UPDATE_METHOD: compose
+      DISABLE_UPDATE_CHECK: "true"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        export BETTER_AUTH_URL="$${OVERTCHAT_PUBLIC_URL%/}"
+        export HOST_CONNECTOR_URL="$$BETTER_AUTH_URL"
+        exec node apps/web/server.js
+    volumes:
+      - ${APP_DATA_DIR}/data/overtchat:/app/data
+    depends_on:
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4717/api/ping').then(r => r.json()).then(p => { if (!p.ok || p.name !== 'overtchat') process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cache:
+    image: redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
+    restart: on-failure
+    networks:
+      backend:
+        aliases: [denny-overtchat-cache]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  searxng:
+    image: ghcr.io/searxng/searxng:2026.12.1-21ec6283b@sha256:d33fb80abb0cfc1fcb131d2d6eb85f9de0db11c6b0c37b173f2131611cc5566e
+    restart: on-failure
+    networks: [backend]
+    environment:
+      SEARXNG_SECRET: ${APP_DENNY_OVERTCHAT_SEARCH_SECRET}
+      SEARXNG_LIMITER: "false"
+    volumes:
+      - ${APP_DATA_DIR}/config/search.yml:/etc/searxng/settings.yml:ro
+
+networks:
+  backend: {}
