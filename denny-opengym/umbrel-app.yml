@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-opengym
+name: openGym
+tagline: A workout planner and training log for your home gym
+category: files & productivity
+version: "1.4.6"
+port: 3487
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opengym/logo.png
+description: |-
+  Build a weekly training plan, follow a guided workout and record the weight and reps for each set. Review personal records, training volume and body weight as your history grows. Each profile keeps its own routines, workouts and progress photos on your Umbrel.
+
+  Open openGym from your dashboard over HTTPS. Trust your Umbrel’s local certificate on each device, then create your profile with a passkey or password. The first profile becomes the administrator, so create yours before sharing the address.
+
+  To connect the openGym mobile app, sign in through your browser and generate a one-time pairing code in Settings → Account.
+releaseNotes: Initial community release with guided workouts, progress charts, passkey and password sign-in, and mobile pairing.
+developer: Duarte Santos
+website: https://opengym.ch/
+repo: https://github.com/DuarteSantos8/openGym
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-opengym
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opengym/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opengym/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opengym/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: RP_ID
+    services: [api]
+    note: For a custom HTTPS domain, enter its hostname and set ORIGIN below. Leave both unset for the Umbrel dashboard address.
+  - name: ORIGIN
+    services: [api]
+    note: Full browser origin for your custom domain, for example https://gym.example.com. Include a nonstandard port if used.
+  - name: INVITE_ONLY
+    services: [api]
+    options: ["0", "1"]
+    note: After creating the administrator profile, choose 1 to require an invitation for new profiles. Create invitation codes in the admin dashboard.
