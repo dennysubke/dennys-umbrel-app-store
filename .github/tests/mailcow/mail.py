@@ -1,0 +1,94 @@
+"""Exercise the browser, authenticated mail submission and persisted IMAP mailbox."""
+import email.message
+import imaplib
+import json
+import os
+from pathlib import Path
+import secrets
+import smtplib
+import ssl
+import subprocess
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+mode = sys.argv[1]
+domain = "umbrel-ci.example.org"
+address = f"reader@{domain}"
+marker = "Umbrel mailcow delivery test"
+# The disposable fixture has its own new private certificate.
+tls = ssl._create_unverified_context()
+app_id = "denny-mailcow"
+secret_file = Path(os.environ["RUNNER_TEMP"]) / "mailcow-ci-mailbox"
+if mode == "create":
+    mailbox_password = secrets.token_urlsafe(24) + "aA1!"
+    secret_file.touch(mode=0o600)
+    secret_file.write_text(mailbox_password)
+else:
+    mailbox_password = secret_file.read_text()
+
+app = json.loads(subprocess.check_output(
+    ["docker", "exec", "mailcow-host", "umbreld", "client", "apps.list.query"]
+))
+credentials = next(row["credentials"] for row in app if row["id"] == app_id)
+origin = "https://umbrel.local:12480"
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(ignore_https_errors=True)
+    page.goto(origin + "/admin", wait_until="domcontentloaded")
+    page.locator("#login_user").fill(credentials["defaultUsername"])
+    page.locator("#pass_user").fill(credentials["defaultPassword"])
+    page.locator("#pass_user").press("Enter")
+    page.wait_for_url("**/admin/dashboard", timeout=85000)
+    if mode == "create":
+        def add(kind, fields):
+            reply = page.evaluate("""async ([kind, fields]) => {
+                const response = await fetch('/api/v1/add/' + kind, {
+                    method: 'POST',
+                    body: new URLSearchParams({attr: JSON.stringify(fields), csrf_token})
+                });
+                return response.json();
+            }""", [kind, fields])
+            assert any(row["type"] == "success" for row in reply), (kind, [r.get("msg") for r in reply])
+
+        add("domain", {"domain": domain, "description": "Disposable CI domain", "aliases": 4,
+                       "mailboxes": 2, "defquota": 32, "maxquota": 64, "quota": 128, "active": 1})
+        add("mailbox", {"domain": domain, "local_part": "reader", "name": "Test Reader",
+                        "password": mailbox_password, "password2": mailbox_password,
+                        "quota": 32, "active": 1, "force_pw_update": 0})
+    browser.close()
+
+def retry(test, seconds=240):
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            return test()
+        except (AssertionError, OSError, imaplib.IMAP4.error, smtplib.SMTPException):
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(4)
+
+if mode == "create":
+    message = email.message.EmailMessage()
+    message["From"] = message["To"] = address
+    message["Subject"] = marker
+    message.set_content("This fixture message stays in the test mailbox.")
+
+    def deliver():
+        with smtplib.SMTP("127.0.0.1", 12587, timeout=15) as smtp:
+            smtp.starttls(context=tls)
+            smtp.login(address, mailbox_password)
+            assert not smtp.send_message(message)
+
+    retry(deliver)
+
+def retrieve():
+    with imaplib.IMAP4_SSL("127.0.0.1", 12993, ssl_context=tls, timeout=15) as inbox:
+        inbox.login(address, mailbox_password)
+        assert inbox.select("INBOX", readonly=True)[0] == "OK"
+        status, ids = inbox.search(None, "SUBJECT", f'"{marker}"')
+        assert status == "OK" and ids[0]
+
+retry(retrieve)
+print("Admin login and IMAP delivery verified", mode)

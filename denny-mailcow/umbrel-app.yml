@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-mailcow
+name: mailcow
+tagline: A mail server for your domains with webmail and shared calendars
+category: networking
+version: "2026.11.2"
+port: 12480
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/logo.png
+description: |-
+  Host email for your own domains. Create mailboxes, aliases and distribution lists, review quarantined messages, and manage spam filtering in the mailcow admin panel. SOGo gives mailbox users webmail, shared calendars and contacts.
+
+  Open the app and sign in as admin with the password shown by Umbrel. For a public mail server, set MAILCOW_HOSTNAME to your mail host in the app settings. Configure DNS, reverse DNS, router forwarding and a trusted certificate before pointing your mail domain here. The package README lists every port. Budget at least 6 GiB of RAM, 1 GiB of swap and 20 GiB of disk before storing mail.
+
+  This IPv4 package uses the original mailcow stack, including its host firewall service and Docker management API. The admin panel, databases and mailbox encryption keys persist on your Umbrel.
+releaseNotes: Initial community release of mailcow 2026-11b with SOGo groupware, mailbox groups, Rspamd and ClamAV.
+developer: The mailcow project
+website: https://mailcow.email/
+repo: https://github.com/mailcow/mailcow-dockerized
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-mailcow
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/3.webp
+dependencies: []
+path: /admin
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: MAILCOW_HOSTNAME
+    services: [php-fpm-mailcow, sogo-mailcow, dovecot-mailcow, postfix-mailcow, nginx-mailcow, acme-mailcow, watchdog-mailcow]
+    note: The public fully qualified mail hostname, such as mail.example.org. Enter a DNS name without a scheme, port or path. The default is for LAN setup.
+  - name: SKIP_LETS_ENCRYPT
+    services: [acme-mailcow, watchdog-mailcow]
+    options: ["y", "n"]
+    note: Set to n after your public DNS and TCP 80 forward are ready. The default y uses a private certificate for the mail protocols.
+  - name: SKIP_CLAMD
+    services: [clamd-mailcow, php-fpm-mailcow, watchdog-mailcow]
+    options: ["n", "y"]
+    note: Set to y to disable attachment virus scanning and reduce RAM use. Scanning is enabled by default.
