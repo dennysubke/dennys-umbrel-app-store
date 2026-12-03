@@ -1,0 +1,27 @@
+manifestVersion: 1
+id: denny-openspeedtest
+name: OpenSpeedTest
+tagline: A browser speed test for your local network
+category: networking
+version: "2.0.9"
+port: 3048
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openspeedtest/logo.png
+description: |-
+  Use your Umbrel as a speed test server. Open the app on a phone, tablet or computer and press Start to measure download speed, upload speed, ping and jitter between that device and your Umbrel.
+
+  Take the same phone from room to room to compare Wi-Fi coverage, or plug in an Ethernet cable and repeat the test. The live graphs show how throughput changes during each run. Test traffic stays on your local network when you use your Umbrel’s local address.
+releaseNotes: |-
+  First community store release, packaged with the official OpenSpeedTest Server 2.0.9 image for Intel, AMD and ARM64 devices.
+developer: OpenSpeedTest
+website: https://openspeedtest.com/
+repo: https://github.com/openspeedtest/Speed-Test
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openspeedtest/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openspeedtest/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openspeedtest/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
