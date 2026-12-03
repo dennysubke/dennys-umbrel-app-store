@@ -54,3 +54,12 @@ if (fs.existsSync(marker)) {
     }
     atomicWrite(marker, origin + '\n');
 }
+
+const entitiesFolder = path.join(storage, 'assets', 'entities');
+const emptyCollection = { version: '1.0', collection: [], collectionName: 'custom entities', tags: [] };
+fs.mkdirSync(entitiesFolder, { recursive: true });
+try {
+    fs.writeFileSync(path.join(entitiesFolder, 'entities.json'), JSON.stringify(emptyCollection), { flag: 'wx' });
+} catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+}

@@ -61,8 +61,11 @@ with sync_playwright() as pw:
     password.fill("disposable-wa-host")
     password.press("Enter")
     icon = dashboard.get_by_role("button").filter(has=dashboard.get_by_text("WorkAdventure", exact=True))
+    icon.click()
+    # umbrelOS shows the map uploader credentials before opening a fresh installation.
+    credentials = dashboard.get_by_role("dialog", name="Open WorkAdventure")
     with dashboard.expect_popup() as opened:
-        icon.click()
+        credentials.get_by_role("button", name="Open WorkAdventure", exact=True).click()
     alice = opened.value
     alice_frames = enter_office(alice, "OrbitAlice")
 
