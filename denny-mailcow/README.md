@@ -18,7 +18,7 @@ Allow at least **6 GiB RAM, 1 GiB swap and 20 GiB disk** for mailcow, plus room 
 | Service | Public TCP | Umbrel TCP |
 | --- | ---: | ---: |
 | SMTP between servers | 25 | 12025 |
-| HTTP / ACME HTTP-01 | 80 | 12080 |
+| HTTP / ACME HTTP-01 | 80 | 12481 |
 | HTTPS / webmail / CalDAV / CardDAV | 443 | 12443 |
 | Submission (implicit TLS) | 465 | 12465 |
 | Submission (STARTTLS) | 587 | 12587 |
@@ -26,7 +26,7 @@ Allow at least **6 GiB RAM, 1 GiB swap and 20 GiB disk** for mailcow, plus room 
 | IMAP (STARTTLS, optional) | 143 | 12143 |
 | POP3 (implicit TLS, optional) | 995 | 12995 |
 | POP3 (STARTTLS, optional) | 110 | 12110 |
-| ManageSieve (optional) | 4190 | 14190 |
+| ManageSieve (optional) | 4190 | 16190 |
 
 For modern clients, use IMAP 993 and submission 465 or 587 on the public hostname. Forward the optional protocols only when your clients use them. A local mail client that connects directly to the LAN address uses the ports in the last column. Each public IP and port can forward to one mail server.
 

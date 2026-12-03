@@ -46,5 +46,5 @@ if [[ "$1" == restart ]]; then
 fi
 # Check the public HTTP-01 route independently of the Umbrel HTTPS gateway.
 engine exec denny-mailcow_acme-mailcow_1 sh -c 'echo mailcow-challenge > /var/www/acme/umbrel-ci'
-[[ "$(curl -fsS http://127.0.0.1:12080/.well-known/acme-challenge/umbrel-ci)" == mailcow-challenge ]]
-[[ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:12080/admin)" == 308 ]]
+[[ "$(curl -fsS http://127.0.0.1:12481/.well-known/acme-challenge/umbrel-ci)" == mailcow-challenge ]]
+[[ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:12481/admin)" == 308 ]]

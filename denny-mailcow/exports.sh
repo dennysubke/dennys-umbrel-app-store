@@ -21,4 +21,6 @@ _mailcow_mdns=$(busctl --timeout=2s call org.freedesktop.Avahi / org.freedesktop
 export APP_DENNY_MAILCOW_HOST="${_mailcow_mdns:-${DEVICE_DOMAIN_NAME:-umbrel.local}}"
 unset _mailcow_seed_file _mailcow_sogo_key _mailcow_mdns
 unset -f _mailcow_secret
-export APP_DENNY_MAILCOW_RUNTIME="${EXPORTS_APP_DATA_DIR:-${EXPORTS_APP_DIR}/data}/releases/${APP_DENNY_MAILCOW_REVISION}"
+export APP_DENNY_MAILCOW_RUNTIME="${EXPORTS_APP_DATA_DIR:-${EXPORTS_APP_DIR}/data}/releases/ready-${APP_DENNY_MAILCOW_REVISION}"
+# Preserve Nginx request variables when Umbrel expands the HTTP-01 template.
+export APP_DENNY_MAILCOW_DOLLAR='$'

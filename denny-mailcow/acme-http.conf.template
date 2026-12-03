@@ -6,7 +6,7 @@ server {
     location ^~ /.well-known/acme-challenge/ {
         root /web;
         default_type text/plain;
-        try_files $uri =404;
+        try_files ${APP_DENNY_MAILCOW_DOLLAR}uri =404;
     }
-    location / { return 308 https://$host$request_uri; }
+    location / { return 308 https://${APP_DENNY_MAILCOW_DOLLAR}host${APP_DENNY_MAILCOW_DOLLAR}request_uri; }
 }

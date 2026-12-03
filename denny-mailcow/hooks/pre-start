@@ -7,6 +7,12 @@ revision="${APP_DENNY_MAILCOW_REVISION:?}"
 mkdir -p "$root"/{releases,volumes}
 exec 9>"$root/.prepare.lock"
 flock 9
+
+# A dangling link keeps Docker's short bind syntax from creating empty source
+# directories if preparation fails. The link resolves after the atomic rename.
+gate="$root/releases/ready-$revision"
+if [[ ! -L "$gate" ]]; then ln -sT "$revision" "$gate"; fi
+[[ "$(readlink "$gate")" == "$revision" ]]
 stage=$(mktemp -d "$root/.prepare.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 
@@ -80,6 +86,8 @@ if [[ ! -f "$release/.prepared" ]]; then
 \$MAILCOW_BRANCH='master';
 \$MAILCOW_UPDATEDAT=$(date +%s);
 PHP
+  ln -sfnT ../../tls "$source/umbrel-tls"
+  ln -sfnT ../../tls-fallback "$source/umbrel-tls-fallback"
   touch "$source/.prepared"
   mv -T "$source" "$release"
 fi
