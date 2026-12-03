@@ -1,0 +1,36 @@
+name: Verify OpenSpeedTest on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-openspeedtest/**
+      - .github/tests/openspeedtest/**
+      - .github/workflows/openspeedtest.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name openspeedtest-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install through the community store
+        run: bash .github/tests/openspeedtest/install.sh
+      - name: Measure through the authenticated Umbrel gateway
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/openspeedtest/speedtest.py
+      - name: Show app status on failure
+        if: failure()
+        run: docker exec openspeedtest-host docker ps -a --filter label=com.docker.compose.project=denny-openspeedtest
