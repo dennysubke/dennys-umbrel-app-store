@@ -1,10 +1,5 @@
 #!/bin/sh
 set -eu
-cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
-[ ! -L storage ]
-mkdir -p storage
-chown --no-dereference 33:33 storage
-
 # These files live outside the movable data volume and refresh with each package update.
 cd "$APP_DATA_DIR"
 [ ! -L runtime ]
@@ -30,11 +25,6 @@ fi
 export APP_URL APP_DOMAIN ACTIVITY_PUB
 export ADMIN_DOMAIN="$APP_DOMAIN" AP_INBOX="$ACTIVITY_PUB" AP_OUTBOX="$ACTIVITY_PUB" AP_SHAREDINBOX="$ACTIVITY_PUB" AP_REMOTE_FOLLOW="$ACTIVITY_PUB"
 if [ -n "${MAIL_HOST:-}" ]; then export MAIL_MAILER=smtp; else export MAIL_MAILER=array; fi
-
-# A bind mount over storage would hide Pixelfed's bundled cities and media assets.
-if [ -d storage ] && [ ! -L storage ]; then mv storage storage.dist; fi
-[ -L storage ] || ln -s /srv/pixelfed storage
-if [ "$1" = web ]; then cp -R --update=none storage.dist/. /srv/pixelfed/; fi
 
 # Each container caches the same public origin for its web and console routes.
 rm -f bootstrap/cache/config.php

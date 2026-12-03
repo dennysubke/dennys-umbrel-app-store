@@ -41,7 +41,7 @@ jobs:
         run: bash .github/tests/pixelfed/host.sh public
       - name: Save browser views
         if: always() && runner.arch == 'X64'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pixelfed-browser-views
           path: ${{ runner.temp }}/pixelfed-test/screens/*.png
@@ -51,6 +51,6 @@ jobs:
         if: failure()
         run: |
           docker exec pixelfed-host docker ps -a --filter label=com.docker.compose.project=denny-pixelfed
-          for service in web worker scheduler db; do
+          for service in storage web worker scheduler db; do
             docker exec pixelfed-host docker logs --tail 60 "denny-pixelfed_${service}_1" 2>&1 || true
           done

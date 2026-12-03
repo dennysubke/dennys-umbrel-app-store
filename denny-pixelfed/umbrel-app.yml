@@ -19,7 +19,7 @@ website: https://pixelfed.org
 repo: https://github.com/pixelfed/pixelfed
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/147
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pixelfed/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pixelfed/2.webp

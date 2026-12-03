@@ -1,11 +1,8 @@
 x-pixelfed: &pixelfed
-  image: ghcr.io/pixelfed/pixelfed:v0.15.2@sha256:e95f23f061d48b5c1d1df57fe7516d05a763679822445ef4b0623f3d9d92447e
+  image: &pixelfed-image ghcr.io/pixelfed/pixelfed:v0.15.2@sha256:e95f23f061d48b5c1d1df57fe7516d05a763679822445ef4b0623f3d9d92447e
   restart: on-failure
   entrypoint: ["/bin/sh", "/opt/umbrel/start.sh"]
   networks: [default, backend]
-  volumes:
-    - ${APP_DATA_DIR}/data/storage:/srv/pixelfed
-    - ${APP_DATA_DIR}/runtime:/opt/umbrel:ro
   environment: &environment
     APP_NAME: Pixelfed
     APP_ENV: production
@@ -50,8 +47,24 @@ services:
       # Pixelfed authenticates photo uploads, account settings and federation itself.
       PROXY_AUTH_ADD: "false"
 
+  storage:
+    image: *pixelfed-image
+    user: "0:0"
+    restart: on-failure
+    network_mode: none
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cp -a --update=none /var/www/html/storage/. /persistent/
+        chown www-data:www-data /persistent
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/persistent
+
   web:
     <<: *pixelfed
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/var/www/html/storage
+      - ${APP_DATA_DIR}/runtime:/opt/umbrel:ro
     command: ["web"]
     environment:
       <<: *environment
@@ -68,6 +81,7 @@ services:
         @serviceWorker path /sw.js
         header @serviceWorker Cache-Control "no-cache"
     depends_on:
+      storage: {condition: service_completed_successfully}
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
     healthcheck:
@@ -79,6 +93,9 @@ services:
 
   worker:
     <<: *pixelfed
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/var/www/html/storage
+      - ${APP_DATA_DIR}/runtime:/opt/umbrel:ro
     command: ["worker"]
     depends_on:
       web: {condition: service_healthy}
@@ -91,6 +108,9 @@ services:
 
   scheduler:
     <<: *pixelfed
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/var/www/html/storage
+      - ${APP_DATA_DIR}/runtime:/opt/umbrel:ro
     command: ["scheduler"]
     depends_on:
       web: {condition: service_healthy}
