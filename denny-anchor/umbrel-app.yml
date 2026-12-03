@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-anchor
 name: Anchor
 tagline: A notebook that syncs your notes across devices
-category: files
+category: files & productivity
 version: "0.18.1"
 port: 8850
 requiresHttps: true
