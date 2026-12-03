@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-opencloud
 name: OpenCloud
 tagline: A private cloud for syncing and sharing files
-category: files
+category: files & productivity
 version: "9.2.0"
 port: 8845
 requiresHttps: true
