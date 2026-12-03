@@ -1,0 +1,25 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-mitra_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, calendar]
+
+  web:
+    image: ghcr.io/a11delavar/mitra:0.8.0@sha256:0d2c2a1d4c190a058b960c60986636d9b5dd094747c0db49b911c3be4309b29f
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      MITRA_UPDATE_CHECK: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/mitra:/app/data
+    tmpfs: [/tmp]
+    networks: [calendar]
+
+networks:
+  calendar: {}
