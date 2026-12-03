@@ -3,6 +3,7 @@ import base64
 import os
 import secrets
 import sys
+import time
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -43,14 +44,16 @@ with sync_playwright() as playwright:
         page.get_by_role("textbox", name="Title", exact=True).fill(title)
         editor = page.locator(".ql-editor[contenteditable=true]")
         editor.fill(body)
-        page.wait_for_function(
-            """async ([headers, title, body]) => {
-                const response = await fetch('/api/notes', {headers});
-                const notes = await response.json();
-                return notes.some(note => note.title === title && note.content?.includes(body));
-            }""", arg=[mobile, title, body],
-        )
-        note = next(n for n in client.get(origin + "/api/notes", headers=mobile).json() if n["title"] == title)
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            response = client.get(origin + "/api/notes", headers=mobile)
+            assert response.ok, response.status
+            note = next((n for n in response.json() if n["title"] == title and body in (n["content"] or "")), None)
+            if note:
+                break
+            time.sleep(0.5)
+        else:
+            raise AssertionError("The note entered in the web editor did not reach the server")
         (state / "note").write_text(note["id"])
         attachments = origin + "/api/notes/" + note["id"] + "/attachments"
         upload = client.post(attachments, headers=mobile, multipart={
@@ -59,7 +62,7 @@ with sync_playwright() as playwright:
         assert upload.ok, upload.status
         (state / "attachment").write_text(upload.json()["id"])
     else:
-        page.get_by_text(title, exact=True).first.click()
+        page.get_by_role("link", name=title, exact=True).click()
         expect(page.get_by_role("textbox", name="Title", exact=True)).to_have_value(title)
         expect(page.locator(".ql-editor")).to_contain_text(body)
 
