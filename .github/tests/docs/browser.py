@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     if sys.argv[1] == 'write':
         page.goto(origin + '/docs/new/?title=Editorial+calendar')
         page.wait_for_url(re.compile(r'/docs/[0-9a-f-]{36}/?'))
-        document = page.url()
+        document = page.url
         editor = page.locator('.ProseMirror[contenteditable="true"]').first
         expect(editor).to_be_visible(timeout=60000)
         editor.click()
@@ -54,6 +54,8 @@ with sync_playwright() as pw:
         expect(other.locator('.ProseMirror').first).to_contain_text(marker, timeout=60000)
         second.close()
         doc_id = urlsplit(document).path.strip('/').split('/')[-1]
+        converted = page.request.get(origin + f'/api/v1.0/documents/{doc_id}/formatted-content/?content_format=markdown')
+        assert converted.ok and marker in converted.json()['content'], converted.status
         csrf = next(c['value'] for c in context.cookies() if c['name'] == 'csrftoken')
         upload = page.request.post(origin + f'/api/v1.0/documents/{doc_id}/attachment-upload/',
                                    headers={'X-CSRFToken': csrf, 'Origin': origin},
@@ -76,4 +78,7 @@ with sync_playwright() as pw:
     guest = browser.new_context(ignore_https_errors=True)
     assert guest.request.get(media).status in {401, 403}, 'Private attachment was reachable as a guest'
     assert guest.request.get(origin + '/collaboration/create-ydoc/v1').status == 404
+    if sys.argv[1] == 'read':
+        page.goto(origin + '/auth/admin/docs/console/')
+        expect(page.get_by_role('link', name='Users', exact=True)).to_be_visible(timeout=45000)
     browser.close()
