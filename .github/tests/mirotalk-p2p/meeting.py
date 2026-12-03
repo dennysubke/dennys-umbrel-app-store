@@ -1,0 +1,76 @@
+"""Exercise the normal host and guest flow through Umbrel's HTTPS gateway."""
+import json
+import os
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def meeting_context(browser, origin):
+    context = browser.new_context(locale="en-US", viewport={"width": 1360, "height": 770})
+    context.set_default_timeout(90000)
+    context.grant_permissions(["camera", "microphone"], origin=origin)
+    return context
+
+
+def open_room(page, origin, credentials, room):
+    page.goto(origin, wait_until="domcontentloaded")
+    page.locator("#username").fill(credentials["defaultUsername"])
+    page.locator("#password").fill(credentials["defaultPassword"])
+    page.locator("#loginButton").click()
+    page.locator("#roomName").fill(room)
+    page.locator("#joinSelectRoomButton").click()
+    link = page.locator('.swal2-popup [data-template-text="roomURL"]')
+    link.wait_for()
+    invite = link.inner_text()
+    assert invite == f"{origin}/join/{room}"
+    page.get_by_role("button", name="Close", exact=True).click()
+    return invite
+
+
+def join_room(page, invite, name):
+    page.goto(invite, wait_until="domcontentloaded")
+    page.locator("#usernameInput").fill(name)
+    page.get_by_role("button", name="Join meeting", exact=True).click()
+
+
+def check_media(page):
+    # Inspect the actual inbound RTP streams for this participant.
+    page.wait_for_function("""async () => {
+      const peer = Object.values(peerConnections)[0];
+      if (!peer || peer.connectionState !== 'connected') return false;
+      const stats = [...(await peer.getStats()).values()].filter(s => s.type === 'inbound-rtp');
+      return stats.some(s => s.kind === 'video' && s.framesDecoded > 0) &&
+             stats.some(s => s.kind === 'audio' && s.packetsReceived > 0);
+    }""", timeout=90000)
+    assert page.evaluate("isSecureContext && signalingSocket.connected && signalingSocket.io.engine.transport.name === 'websocket'")
+
+
+def run(state):
+    origin = (state / "origin").read_text().strip()
+    creds = json.loads((state / "credentials.json").read_text())
+    room = "Community-Meeting"
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=[
+            "--ignore-certificate-errors-spki-list=" + (state / "spki").read_text().strip(),
+            "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+            "--autoplay-policy=no-user-gesture-required",
+        ])
+        host = meeting_context(browser, origin).new_page()
+        guest = meeting_context(browser, origin).new_page()
+        guest.goto(f"{origin}/join/{room}", wait_until="domcontentloaded")
+        guest.locator("#waitingRoomHeading").wait_for()
+        invite = open_room(host, origin, creds, room)
+        join_room(guest, invite, "Robin")
+        for page in [host, guest]:
+            check_media(page)
+        host.locator("#chatRoomBtn").click()
+        host.locator("#msgerInput").fill("The meeting link works.")
+        host.locator("#msgerSendBtn").click()
+        guest.get_by_text("The meeting link works.", exact=True).first.wait_for(state="attached")
+        print("Host sign-in, guest invitation, two-way audio/video and peer chat passed.")
+        browser.close()
+
+
+if __name__ == "__main__":
+    run(Path(os.environ["RUNNER_TEMP"]) / "mirotalk-p2p")

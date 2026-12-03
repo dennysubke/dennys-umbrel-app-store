@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-mirotalk-p2p_web_1
+      APP_PORT: 3000
+      # MiroTalk authenticates the host and admits guests through meeting links.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: mirotalk/p2p:latest@sha256:f1bddf6ef54c40ad2ba82edddd2424a100c2211913314ccd8e3d5a67a5a64938
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TRUST_PROXY: "true"
+      HOST_PROTECTED: "true"
+      HOST_USER_AUTH: "false"
+      HOST_USERS: "host:${APP_PASSWORD:?Umbrel app password required}"
+      JWT_KEY: ${APP_SEED:?Umbrel app seed required}
+      API_KEY_SECRET: ${APP_DENNY_MIROTALK_P2P_API_KEY:?Umbrel API key required}
+      LOGS_DEBUG: "false"
+      STATS_ENABLED: "false"
+      SURVEY_ENABLED: "false"
+      STUN_SERVER_ENABLED: "true"
+      STUN_SERVER_URL: stun:stun.l.google.com:19302
+      # Upstream adds the relay only when all three settings are supplied.
+      # Empty values override the public demo relay bundled in the image.
+      TURN_SERVER_ENABLED: "true"
+      TURN_SERVER_URL: ""
+      TURN_SERVER_USERNAME: ""
+      TURN_SERVER_CREDENTIAL: ""
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/buttons').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    stop_grace_period: 15s
