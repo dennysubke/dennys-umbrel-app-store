@@ -1,0 +1,49 @@
+name: Verify Discourse on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-discourse/**
+      - .github/tests/discourse/**
+      - .github/workflows/discourse.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name discourse-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install Discourse through the community store
+        run: bash .github/tests/discourse/host.sh install
+      - name: Sign in, publish a topic and reply
+        run: python3 .github/tests/discourse/forum.py create
+      - name: Restart the forum and verify the conversation
+        run: |
+          bash .github/tests/discourse/host.sh restart
+          python3 .github/tests/discourse/forum.py reopen
+      - name: Verify the test email arrived
+        run: |
+          docker exec discourse-host docker exec denny-discourse_web_1 \
+            curl -fsS http://discourse-test-mail:8025/api/v1/messages | \
+            jq -e 'any(.messages[]; .From.Address == "notifications@forum.example.org" and any(.To[]; .Address == "recipient@forum.example.org"))'
+      - name: Open the published topic in Chromium
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/discourse/browser.py
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          docker exec discourse-host docker ps -a --filter label=com.docker.compose.project=denny-discourse
+          docker exec discourse-host docker logs --tail 80 denny-discourse_web_1 || true
