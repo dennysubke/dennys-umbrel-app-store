@@ -57,8 +57,11 @@ services:
       - |
         cp -a --update=none /var/www/html/storage/. /persistent/
         chown www-data:www-data /persistent
+        install -d -o www-data -g www-data /persistent/app/public
+        base64 -d /opt/public-media.b64 | su -s /bin/sh www-data -c 'tar -xzm --skip-old-files -C /persistent/app/public'
     volumes:
       - ${APP_DATA_DIR}/data/storage:/persistent
+      - ${APP_DATA_DIR}/public-media.b64:/opt/public-media.b64:ro
 
   web:
     <<: *pixelfed

@@ -35,7 +35,13 @@ with sync_playwright() as pw:
         headers = {'Origin': origin, 'Referer': origin + '/i/web', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf}
         user = check(page.request.get(origin + '/api/v1/accounts/verify_credentials', headers=headers))
         assert user['username'] == 'photoadmin', user['username']
+        avatar = page.request.get(user['avatar'])
+        assert avatar.ok and avatar.headers['content-type'].startswith('image/'), (avatar.status, user['avatar'])
         if sys.argv[1] == 'create':
+            check(page.request.post(origin + '/api/v1/accounts/update_credentials', headers=headers, multipart={
+                'display_name': 'Orbit Journal', 'note': 'Field notes from the launchpad and beyond.',
+                'avatar': {'name': 'moon.png', 'mimeType': 'image/png', 'buffer': (state / 'moon.png').read_bytes()},
+            }))
             ids = []
             for caption, files in posts:
                 media = []
@@ -54,9 +60,12 @@ with sync_playwright() as pw:
             assert url.startswith(origin + '/'), url
             response = page.request.get(url)
             assert response.ok and response.headers['content-type'].startswith('image/') and len(response.body()) > 8192
-        for view, path in [('album', '/i/web/post/' + ids[-1]), ('profile', '/i/web/profile/' + str(user['id'])), ('feed', '/i/web/timeline/local')]:
+        for view, path in [('album', '/p/photoadmin/' + ids[-1] + '?fs=1'), ('profile', '/i/web/profile/' + str(user['id'])), ('feed', '/i/web/timeline/local')]:
             page.goto(origin + path, wait_until='domcontentloaded')
             page.wait_for_function("""() => [...document.images].some(i => i.complete && i.naturalWidth >= 200 && i.getBoundingClientRect().width > 120 && i.src.includes('/storage/'))""")
+            page.mouse.move(1, 1)
+            page.evaluate('document.fonts.ready')
+            page.wait_for_function("""() => [...document.images].filter(i => i.getBoundingClientRect().width > 12 && i.src.includes('/storage/')).every(i => i.complete && i.naturalWidth > 0)""")
             page.screenshot(path=str(screens / (view + '.png')), animations='disabled')
         print('Administrator login, published album, media and browser views verified.')
     except Exception:

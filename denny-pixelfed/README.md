@@ -19,3 +19,5 @@ Enter your SMTP host, port, username, password and authorized sender address in 
 ### Backups
 
 Back up the entire app using Umbrel. MariaDB holds accounts, posts and their relationships. The storage directory contains the original media, thumbnails and OAuth keys. Redis persists the queues for background jobs. Restore the app together with the original Umbrel secrets and domain to preserve sessions and the instance identity.
+
+The official Docker image omits the stock public media. The package includes Pixelfed’s seven original avatar, header, emoji and thumbnail fallback images in `public-media.b64.template`. Umbrel renders this base64-encoded tar archive on installation and updates. Only missing files are installed. [Pixelfed 0.15.2 media sources](https://github.com/pixelfed/pixelfed/tree/b19607f1315b45aead25bc827c5e691a62317894/storage/app/public) · [Upstream license](https://github.com/pixelfed/pixelfed/blob/b19607f1315b45aead25bc827c5e691a62317894/LICENSE)
