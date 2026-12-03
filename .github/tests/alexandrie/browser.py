@@ -24,9 +24,16 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(args=[f'--host-resolver-rules=MAP {urlsplit(origin).hostname} 127.0.0.1'])
     page = browser.new_page(ignore_https_errors=True, locale='en-US')
     page.set_default_timeout(60000)
+    page.on('requestfailed', lambda req: print('Request failed:', req.method, urlsplit(req.url).path, req.failure, flush=True))
+    page.on('pageerror', lambda error: print('Browser error:', str(error)[:250], flush=True))
     page.goto('http://127.0.0.1:8294/login', wait_until='domcontentloaded')
+    assert page.url.startswith(origin + '/'), 'The browser opened a different origin from the gateway'
     if mode == 'write':
         page.locator('a[href$="/signup"]').first.click()
+        page.wait_for_url('**/signup')
+        # Both views have username and password fields. Wait for the sign-up form
+        # to mount before typing, or Vue can discard values entered on the old form.
+        page.locator('#confirmPassword').wait_for()
         page.locator('#username').fill(state['username'])
         page.locator('#password').fill(state['password'])
         page.locator('#confirmPassword').fill(state['password'])
@@ -34,6 +41,7 @@ with sync_playwright() as playwright:
             page.locator('button[type="submit"]').click()
         assert signup.value.status == 201, 'Sign-up failed'
         page.wait_for_url('**/login')
+        page.locator('#confirmPassword').wait_for(state='detached')
     page.locator('#username').fill(state['username'])
     page.locator('#password').fill(state['password'])
     with page.expect_response(lambda r: r.url == origin + '/api/auth' and r.request.method == 'POST') as login:
