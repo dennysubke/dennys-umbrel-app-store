@@ -1,0 +1,34 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-yuvomi_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: ghcr.io/ulsklyc/yuvomi:2.98.0@sha256:de4b45953ae9da17f6ad55cbb6e93ff50c9851e085acce4f2b84d327d7ba0d34
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      BASE_URL: https://${APP_DENNY_YUVOMI_HOST}:${APP_PROXY_PORT}
+      SESSION_SECURE: "true"
+      TRUST_PROXY: "1"
+      MCP_INTERNAL_BASE_URL: http://127.0.0.1:3000
+      # Yuvomi creates separate session and database keys next to the database.
+      DB_PATH: /data/yuvomi.db
+      BACKUP_DIR: /backups
+      MODULES_DIR: /app/modules
+      DOCUMENT_STORAGE_LOCAL_PATH: /documents
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/data
+      - ${APP_DATA_DIR}/data/backups:/backups
+      - ${APP_DATA_DIR}/data/modules:/app/modules
+      - ${APP_DATA_DIR}/data/documents:/documents
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get('http://127.0.0.1:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

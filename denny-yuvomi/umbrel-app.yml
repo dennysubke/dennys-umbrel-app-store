@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-yuvomi
+name: Yuvomi
+tagline: A shared family planner for calendars, chores, meals and budgets
+category: files & productivity
+version: "2.98.0"
+port: 8826
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yuvomi/logo.png
+description: |-
+  See who is home, what is for dinner and which chores are due on one family dashboard. Give each household member a profile, share a calendar and turn the ingredients for a meal into a shopping list. The budget tracks recurring bills and shared expenses. A wall display can show the day's plans in a shared room.
+
+  Open Yuvomi from your Umbrel dashboard and create the first household administrator before sharing the address. Invite the rest of the family from inside the app. Each member signs in with their own Yuvomi account. For mobile installation and passkeys, trust your Umbrel's HTTPS certificate on each device.
+releaseNotes: |-
+  The first release in Denny's store includes family availability on the dashboard and live document folders for connected Paperless accounts.
+
+  Full release notes: https://github.com/ulsklyc/yuvomi/releases/tag/v2.98.0
+developer: Ulas Kalayci
+website: https://yuvomi.cloud/
+repo: https://github.com/ulsklyc/yuvomi
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-yuvomi
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yuvomi/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yuvomi/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yuvomi/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yuvomi/4.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/app/yuvomi.db.plaintext-backup*
+environment:
+  - name: BASE_URL
+    services: [web]
+    note: Full HTTPS address for passkeys, invitations and password reset emails. Leave unset for the Umbrel dashboard address.
+  - name: DOCUMENT_STORAGE_LOCAL_ENABLED
+    services: [web]
+    options: ["false", "true"]
+    note: Choose true to make the persistent documents folder available as a storage backend in Yuvomi's document settings.
