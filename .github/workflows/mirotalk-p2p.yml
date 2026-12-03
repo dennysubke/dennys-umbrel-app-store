@@ -35,4 +35,6 @@ jobs:
           python3 .github/tests/mirotalk-p2p/meeting.py
       - name: Show container state on failure
         if: failure()
-        run: docker exec mirotalk-host docker ps -a --filter label=com.docker.compose.project=denny-mirotalk-p2p
+        run: |
+          docker exec mirotalk-host docker ps -a --filter label=com.docker.compose.project=denny-mirotalk-p2p
+          docker exec mirotalk-host docker logs --tail 70 denny-mirotalk-p2p_web_1 2>&1 | grep -Ei 'error|invalid|exception|denied|cannot|must contain' || true

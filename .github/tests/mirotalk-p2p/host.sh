@@ -28,7 +28,7 @@ if [[ $1 == install ]]; then
   for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
   umbrel apps.install.mutate --appId "$app"
-  umbrel apps.list.query | jq -e --arg app "$app" '.[] | select(.id == $app and .port == 4589 and .requiresHttps) | .credentials | select(.defaultUsername == "host" and (.defaultPassword | length) > 0)' > "$state/credentials.json"
+  umbrel apps.list.query | jq -e --arg app "$app" '.[] | select(.id == $app and .port == 4589 and .requiresHttps) | .credentials | select(.defaultUsername == "host" and (.defaultPassword | length) == 64)' > "$state/credentials.json"
   domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
   [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
   printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null

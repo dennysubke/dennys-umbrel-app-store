@@ -10,9 +10,18 @@ services:
     image: mirotalk/p2p:latest@sha256:f1bddf6ef54c40ad2ba82edddd2424a100c2211913314ccd8e3d5a67a5a64938
     init: true
     restart: unless-stopped
-    read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    # Umbrel displays a 64-character app password; both upstream limits are 36.
+    # The image's non-root node user owns the two application directories.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        sed -i 's/const MAX_PASSWORD_LENGTH = 36;/const MAX_PASSWORD_LENGTH = 64;/' app/src/validate.js
+        sed -i 's/maxlength="36"/maxlength="64"/' public/views/login.html
+        sed -i 's/HOST_USERS passwords must contain between 1 and 36 characters/HOST_USERS passwords must contain between 1 and 64 characters/' app/src/server.js
+        exec node app/src/server.js
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -23,6 +32,7 @@ services:
       JWT_KEY: ${APP_SEED:?Umbrel app seed required}
       API_KEY_SECRET: ${APP_DENNY_MIROTALK_P2P_API_KEY:?Umbrel API key required}
       LOGS_DEBUG: "false"
+      UI_TRANSLATION_MODE: native
       STATS_ENABLED: "false"
       SURVEY_ENABLED: "false"
       STUN_SERVER_ENABLED: "true"

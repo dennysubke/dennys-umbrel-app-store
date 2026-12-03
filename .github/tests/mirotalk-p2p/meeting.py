@@ -35,14 +35,18 @@ def join_room(page, invite, name):
 
 
 def check_media(page):
-    # Inspect the actual inbound RTP streams for this participant.
-    page.wait_for_function("""async () => {
-      const peer = Object.values(peerConnections)[0];
-      if (!peer || peer.connectionState !== 'connected') return false;
-      const stats = [...(await peer.getStats()).values()].filter(s => s.type === 'inbound-rtp');
-      return stats.some(s => s.kind === 'video' && s.framesDecoded > 0) &&
-             stats.some(s => s.kind === 'audio' && s.packetsReceived > 0);
+    page.wait_for_function("""() => {
+      const video = document.querySelector('video[id$="___video"]');
+      return video?.videoWidth > 0 && video.readyState >= 2 &&
+             Object.values(chatDataChannels).some(channel => channel.readyState === 'open');
     }""", timeout=90000)
+    media = page.evaluate("""async () => {
+      const peer = Object.values(peerConnections)[0];
+      const stats = [...(await peer.getStats()).values()].filter(s => s.type === 'inbound-rtp');
+      return {video: stats.some(s => s.kind === 'video' && s.framesDecoded > 0),
+              audio: stats.some(s => s.kind === 'audio' && s.packetsReceived > 0)};
+    }""")
+    assert media == {"video": True, "audio": True}, media
     assert page.evaluate("isSecureContext && signalingSocket.connected && signalingSocket.io.engine.transport.name === 'websocket'")
 
 
@@ -54,7 +58,7 @@ def run(state):
         browser = pw.chromium.launch(args=[
             "--ignore-certificate-errors-spki-list=" + (state / "spki").read_text().strip(),
             "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
-            "--autoplay-policy=no-user-gesture-required",
+            "--autoplay-policy=no-user-gesture-required", "--allow-loopback-in-peer-connection",
         ])
         host = meeting_context(browser, origin).new_page()
         guest = meeting_context(browser, origin).new_page()
