@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-anchor
+name: Anchor
+tagline: A notebook that syncs your notes across devices
+category: files
+version: "0.18.1"
+port: 8850
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-anchor/logo.png
+description: |-
+  Keep recipes, meeting notes and checklists together. Pin a note to the top of your board, group notes with colored tags, or add a photo or audio attachment. Share individual notes with other Anchor users and choose who can edit them. Note history lets you restore an earlier version.
+
+  Create your account when you first open Anchor. The first account becomes the administrator and can close registration or review new accounts. To use the mobile app, enter the full HTTPS address from your Umbrel dashboard and sign in with the same account. You can edit on your phone offline and sync when you reconnect.
+
+  Notes, attachments and accounts are stored on your Umbrel. In Settings, export your library as an Anchor backup with attachments or take your notes with you as Markdown.
+releaseNotes: |-
+  First community store release. Anchor 0.18.1 adds sorting by creation date on mobile, wraps long lines of code in the web editor and fixes attachment permissions.
+developer: ZhFahim
+website: https://github.com/ZhFahim/anchor
+repo: https://github.com/ZhFahim/anchor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/156
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-anchor/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-anchor/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-anchor/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: APP_URL
+    services: [web]
+    note: Optional HTTPS origin for OpenID Connect when using a custom domain. Leave unset to use the local Umbrel address.
