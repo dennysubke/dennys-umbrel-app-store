@@ -1,0 +1,133 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-alexandrie_gateway_1
+      APP_PORT: 8080
+      # Alexandrie manages accounts, team invitations and public document links.
+      PROXY_AUTH_ADD: "false"
+
+  gateway:
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    user: "101:101"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [default, app]
+    environment:
+      ALEXANDRIE_AUTHORITY: ${APP_DENNY_ALEXANDRIE_HOST}:${APP_PROXY_PORT:-8294}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/runtime/nginx.conf:/etc/alexandrie.conf:ro
+    tmpfs: [/tmp]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        envsubst '$$ALEXANDRIE_AUTHORITY' < /etc/alexandrie.conf > /tmp/nginx.conf
+        exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+    depends_on: [frontend, backend]
+
+  frontend:
+    image: ghcr.io/smaug6739/alexandrie-frontend:v8.14.4@sha256:b16d27fcbb235164c720125c1ba1a30ca64e025844f866913726bbae1c7f5c79
+    user: "1000:1000"
+    restart: unless-stopped
+    environment:
+      PORT: "8200"
+      NUXT_PUBLIC_BASE_URL: &origin https://${APP_DENNY_ALEXANDRIE_HOST}:${APP_PROXY_PORT:-8294}
+      NUXT_PUBLIC_BASE_API: *origin
+      NUXT_PUBLIC_BASE_CDN: *origin
+      NUXT_PUBLIC_CDN_ENDPOINT: /alexandrie/
+      NODE_EXTRA_CA_CERTS: /run/umbrel-ca.pem
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        export NUXT_PUBLIC_CONFIG_DISABLE_SIGNUP_PAGE="$${CONFIG_DISABLE_SIGNUP:-false}"
+        exec /app/docker-entrypoint.sh
+    extra_hosts:
+      - ${APP_DENNY_ALEXANDRIE_HOST}:host-gateway
+    volumes:
+      - ${UMBREL_ROOT}/lan-ingress/ca.pem:/run/umbrel-ca.pem:ro
+    networks:
+      app:
+        aliases: [alexandrie-ui]
+
+  backend:
+    image: ghcr.io/smaug6739/alexandrie-backend:v8.14.4@sha256:4a9cee27c9b6b75367d1450feedf4f0ed3f74d0835b80a775c7b930944b2e4fe
+    restart: unless-stopped
+    environment:
+      BACKEND_PORT: "8201"
+      GIN_MODE: release
+      JWT_SECRET: ${APP_DENNY_ALEXANDRIE_JWT}
+      FRONTEND_URL: *origin
+      COOKIE_DOMAIN: ""
+      ALLOW_UNSECURE: "false"
+      DATABASE_HOST: mysql
+      DATABASE_PORT: "3306"
+      DATABASE_NAME: alexandrie
+      DATABASE_USER: alexandrie
+      DATABASE_PASSWORD: ${APP_DENNY_ALEXANDRIE_DB}
+      MINIO_ENDPOINT: alexandrie-objects:9000
+      MINIO_PUBLIC_URL: *origin
+      MINIO_SECURE: "false"
+      MINIO_CA_PATH: /run/umbrel-ca.pem
+      MINIO_ACCESSKEY: alexandrie-key
+      MINIO_SECRETKEY: ${APP_DENNY_ALEXANDRIE_S3}
+      MINIO_BUCKET: alexandrie
+    extra_hosts:
+      - ${APP_DENNY_ALEXANDRIE_HOST}:host-gateway
+    volumes:
+      - ${UMBREL_ROOT}/lan-ingress/ca.pem:/run/umbrel-ca.pem:ro
+    networks:
+      app:
+        aliases: [alexandrie-api]
+    depends_on:
+      mysql: {condition: service_healthy}
+      rustfs: {condition: service_healthy}
+
+  mysql:
+    image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    restart: unless-stopped
+    stop_grace_period: 1m
+    entrypoint: ["/bin/bash", "/umbrel/mysql.sh"]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_ALEXANDRIE_DB_ROOT}
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: alexandrie
+      MYSQL_USER: alexandrie
+      MYSQL_PASSWORD: ${APP_DENNY_ALEXANDRIE_DB}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+      - ${APP_DATA_DIR}/hooks/runtime/mysql.sh:/umbrel/mysql.sh:ro
+    tmpfs: [/tmp]
+    networks: [app]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=tcp -h 127.0.0.1 -u alexandrie alexandrie -Nse 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: alexandrie-key
+      RUSTFS_SECRET_KEY: ${APP_DENNY_ALEXANDRIE_S3}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/rustfs:/data
+    tmpfs:
+      - /logs:uid=10001,gid=10001,mode=0750
+    networks:
+      app:
+        aliases: [alexandrie-objects]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+networks:
+  app: {}
