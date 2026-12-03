@@ -33,6 +33,7 @@ with sync_playwright() as pw:
     with dashboard.expect_popup() as opened:
         icon.click()
     page = opened.value
+    page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0][:180], flush=True))
     page.locator("#email").wait_for()
     location = urlsplit(page.url)
     assert location.scheme == "https" and location.port == 3467
@@ -40,10 +41,15 @@ with sync_playwright() as pw:
     api = origin + "/api/v1"
     if create and location.path != "/register":
         page.locator('a[href^="/register"]').first.click()
+    if create:
+        # Svelte may still show the login form while the registration route loads.
+        page.wait_for_url("**/register**")
+        page.locator("#confirmPassword").wait_for()
     page.locator("#email").fill(email)
     page.locator("#password").fill(password)
     if create:
         page.locator("#confirmPassword").fill(password)
+    assert page.locator("form").filter(has=page.locator("#email")).evaluate("(form) => form.checkValidity()")
     action = "register" if create else "login"
     with page.expect_response(lambda r: r.request.method == "POST" and urlsplit(r.url).path == f"/api/v1/auth/{action}") as submitted:
         page.locator('form button[type="submit"]').click()
@@ -87,5 +93,10 @@ with sync_playwright() as pw:
         assert gated.status in (302, 303, 307, 401, 403), gated.status
     finally:
         anonymous.dispose()
+    page.close()
+    with dashboard.expect_popup() as reopened:
+        icon.click()
+    reopened.value.wait_for_url(lambda url: urlsplit(url).port == 3467 and urlsplit(url).path not in ("/login", "/register", "/onboarding"))
+    assert checked(context.request.get(api + "/auth/me"))["email"] == email
     browser.close()
     print("Verified OpenPost account, workspace, draft, private media and access policy.")
