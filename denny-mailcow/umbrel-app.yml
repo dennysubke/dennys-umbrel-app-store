@@ -19,7 +19,7 @@ website: https://mailcow.email/
 repo: https://github.com/mailcow/mailcow-dockerized
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-mailcow
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/140
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailcow/2.webp
