@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for directory in maps redis; do
+    [ ! -L "$directory" ] || exit 1
+    mkdir -p "$directory"
+done
+chown --no-dereference 1000:1000 maps
