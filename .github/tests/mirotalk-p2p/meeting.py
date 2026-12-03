@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -21,7 +22,19 @@ def open_room(page, origin, credentials, room):
     page.locator("#roomName").fill(room)
     page.locator("#joinSelectRoomButton").click()
     link = page.locator('.swal2-popup [data-template-text="roomURL"]')
-    link.wait_for()
+    try:
+        link.wait_for()
+    except Exception:
+        print("Meeting page", urlsplit(page.url).path, page.title(), flush=True)
+        print("Browser state", page.evaluate("""() => ({
+          ready: document.readyState, secure: isSecureContext,
+          socket: typeof signalingSocket !== 'undefined' && signalingSocket?.connected,
+          scripts: [typeof io, typeof Swal, typeof filterXSS, typeof fabric, typeof UAParser],
+          title: document.querySelector('.swal2-title')?.textContent,
+          waiting: document.querySelector('#waitingRoomHeading')?.textContent,
+          video: document.querySelector('#myVideo')?.readyState
+        })"""), flush=True)
+        raise
     invite = link.inner_text()
     assert invite == f"{origin}/join/{room}"
     page.get_by_role("button", name="Close", exact=True).click()
@@ -62,6 +75,9 @@ def run(state):
         ])
         host = meeting_context(browser, origin).new_page()
         guest = meeting_context(browser, origin).new_page()
+        host.on("pageerror", lambda error: print("Meeting script error", error.name, str(error).splitlines()[0][:180], flush=True))
+        host.on("requestfailed", lambda request: print("Request failed", urlsplit(request.url).hostname, urlsplit(request.url).path, request.failure, flush=True))
+        host.on("websocket", lambda socket: socket.on("socketerror", lambda _: print("Signaling socket error", flush=True)))
         guest.goto(f"{origin}/join/{room}", wait_until="domcontentloaded")
         guest.locator("#waitingRoomHeading").wait_for()
         invite = open_room(host, origin, creds, room)

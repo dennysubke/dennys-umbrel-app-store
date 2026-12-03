@@ -30,7 +30,7 @@ jobs:
         run: bash .github/tests/mirotalk-p2p/host.sh restart
       - name: Make a call between two browsers
         run: |
-          python3 -m pip install playwright==1.55.0
+          python3 -m pip install playwright==1.62.0
           python3 -m playwright install --with-deps chromium
           python3 .github/tests/mirotalk-p2p/meeting.py
       - name: Show container state on failure
