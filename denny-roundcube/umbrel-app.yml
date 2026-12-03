@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-roundcube
 name: Roundcube
 tagline: A webmail client for your existing mailbox
-category: network
+category: networking
 version: "1.7.7"
 port: 8741
 requiresHttps: true
