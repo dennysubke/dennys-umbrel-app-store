@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The upstream web image runs as nextjs (1001:1001).
+directory="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/overtchat"
+if [[ -L "$directory" ]]; then
+  echo 'Expected a directory for OvertChat data.' >&2
+  exit 1
+fi
+install -d -m 0700 -o 1001 -g 1001 -- "$directory"
