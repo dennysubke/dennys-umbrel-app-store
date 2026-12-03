@@ -52,7 +52,9 @@ with sync_playwright() as playwright:
 
     expect(page.get_by_text(name, exact=True).first).to_be_visible(timeout=45_000)
     notes = api.get(origin + "/api/notes", headers=headers, params={"notebook_id": ids["notebook"]}).json()
-    assert any(note["id"] == ids["note"] and note["content"] == observation for note in notes)
+    assert any(note["id"] == ids["note"] for note in notes)
+    note = api.get(origin + "/api/notes/" + ids["note"], headers=headers)
+    assert note.ok and note.json()["content"] == observation
     source_url = origin + "/api/sources/" + ids["source"]
     for _ in range(60):
         source = api.get(source_url, headers=headers).json()
