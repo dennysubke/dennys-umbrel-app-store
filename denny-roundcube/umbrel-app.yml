@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-roundcube
+name: Roundcube
+tagline: A webmail client for your existing mailbox
+category: files & productivity
+version: "1.7.7"
+port: 8741
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roundcube/logo.png
+description: |-
+  Read and send email from your Umbrel with Roundcube. Follow conversations in threads, move messages into folders and search your mailbox. Compose rich-text replies with attachments and find recipients in your personal address book.
+
+  Connect an existing mailbox by entering your provider’s IMAP and SMTP servers in Roundcube’s advanced Umbrel app settings. Save the settings and open Roundcube to sign in with your mailbox username and password or app password. Your messages stay with your mail provider. Roundcube keeps your contacts, identities and preferences on Umbrel.
+releaseNotes: Initial community release with encrypted IMAP and SMTP connections, a local address book and a first-run setup guide.
+developer: The Roundcube Team
+website: https://roundcube.net/
+repo: https://github.com/roundcube/roundcubemail
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/146
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roundcube/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roundcube/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roundcube/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: IMAP_SERVER
+    services: [web]
+    note: Incoming mail server. A hostname uses TLS on port 993. For STARTTLS use tls://imap.example.org:143.
+  - name: SMTP_SERVER
+    services: [web]
+    note: Outgoing mail server. A hostname uses STARTTLS on port 587. For implicit TLS use ssl://smtp.example.org:465.

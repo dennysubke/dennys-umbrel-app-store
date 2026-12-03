@@ -1,0 +1,46 @@
+name: Verify Roundcube on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-roundcube/**
+      - .github/tests/roundcube/**
+      - .github/workflows/roundcube.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name roundcube-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install from the store and check first-run instructions
+        run: |
+          bash .github/tests/roundcube/host.sh install
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/roundcube/browser.py "$(cat "$RUNNER_TEMP/roundcube/origin")" setup
+      - name: Configure mail servers in Umbrel and deliver a message
+        run: |
+          bash .github/tests/roundcube/host.sh configure
+          python3 .github/tests/roundcube/browser.py "$(cat "$RUNNER_TEMP/roundcube/origin")" send
+      - name: Restart and verify the inbox and saved contact
+        run: |
+          bash .github/tests/roundcube/host.sh restart
+          python3 .github/tests/roundcube/browser.py "$(cat "$RUNNER_TEMP/roundcube/origin")" reopen
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          docker exec roundcube-host docker ps -a --filter label=com.docker.compose.project=denny-roundcube
+          docker exec roundcube-host docker logs --tail 50 denny-roundcube_web_1 || true
+          docker exec roundcube-host docker logs --tail 15 roundcube-test-mail || true

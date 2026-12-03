@@ -1,0 +1,28 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-roundcube_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: roundcube/roundcubemail:1.7.7-apache@sha256:b67ff95c367b3c191bc2379e2dc3a4f51ea7d4709614c0233ca79d3ecc6a77a1
+    restart: on-failure
+    environment:
+      ROUNDCUBEMAIL_DB_TYPE: sqlite
+      ROUNDCUBEMAIL_DSNW: sqlite:////var/roundcube/db/sqlite.db?mode=0600
+      ROUNDCUBEMAIL_DES_KEY: ${APP_SEED}
+      ROUNDCUBEMAIL_UPLOAD_MAX_FILESIZE: 25M
+      UMBREL_GATEWAY_IP: ${GATEWAY_IP}
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/var/roundcube/db
+      - ${APP_DATA_DIR}/data/trust:/var/roundcube/trust:ro
+      - ${APP_DATA_DIR}/config.inc.php:/var/roundcube/config/umbrel.inc.php:ro
+      - ${APP_DATA_DIR}/umbrel_setup:/opt/umbrel-roundcube/setup:ro
+      - ${APP_DATA_DIR}/post-setup.sh:/entrypoint-tasks/post-setup/umbrel:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 8 http://127.0.0.1/ | grep -q 'id=\"login-form\"'"]
+      interval: 30s
+      timeout: 10s
+      start_period: 1m
+      retries: 3
