@@ -59,7 +59,7 @@ with sync_playwright() as playwright:
     with page.expect_response(lambda r: r.url == origin + '/api/auth' and r.request.method == 'POST') as login:
         page.locator('form button.btn').click()
     assert login.value.ok, 'Browser login failed'
-    page.wait_for_url('**/dashboard**')
+    page.wait_for_url(lambda url: urlsplit(url).path == '/dashboard' or urlsplit(url).path.startswith('/dashboard/'), wait_until='domcontentloaded')
     cookies = {c['name']: c for c in page.context.cookies()}
     assert all(cookies[key]['secure'] and cookies[key]['httpOnly'] for key in ('Authorization', 'RefreshToken'))
 
