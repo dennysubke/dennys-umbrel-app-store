@@ -35,6 +35,16 @@ case "$1" in
         php /opt/umbrel/bootstrap.php
         [ -L public/storage ] || php artisan storage:link
         unset PIXELFED_ADMIN_PASSWORD
+        # Caddy expands its environment once when it loads the site configuration.
+        export CADDY_SERVER_EXTRA_DIRECTIVES="
+            @otherHost {
+                not host $APP_DOMAIN
+                not path /api/service/health-check /healthcheck
+            }
+            redir @otherHost $APP_URL{uri} 302
+            @serviceWorker path /sw.js
+            header @serviceWorker Cache-Control no-cache
+        "
         set -- frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile
         ;;
     worker) set -- php artisan horizon ;;

@@ -69,23 +69,16 @@ services:
     environment:
       <<: *environment
       PIXELFED_ADMIN_PASSWORD: ${APP_PASSWORD}
-      HEALTHCHECK_PATH: /up
+      HEALTHCHECK_PATH: /api/service/health-check
       TRUSTED_PROXY: local
       TRUST_PROXIES: "*"
-      CADDY_SERVER_EXTRA_DIRECTIVES: |
-        @otherHost {
-          not host {$$APP_DOMAIN}
-          not path /up /healthcheck
-        }
-        redir @otherHost {$$APP_URL}{uri} 302
-        @serviceWorker path /sw.js
-        header @serviceWorker Cache-Control "no-cache"
+      CADDY_PHP_SERVER_OPTIONS: "env HTTPS on"
     depends_on:
       storage: {condition: service_completed_successfully}
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/up"]
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/service/health-check | grep -qx OK"]
       interval: 10s
       timeout: 5s
       retries: 12
