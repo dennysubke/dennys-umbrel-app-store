@@ -43,7 +43,7 @@ with sync_playwright() as playwright:
     fresh = browser.new_context(base_url=origin, ignore_https_errors=True, locale='en-US')
     page = fresh.new_page()
     page.goto('/')
-    login = page.locator('#login-form')
+    login = page.locator('#auth-form')
     login.locator('#username').fill(username)
     login.locator('#password').fill(password)
     login.locator('button[type=submit]').click()
