@@ -1,0 +1,247 @@
+x-backend: &backend
+  image: &backend_image lasuite/impress-backend:v6.1.1@sha256:68d5b45dba3080647da9617d4b3ab4176a6976c115ff29105dac6ac4ca0fea77
+  user: "1000:1000"
+  restart: unless-stopped
+  networks: [docs]
+  volumes:
+    - ${APP_DATA_DIR}/data/backend-key:/keys:ro
+  environment:
+    DJANGO_SETTINGS_MODULE: impress.settings
+    DJANGO_CONFIGURATION: Production
+    DJANGO_SECRET_KEY: ${APP_DENNY_DOCS_DJANGO}
+    DJANGO_ALLOWED_HOSTS: ${APP_DENNY_DOCS_HOST},localhost,127.0.0.1
+    DJANGO_CSRF_TRUSTED_ORIGINS: &origin https://${APP_DENNY_DOCS_HOST}:${APP_PROXY_PORT}
+    DB_HOST: db
+    DB_NAME: docs
+    DB_USER: docs
+    DB_PASSWORD: ${APP_DENNY_DOCS_DB}
+    REDIS_URL: redis://cache:6379/0
+    DJANGO_CELERY_BROKER_URL: redis://cache:6379/1
+    JWT_PRIVATE_KEY_FILE: /keys/private.pem
+    YHUB_API_BASE_URL: http://yhub:3002
+    Y_PROVIDER_API_BASE_URL: http://converter:4444/api/
+    Y_PROVIDER_API_KEY: ${APP_DENNY_DOCS_PROVIDER}
+    COLLABORATION_WS_URL: wss://${APP_DENNY_DOCS_HOST}:${APP_PROXY_PORT}/collaboration/ws/v1/docs
+    AWS_S3_ENDPOINT_URL: http://objects:9000
+    AWS_STORAGE_BUCKET_NAME: docs-media-storage
+    AWS_S3_ACCESS_KEY_ID: docs-storage
+    AWS_S3_SECRET_ACCESS_KEY: ${APP_DENNY_DOCS_S3}
+    AWS_S3_REGION_NAME: us-east-1
+    MEDIA_BASE_URL: *origin
+    OIDC_OP_AUTHORIZATION_ENDPOINT: https://${APP_DENNY_DOCS_HOST}:${APP_PROXY_PORT}/auth/realms/docs/protocol/openid-connect/auth
+    OIDC_OP_LOGOUT_ENDPOINT: https://${APP_DENNY_DOCS_HOST}:${APP_PROXY_PORT}/auth/realms/docs/protocol/openid-connect/logout
+    OIDC_OP_TOKEN_ENDPOINT: http://identity:8080/auth/realms/docs/protocol/openid-connect/token
+    OIDC_OP_USER_ENDPOINT: http://identity:8080/auth/realms/docs/protocol/openid-connect/userinfo
+    OIDC_OP_JWKS_ENDPOINT: http://identity:8080/auth/realms/docs/protocol/openid-connect/certs
+    OIDC_RP_CLIENT_ID: docs
+    OIDC_RP_CLIENT_SECRET: ${APP_DENNY_DOCS_OIDC}
+    OIDC_RP_SIGN_ALGO: RS256
+    OIDC_RP_SCOPES: openid email profile
+    OIDC_USERINFO_FULLNAME_FIELDS: given_name,family_name
+    OIDC_USERINFO_SHORTNAME_FIELD: given_name
+    LOGIN_REDIRECT_URL: *origin
+    LOGIN_REDIRECT_URL_FAILURE: *origin
+    LOGOUT_REDIRECT_URL: *origin
+    OIDC_REDIRECT_ALLOWED_HOSTS: *origin
+    DJANGO_EMAIL_URL_APP: *origin
+    WEB_CONCURRENCY: "1"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-docs_web_1
+      APP_PORT: 8083
+      PROXY_AUTH_ADD: "false"
+    networks: [default, docs]
+
+  web:
+    image: lasuite/impress-frontend:v6.1.1@sha256:d22ae3b1681da037639359144d73b53ac212fad63c5d1cf76cb561bc3f1726f3
+    user: "101:101"
+    entrypoint: ["/docker-entrypoint.sh"]
+    command: ["nginx", "-g", "daemon off;"]
+    restart: unless-stopped
+    networks: [docs]
+    environment:
+      DOCS_AUTHORITY: ${APP_DENNY_DOCS_HOST}:${APP_PROXY_PORT}
+      NGINX_ENVSUBST_FILTER: ^DOCS_AUTHORITY$
+    volumes:
+      - ${APP_DATA_DIR}/config/gateway.conf.template:/etc/nginx/templates/docs.conf.template:ro
+    depends_on:
+      backend: {condition: service_healthy}
+      identity: {condition: service_started}
+      yhub: {condition: service_started}
+
+  backend:
+    <<: *backend
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        exec uvicorn --host 0.0.0.0 --port 8000 --lifespan off impress.asgi:application
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/__lbheartbeat__', timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      retries: 45
+      start_period: 60s
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "impress.celery_app", "worker", "-l", "INFO", "--concurrency=1"]
+    depends_on:
+      backend: {condition: service_healthy}
+
+  converter:
+    image: lasuite/impress-y-provider:v6.1.1@sha256:f4322509364a2b06b0b90d630f68aaac29f8ff8575056b039b206f9aa4eb1385
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    networks: [docs]
+    environment:
+      COLLABORATION_BACKEND_BASE_URL: http://web:8084
+      COLLABORATION_SERVER_ORIGIN: *origin
+      Y_PROVIDER_API_KEY: ${APP_DENNY_DOCS_PROVIDER}
+
+  yhub-migrate:
+    image: &yhub_image lasuite/impress-yhub:v6.1.1@sha256:99f1f0fddf1af849deaf0d71c86a867d0f509842a2141199c21b52b2ef8b1522
+    user: "1000:1000"
+    networks: [docs]
+    command: ["node", "dist/init-db.js", "--attempts=1"]
+    environment:
+      POSTGRES: &hub_db postgres://yhub:${APP_DENNY_DOCS_HUB_DB}@db:5432/yhub
+      REDIS: redis://hub-cache:6379/0
+      REDIS_PREFIX: yhub
+    depends_on:
+      hub-cache: {condition: service_healthy}
+      prepare: {condition: service_completed_successfully}
+
+  yhub:
+    image: *yhub_image
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    networks: [docs]
+    environment:
+      PORT: "3002"
+      POSTGRES: *hub_db
+      REDIS: redis://hub-cache:6379/0
+      REDIS_PREFIX: yhub
+      YHUB_JWT_PRIVATE_KEY_FILE: /keys/private.pem
+      COLLABORATION_BACKEND_BASE_URL: http://web:8084
+      COLLABORATION_SERVER_ORIGIN: *origin
+      Y_PROVIDER_API_KEY: ${APP_DENNY_DOCS_PROVIDER}
+    volumes:
+      - ${APP_DATA_DIR}/data/yhub-key:/keys:ro
+    depends_on:
+      yhub-migrate: {condition: service_completed_successfully}
+      hub-cache: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/collaboration/ready/v1').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+
+  identity:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    restart: unless-stopped
+    networks: [docs]
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${APP_DENNY_DOCS_ID_DB}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: https://${APP_DENNY_DOCS_HOST}:${APP_PROXY_PORT}/auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_CACHE: local
+      JAVA_OPTS_KC_HEAP: -Xms64m -Xmx384m
+      DOCS_ORIGIN: *origin
+      DOCS_OIDC_SECRET: ${APP_DENNY_DOCS_OIDC}
+      DOCS_ADMIN_PASSWORD: ${APP_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/config/realm.json:/opt/keycloak/data/import/docs-realm.json:ro
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+
+  prepare:
+    image: *backend_image
+    user: "1000:1000"
+    networks: [docs]
+    command: ["python", "/setup/initialize.py"]
+    environment:
+      DB_ADMIN_PASSWORD: ${APP_DENNY_DOCS_DB_ADMIN}
+      DOCS_DB_PASSWORD: ${APP_DENNY_DOCS_DB}
+      KEYCLOAK_DB_PASSWORD: ${APP_DENNY_DOCS_ID_DB}
+      YHUB_DB_PASSWORD: ${APP_DENNY_DOCS_HUB_DB}
+      S3_SECRET: ${APP_DENNY_DOCS_S3}
+    volumes:
+      - ${APP_DATA_DIR}/config/initialize.py:/setup/initialize.py:ro
+      - ${APP_DATA_DIR}/data/backend-key:/keys/backend
+      - ${APP_DATA_DIR}/data/yhub-key:/keys/yhub
+    depends_on:
+      db: {condition: service_healthy}
+      objects: {condition: service_healthy}
+
+  db:
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    networks: [docs]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_DOCS_DB_ADMIN}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  cache:
+    image: &valkey_image valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    restart: unless-stopped
+    networks: [docs]
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - ${APP_DATA_DIR}/data/cache:/data
+    healthcheck: &valkey_health
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  hub-cache:
+    image: *valkey_image
+    restart: unless-stopped
+    networks: [docs]
+    command: ["valkey-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "volatile-lru"]
+    volumes:
+      - ${APP_DATA_DIR}/data/hub-cache:/data
+    healthcheck: *valkey_health
+
+  objects:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    restart: unless-stopped
+    networks: [docs]
+    environment:
+      RUSTFS_ACCESS_KEY: docs-storage
+      RUSTFS_SECRET_KEY: ${APP_DENNY_DOCS_S3}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+    tmpfs:
+      - /logs:uid=10001,gid=10001,mode=0750
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  docs: {}
