@@ -3,6 +3,7 @@ import email.message
 import imaplib
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import smtplib
@@ -43,14 +44,18 @@ with sync_playwright() as pw:
     page.wait_for_url("**/admin/dashboard", timeout=85000)
     if mode == "create":
         def add(kind, fields):
+            # The UI reloads after each write because mailcow rotates its CSRF token.
+            page.reload(wait_until="load")
             reply = page.evaluate("""async ([kind, fields]) => {
                 const response = await fetch('/api/v1/add/' + kind, {
                     method: 'POST',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'},
                     body: new URLSearchParams({attr: JSON.stringify(fields), csrf_token})
                 });
                 return response.json();
             }""", [kind, fields])
-            assert any(row["type"] == "success" for row in reply), (kind, [r.get("msg") for r in reply])
+            rows = reply if isinstance(reply, list) else [reply]
+            assert any(row.get("type") == "success" for row in rows), (kind, [row.get("msg") for row in rows])
 
         add("domain", {"domain": domain, "description": "Disposable CI domain", "aliases": 4,
                        "mailboxes": 2, "defquota": 32, "maxquota": 64, "quota": 128, "active": 1})
@@ -91,4 +96,16 @@ def retrieve():
         assert status == "OK" and ids[0]
 
 retry(retrieve)
-print("Admin login and IMAP delivery verified", mode)
+print("Admin login and IMAP delivery verified", mode, flush=True)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(ignore_https_errors=True)
+    page.goto(origin + "/", wait_until="domcontentloaded")
+    page.locator("#login_user").fill(address)
+    page.locator("#pass_user").fill(mailbox_password)
+    page.locator("#pass_user").press("Enter")
+    page.wait_for_url(re.compile(r"/SOGo/so/.+/Mail/view"), timeout=90000)
+    page.get_by_text(marker, exact=True).first.wait_for(timeout=90000)
+    browser.close()
+print("Delivered message visible in SOGo webmail", mode)
