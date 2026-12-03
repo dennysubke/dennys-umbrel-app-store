@@ -1,0 +1,40 @@
+name: Verify MiroTalk P2P on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-mirotalk-p2p/**
+      - .github/tests/mirotalk-p2p/**
+      - .github/workflows/mirotalk-p2p.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name mirotalk-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install MiroTalk and verify the host login over HTTPS
+        run: bash .github/tests/mirotalk-p2p/host.sh install
+      - name: Change discovery settings and restart the app
+        run: bash .github/tests/mirotalk-p2p/host.sh restart
+      - name: Make a call between two browsers
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/mirotalk-p2p/meeting.py
+      - name: Show container state on failure
+        if: failure()
+        run: |
+          docker exec mirotalk-host docker ps -a --filter label=com.docker.compose.project=denny-mirotalk-p2p
+          docker exec mirotalk-host docker logs --tail 70 denny-mirotalk-p2p_web_1 2>&1 | grep -Ei 'error|invalid|exception|denied|cannot|must contain' || true
