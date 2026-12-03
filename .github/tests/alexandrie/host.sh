@@ -35,16 +35,18 @@ fi
 
 umbrel apps.list.query | jq -e '.[] | select(.id == "denny-alexandrie" and .port == 8294 and .requiresHttps and .path == "/login")' >/dev/null
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$result/ca.crt"
+# A clean install has no OIDC providers. A protected native endpoint is always
+# present and must reject this request until a real browser signs in.
 for attempt in $(seq 1 100); do
-  if effective=$(curl -fsSL --max-redirs 3 --max-time 5 --noproxy '*' --proto-redir '=https' \
+  if effective=$(curl -sSL --max-redirs 3 --max-time 5 --noproxy '*' --proto-redir '=https' \
       --connect-to '::127.0.0.1:' --cacert "$result/ca.crt" --output "$result/ready.json" \
-      --write-out '%{url_effective}' http://127.0.0.1:8294/api/auth/oidc/providers 2>/dev/null) &&
-      [[ $effective =~ ^https://[a-zA-Z0-9.-]+\.local:8294/api/auth/oidc/providers$ ]] &&
-      jq -e '.status == "success"' "$result/ready.json" >/dev/null; then
-    printf '%s\n' "${effective%/api/auth/oidc/providers}" > "$result/origin"
+      --write-out '%{http_code} %{url_effective}' http://127.0.0.1:8294/api/auth/sessions 2>/dev/null) &&
+      [[ $effective =~ ^401\ (https://[a-zA-Z0-9.-]+\.local:8294)/api/auth/sessions$ ]] &&
+      jq -e '.status == "error" and .message == "Bad access token."' "$result/ready.json" >/dev/null; then
+    printf '%s\n' "${BASH_REMATCH[1]}" > "$result/origin"
     exit 0
   fi
   sleep 2
 done
-echo 'The installed app did not return its API through the Umbrel HTTPS gateway.' >&2
+echo "The installed app did not return its session endpoint through the Umbrel HTTPS gateway ($effective)." >&2
 exit 1
