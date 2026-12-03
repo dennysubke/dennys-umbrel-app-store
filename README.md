@@ -373,10 +373,11 @@ This repository contains my custom Umbrel App Store. Unlike the official store, 
 | 336 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yamtrack/logo.png" /> | [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) | A self hosted media tracker | 8742 |
 | 337 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yopass/logo.png" /> | [Yopass](https://github.com/jhaals/yopass) | A secure, open-source sharing platform for encrypted secret transfers | 3006 |
 | 338 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/logo.png" /> | [YTPTube](https://github.com/arabcoders/ytptube) | A WebGUI for yt-dlp with concurrent downloads support | 8562 |
-| 339 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen/logo.png" /> | [Zen](https://github.com/sheshbabu/zen) | A simple app for focused and private note-taking | 8094 |
-| 340 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zennotes/logo.png" /> | [ZenNotes](https://github.com/ZenNotes/zennotes) | A keyboard-first Markdown workspace for notes | 7878 |
-| 341 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zipline/logo.png" /> | [Zipline](https://github.com/diced/zipline) | An advanced solution for seamless and secure file sharing | 3472 |
-| 342 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 |
+| 339 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yuvomi/logo.png" /> | [Yuvomi](https://github.com/ulsklyc/yuvomi) | A shared family planner for calendars, chores, meals and budgets | 8826 |
+| 340 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen/logo.png" /> | [Zen](https://github.com/sheshbabu/zen) | A simple app for focused and private note-taking | 8094 |
+| 341 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zennotes/logo.png" /> | [ZenNotes](https://github.com/ZenNotes/zennotes) | A keyboard-first Markdown workspace for notes | 7878 |
+| 342 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zipline/logo.png" /> | [Zipline](https://github.com/diced/zipline) | An advanced solution for seamless and secure file sharing | 3472 |
+| 343 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 |
 
 🔄 All Apps are continually updated and new Apps are added over time.
 

@@ -1,0 +1,36 @@
+name: Verify Yuvomi on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-yuvomi/**
+      - .github/tests/yuvomi/**
+      - .github/workflows/yuvomi.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name yuvomi-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install Yuvomi and verify the Umbrel HTTPS address
+        run: bash .github/tests/yuvomi/host.sh install
+      - name: Set up a household and reopen its shopping list after restart
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/yuvomi/browser.py
+      - name: Show app container status on failure
+        if: failure()
+        run: docker exec yuvomi-host docker ps -a --filter label=com.docker.compose.project=denny-yuvomi
