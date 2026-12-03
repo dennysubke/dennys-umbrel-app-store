@@ -40,7 +40,7 @@ jobs:
         if: failure()
         run: |
           docker exec mailcow-host docker ps -a --format '{{.Names}} {{.Status}}' || true
-          for name in unbound nginx php-fpm dovecot postfix; do
+          for name in unbound nginx php-fpm sogo dovecot postfix; do
             docker exec mailcow-host docker logs --tail 70 "denny-mailcow_${name}-mailcow_1" 2>&1 |
               grep -Ei 'wait|error|fail|unhealthy|refused|denied|fatal|not found' |
               grep -Eiv 'password|secret|token|cookie|authorization' | tail -15 || true

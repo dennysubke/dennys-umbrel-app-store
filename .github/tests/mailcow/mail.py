@@ -11,6 +11,7 @@ import ssl
 import subprocess
 import sys
 import time
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -101,6 +102,14 @@ print("Admin login and IMAP delivery verified", mode, flush=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(ignore_https_errors=True)
+    def trace_document(response):
+        if response.request.is_navigation_request():
+            target = urlsplit(response.url)
+            print("Webmail navigation", response.status, target.scheme, target.netloc, target.path, flush=True)
+
+    page.on("response", trace_document)
+    page.on("requestfailed", lambda request: print("Webmail navigation failed", urlsplit(request.url).path,
+            request.failure, flush=True) if request.is_navigation_request() else None)
     page.goto(origin + "/", wait_until="domcontentloaded")
     page.locator("#login_user").fill(address)
     page.locator("#pass_user").fill(mailbox_password)
