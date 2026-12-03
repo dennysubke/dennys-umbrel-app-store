@@ -14,7 +14,7 @@ description: |-
 releaseNotes: |-
   First community store release. Docs 6.1.1 keeps comments on inline content after a reload and improves links between documents. The package includes local accounts, live editing, private attachments and version history.
 developer: La Suite numérique
-website: https://docs.la-suite.eu/
+website: https://lasuite.numerique.gouv.fr/produits/docs
 repo: https://github.com/suitenumerique/docs
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
