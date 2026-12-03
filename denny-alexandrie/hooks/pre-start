@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in mysql rustfs; do
+  [ ! -L "$dir" ] || exit 1
+  mkdir -p -- "$dir"
+done
+chown --no-dereference 10001:10001 rustfs

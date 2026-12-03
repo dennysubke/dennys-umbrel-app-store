@@ -10,8 +10,13 @@ services:
     image: ghcr.io/tautvydasderzinskas/thingport-frontend:1.8.0@sha256:7220534438b55a0cebf453e79891861f02ece96ba5362e3d99d83b3ae7004287
     restart: on-failure
     networks: [default, thingport]
-    volumes:
-      - ${APP_DATA_DIR}/hooks/runtime/nginx-upstream.sh:/docker-entrypoint.d/40-umbrel-upstream.sh:ro
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # Other apps on Umbrel's shared network can also have a service named backend.
+        sed -i 's|http://backend:8000|http://denny-thingport-api:8000|g' /etc/nginx/conf.d/default.conf
+        exec /docker-entrypoint.sh nginx -g 'daemon off;'
     depends_on:
       backend:
         condition: service_healthy

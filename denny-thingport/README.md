@@ -10,6 +10,6 @@ The default import folder is `data/consume` inside the app data. Model files liv
 
 ## Connect other clients
 
-Use the address shown by Umbrel for your browser and Thingport Grab. If you give the app a custom domain, set **Public URL** under **Administration → Auth** to that full address so generated links work. Configure SMTP there to enable email invitations and password resets. Web imports depend on each provider’s access requirements. Local uploads and folder imports work independently.
+Use the address shown by Umbrel for your browser and Thingport Grab. If you give the app a custom domain, set **Public URL** under **Administration → Auth** to that full address so generated links work. Configure email under **Administration → Connections → SMTP** to enable email invitations and password resets. Web imports depend on each provider’s access requirements. Local uploads and folder imports work independently.
 
 [Thingport](https://github.com/TautvydasDerzinskas/Thingport) · [Folder import guide](https://github.com/TautvydasDerzinskas/Thingport/blob/thingport-backend-v1.8.0/docs/guides/consume-folder.md)

@@ -34,7 +34,10 @@ jobs:
           python3 .github/tests/thingport/browser.py create
       - name: Import a model from the watched folder and restart
         run: |
-          docker cp "$RUNNER_TEMP/thingport-check.stl" thingport-host:/home/umbrel/umbrel/app-data/denny-thingport/data/consume/folder-check.stl
+          import_dir=$(docker exec thingport-host docker inspect denny-thingport_backend_1 \
+            --format '{{range .Mounts}}{{if and (eq .Type "bind") (eq .Destination "/app/consume")}}{{.Source}}{{end}}{{end}}')
+          test -n "$import_dir"
+          docker exec -i thingport-host sh -ec 'test -d "$1" && cat > "$1/folder-check.stl"' sh "$import_dir" < "$RUNNER_TEMP/thingport-check.stl"
           python3 .github/tests/thingport/browser.py consume
           bash .github/tests/thingport/host.sh restart
           python3 .github/tests/thingport/browser.py reopen
