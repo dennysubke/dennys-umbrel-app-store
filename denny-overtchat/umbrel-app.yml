@@ -34,3 +34,6 @@ environment:
   - name: OVERTCHAT_PUBLIC_URL
     services: [web, gateway]
     note: Optional HTTPS origin for your reverse proxy, such as https://chat.example.com. Leave unset to use your Umbrel’s local HTTPS address.
+  - name: SEARXNG_CONTACT_URL
+    services: [searxng]
+    note: Optional operator contact URL or mailto address for search engines that require one, including Wikipedia, Wikidata and OpenStreetMap.

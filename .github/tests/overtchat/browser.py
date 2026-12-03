@@ -1,11 +1,12 @@
 """Run setup, model streaming and persistence checks through the Umbrel HTTPS gateway."""
 import os
 import sys
+import time
 import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as BrowserError, sync_playwright
 
 root = Path(os.environ['RUNNER_TEMP']) / 'overtchat-test'
 origin = (root / 'origin').read_text().strip()
@@ -18,7 +19,15 @@ with sync_playwright() as playwright:
     page = browser.new_page(ignore_https_errors=True, locale='en-US')
     page.set_default_timeout(60000)
     # The shell check already verifies the certificate chain against Umbrel's own CA.
-    page.goto('http://127.0.0.1:4718/', wait_until='domcontentloaded')
+    # Recreating Docker's bridge briefly changes Chromium's host network interfaces.
+    for attempt in range(3):
+        try:
+            page.goto('http://127.0.0.1:4718/', wait_until='domcontentloaded')
+            break
+        except BrowserError as error:
+            if 'net::ERR_NETWORK_CHANGED' not in str(error) or attempt == 2:
+                raise
+            time.sleep(1)
     expected_setup = page.evaluate('async () => (await fetch("/api/setup")).json()')
     assert expected_setup == {'required': creating}
     if creating:
