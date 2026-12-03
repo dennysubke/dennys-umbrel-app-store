@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-ownflick
+name: OwnFlick
+tagline: A private feed for your photos, videos and music
+category: media
+version: "0.8.51"
+port: 8846
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ownflick/logo.png
+description: |-
+  Swipe through your own photos and videos in Flow. Browse your library by month, save favorites into collections, or play music from the same folders in Radio. Your media stays on your Umbrel for local browsing and playback.
+
+  Sign in with the app password shown by Umbrel. In Umbrel Files, copy media into Downloads/OwnFlick. You can also choose an existing folder under the app’s folder access settings. OwnFlick reads that folder in place. After adding files, open Settings in OwnFlick and choose Scan under Rescan Media Library.
+releaseNotes: |-
+  Initial community store release with Flow, timeline browsing, collections, Radio and a read-only option for existing media folders. Version 0.8.51 adds exclusion patterns for files such as album artwork.
+developer: Oddloaf
+website: https://oddloaf.dev/ownflick/
+repo: https://github.com/oddloafhq/ownflick
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-ownflick
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ownflick/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ownflick/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ownflick/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ownflick/4.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: ownflick-media
+    name: OwnFlick media
+    note: OwnFlick saves downloads here and can move files to its trash. The default is Downloads/OwnFlick in Umbrel Files.
+    mounts:
+      - service: web
+        targetPath: /media
+        readOnly: false
+  - id: archive
+    name: Existing media library
+    note: Select a folder of photos, videos or music to browse alongside your OwnFlick media. OwnFlick has read-only access to this folder.
+    mounts:
+      - service: web
+        targetPath: /archive
+        readOnly: true

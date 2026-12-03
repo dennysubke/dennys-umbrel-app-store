@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+instance="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/instance"
+[ ! -L "$instance" ]
+install -d -m 0700 -o 1000 -g 1000 -- "$instance"
+
+# Create the default media folder with the same permissions as a Files user.
+# An existing folder keeps its owner, contents and permissions.
+setpriv --reuid=1000 --regid=1000 --clear-groups \
+  mkdir -p -- "${UMBREL_ROOT}/home/Downloads/OwnFlick"
