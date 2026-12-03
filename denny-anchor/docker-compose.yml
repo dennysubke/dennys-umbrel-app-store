@@ -1,0 +1,21 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-anchor_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "false"
+    networks: [default, anchor]
+
+  web:
+    image: ghcr.io/zhfahim/anchor:0.18.1@sha256:83121433fcbc60f1491f1d5c761d2bac59519884ad31d0c464b7fce931d75d8e
+    restart: on-failure
+    stop_grace_period: 45s
+    networks: [anchor]
+    environment:
+      APP_URL: https://${APP_DENNY_ANCHOR_HOST}:${APP_PROXY_PORT}
+      PG_PASSWORD: ${APP_DENNY_ANCHOR_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+
+networks:
+  anchor: {}
