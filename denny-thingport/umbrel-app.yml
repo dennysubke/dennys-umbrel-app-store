@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-thingport
+name: Thingport
+tagline: A personal library for your 3D printing models
+category: files & productivity
+version: "1.8.0"
+port: 3846
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-thingport/logo.png
+description: |-
+  Keep your 3D printing models on your Umbrel. Upload STL, 3MF and STEP files, sort them into collections, and find a design by its tags. Open a model to inspect its geometry, see its print profiles or download the original file. In Studio you can design your own parts and save them back to the library.
+
+  Open Thingport and create your account. The first account becomes the administrator. To import a batch from Umbrel Files, choose a dedicated import folder in the app settings and place copies in it. Thingport moves the files into its library as it imports them.
+releaseNotes: Initial community release with model collections, 3D previews, Studio and folder imports.
+developer: Tautvydas Derzinskas
+website: https://thingport.net
+repo: https://github.com/TautvydasDerzinskas/Thingport
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/144
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-thingport/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-thingport/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-thingport/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: import-folder
+    name: Model import folder
+    note: Choose a dedicated folder and put copies in it. Thingport watches /app/consume and removes files from this folder after importing them.
+    mounts:
+      - service: backend
+        targetPath: /app/consume
+        readOnly: false
