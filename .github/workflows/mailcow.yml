@@ -26,16 +26,17 @@ jobs:
             ghcr.io/getumbrel/umbrelos:2.0.1 /sbin/init
       - name: Install mailcow from the community store fixture
         run: bash .github/tests/mailcow/host.sh install
-      - name: Sign in, create a mailbox and deliver a message
+      - name: Prepare the browser test
         run: |
           echo '127.0.0.1 umbrel.local' | sudo tee -a /etc/hosts
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
-          python3 .github/tests/mailcow/mail.py create
-      - name: Change the hostname, restart and retrieve the same message
+      - name: Verify mail delivery before and after a hostname change and restart
         run: |
+          mailbox_password="$(openssl rand -hex 24)aA1!"
+          printf '%s\n' "$mailbox_password" | python3 .github/tests/mailcow/mail.py create
           bash .github/tests/mailcow/host.sh restart
-          python3 .github/tests/mailcow/mail.py reopen
+          printf '%s\n' "$mailbox_password" | python3 .github/tests/mailcow/mail.py reopen
       - name: Show container state and startup errors
         if: failure()
         run: |
