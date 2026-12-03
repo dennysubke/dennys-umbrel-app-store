@@ -26,6 +26,13 @@ def sign_in(page):
     page.wait_for_url(lambda url: url.startswith(origin + '/') and '/auth/' not in url and '/api/' not in url)
     response = page.request.get(origin + '/api/v1.0/users/me/')
     assert response.ok, response.status
+    if response.json()['is_first_connection']:
+        tour = page.get_by_test_id('onboarding-modal')
+        expect(tour).to_be_visible()
+        with page.expect_response(lambda r: '/users/onboarding-done/' in r.url) as finished:
+            page.get_by_role('button', name=re.compile('skip', re.I)).click()
+        assert finished.value.ok, finished.value.status
+        expect(tour).to_be_hidden()
 
 
 def check_attachment(context, url):
@@ -41,8 +48,6 @@ with sync_playwright() as pw:
     context = browser.new_context(ignore_https_errors=True, locale='en-US')
     page = context.new_page()
     page.set_default_timeout(45000)
-    page.add_locator_handler(page.get_by_test_id('onboarding-modal'),
-                             lambda modal: modal.get_by_role('button', name=re.compile('skip', re.I)).click())
     sign_in(page)
     if sys.argv[1] == 'write':
         page.goto(origin + '/docs/new/?title=Editorial+calendar')
