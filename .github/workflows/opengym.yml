@@ -1,0 +1,42 @@
+name: Verify openGym on Umbrel
+on:
+  push:
+    paths:
+      - denny-opengym/**
+      - .github/tests/opengym/**
+      - .github/workflows/opengym.yml
+  pull_request:
+    paths:
+      - denny-opengym/**
+      - .github/tests/opengym/**
+      - .github/workflows/opengym.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name opengym-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install openGym from the store and verify LAN HTTPS
+        run: bash .github/tests/opengym/host.sh install
+      - name: Check passkeys, passwords and a saved workout across a restart
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/opengym/browser.py
+      - name: Report container state on failure
+        if: failure()
+        run: docker exec opengym-host docker ps -a --filter label=com.docker.compose.project=denny-opengym
