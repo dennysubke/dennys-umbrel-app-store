@@ -30,7 +30,7 @@ $imap = $mailEndpoint('IMAP_SERVER', 'ssl');
 $smtp = $mailEndpoint('SMTP_SERVER', 'tls');
 $config['imap_host'] = $imap ?? [];
 $config['smtp_host'] = $smtp ?? [];
-if (!$imap || !$smtp) {
+if (PHP_SAPI !== 'cli' && (!$imap || !$smtp)) {
     $config['plugins'][] = 'umbrel_setup';
 }
 

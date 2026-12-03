@@ -44,15 +44,15 @@ case "$1" in
       -addext 'subjectAltName=DNS:roundcube-test-mail' -keyout "$state/mail.key" -out "$state/mail-ca.pem" 2>/dev/null
     openssl pkcs12 -export -in "$state/mail-ca.pem" -inkey "$state/mail.key" \
       -out "$state/mail.p12" -name greenmail -passout pass:changeit
-    docker cp "$state/mail.p12" roundcube-host:/tmp/roundcube-mail.p12
-    host chmod 0644 /tmp/roundcube-mail.p12
+    keystore=/home/umbrel/umbrel/roundcube-test-mail.p12
+    docker exec -i roundcube-host sh -ec 'cat > "$1" && chmod 0644 "$1"' sh "$keystore" < "$state/mail.p12"
     host docker run -d --name roundcube-test-mail --network umbrel_main_network \
-      -v /tmp/roundcube-mail.p12:/home/greenmail/greenmail.p12:ro \
+      -v "$keystore:/home/greenmail/greenmail.p12:ro" \
       -e 'GREENMAIL_OPTS=-Dgreenmail.setup.test.all -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.tls.keystore.file=/home/greenmail/greenmail.p12 -Dgreenmail.tls.keystore.password=changeit -Dgreenmail.users=reader:fixture-pass@roundcube.test -Dgreenmail.users.login=email' \
       greenmail/standalone:2.1.16@sha256:6922187fce3d4947e558f13e19f0902344506361f45aa765f952d42c0b508a3a >/dev/null
     trust=$(host docker inspect denny-roundcube_web_1 --format '{{range .Mounts}}{{if eq .Destination "/var/roundcube/trust"}}{{.Source}}{{end}}{{end}}')
     test -n "$trust"
-    docker cp "$state/mail-ca.pem" "roundcube-host:$trust/mail-ca.pem"
+    docker exec -i roundcube-host sh -ec 'cat > "$1/mail-ca.pem"' sh "$trust" < "$state/mail-ca.pem"
     umbrel apps.setSettings.mutate --appId "$app" --environment '[
       {"name":"IMAP_SERVER","value":"ssl://roundcube-test-mail:3993"},
       {"name":"SMTP_SERVER","value":"tls://roundcube-test-mail:3025"}
