@@ -1,0 +1,55 @@
+manifestVersion: "2.0"
+id: denny-mitra
+name: Mitra
+tagline: A calendar for your events, tasks and routines
+category: files & productivity
+version: "0.8.0"
+port: 8847
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mitra/logo.png
+description: |-
+  Put appointments and tasks on the same calendar. Drag a task into a free hour, see its deadline alongside your meetings, or open Routines to see how often you kept a recurring plan.
+
+  Open Mitra from your Umbrel dashboard and choose “Add your first integration” → “Mitra” to create a local calendar. You can also connect CalDAV, Apple Calendar or Todoist, subscribe to an iCalendar feed, or configure Google Calendar with your own OAuth credentials.
+
+  Umbrel sign-in protects one shared Mitra workspace by default. For separate personal calendars, configure OpenID Connect in Umbrel’s app settings before adding entries. Each person starts with an empty workspace when you enable it.
+releaseNotes: |-
+  First community store release. Mitra 0.8.0 adds routine streaks, Todoist integration, event status and due-date previews.
+developer: a11delavar
+website: https://mitracal.com/
+repo: https://github.com/a11delavar/mitra
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/152
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mitra/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mitra/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mitra/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: MITRA_URL
+    services: [web]
+    note: Full external HTTPS address of Mitra, including the port if used. Set this for Google Calendar or OpenID Connect.
+  - name: MITRA_GOOGLE_CLIENT_ID
+    services: [web]
+    note: Google OAuth web client ID. Set it together with the client secret.
+  - name: MITRA_GOOGLE_CLIENT_SECRET
+    services: [web]
+    note: Client secret from the same Google OAuth web application.
+  - name: MITRA_OIDC_ISSUER
+    services: [web]
+    note: Issuer URL to enable personal accounts. Set MITRA_URL and the OIDC client ID at the same time.
+  - name: MITRA_OIDC_CLIENT_ID
+    services: [web]
+    note: Client ID registered with your OpenID Connect provider.
+  - name: MITRA_OIDC_CLIENT_SECRET
+    services: [web]
+    note: Client secret for a confidential OIDC client. Leave empty for a public client.
+  - name: MITRA_VAPID_SUBJECT
+    services: [web]
+    note: Contact URI for the push service, such as mailto:admin@example.com.

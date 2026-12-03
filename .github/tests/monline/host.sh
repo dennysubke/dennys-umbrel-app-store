@@ -31,27 +31,25 @@ if [[ $1 == install ]]; then
   umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
   umbrel apps.install.mutate --appId "$app"
   umbrel apps.list.query | jq -e 'any(.[]; .id == "denny-monline" and .port == 8848 and .requiresHttps)' >/dev/null
+  domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
+  [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
+  printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
+  printf 'https://%s:8848\n' "$domain" > "$state/origin"
   umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$state/ca.crt"
 else
   umbrel apps.stop.mutate --appId "$app"
   umbrel apps.start.mutate --appId "$app"
 fi
 
+origin=$(cat "$state/origin")
 for attempt in $(seq 1 90); do
-  if effective=$(curl --noproxy '*' -fsSL --max-redirs 3 --max-time 5 --proto-redir '=https' \
-      --connect-to '::127.0.0.1:' --cacert "$state/ca.crt" --output "$state/health.json" \
-      --write-out '%{url_effective}' http://127.0.0.1:8848/api/health 2>/dev/null) &&
-      [[ $effective =~ ^(https://[a-zA-Z0-9.-]+\.local:8848)/api/health$ ]] &&
-      jq -e '.status == "ok" and .code == 200' "$state/health.json" >/dev/null; then
-    if [[ $1 == install ]]; then
-      host_name=${effective#https://}
-      printf '127.0.0.1 %s\n' "${host_name%%:*}" | sudo tee -a /etc/hosts >/dev/null
-    fi
-    printf '%s\n' "${effective%/api/health}" > "$state/origin"
+  if curl --noproxy '*' -fsS --cacert "$state/ca.crt" --max-time 5 "$origin/api/health" 2>/dev/null |
+      jq -e '.status == "ok" and .code == 200' >/dev/null; then
     host docker exec denny-monline_web_1 stat -c '%u:%g %a' /data/monline | grep -Fx '1000:1000 700'
     exit 0
   fi
   sleep 2
 done
+curl --noproxy '*' -sS --cacert "$state/ca.crt" --max-time 5 --output /dev/null --write-out 'HTTPS health status %{http_code}\n' "$origin/api/health" || true
 echo 'Monline did not become healthy through the Umbrel HTTPS address.' >&2
 exit 1

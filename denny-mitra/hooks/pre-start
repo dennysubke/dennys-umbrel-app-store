@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+directory="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/mitra"
+[ ! -L "$directory" ]
+install -d -m 0700 -o 1000 -g 1000 -- "$directory"
