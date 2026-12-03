@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-open-notebook
+name: Open Notebook
+tagline: An AI research notebook for asking questions about your sources
+category: AI
+version: "1.16.0"
+port: 8502
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-notebook/logo.png
+description: |-
+  Gather PDFs, web pages and notes in a notebook. Ask questions about the sources you select, follow citations back to the material and save an answer or insight as a note. With a voice model, you can turn your research into a podcast and download the episode as an MP3.
+
+  Sign in with the app password shown by Umbrel. Under Manage → Models, connect a local Ollama server or a hosted provider with your own API key. Add a language model for chat and an embedding model for semantic search, then select both as defaults. Model requests go to the provider you choose.
+
+  Your notebooks, uploaded files and generated audio are stored on your Umbrel. Anyone with the app password shares the same workspace.
+releaseNotes: |-
+  Initial community store release. Open Notebook 1.16.0 adds duplicate source warnings, a Save as Note action for insights and MP3 downloads for completed podcast episodes.
+developer: Luis Novo
+website: https://www.open-notebook.ai/
+repo: https://github.com/lfnovo/open-notebook
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/157
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-notebook/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-notebook/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-notebook/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: OPEN_NOTEBOOK_ENABLE_DOCLING
+    services: [web]
+    note: Set to true to install the optional Docling engine for OCR and image sources. The first start downloads the engine and its models.
+  - name: OPEN_NOTEBOOK_ENABLE_CRAWL4AI
+    services: [web]
+    note: Set to true to install local Crawl4AI and Chromium for extracting JavaScript-heavy web pages.
+  - name: OPEN_NOTEBOOK_WORKER_MAX_TASKS
+    services: [web]
+    note: Number of background jobs to process at once. The default is 5. Use 1 to process jobs sequentially on a small local model server.

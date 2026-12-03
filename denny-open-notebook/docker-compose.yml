@@ -1,0 +1,58 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-open-notebook_web_1
+      APP_PORT: 8502
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: lfnovo/open_notebook:1.16.0@sha256:c68615cc01ce2c6fc1b57ef368e114bd9dc7eff8ff555f3100e3e9986dc356a6
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [default, backend]
+    environment:
+      # Browser requests, including streaming chat, use the same Umbrel origin as the UI.
+      API_URL: /api
+      INTERNAL_API_URL: http://127.0.0.1:5055
+      API_HOST: 127.0.0.1
+      OPEN_NOTEBOOK_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      OPEN_NOTEBOOK_ENCRYPTION_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      SURREAL_URL: ws://denny-open-notebook-db:8000/rpc
+      SURREAL_USER: root
+      SURREAL_PASSWORD: ${APP_DENNY_OPEN_NOTEBOOK_DB_PASSWORD:?Missing database password}
+      SURREAL_NAMESPACE: open_notebook
+      SURREAL_DATABASE: open_notebook
+    volumes:
+      - ${APP_DATA_DIR}/data/notebook:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "5", "http://127.0.0.1:8502/api/auth/status"]
+      start_period: 2m
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  db:
+    image: surrealdb/surrealdb:v2.7.0@sha256:e5d7387e3727bbe2f7cd6d869e48cd34777272258572ead37c9656b25f745723
+    user: "0:0"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      backend:
+        aliases: [denny-open-notebook-db]
+    command: ["start", "--log", "info", "--user", "root", "--pass", "${APP_DENNY_OPEN_NOTEBOOK_DB_PASSWORD:?Missing database password}", "rocksdb:/mydata/mydatabase.db"]
+    environment:
+      SURREAL_EXPERIMENTAL_GRAPHQL: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/surrealdb:/mydata
+    healthcheck:
+      test: ["CMD", "/surreal", "is-ready", "--endpoint", "http://127.0.0.1:8000"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+networks:
+  backend:
+    internal: true
