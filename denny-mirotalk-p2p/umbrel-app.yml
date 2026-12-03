@@ -1,0 +1,55 @@
+manifestVersion: "2.0"
+id: denny-mirotalk-p2p
+name: MiroTalk P2P
+tagline: A browser-based meeting room for peer-to-peer video calls
+category: social
+version: "2.3.95"
+port: 4589
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mirotalk-p2p/logo.png
+description: |-
+  Meet face to face in your browser. Share your screen, exchange files, sketch on a whiteboard or put a question to a live vote. Each browser connects to the other participants, making MiroTalk P2P a good fit for small groups. Recordings can be downloaded on the device that makes them.
+
+  Trust your Umbrel's HTTPS certificate on each device. Sign in as host with the password shown by Umbrel, open a room and use the meeting's invitation button to share it. Guests can join an open room with a display name.
+
+  For guests outside your home network, open the meeting through a public HTTPS address that forwards WebSockets. If participants can enter the room but their audio or video cannot connect, configure a TURN relay in the advanced app settings.
+releaseNotes: Initial community release with host sign-in, guest links, screen sharing, a shared whiteboard and live polls.
+developer: Miroslav Pejic
+website: https://p2p.mirotalk.com/
+repo: https://github.com/miroslavpejic85/mirotalk
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/148
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mirotalk-p2p/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mirotalk-p2p/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mirotalk-p2p/3.webp
+dependencies: []
+path: ""
+defaultUsername: host
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: LOBBY_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Ask the host to admit guests by default in new rooms. The host can also enable the lobby during a meeting.
+  - name: STUN_SERVER_ENABLED
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Let browsers discover their public network address for direct calls across networks.
+  - name: STUN_SERVER_URL
+    services: [web]
+    default: stun:stun.l.google.com:19302
+    note: STUN server used by participating browsers when discovery is enabled.
+  - name: TURN_SERVER_URL
+    services: [web]
+    note: Optional relay URL for restrictive networks, for example turns:turn.example.org:443?transport=tcp. Supply the username and password below as well.
+  - name: TURN_SERVER_USERNAME
+    services: [web]
+    note: Username that meeting participants use to access your TURN relay.
+  - name: TURN_SERVER_CREDENTIAL
+    services: [web]
+    note: Password for the TURN relay account.
