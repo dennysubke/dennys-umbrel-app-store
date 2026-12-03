@@ -1,0 +1,66 @@
+manifestVersion: "2.0"
+id: denny-discourse
+name: Discourse
+tagline: A community forum for conversations that stay easy to find
+category: social
+version: "2026.7.7"
+port: 4587
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-discourse/logo.png
+description: |-
+  Give your community a place to ask questions, exchange ideas and find past discussions. Organize topics with categories and tags, quote the part of a reply you want to answer, and bookmark posts to revisit them. Moderators can review flags and manage access to private categories.
+
+  Open Discourse from your Umbrel dashboard and sign in as forumadmin with the password shown in the app settings. The first start prepares the forum and can take several minutes. Registration starts in invitation-only mode.
+
+  For invitations and password resets, enter your SMTP details, sender address and administrator email in Umbrel’s advanced app settings. For a public forum, set your HTTPS hostname and port there as well. This package uses the Discourse team’s ESR image for Compose, which upstream labels experimental.
+releaseNotes: Initial community release of Discourse 2026.7.7 ESR with a local administrator, persistent uploads and backups, and configurable SMTP.
+developer: Civilized Discourse Construction Kit, Inc.
+website: https://www.discourse.org/
+repo: https://github.com/discourse/discourse
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-discourse
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-discourse/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-discourse/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-discourse/3.webp
+dependencies: []
+path: ""
+defaultUsername: forumadmin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: UMBREL_ADMIN_EMAIL
+    services: [web]
+    note: Your email for the initial forumadmin account. Replaces its placeholder once, after which you manage the account in Discourse.
+  - name: DISCOURSE_SMTP_ADDRESS
+    services: [web]
+    note: Outgoing mail server for account emails and notifications.
+  - name: DISCOURSE_SMTP_PORT
+    services: [web]
+    note: SMTP port. The default is 587 with STARTTLS. Use 465 only with implicit TLS enabled below.
+  - name: DISCOURSE_SMTP_USER_NAME
+    services: [web]
+    note: Username supplied by your mail provider.
+  - name: DISCOURSE_SMTP_PASSWORD
+    services: [web]
+    note: Password or app password supplied by your mail provider.
+  - name: DISCOURSE_SMTP_AUTHENTICATION
+    services: [web]
+    options: ["plain", "login", "cram_md5"]
+    note: Select the mechanism required by your mail provider. Defaults to plain over TLS.
+  - name: DISCOURSE_SMTP_FORCE_TLS
+    services: [web]
+    options: ["true", "false"]
+    note: Enable for implicit TLS on port 465. Leave unset for STARTTLS on port 587.
+  - name: DISCOURSE_NOTIFICATION_EMAIL
+    services: [web]
+    note: The sender address authorized by your mail provider.
+  - name: DISCOURSE_HOSTNAME
+    services: [web]
+    note: Optional public DNS name, such as forum.example.org. Omit the scheme, path and port. Leave unset for the dashboard address.
+  - name: DISCOURSE_PORT
+    services: [web]
+    note: The browser-facing port used in forum links. Set 443 for a public HTTPS domain using its standard port. Leave unset for the local Umbrel port.
