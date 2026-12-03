@@ -1,0 +1,32 @@
+{
+  "realm": "docs",
+  "displayName": "Docs",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "clients": [{
+    "clientId": "docs",
+    "enabled": true,
+    "protocol": "openid-connect",
+    "standardFlowEnabled": true,
+    "directAccessGrantsEnabled": false,
+    "publicClient": false,
+    "secret": "${DOCS_OIDC_SECRET}",
+    "redirectUris": ["${DOCS_ORIGIN}/api/v1.0/callback/"],
+    "webOrigins": ["${DOCS_ORIGIN}"],
+    "attributes": {"post.logout.redirect.uris": "${DOCS_ORIGIN}/*"},
+    "defaultClientScopes": ["profile", "email", "roles", "web-origins"]
+  }],
+  "users": [{
+    "username": "admin",
+    "firstName": "Docs",
+    "lastName": "Admin",
+    "email": "admin@docs.home.arpa",
+    "emailVerified": true,
+    "enabled": true,
+    "credentials": [{"type": "password", "value": "${DOCS_ADMIN_PASSWORD}", "temporary": false}],
+    "clientRoles": {"realm-management": ["realm-admin"]}
+  }]
+}

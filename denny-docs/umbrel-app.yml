@@ -1,0 +1,56 @@
+manifestVersion: "2.0"
+id: denny-docs
+name: Docs
+tagline: A collaborative editor for documents and team knowledge
+category: files & productivity
+version: "6.1.1"
+port: 8849
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docs/logo.png
+description: |-
+  Write meeting notes together, turn a long document into linked subpages, and leave comments next to the text they refer to. Docs shows live edits from other people and lets you choose who can read or edit each document. Export your work as PDF, Word, or OpenDocument.
+
+  Open Docs from your Umbrel dashboard and sign in as admin with the app password shown by Umbrel. The first launch prepares the editor, local sign-in and attachment storage. To add collaborators, open /auth/admin/docs/console/ on the same address. Everyone can sign in over your local network.
+releaseNotes: |-
+  First community store release. Docs 6.1.1 keeps comments on inline content after a reload and improves links between documents. The package includes local accounts, live editing, private attachments and version history.
+developer: La Suite numérique
+website: https://docs.la-suite.eu/
+repo: https://github.com/suitenumerique/docs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/154
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docs/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docs/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docs/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: DJANGO_EMAIL_HOST
+    services: [backend, worker]
+    note: SMTP server for invitation emails.
+  - name: DJANGO_EMAIL_PORT
+    services: [backend, worker]
+    note: SMTP port, commonly 587 with STARTTLS or 465 with implicit TLS.
+  - name: DJANGO_EMAIL_FROM
+    services: [backend, worker]
+    note: Sender address authorized by your mail provider.
+  - name: DJANGO_EMAIL_HOST_USER
+    services: [backend, worker]
+    note: SMTP account username.
+  - name: DJANGO_EMAIL_HOST_PASSWORD
+    services: [backend, worker]
+    note: SMTP account or app password.
+  - name: DJANGO_EMAIL_USE_TLS
+    services: [backend, worker]
+    options: ["true", "false"]
+    note: Set to true for STARTTLS. Use only one TLS mode.
+  - name: DJANGO_EMAIL_USE_SSL
+    services: [backend, worker]
+    options: ["true", "false"]
+    note: Set to true for implicit TLS. Use only one TLS mode.

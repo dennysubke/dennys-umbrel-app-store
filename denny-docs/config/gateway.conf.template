@@ -1,0 +1,76 @@
+map $http_upgrade $docs_connection {
+    default upgrade;
+    ''      close;
+}
+
+# Both listeners are on the app's own Docker network. Umbrel exposes only 8083.
+server {
+    listen 8084;
+    location /api/ {
+        proxy_set_header Host ${DOCS_AUTHORITY};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_pass http://backend:8000;
+    }
+    location / { return 404; }
+}
+
+server {
+    listen 8083;
+    client_max_body_size 32m;
+    proxy_http_version 1.1;
+    proxy_set_header Host ${DOCS_AUTHORITY};
+    proxy_set_header X-Forwarded-Host ${DOCS_AUTHORITY};
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_buffer_size 16k;
+    proxy_buffers 8 16k;
+
+    if ($http_host != "${DOCS_AUTHORITY}") { return 308 https://${DOCS_AUTHORITY}$request_uri; }
+    if ($http_x_forwarded_proto != https) { return 308 https://${DOCS_AUTHORITY}$request_uri; }
+
+    location / { proxy_pass http://127.0.0.1:3000; }
+    location ~ ^/(api|static|external_api)/ { proxy_pass http://backend:8000; }
+    location /auth/ { proxy_pass http://identity:8080; }
+
+    location /collaboration/ws/ {
+        proxy_set_header Host ${DOCS_AUTHORITY};
+        proxy_set_header Origin $http_origin;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $docs_connection;
+        proxy_buffering off;
+        proxy_read_timeout 1d;
+        proxy_pass http://yhub:3002;
+    }
+    location ~ ^/collaboration/(ydoc|rollback|changeset|activity|jwks)/ {
+        proxy_pass http://yhub:3002;
+    }
+    location /collaboration/ { return 404; }
+
+    # Docs checks the document permissions and signs the S3 request for its actual host.
+    location /media/ {
+        limit_except GET { deny all; }
+        auth_request /_docs_media_auth;
+        auth_request_set $docs_s3_auth $upstream_http_authorization;
+        auth_request_set $docs_s3_date $upstream_http_x_amz_date;
+        auth_request_set $docs_s3_hash $upstream_http_x_amz_content_sha256;
+        proxy_set_header Authorization $docs_s3_auth;
+        proxy_set_header X-Amz-Date $docs_s3_date;
+        proxy_set_header X-Amz-Content-SHA256 $docs_s3_hash;
+        proxy_set_header Host objects:9000;
+        proxy_set_header Cookie "";
+        proxy_pass http://objects:9000/docs-media-storage/;
+        add_header Content-Security-Policy "default-src 'none'" always;
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location = /_docs_media_auth {
+        internal;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host ${DOCS_AUTHORITY};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Original-URL $request_uri;
+        proxy_set_header X-Original-Method $request_method;
+        proxy_pass http://backend:8000/api/v1.0/documents/media-auth/;
+    }
+}
