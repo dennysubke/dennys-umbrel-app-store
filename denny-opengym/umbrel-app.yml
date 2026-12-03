@@ -19,7 +19,7 @@ website: https://opengym.ch/
 repo: https://github.com/DuarteSantos8/openGym
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-opengym
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/142
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opengym/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opengym/2.webp
