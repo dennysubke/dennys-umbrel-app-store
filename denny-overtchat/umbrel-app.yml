@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-overtchat
 name: OvertChat
 tagline: A private chat workspace for local and hosted AI models
-category: ai
+category: AI
 version: "0.37.0"
 port: 4718
 requiresHttps: true
