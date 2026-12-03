@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-openpost
+name: OpenPost
+tagline: A publishing studio for creating and scheduling social posts
+category: social
+version: "9.0.2"
+port: 3467
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openpost/logo.png
+description: |-
+  Draft a post once, tailor the text and media for each account, and schedule it from a shared calendar. Design images and carousels, edit video clips, and compare engagement across supported networks.
+
+  Open the app from your Umbrel and create the first OpenPost account to become the administrator. New users can then join by invitation. Your drafts, database, uploaded media and encryption keys stay in the app’s data folder.
+
+  You can write, design and edit locally. For networks that call back to OpenPost or fetch your media, set up a public HTTPS domain and enter it as OPENPOST_APP_URL in Umbrel’s app settings. Configure the provider credentials in OpenPost. AI features use a provider you choose.
+releaseNotes: Initial community release with a publishing calendar, image and video editors, and per-account analytics.
+developer: OpenPost
+website: https://openpo.st
+repo: https://github.com/getopenpost/openpost
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-openpost
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openpost/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openpost/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openpost/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: OPENPOST_APP_URL
+    services: [server]
+    note: Optional public HTTPS origin for provider callbacks and media links, for example https://post.example.com. Leave unset to use your Umbrel’s local address.
+  - name: OPENPOST_DISABLE_REGISTRATIONS
+    services: [server]
+    options: ["true", "false"]
+    note: Leave unset to close public signup after the administrator registers. Choose false to allow additional public signups.
