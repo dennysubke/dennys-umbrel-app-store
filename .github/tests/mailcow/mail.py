@@ -2,10 +2,7 @@
 import email.message
 import imaplib
 import json
-import os
 import re
-from pathlib import Path
-import secrets
 import smtplib
 import ssl
 import subprocess
@@ -22,13 +19,8 @@ marker = "Umbrel mailcow delivery test"
 # The disposable fixture has its own new private certificate.
 tls = ssl._create_unverified_context()
 app_id = "denny-mailcow"
-secret_file = Path(os.environ["RUNNER_TEMP"]) / "mailcow-ci-mailbox"
-if mode == "create":
-    mailbox_password = secrets.token_urlsafe(24) + "aA1!"
-    secret_file.touch(mode=0o600)
-    secret_file.write_text(mailbox_password)
-else:
-    mailbox_password = secret_file.read_text()
+# The workflow pipes the same disposable password to both test phases.
+mailbox_password = input()
 
 app = json.loads(subprocess.check_output(
     ["docker", "exec", "mailcow-host", "umbreld", "client", "apps.list.query"]
