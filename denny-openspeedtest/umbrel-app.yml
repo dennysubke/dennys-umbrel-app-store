@@ -17,6 +17,7 @@ website: https://openspeedtest.com/
 repo: https://github.com/openspeedtest/Speed-Test
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/155
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openspeedtest/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openspeedtest/2.webp
