@@ -1,0 +1,55 @@
+name: Verify Pixelfed on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-pixelfed/**
+      - .github/tests/pixelfed/**
+      - .github/workflows/pixelfed.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot a disposable umbrelOS host
+        run: |
+          docker run -d --name pixelfed-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.0 /sbin/init
+      - name: Install Pixelfed through the community store
+        run: bash .github/tests/pixelfed/host.sh install
+      - name: Prepare the browser
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+      - name: Sign in, upload photos and publish an album
+        run: python3 .github/tests/pixelfed/browser.py create
+      - name: Restart through Umbrel and reopen the saved album
+        run: |
+          bash .github/tests/pixelfed/host.sh restart
+          python3 .github/tests/pixelfed/browser.py reopen
+      - name: Verify the public domain setting and ActivityPub discovery
+        run: bash .github/tests/pixelfed/host.sh public
+      - name: Save browser views
+        if: always() && runner.arch == 'X64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pixelfed-browser-views
+          path: ${{ runner.temp }}/pixelfed-test/screens/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          docker exec pixelfed-host docker ps -a --filter label=com.docker.compose.project=denny-pixelfed
+          for service in storage web worker scheduler db; do
+            docker exec pixelfed-host docker logs --tail 60 "denny-pixelfed_${service}_1" 2>&1 || true
+          done
