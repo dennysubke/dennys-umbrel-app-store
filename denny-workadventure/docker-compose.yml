@@ -131,9 +131,10 @@ services:
         aliases: [wa-livekit]
     environment:
       NODE_IP: ${APP_DENNY_WORKADVENTURE_LAN_IP}
-      LIVEKIT_KEYS: "workadventure: ${APP_DENNY_WORKADVENTURE_LIVEKIT_SECRET}"
       LIVEKIT_CONFIG: |
         port: 7880
+        keys:
+          workadventure: "${APP_DENNY_WORKADVENTURE_LIVEKIT_SECRET}"
         rtc:
           tcp_port: 4786
           udp_port: 4787

@@ -49,6 +49,7 @@ for attempt in $(seq 1 90); do
   [[ $attempt -lt 90 ]] || { echo 'WorkAdventure did not answer over LAN HTTPS.' >&2; exit 1; }
   sleep 3
 done
+https "$origin/map-storage/upload-endpoint" | jq -e --arg url "$origin/map-storage/upload" '.url == $url' >/dev/null
 # Exercise both legs of iconserver's fallback redirect without relying on a third-party website.
 https -L "$origin/icon/icon?url=https://nonexistent.invalid&size=64..96..256&fallback_icon_color=14304c" > "$result/icon.png"
 [[ $(file -b --mime-type "$result/icon.png") == image/png ]]

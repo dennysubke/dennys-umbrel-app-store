@@ -38,6 +38,8 @@ jobs:
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
           python3 .github/tests/workadventure/browser.py
+      - name: Publish and subscribe to a LiveKit video track
+        run: bash .github/tests/workadventure/livekit.sh
       - name: Restart the app and reopen the same office
         run: bash .github/tests/workadventure/host.sh restart
       - name: Report container and health state

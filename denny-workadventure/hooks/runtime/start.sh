@@ -28,6 +28,7 @@ case "$1" in
         exec node --import tsx --import /opt/umbrel/local-maps.mjs src/server.ts
         ;;
     map-storage)
+        export DIRECT_UPLOAD_URL="$WA_PUBLIC_URL/map-storage/upload"
         export PUSHER_URL="$WA_PUBLIC_URL"
         export ENTITY_COLLECTION_URLS="$WA_PUBLIC_URL/collections/FurnitureCollection.json,$WA_PUBLIC_URL/collections/OfficeCollection.json"
         node /opt/umbrel/seed-maps.cjs
