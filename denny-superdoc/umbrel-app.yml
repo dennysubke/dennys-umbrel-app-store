@@ -20,7 +20,7 @@ website: https://www.superdoc.dev/
 repo: https://github.com/superdoc/docx-editor
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-superdoc
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/163
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superdoc/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superdoc/2.webp
