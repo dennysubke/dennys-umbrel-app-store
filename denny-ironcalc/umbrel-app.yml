@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ironcalc
+name: IronCalc
+tagline: A spreadsheet editor for formulas, templates and Excel files
+category: files & productivity
+version: "0.9.1"
+port: 2080
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ironcalc/logo.png
+description: |-
+  Build a budget, track project deadlines or calculate hours in a spreadsheet. Start with a blank workbook, open an Excel (.xlsx) file or pick a built-in template such as an invoice, a weekly timesheet or a Gantt chart. Organize work across sheets, enter formulas and download the result as an Excel file.
+
+  IronCalc saves your work in the browser you use to open it. Download an .xlsx copy before clearing browser data or switching devices. Choosing Share stores a snapshot on your Umbrel. Someone who can sign in to your Umbrel and open that link can view the snapshot and save their own editable copy.
+releaseNotes: |-
+  First community store release. IronCalc 0.9.1 includes workbook templates, Excel import and export, and read-only sharing links. Shared copies are stored on your Umbrel across restarts.
+developer: IronCalc
+website: https://www.ironcalc.com/
+repo: https://github.com/ironcalc/IronCalc
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/158
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ironcalc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ironcalc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ironcalc/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data

@@ -1,0 +1,19 @@
+{
+	admin off
+	persist_config off
+}
+
+:2080 {
+	@workbook path /api/upload/* /api/download /api/share /api/model/*
+	handle @workbook {
+		reverse_proxy server:8000
+	}
+	handle /api/* {
+		respond 404
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
