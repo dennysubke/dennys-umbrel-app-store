@@ -1,0 +1,77 @@
+x-flarum-image: &flarum-image crazymax/flarum:2.0.2@sha256:cff0216da14932588bf63956c4d3633777e7dc21956a07d1a8f0682efcf8df63
+x-flarum-env: &flarum-env
+  FLARUM_BASE_URL: https://${APP_DENNY_FLARUM_HOST}:${APP_PROXY_PORT}
+  DB_HOST: denny-flarum-db
+  DB_NAME: flarum
+  DB_USER: flarum
+  DB_PASSWORD: ${APP_DENNY_FLARUM_DB_PASSWORD}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-flarum_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "false"
+
+  db:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks:
+      backend:
+        aliases: [denny-flarum-db]
+    command: [mariadbd, --character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: flarum
+      MARIADB_USER: flarum
+      MARIADB_PASSWORD: ${APP_DENNY_FLARUM_DB_PASSWORD}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_FLARUM_DB_ROOT_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      start_period: 1m
+      retries: 24
+
+  web:
+    image: *flarum-image
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [default, backend]
+    environment:
+      <<: *flarum-env
+      UMBREL_ADMIN_PASSWORD: ${APP_PASSWORD}
+      REAL_IP_FROM: ${GATEWAY_IP}
+    volumes:
+      - ${APP_DATA_DIR}/data/forum:/data
+      - ${APP_DATA_DIR}/config-up:/etc/s6-overlay/s6-rc.d/config/up:ro
+      - ${APP_DATA_DIR}/install.sh:/opt/umbrel/install.sh:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 8 http://127.0.0.1:8000/api | jq -e '.data.type == "forums"' > /dev/null
+      interval: 15s
+      timeout: 10s
+      start_period: 2m
+      retries: 8
+
+  scheduler:
+    image: *flarum-image
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+    networks: [default, backend]
+    environment:
+      <<: *flarum-env
+      SIDECAR_CRON: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/forum:/data
+
+networks:
+  backend:
+    internal: true
