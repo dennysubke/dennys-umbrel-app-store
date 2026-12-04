@@ -57,14 +57,17 @@ def podcast_episode(user_id, podcast_id, headers):
     params = urlencode({"user_id": user_id, "podcast_id": podcast_id})
     episodes = api("/api/data/podcast_episodes?" + params, headers=headers)["episodes"]
     assert len(episodes) == 1
-    return episodes[0]["Episodeid"]
+    return episodes[0]
 
 
 def verify_library(user_id, headers, podcast_id, phone_password):
-    episode = podcast_episode(user_id, podcast_id, headers)
+    row = podcast_episode(user_id, podcast_id, headers)
+    episode = row["Episodeid"]
+    assert row["Listenduration"] == 1
     saved = api(f"/api/data/saved_episode_list/{user_id}", headers=headers)["saved_episodes"]
     assert any(item["episodeid"] == episode for item in saved)
-    assert isinstance(api("/api/2/devices/admin.json", headers=basic("admin", phone_password)), list)
+    devices = api("/api/2/devices/admin.json", headers=basic("admin", phone_password))
+    assert any(d["id"] == "phone" and d["caption"] == "Test phone" for d in devices)
     query = urlencode({"api_key": headers["Api-Key"], "user_id": user_id})
     stream = f"/api/data/stream/{episode}?{query}"
     fixture = (state / "fixture.wav").read_bytes()
@@ -83,11 +86,15 @@ library = api("/api/data/add_local_podcast", headers=headers, body={
     "user_id": user_id, "directory_path": "library/Fieldnotes", "podcast_name": "Fieldnotes",
 })["data"]
 podcast_id = library["podcastid"]
-episode_id = podcast_episode(user_id, podcast_id, headers)
+episode_id = podcast_episode(user_id, podcast_id, headers)["Episodeid"]
+api("/api/data/record_listen_duration", headers=headers, body={
+    "episode_id": episode_id, "user_id": user_id, "listen_duration": 1, "episode_duration": 2,
+})
 api("/api/data/save_episode", headers=headers, body={"episode_id": episode_id, "user_id": user_id, "is_youtube": False})
 info = api("/api/sync/server", method="PUT", headers=headers, body={"enabled": True})
 assert info["server_url"] == origin and info["enabled"]
 phone_password = api("/api/sync/server/app-passwords", headers=headers, body={"label": "Test phone"})["password"]
+api("/api/2/devices/admin/phone.json", headers=basic("admin", phone_password), body={"caption": "Test phone", "type": "mobile"})
 verify_library(user_id, headers, podcast_id, phone_password)
 
 for action in ("stop", "start"):
@@ -95,4 +102,4 @@ for action in ("stop", "start"):
                     "--appId", "denny-pinepods"], check=True)
 user_id, headers = sign_in()
 verify_library(user_id, headers, podcast_id, phone_password)
-print("Verified administrator login, local podcast, saved episode, audio seeking and gpodder access after restart.")
+print("Verified administrator login, local podcast, playback position, saved episode and gpodder device after restart.")
