@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for path in media exports; do
+  [ ! -L "$root/$path" ]
+done
+# nginx reads public media as uid 101. Only Doory's backend (uid 10001) writes it.
+install -d -o 10001 -g 10001 -m 0755 -- "$root/media"
+install -d -o 10001 -g 10001 -m 0700 -- "$root/exports"

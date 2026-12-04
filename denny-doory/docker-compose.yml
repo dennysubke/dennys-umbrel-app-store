@@ -1,0 +1,133 @@
+x-backend: &backend
+  image: ghcr.io/shaongitbd/doory-backend:0.3.1@sha256:ba13505d10bfada68e016194315b000c309c9d6eccf0f96fe3ff90d0485f333a
+  init: true
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  networks: [doory]
+  environment: &backend-env
+    DJANGO_SETTINGS_MODULE: umbrel_settings
+    DJANGO_SECRET_KEY: ${APP_DENNY_DOORY_SECRET_KEY}
+    DATABASE_URL: postgres://doory:${APP_DENNY_DOORY_DB_PASSWORD}@db:5432/doory
+    CACHE_URL: dbcache://doory_cache
+    DJANGO_ALLOWED_HOSTS: ${APP_DENNY_DOORY_HOST},localhost,127.0.0.1
+    SITE_URL: https://${APP_DENNY_DOORY_HOST}:${APP_PROXY_PORT}
+    SECURE_COOKIES: "true"
+    SECURE_SSL_REDIRECT: "true"
+  volumes:
+    - ${APP_DATA_DIR}/config/umbrel_settings.py:/app/umbrel_settings.py:ro
+    - ${APP_DATA_DIR}/data/media:/app/media
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-doory_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+    networks: [default, doory]
+
+  db:
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    networks: [doory]
+    environment:
+      POSTGRES_DB: doory
+      POSTGRES_USER: doory
+      POSTGRES_PASSWORD: ${APP_DENNY_DOORY_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, doory, -d, doory]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *backend
+    networks:
+      doory:
+        aliases: [doory-api]
+    shm_size: 512m
+    environment:
+      <<: *backend-env
+      WEB_CONCURRENCY: "2"
+      DOORY_SEED_TEMPLATES: "true"
+      DOORY_SYNC_AUDIO: "true"
+      EXPORT_RENDER_PAGE_URL: http://doory-web:8080/render.html
+    volumes:
+      - ${APP_DATA_DIR}/config/umbrel_settings.py:/app/umbrel_settings.py:ro
+      - ${APP_DATA_DIR}/data/media:/app/media
+      - ${APP_DATA_DIR}/data/exports:/app/exports
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck: &api-health
+      test: [CMD, python, /app/healthcheck.py]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 8
+
+  initialize:
+    <<: *backend
+    restart: "no"
+    healthcheck: {disable: true}
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      <<: *backend-env
+      DJANGO_SUPERUSER_PASSWORD: ${APP_PASSWORD}
+    command:
+      - python
+      - manage.py
+      - shell
+      - -c
+      - |
+        import os
+        from django.contrib.auth import get_user_model
+        from django.core.management import call_command
+        users = get_user_model().objects
+        if not users.exists():
+            users.create_superuser('admin@doory.local', os.environ['DJANGO_SUPERUSER_PASSWORD'], display_name='Umbrel Admin')
+        call_command('seed_elements')
+
+  realtime:
+    <<: *backend
+    networks:
+      doory:
+        aliases: [doory-realtime]
+    mem_limit: 2g
+    environment:
+      <<: *backend-env
+      HEALTH_PORT: "8001"
+    depends_on:
+      api: {condition: service_healthy}
+    command: [uvicorn, doory.asgi:application, --host, 0.0.0.0, --port, "8001", --workers, "1", --ws, auto, --ws-max-size, "2097152", --lifespan, "off", --no-server-header, --timeout-graceful-shutdown, "20"]
+    healthcheck: *api-health
+
+  web:
+    image: ghcr.io/shaongitbd/doory-frontend:0.3.1@sha256:3fe24c8acaefdf138b1af0a9940d722ae2a8db7daa2ccc72558b7c15420c115f
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    networks:
+      doory:
+        aliases: [doory-web]
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/srv/media:ro
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      realtime: {condition: service_healthy}
+
+  maintenance:
+    <<: *backend
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    healthcheck: {disable: true}
+    volumes:
+      - ${APP_DATA_DIR}/config/umbrel_settings.py:/app/umbrel_settings.py:ro
+      - ${APP_DATA_DIR}/config/maintenance.sh:/opt/doory-maintenance.sh:ro
+      - ${APP_DATA_DIR}/data/media:/app/media
+      - ${APP_DATA_DIR}/data/exports:/app/exports
+    command: [sh, /opt/doory-maintenance.sh]
+
+networks:
+  doory: {}

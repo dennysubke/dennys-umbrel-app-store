@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-doory
+name: Doory
+tagline: A design studio for posters, invitations and presentations
+category: files & productivity
+version: "0.3.1"
+port: 8851
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doory/logo.png
+description: |-
+  Make a concert poster, lay out a wedding invitation or build a slide deck in your browser. Start with one of ten editable templates or a blank canvas. Arrange text, photos and illustrations in layers, add motion and sound, then download your design as an image, a print PDF or an animation.
+
+  You can try the editor as a guest. Sign in to keep projects on your Umbrel, share a link with view, comment or edit access, and see changes as people work together. Use admin@doory.local and the app password shown by Umbrel for the initial administrator account. Additional fonts, icon packs and the background removal model download in the background on first use of the app.
+releaseNotes: |-
+  First community store release. Doory 0.3.1 adds font weight selection, editable colors in SVG illustrations and range selection in the Layers panel. This package includes the starter templates and audio library.
+developer: Siam
+website: https://doory.art
+repo: https://github.com/shaongitbd/doory
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/160
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doory/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doory/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doory/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@doory.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: EMAIL_URL
+    services: [api]
+    note: Optional SMTP URL for account verification and password reset emails.
+  - name: DEFAULT_FROM_EMAIL
+    services: [api]
+    note: Sender address authorized by your email provider.
+  - name: UNSPLASH_ACCESS_KEY
+    services: [api]
+    note: Optional Unsplash key for stock photo search.
+  - name: PEXELS_API_KEY
+    services: [api]
+    note: Optional Pexels key for stock photo search.
