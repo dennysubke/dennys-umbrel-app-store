@@ -8,7 +8,9 @@ To browse an existing collection, open **BoxBox → Settings → Folder access**
 
 ## Sharing
 
-Right-click a file or folder and choose **Share file…** or **Share folder…**. Select the expiry and, for folders, the access level. Choose **Create link** and copy the link. Recipients can open it without a BoxBox account. For example, use **Upload only** on a folder to collect files. To share outside your LAN, open BoxBox at your externally reachable HTTPS address and copy the link from there.
+Right-click a file or folder and choose **Share file…** or **Share folder…**. Select the expiry and, for folders, the access level. Choose **Create link** and copy the link. Recipients can open it without a BoxBox account. To share outside your LAN, open BoxBox at your externally reachable HTTPS address and copy the link from there.
+
+The **Upload only** folder option allows recipients to add files and to view and download the folder’s contents. Use a separate folder for each recipient when collecting files that others should not see.
 
 ## Backups
 

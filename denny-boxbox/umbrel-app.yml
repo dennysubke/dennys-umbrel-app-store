@@ -12,7 +12,7 @@ description: |-
 
   Sign in as admin with the password shown by Umbrel. Your BoxBox drive is Downloads/BoxBox in Umbrel Files. To work on an existing folder, select it in the app’s Folder access settings. Changes made in BoxBox appear in that folder.
 
-  A link created at your local Umbrel address works on your network. To share over the internet, open BoxBox through a reachable HTTPS domain before copying the link.
+  A link created at your local Umbrel address works on your network. To share over the internet, open BoxBox through a reachable HTTPS domain before copying the link. The “Upload only” folder option also lets recipients view and download existing files.
 releaseNotes: |-
   First release in Denny’s Community Store. BoxBox 0.4.0 remembers each folder’s view and sort order, adds folder colors and emblems, and lets you rename files in place.
 developer: Radhey Kalra
