@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
 import requests
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 fixture = Path(os.environ["RUNNER_TEMP"]) / "collabora"
 domain = (fixture / "domain").read_text().strip()
@@ -52,12 +52,21 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
     assert ready, "The editor did not open a document over its public WebSocket"
     editor = next(frame for frame in page.frames if urlparse(frame.url).port == 9980 and "cool.html" in frame.url)
-    canvas = editor.locator("#document-canvas, #map").first
-    canvas.click(position={"x": 400, "y": 220})
-    editor.locator("div.clipboard").first.focus()
-    page.keyboard.press("Control+End")
-    page.keyboard.type(" Verified in Writer", delay=60)
-    page.keyboard.press("Control+s")
+    editor.locator("#map").wait_for(state="visible")
+    welcome = editor.frame_locator('iframe[name="iframe-welcome-form"]').locator("#welcome-close")
+    try:
+        welcome.wait_for(state="visible", timeout=10000)
+    except PlaywrightTimeout:
+        pass  # The release tour appears only on first use.
+    else:
+        welcome.click()
+        editor.locator(".iframe-welcome-wrap").wait_for(state="hidden")
+
+    entry = editor.locator("div.clipboard").first
+    entry.focus()
+    entry.press("Control+End")
+    entry.press_sequentially(" Verified in Writer", delay=60)
+    entry.press("Control+s")
     for _ in range(40):
         saved = client.get(file_url, timeout=15)
         saved.raise_for_status()
