@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-kanzo_web_1
+      APP_PORT: 8080
+      # Only the MCP endpoint uses the installation's bearer token.
+      PROXY_AUTH_WHITELIST: /mcp
+    networks: [default, kanzo]
+
+  web:
+    image: caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    networks: [kanzo]
+    environment:
+      KANZO_MCP_TOKEN: ${APP_PASSWORD:?Missing Kanzo MCP credential}
+    volumes:
+      - ${APP_DATA_DIR}/config/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      board: {condition: service_healthy}
+
+  board:
+    build:
+      context: ${APP_DATA_DIR}/build
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    networks: [kanzo]
+    environment:
+      KANZO_LAN_HOST: ${APP_DENNY_KANZO_HOST}
+      KANZO_ONION_HOST: ${APP_HIDDEN_SERVICE}
+    volumes:
+      - ${APP_DATA_DIR}/data/board:/data
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8925/api/ping]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+networks:
+  kanzo: {}

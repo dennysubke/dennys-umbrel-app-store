@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+install -d -m 0700 -o 1000 -g 1000 -- "$root/board"
