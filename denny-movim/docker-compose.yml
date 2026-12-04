@@ -27,6 +27,7 @@ services:
         hard: 65536
     volumes:
       - ${APP_DATA_DIR}/hooks/movim/start.sh:/opt/umbrel/movim-start.sh:ro
+      - ${APP_DATA_DIR}/hooks/movim/login.js:/opt/umbrel/movim-login.js:ro
       - ${APP_DATA_DIR}/data/cache:/var/www/movim/cache
       - ${APP_DATA_DIR}/data/log:/var/www/movim/log
       - ${APP_DATA_DIR}/data/public-cache:/var/www/movim/public/cache

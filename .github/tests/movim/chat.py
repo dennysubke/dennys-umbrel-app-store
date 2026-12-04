@@ -14,6 +14,7 @@ message = "The reading group meets at the library on Friday."
 
 def open_conversation(browser, user, peer):
     context = browser.new_context(base_url=origin)
+    context.add_cookies([{"name": "other_app_preference", "value": "dark", "url": origin}])
     page = context.new_page()
     page.set_default_timeout(30_000)
     page.on("pageerror", lambda error: print(f"{user} script error: {error}", flush=True))
@@ -41,6 +42,10 @@ def open_conversation(browser, user, peer):
         page.wait_for_url(re.compile(r"/(news|chat)(?:[/?#]|$)"), wait_until="domcontentloaded", timeout=60_000)
     except PlaywrightTimeout:
         print(f"{user}: {page.url}", page.locator("body").inner_text()[:750], flush=True)
+        for path in ["/login?check=1", "/configuration?check=2", "/system?check=3"]:
+            response = context.request.get(path)
+            print(f"{user} HTTP check: {path} -> {response.status} {response.url} cache={response.headers.get('x-cache')}", flush=True)
+        print(f"{user} cookie names:", [item["name"] for item in context.cookies()], flush=True)
         print(page.evaluate("""() => ({user: window.USER_JID, ready: document.readyState,
             socket: window.MovimWebsocket?.connection?.readyState, quick: window.Login?.isQuick()})"""), flush=True)
         raise

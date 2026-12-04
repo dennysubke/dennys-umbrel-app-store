@@ -14,6 +14,8 @@ php /var/www/movim/daemon.php setAdmin name@example.org
 
 To remove the role later, run the same command with `--remove`. Movim handles sign-in. People who can reach the instance can use their own accounts and read pages published as public. The Movim administration settings let you restrict sign-in to particular XMPP domains.
 
+The Umbrel integration keeps incoming page requests from clearing a pending XMPP sign-in and waits for Movim’s web session before leaving the login screen. The client can find its session cookie alongside other apps on the same hostname.
+
 ## Public access and calls
 
 For a public instance, point your HTTPS reverse proxy at the Umbrel app on port **4592**. Preserve the browser’s Host header and forward WebSocket upgrades on `/ws/`. When connecting to Umbrel over HTTPS, use its LAN certificate hostname for TLS and trust the Umbrel CA. Enter the full external HTTPS URL in **Advanced settings → DAEMON_URL**, save, and open the public address. Leaving the setting unset uses the local Umbrel URL.
