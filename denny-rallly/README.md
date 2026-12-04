@@ -6,7 +6,7 @@ Organizers sign in by email to create and manage polls. Set up outgoing mail bef
 
 In **Umbrel → Rallly → App settings → Advanced**, set `SMTP_HOST`, `SMTP_PORT` and `SUPPORT_EMAIL` to your provider's server, port and a verified sender address. Add `SMTP_USER` and `SMTP_PWD` together if the relay requires credentials. Port 587 uses STARTTLS with `SMTP_SECURE=false`. Port 465 uses implicit TLS with `SMTP_SECURE=true`. Set `NOREPLY_EMAIL` if you want a separate sender.
 
-Set `INITIAL_ADMIN_EMAIL` to your own mailbox and apply the settings. Open `/login` on your Rallly address, enter that email and the six-digit code Rallly sends you. Complete your profile, visit `/control-panel` and claim the administrator role. Email sign-in and notifications need a working SMTP provider.
+Set `INITIAL_ADMIN_EMAIL` to your own mailbox, save the settings and let Umbrel restart Rallly. Open `/login` on your Rallly address, enter that email and the six-digit code Rallly sends you. Complete your profile, visit `/control-panel` and claim the administrator role. Email sign-in and notifications need a working SMTP provider.
 
 The Personal tier covers one registered account. Guest voters do not count toward the user limit. See [Rallly's self-hosting license tiers](https://support.rallly.co/self-hosting/licensing) for multi-user instances.
 

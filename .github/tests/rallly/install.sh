@@ -59,12 +59,18 @@ umbrel apps.setSettings.mutate --appId "$app" --environment '[
   {"name":"SMTP_HOST","value":"rallly-test-mail"},
   {"name":"SMTP_PORT","value":"1025"}
 ]' >/dev/null
+# Saving settings restarts the app asynchronously. Wait for the new container
+# before attaching the test relay to the recreated app network.
+for attempt in {1..120}; do
+  if [[ $(host docker exec denny-rallly_web_1 printenv SMTP_HOST 2>/dev/null || true) == rallly-test-mail ]]; then break; fi
+  sleep 2
+done
+[[ $(host docker exec denny-rallly_web_1 printenv SMTP_HOST) == rallly-test-mail ]]
 wait_ready
 network=$(host docker inspect denny-rallly_web_1 | jq -er '.[0].NetworkSettings.Networks | keys | first')
 host docker run -d --name rallly-test-mail --network "$network" -p 127.0.0.1:18825:8025 \
   axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d >/dev/null
 for attempt in {1..30}; do curl -fsS http://127.0.0.1:18825/readyz >/dev/null 2>&1 && break; sleep 1; done
-[[ $(host docker exec denny-rallly_web_1 printenv SMTP_HOST) == rallly-test-mail ]]
 python3 .github/tests/rallly/poll.py create
 storage --data-binary 'rallly-upload' -X PUT
 host docker rm -f rallly-test-mail >/dev/null
