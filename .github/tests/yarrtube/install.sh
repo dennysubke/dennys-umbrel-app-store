@@ -147,8 +147,13 @@ umbrel files.list.query --path /Home/Downloads/YarrTube |
   jq -e 'any(.. | objects; .name? == "umbrel-ci.mp4")' >/dev/null
 
 echo 'Checking SQLite migrations and persistence across a full app restart'
+config_path=$(host docker inspect "$web" | jq -er \
+  '.[0].Mounts[] | select(.Destination == "/config" and .Type == "bind") | .Source')
 umbrel apps.stop.mutate --appId "$app"
-docker cp "yarrtube-host:/home/umbrel/umbrel/app-data/$app/data/config" "$fixture/config"
+# Umbrel 2 can place app storage outside the legacy app-data directory.
+# Read the actual bind source from the host namespace after a clean stop.
+mkdir -p "$fixture/config"
+host tar -C "$config_path" -cf - . | tar -C "$fixture/config" -xf -
 python3 - "$fixture/config/yarrtube.db" <<'PY'
 import sqlite3
 import sys
