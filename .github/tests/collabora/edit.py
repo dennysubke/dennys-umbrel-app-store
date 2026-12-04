@@ -1,5 +1,6 @@
 """Round-trip a Writer document through Nextcloud, the Umbrel HTTPS proxy and CODE."""
 import io
+import collections
 import os
 import re
 import time
@@ -38,19 +39,30 @@ assert urlparse(direct).hostname == domain
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    page = browser.new_page(ignore_https_errors=True)
-    ready = []
+    page = browser.new_page(ignore_https_errors=True, viewport={"width": 1600, "height": 1000})
+    events = collections.Counter()
+    def classify(message):
+        if isinstance(message, bytes):
+            message = message[:80].decode("utf-8", errors="ignore")
+        return message.partition(" ")[0].rstrip(":")
+
     def on_socket(socket):
-        if urlparse(socket.url).port == 9980:
-            socket.on("framereceived", lambda msg: ready.append(True)
-                      if isinstance(msg, str) and msg.startswith("status:") else None)
+        if urlparse(socket.url).port != 9980:
+            return
+
+        def observe(direction, message):
+            name = classify(message)
+            if name in {"status", "paste", "pasteresult", "save", "commandresult", "error"}:
+                events[(direction, name)] += 1
+        socket.on("framereceived", lambda message: observe("received", message))
+        socket.on("framesent", lambda message: observe("sent", message))
     page.on("websocket", on_socket)
     page.goto(direct, wait_until="domcontentloaded")
     for _ in range(120):
-        if ready:
+        if events["received", "status"]:
             break
         page.wait_for_timeout(500)
-    assert ready, "The editor did not open a document over its public WebSocket"
+    assert events["received", "status"], "The editor did not open a document over its public WebSocket"
     editor = next(frame for frame in page.frames if urlparse(frame.url).port == 9980 and "cool.html" in frame.url)
     editor.locator("#map").wait_for(state="visible")
     welcome = editor.frame_locator('iframe[name="iframe-welcome-form"]').locator("#welcome-close")
@@ -62,20 +74,45 @@ with sync_playwright() as pw:
         welcome.click()
         editor.locator(".iframe-welcome-wrap").wait_for(state="hidden")
 
-    entry = editor.locator("div.clipboard").first
-    entry.focus()
-    entry.press("Control+End")
-    entry.press_sequentially(" Verified in Writer", delay=60)
-    entry.press("Control+s")
-    for _ in range(40):
-        saved = client.get(file_url, timeout=15)
-        saved.raise_for_status()
-        with zipfile.ZipFile(io.BytesIO(saved.content)) as archive:
-            document = "".join(ET.fromstring(archive.read("content.xml")).itertext())
-        if "Verified in Writer" in document:
+    editor.wait_for_function("() => window.app?.map?.wopi?._appLoaded")
+    if not editor.evaluate("() => app.map.isEditMode()"):
+        edit_button = editor.locator("#mobile-edit-button")
+        if edit_button.is_visible():
+            edit_button.click()
+        else:
+            editor.locator("#viewModeDropdown").click()
+            editor.get_by_text("Editing Mode", exact=True).click()
+        editor.wait_for_function("() => app.map.isEditMode()")
+
+    # Send the documented host messages from the Nextcloud frame. Writer handles
+    # the paste, changes the live ODT and saves it through its normal WOPI client.
+    frame_element = editor.frame_element()
+    def host_message(name, values):
+        frame_element.evaluate("""(frame, [origin, message]) => {
+            frame.contentWindow.postMessage(JSON.stringify(message), origin);
+        }""", [f"https://{domain}:9980", {"MessageId": name, "Values": values}])
+
+    marker = "UmbrelVerified42"
+    host_message("Action_Paste", {"Mimetype": "text/plain;charset=utf-8", "Data": marker})
+    editor.wait_for_function("() => app.map._everModified", timeout=20000)
+    host_message("Action_Save", {"DontSaveIfUnmodified": False, "Notify": True})
+    for _ in range(100):
+        if events["sent", "save"]:
             break
-        time.sleep(1)
-    else:
-        raise AssertionError("Nextcloud did not receive the edit from Writer")
+        page.wait_for_timeout(100)
+    assert events["sent", "save"], f"Writer did not send its save request: {events}"
+    # Closing the last editing session also flushes any pending storage upload.
+    page.wait_for_timeout(1500)
     browser.close()
+
+for _ in range(50):
+    saved = client.get(file_url, headers={"Cache-Control": "no-cache"}, timeout=15)
+    saved.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(saved.content)) as archive:
+        document = "".join(ET.fromstring(archive.read("content.xml")).itertext())
+    if marker in document:
+        break
+    time.sleep(1)
+else:
+    raise AssertionError(f"Stored fixture text: {document[:160]!r}. Editor events: {events}")
 print("Writer opened, edited and saved the Nextcloud file through Umbrel HTTPS.")
