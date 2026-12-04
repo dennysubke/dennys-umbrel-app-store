@@ -3,6 +3,7 @@ from urllib.parse import urlsplit
 
 from lms_core.settings import *  # noqa: F403
 
+FRONTEND_URL = FRONTEND_URL.rstrip("/")
 public_host = urlsplit(FRONTEND_URL).hostname
 ALLOWED_HOSTS = [public_host, os.environ["UMBREL_LAN_HOST"], "localhost", "127.0.0.1"]
 CSRF_TRUSTED_ORIGINS = [FRONTEND_URL]

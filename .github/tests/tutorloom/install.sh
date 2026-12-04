@@ -84,3 +84,5 @@ api "$courses$course/" > "$fixture/persisted"
 jq -e '.title == "Introduction to astronomy"' "$fixture/persisted" >/dev/null
 request -f "$(jq -er .thumbnail "$fixture/persisted")" -o "$fixture/after-restart"
 cmp "$fixture/cover.png" "$fixture/after-restart"
+# An origin pasted with a final slash still produces usable public file links.
+host docker exec -e FRONTEND_URL=https://school.example.org/ denny-tutorloom_api_1 python -c "import django; django.setup(); from django.core.files.storage import default_storage; assert default_storage.url('cover.png').startswith('https://school.example.org/media/cover.png?')"
