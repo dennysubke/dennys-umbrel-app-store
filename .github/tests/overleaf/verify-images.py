@@ -6,7 +6,10 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -20,8 +23,25 @@ ACCEPT = ", ".join((
 
 
 def get(url, headers=None):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=30) as response:
-        return response.read(), dict(response.headers)
+    request = urllib.request.Request(url)
+    for key, value in (headers or {}).items():
+        # Registry tokens must not accompany the CDN's signed redirect URL.
+        add_header = request.add_unredirected_header if key.lower() == "authorization" else request.add_header
+        add_header(key, value)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.read(), dict(response.headers)
+    except urllib.error.HTTPError as error:
+        storage_code = None
+        try:
+            storage_code = ET.fromstring(error.read(65536)).findtext("Code")
+        except ET.ParseError:
+            pass
+        detail = f"HTTP {error.code} from {urllib.parse.urlsplit(error.url).hostname}"
+        if storage_code and len(storage_code) <= 64 and storage_code.isascii() and storage_code.isalnum():
+            detail += f" (storage code {storage_code})"
+        # Do not log bearer tokens, signed redirect URLs or response bodies.
+        raise RuntimeError("Registry download failed: " + detail) from None
 
 
 def verify(image):

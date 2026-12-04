@@ -23,7 +23,11 @@ accept = ",".join([
 
 
 def get(url, headers=None, expected_digest=None):
-    request = Request(url, headers={"User-Agent": "Gladys-Umbrel-review", **(headers or {})})
+    request = Request(url, headers={"User-Agent": "Gladys-Umbrel-review"})
+    for key, value in (headers or {}).items():
+        # Registry tokens must not accompany the CDN's signed redirect URL.
+        add_header = request.add_unredirected_header if key.lower() == "authorization" else request.add_header
+        add_header(key, value)
     with urlopen(request, timeout=30) as response:
         raw = response.read()
         actual = "sha256:" + hashlib.sha256(raw).hexdigest()

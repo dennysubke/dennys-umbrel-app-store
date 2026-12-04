@@ -33,7 +33,9 @@ def verify_image(image):
         token = json.load(response)["token"]
 
     def get(kind, reference):
-        request = urllib.request.Request(f"https://ghcr.io/v2/{repo}/{kind}/{reference}", headers={"Authorization": f"Bearer {token}", "Accept": ACCEPT})
+        request = urllib.request.Request(f"https://ghcr.io/v2/{repo}/{kind}/{reference}", headers={"Accept": ACCEPT})
+        # Registry tokens must not accompany the CDN's signed redirect URL.
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
         with urllib.request.urlopen(request, timeout=30) as response:
             data = response.read()
             header_digest = response.headers.get("Docker-Content-Digest")

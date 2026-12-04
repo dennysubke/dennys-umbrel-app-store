@@ -3,7 +3,11 @@
 
 from pathlib import Path
 from copy import deepcopy
+import importlib.util
+import io
 import unittest
+from unittest.mock import patch
+import urllib.request
 import yaml
 from replica_config import assert_same_replica
 
@@ -12,6 +16,56 @@ APP = ROOT / "denny-overleaf"
 COMPOSE = yaml.safe_load((APP / "docker-compose.yml").read_text())
 MANIFEST = yaml.safe_load((APP / "umbrel-app.yml").read_text())
 SERVICES = COMPOSE["services"]
+
+
+class RegistryRedirect(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("overleaf_registry", Path(__file__).with_name("verify-images.py"))
+        self.registry = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.registry)
+
+    def test_authentication_stays_on_the_registry_request(self):
+        registry = self.registry
+        content = b'{"architecture":"amd64"}'
+        for status in (302, 307):
+            for name in ("Authorization", "authorization"):
+                with self.subTest(status=status, name=name):
+                    def open_request(request, timeout):
+                        self.assertEqual(request.get_header("Authorization"), "Bearer fixture-token")
+                        self.assertEqual(timeout, 30)
+                        redirected = urllib.request.HTTPRedirectHandler().redirect_request(
+                            request, None, status, "Redirect", {},
+                            "https://cdn.example.test/blob?signature=fixture",
+                        )
+                        self.assertFalse(redirected.has_header("Authorization"))
+                        self.assertEqual(redirected.get_header("Accept"), registry.ACCEPT)
+                        response = io.BytesIO(content)
+                        response.headers = {"Content-Type": "application/json"}
+                        return response
+
+                    with patch.object(urllib.request, "urlopen", side_effect=open_request) as transport:
+                        data, headers = registry.get(
+                            "https://registry.example.test/v2/app/blobs/fixture",
+                            {name: "Bearer fixture-token", "Accept": registry.ACCEPT},
+                        )
+                    transport.assert_called_once()
+                    self.assertEqual(data, content)
+                    self.assertEqual(headers["Content-Type"], "application/json")
+
+    def test_http_diagnostics_do_not_reveal_signed_urls_or_error_bodies(self):
+        for body, suffix in (
+            (b"<Error><Code>InvalidArgument</Code><Message>secret body</Message></Error>", " (storage code InvalidArgument)"),
+            (b"secret body", ""),
+        ):
+            with self.subTest(body=body):
+                error = urllib.error.HTTPError(
+                    "https://cdn.example.test/blob?signature=secret-signature", 400,
+                    "Bad Request", {}, io.BytesIO(body),
+                )
+                with patch.object(urllib.request, "urlopen", side_effect=error):
+                    with self.assertRaises(RuntimeError) as caught:
+                        self.registry.get("https://registry.example.test/blob")
+                self.assertEqual(str(caught.exception), "Registry download failed: HTTP 400 from cdn.example.test" + suffix)
 
 
 class ReplicaConfigComparison(unittest.TestCase):
