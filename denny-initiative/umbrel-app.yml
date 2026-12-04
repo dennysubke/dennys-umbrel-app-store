@@ -12,7 +12,7 @@ description: |-
 
   Create your owner account when you first open Initiative. You can then create a community, invite people and choose which projects and files they can access. Dashboards bring deadlines, tasks and progress from multiple projects into one view.
 
-  Your work and uploads are stored on your Umbrel. To send invitation emails and password resets, connect an SMTP server under Settings → Platform → Email.
+  Your work and uploads are stored on your Umbrel. To send sign-in codes and password resets, connect an SMTP server under Settings → Platform → Email.
 releaseNotes: |-
   First release in Denny’s Community Store. Initiative 0.82.0 adds document and spreadsheet themes, picture editing and dashboard widgets that can be embedded in your files.
 developer: Beyonders Studio
@@ -20,7 +20,7 @@ website: https://beyonders-studio.github.io/initiative/
 repo: https://github.com/beyonders-studio/initiative
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-initiative
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/166
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/2.webp
