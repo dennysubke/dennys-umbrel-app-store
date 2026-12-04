@@ -1,0 +1,22 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	@mcp path /mcp /mcp/
+	handle @mcp {
+		@denied not header Authorization "Bearer {$KANZO_MCP_TOKEN}"
+		header @denied WWW-Authenticate "Bearer realm=\"Kanzo MCP\""
+		respond @denied 401
+		rewrite * /mcp
+		reverse_proxy board:8925 {
+			header_up -Authorization
+		}
+	}
+
+	handle {
+		reverse_proxy board:8925
+	}
+}
