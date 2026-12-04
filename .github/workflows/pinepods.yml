@@ -1,0 +1,29 @@
+name: Verify PinePods on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-pinepods/**
+      - .github/tests/pinepods/**
+      - .github/workflows/pinepods.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install PinePods, play and save an episode, sync a device and restart
+        run: bash .github/tests/pinepods/install.sh
+      - name: Show app service state on failure
+        if: failure()
+        run: |
+          docker exec pinepods-host docker ps -a --filter label=com.docker.compose.project=denny-pinepods
+          for name in web db valkey; do
+            docker exec pinepods-host docker logs --tail 30 "denny-pinepods_${name}_1" || true
+          done

@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-pinepods
+name: PinePods
+tagline: Keep your podcasts and listening progress in sync across devices
+category: media
+version: "0.9.2"
+port: 8040
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinepods/logo.png
+description: |-
+  Pick up a podcast where you left off, whether you last listened on your phone or in the browser. PinePods keeps subscriptions, playlists, downloads and listening history on your Umbrel. Each listener gets a separate library.
+
+  Find a show by name, paste its RSS feed or bring over your subscriptions as an OPML file. Save episodes for later, build a queue or turn your own audio files into a local podcast. PinePods also works with compatible gpodder clients such as AntennaPod.
+
+  Sign in as admin with the PinePods password shown by Umbrel. For your own audio, place one folder per show in Files → Downloads → PinePods, then use Add Local Podcast and browse inside library. To connect a phone, use the HTTPS address opened by Umbrel, including the port.
+releaseNotes: First community release of PinePods 0.9.2 with per-device administrator credentials, persistent podcast storage and a read-only connection to your audio folder.
+developer: Gooseberry Development
+website: https://www.pinepods.online/
+repo: https://github.com/madeofpendletonwool/PinePods
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/173
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinepods/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinepods/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinepods/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: podcast-library
+    name: Local podcast library
+    note: Choose the folder containing one subfolder per show. The default is Downloads/PinePods in Umbrel Files.
+    mounts:
+      - service: web
+        targetPath: /opt/pinepods/local-media/library
+        readOnly: true
+environment:
+  - name: PINEPODS_PUBLIC_URL
+    services: [web]
+    note: Full HTTPS origin for RSS feeds, share links and podcast clients when using your own domain. Defaults to the Umbrel LAN address.
