@@ -53,12 +53,20 @@ serve_media() {
   host docker exec "$web" mkdir -p /tmp/reclip-test
   host docker exec "$web" ffmpeg -v error -y -f lavfi -i color=c=orange:s=160x90:r=8 \
     -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -c:v mpeg4 -c:a aac /tmp/reclip-test/reclip-sample.mp4
+  for profile in 160x90 96x54; do
+    host docker exec "$web" ffmpeg -y -v error -i /tmp/reclip-test/reclip-sample.mp4 -s "$profile" \
+      -c:v libx264 -threads 1 -c:a aac -hls_time 1 -hls_list_size 0 "/tmp/reclip-test/$profile.m3u8"
+  done
+  # The source supplies a resolution for each variant and omits the optional CODECS attribute.
+  host docker exec "$web" sh -c 'printf "%s\n" "$@" > /tmp/reclip-test/reclip-quality.m3u8' sh \
+    '#EXTM3U' '#EXT-X-STREAM-INF:BANDWIDTH=200000,RESOLUTION=160x90' '160x90.m3u8' \
+    '#EXT-X-STREAM-INF:BANDWIDTH=100000,RESOLUTION=96x54' '96x54.m3u8'
   host docker exec -d "$web" python -m http.server 18800 --bind 127.0.0.1 --directory /tmp/reclip-test
 }
 post() { client -H 'Content-Type: application/json' --data "$2" "$origin/api/$1"; }
 convert() {
-  local mode=$1 extension=$2 format_id=${3:-} job state done=false kind
-  job=$(post download "$(jq -nc --arg url "$media_url" --arg format "$mode" --arg fmt "$format_id" \
+  local mode=$1 extension=$2 format_id=${3:-} url=${4:-$media_url} job state done=false kind
+  job=$(post download "$(jq -nc --arg url "$url" --arg format "$mode" --arg fmt "$format_id" \
     '{url:$url,format:$format,format_id:$fmt}')" | jq -er .job_id)
   for attempt in {1..60}; do
     state=$(client "$origin/api/status/$job")
@@ -74,16 +82,19 @@ convert() {
   client "$origin/api/file/$job" -o "$fixture/browser.$extension"
   path="/app/downloads/$job - $filename"
   [[ $(sha256sum "$fixture/browser.$extension" | cut -d ' ' -f1) == "$(host docker exec "$web" sha256sum "$path" | cut -d ' ' -f1)" ]]
-  kind=$(host docker exec "$web" ffprobe -v error -show_entries stream=codec_type,codec_name -of json "$path")
+  kind=$(host docker exec "$web" ffprobe -v error -show_entries stream=codec_type,codec_name,height -of json "$path")
   if [[ $mode == audio ]]; then
     jq -e '(.streams | length) == 1 and .streams[0].codec_name == "mp3"' <<<"$kind" >/dev/null
   else
     jq -e 'any(.streams[]; .codec_type == "video") and any(.streams[]; .codec_type == "audio")' <<<"$kind" >/dev/null
+    if [[ -n $format_id ]]; then jq -e 'any(.streams[]; .height == 54)' <<<"$kind" >/dev/null; fi
   fi
 }
 serve_media
-format=$(post info "$(jq -nc --arg url "$media_url" '{url:$url}')" | jq -er 'select(.title | length > 0) | .formats[0].id // ""')
-convert video mp4 "$format"
+quality_url=http://127.0.0.1:18800/reclip-quality.m3u8
+format=$(post info "$(jq -nc --arg url "$quality_url" '{url:$url}')" |
+  jq -er 'select([.formats[].height] == [90,54]) | .formats[] | select(.height == 54) | .id')
+convert video mp4 "$format" "$quality_url"
 convert audio mp3
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"

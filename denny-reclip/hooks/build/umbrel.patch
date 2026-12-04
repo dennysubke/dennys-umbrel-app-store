@@ -107,6 +107,15 @@
      try:
          result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
          if result.returncode != 0:
+@@ -113,7 +132,7 @@
+         best_by_height = {}
+         for f in info.get("formats", []):
+             height = f.get("height")
+-            if height and f.get("vcodec", "none") != "none":
++            if height and f.get("vcodec") != "none":
+                 tbr = f.get("tbr") or 0
+                 if height not in best_by_height or tbr > (best_by_height[height].get("tbr") or 0):
+                     best_by_height[height] = f
 @@ -147,7 +166,7 @@
      if not url:
          return jsonify({"error": "No URL provided"}), 400
