@@ -1,0 +1,168 @@
+name: Verify Gladys, Overleaf and VidBee upgrades
+
+on:
+  pull_request:
+    paths:
+      - denny-gladys/**
+      - denny-overleaf/**
+      - denny-vidbee/**
+      - .github/tests/gladys/**
+      - .github/tests/overleaf/**
+      - .github/tests/vidbee/**
+      - .github/tests/community-pr-review/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/community-pr-review.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  offline-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install YAML test dependency
+        run: python3 -m pip install PyYAML==6.0.3
+      - name: Check manifests, ports, update file delivery and package contracts
+        run: |
+          python3 .github/tests/community-pr-review/validate.py
+          python3 .github/tests/gladys/validate.py
+          python3 .github/tests/overleaf/validate.py
+          python3 -m unittest discover -s .github/tests/vidbee -p 'test_*.py' -v
+          python3 .github/tests/community-pr-review/lifecycle-check.test.py
+      - name: Exercise MongoDB initializer decisions and Compose parsing
+        run: |
+          node --test .github/tests/overleaf/init-replica.test.mjs
+          python3 .github/tests/community-pr-review/compose-check.py
+          bash -n .github/tests/gladys/upgrade.sh
+          bash -n .github/tests/overleaf/mongo-runtime.sh
+          bash -n .github/tests/overleaf/upgrade-runtime.sh
+          bash -n .github/tests/community-pr-review/umbrel-lifecycle.sh
+          sh -n denny-vidbee/hooks/prepare-storage.sh
+
+  registry:
+    needs: offline-regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [gladys, overleaf, vidbee]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Verify published image digests and native architectures
+        run: python3 .github/tests/${{ matrix.app }}/verify-images.py
+
+  vidbee-source-migration:
+    needs: offline-regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "11.25.0"
+      - name: Install locked source-test dependencies without lifecycle scripts
+        run: pnpm install --dir .github/tests/vidbee --frozen-lockfile --ignore-scripts
+      - name: Fetch the exact upstream revisions used by both images
+        run: |
+          git init "$RUNNER_TEMP/vidbee-review-source"
+          git -C "$RUNNER_TEMP/vidbee-review-source" remote add origin https://github.com/nexmoe/VidBee.git
+          git -C "$RUNNER_TEMP/vidbee-review-source" fetch --depth=1 origin 8c7bb64d338d8f80b7c5fdb98132c6351e6d7abc
+          git -C "$RUNNER_TEMP/vidbee-review-source" fetch --depth=1 origin 14dcdaea9b75239f0f7cf0bd2cc22c1a06493bb2
+      - name: Test production proxy and real SQLite history/queue migration
+        run: node .github/tests/vidbee/source-regression.mjs "$RUNNER_TEMP/vidbee-review-source"
+
+  gladys-database-migration:
+    needs: [offline-regressions, registry]
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Rehearse SQLite and DuckDB migration in official native images
+        run: bash .github/tests/gladys/upgrade.sh
+
+  overleaf-database-and-pdf:
+    needs: [offline-regressions, registry]
+    # The official Overleaf image is amd64 only. No QEMU/emulated ARM claim.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install PyYAML==6.0.3 pypdf==6.1.1
+      - name: Exercise MongoDB initialization and reuse with real data
+        run: bash .github/tests/overleaf/mongo-runtime.sh
+      - name: Upgrade legacy Overleaf and verify compiled PDF and stored fixtures
+        env:
+          OVERLEAF_TEST_OUTPUT_DIR: ${{ runner.temp }}/overleaf-review
+        run: bash .github/tests/overleaf/upgrade-runtime.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: overleaf-upgrade-pdf-evidence
+          path: ${{ runner.temp }}/overleaf-review/
+          if-no-files-found: warn
+          retention-days: 7
+
+  umbrel-lifecycle:
+    needs: [offline-regressions, registry, vidbee-source-migration]
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [gladys, overleaf, vidbee]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        image:
+          - ghcr.io/getumbrel/umbrelos:2.0.0@sha256:7b1b5ecfe07f9e251dfc75ae2bc615bbb4c6cff72ca039f5646eb9c09dec0002
+          - ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299
+        exclude:
+          - app: overleaf
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install PyYAML==6.0.3 pypdf==6.1.1
+      - name: Install through umbrelOS and check persistence across stop/start
+        run: bash .github/tests/community-pr-review/umbrel-lifecycle.sh '${{ matrix.app }}' '${{ matrix.image }}'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: lifecycle-${{ matrix.app }}-${{ matrix.runner }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/community-pr-review/
+          if-no-files-found: warn
+          retention-days: 7
