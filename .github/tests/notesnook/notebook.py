@@ -26,6 +26,8 @@ with sync_playwright() as pw:
     assert urls['NN_SSE_HOST'] == origin + '/events'
     publish = urls['NN_MONOGRAPH_HOST']
     assert urlsplit(publish).hostname != urlsplit(origin).hostname
+    setup = api.get(origin + '/umbrel-servers.txt').text()
+    assert all(url in setup for url in urls.values())
     trusted = build_opener(ProxyHandler({}), HTTPSHandler(context=ssl.create_default_context(cafile=str(state / 'ca.crt'))))
     for key, path, identity in [('NN_API_HOST','/version','notesnook-sync'), ('NN_AUTH_HOST','/version','auth'), ('NN_SSE_HOST','/version','sse'), ('NN_MONOGRAPH_HOST','/api/version','monograph')]:
         with trusted.open(urls[key] + path, timeout=15) as response:
@@ -96,6 +98,8 @@ with sync_playwright() as pw:
     assert link.startswith(origin + '/attachments/')
     download = api.get(link)
     assert download.ok and download.body() == attachment, download.status
+    page.goto(origin + '/umbrel-servers.txt')
+    expect(page.locator('body')).to_contain_text(urls['NN_AUTH_HOST'])
     page.goto((state / 'shared').read_text())
     expect(page.get_by_text('High water at noon.', exact=False).first).to_be_visible(timeout=30000)
     if not creating:
@@ -107,8 +111,8 @@ with sync_playwright() as pw:
         inbox = json.loads(subprocess.check_output(mail + ['http://notesnook-test-mail:8025/api/v1/messages']))
         message_id = next(item['ID'] for item in inbox['messages'] if 'reset' in item['Subject'].lower())
         message = json.loads(subprocess.check_output(mail + ['http://notesnook-test-mail:8025/api/v1/message/' + message_id]))
-        link = re.search(r'https://[^\s]+/auth/account/confirm\?[^\s]+', message['Text'])[0]
-        assert link.startswith(origin + '/auth/account/confirm?')
+        link = re.search(r'https://[^\s]+/_account/confirm\?[^\s]+', message['Text'])[0]
+        assert link.startswith(origin + '/_account/confirm?')
         confirmed = api.get(link, max_redirects=0)
         assert confirmed.status == 302 and confirmed.headers['location'].startswith(origin + '/account/recovery?')
     browser.close()

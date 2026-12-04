@@ -16,7 +16,7 @@ for pair in ConfirmEmail:confirm_link ResetAccountPassword:reset_link; do
   name=${pair%:*}
   key=${pair#*:}
   for file in "Templates/$name.html" "Templates/$name.txt"; do
-    sed -i "s|{{$key}}|${IDENTITY_SERVER_URL}/account/confirm?{{ ($key \\| string.split '?') \\| array.last }}|g" "$file"
+    sed -i "s|{{$key}}|${NOTESNOOK_APP_HOST}/_account/confirm?{{ ($key \\| string.split '?') \\| array.last }}|g" "$file"
   done
 done
 exec /app/Streetwriters.Identity

@@ -10,7 +10,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Write notes, organize them in notebooks, and find them again with tags and search. Put checklists, images, files and code alongside your writing. Notesnook encrypts your notes on your device before syncing them to your Umbrel. Publish a single note with Monograph when you want to share a link.
 
-  Open Notesnook from your Umbrel dashboard and create an account to sync. The web editor is already connected to your own server. To connect the desktop or mobile app, add /umbrel-servers to the web address and copy the four URLs shown there. Shared links work for people who can reach your Umbrel.
+  Open Notesnook from your Umbrel dashboard and create an account to sync. The web editor is already connected to your own server. To connect the desktop or mobile app, add /umbrel-servers.txt to the web address and copy the four URLs shown there. Shared links work for people who can reach your Umbrel.
 
   On Raspberry Pi, this app requires a Pi 5 or newer. Trust the Umbrel HTTPS certificate on each device. Save your Notesnook recovery key somewhere safe. Configure SMTP in the app settings to receive password-reset emails or email verification codes.
 releaseNotes: |-

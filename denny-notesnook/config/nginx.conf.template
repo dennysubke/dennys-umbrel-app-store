@@ -29,9 +29,10 @@ http {
         listen 8080 default_server;
         server_name _;
         root /usr/share/nginx/html;
+        add_header Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" always;
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy no-referrer always;
-        location = /umbrel-servers {
+        location = /umbrel-servers.txt {
             default_type text/plain;
             charset utf-8;
             return 200 'Notesnook server addresses\n\nSync: ${WEB_URL}/sync\nAuthentication: ${WEB_URL}/auth\nEvents (SSE): ${WEB_URL}/events\nMonograph: ${PUBLISH_URL}\n';
@@ -41,6 +42,8 @@ http {
             add_header Cache-Control 'no-store';
             return 200 'window.__notesnook_hosts__={NN_API_HOST:"${WEB_URL}/sync",NN_AUTH_HOST:"${WEB_URL}/auth",NN_SSE_HOST:"${WEB_URL}/events",NN_MONOGRAPH_HOST:"${PUBLISH_URL}"};';
         }
+        # File-style and /_ routes bypass the editor's offline navigation cache.
+        location = /_account/confirm { proxy_pass http://identity:8264/account/confirm; }
         location /auth/ { proxy_pass http://identity:8264/; }
         location /sync/ { proxy_pass http://sync:5264/; proxy_buffering off; proxy_request_buffering off; }
         location /events/ { proxy_pass http://events:7264/; proxy_buffering off; }

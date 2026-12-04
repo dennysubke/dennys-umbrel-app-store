@@ -6,7 +6,7 @@ MongoDB 7 requires AVX on x86-64 or ARMv8.2-A or later on ARM. For Raspberry Pi 
 
 ## Connect another device
 
-Before signing in on the Notesnook desktop or mobile app, open **Settings → Customization → Servers**. Open `/umbrel-servers` on your Notesnook web address to copy the four addresses for your own Umbrel. The table shows an example. Select **Test connection**, save, let the app restart, then sign in with the account you created on Umbrel. Trust the same Umbrel certificate authority on that device.
+Before signing in on the Notesnook desktop or mobile app, open **Settings → Customization → Servers**. Open `/umbrel-servers.txt` on your Notesnook web address to copy the four addresses for your own Umbrel. The table shows an example. Select **Test connection**, save, let the app restart, then sign in with the account you created on Umbrel. Trust the same Umbrel certificate authority on that device.
 
 | Server | Example for a device at `umbrel.local` and `192.168.1.50` |
 | --- | --- |
