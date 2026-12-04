@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-espocrm
+name: EspoCRM
+tagline: Keep track of customers, sales opportunities and follow-ups
+category: files & productivity
+version: "10.1.5"
+port: 8936
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-espocrm/logo.png
+description: |-
+  Keep each customer's contact details, notes and activity history in one place. Link people to their company, move opportunities through your sales pipeline and use the shared calendar to plan meetings and follow-ups.
+
+  Open EspoCRM from your Umbrel dashboard and sign in as admin with the app password shown by Umbrel. Create your team under Administration → Users and assign roles to control which records each person can see. Configure a mail account inside EspoCRM if you want to send or receive email.
+releaseNotes: |-
+  First community store release of EspoCRM 10.1.5. Includes a private MariaDB database, a scheduler for background jobs and live notifications through the app’s HTTPS address.
+developer: EspoCRM
+website: https://www.espocrm.com/
+repo: https://github.com/espocrm/espocrm
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/issues/66
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-espocrm/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-espocrm/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-espocrm/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
