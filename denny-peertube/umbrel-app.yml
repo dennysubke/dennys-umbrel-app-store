@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-peertube
+name: PeerTube
+tagline: Publish videos and live streams on your own community channels
+category: media
+version: "9.0.0"
+port: 8871
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peertube/logo.png
+description: |-
+  Give your films, tutorials or recordings a channel of their own. Upload a video, add subtitles and chapters, and share a link or embed the player on your website. Viewers can subscribe to channels, save playlists and follow creators on other PeerTube servers.
+
+  On first launch, choose your home network or a permanent public HTTPS domain. Confirm the choice with the PeerTube password shown in Umbrel's app settings, then sign in as root. The home-network option keeps federation off. For a public instance, point the domain at your HTTPS reverse proxy before sharing channel or video links.
+
+  Registration and live streaming start switched off. To broadcast, enable live streaming in PeerTube administration and connect your encoder to the RTMP address shown by PeerTube on TCP port 19355. Configure an outgoing email provider for password recovery and notifications.
+releaseNotes: Initial community release of PeerTube 9.0.0 with persistent video storage, a choice of instance address, and RTMP ingest.
+developer: Framasoft
+website: https://joinpeertube.org/en/
+repo: https://github.com/Chocobozzz/PeerTube
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/172
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peertube/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peertube/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peertube/3.webp
+dependencies: []
+path: /umbrel-launch
+defaultUsername: root
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: PEERTUBE_SMTP_HOSTNAME
+    services: [web]
+    note: Outgoing SMTP server for password recovery and email notifications.
+  - name: PEERTUBE_SMTP_PORT
+    services: [web]
+    note: Use 465 for implicit TLS or 587 for STARTTLS.
+  - name: PEERTUBE_SMTP_TLS
+    services: [web]
+    options: ["true", "false"]
+    note: Use true for implicit TLS or false for STARTTLS.
+  - name: PEERTUBE_SMTP_FROM
+    services: [web]
+    note: Sender email address authorized by your provider.
+  - name: PEERTUBE_SMTP_USERNAME
+    services: [web]
+    note: SMTP username, if required by your provider.
+  - name: PEERTUBE_SMTP_PASSWORD
+    services: [web]
+    note: SMTP password or app-specific password.
