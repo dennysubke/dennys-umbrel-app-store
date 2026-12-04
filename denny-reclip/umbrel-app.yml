@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-reclip
+name: ReClip
+tagline: Save videos and audio from links to your Umbrel
+category: media
+version: "2026.7.10"
+port: 8934
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reclip/logo.png
+description: |-
+  Paste a video link to see its title, thumbnail and available resolutions. Choose MP4 for video or MP3 for audio. Paste several links to queue them together, then download a single item or the whole batch. ReClip uses yt-dlp and FFmpeg on your Umbrel to fetch and convert media.
+
+  Open ReClip from the Umbrel dashboard and sign in to Umbrel if prompted. Your completed files appear in Files under Downloads/ReClip. Choose another destination in the app’s Folder access settings. The queue resets when ReClip restarts. Completed files stay in the folder where they were downloaded.
+releaseNotes: |-
+  First release in Denny’s Community Store. The version follows the date of the upstream source snapshot (1d161d1). This package includes yt-dlp 2026.11.23, MP4 and MP3 downloads and an adjustable destination in Umbrel Files.
+developer: averygan
+website: https://github.com/averygan/reclip
+repo: https://github.com/averygan/reclip
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/180
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reclip/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reclip/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reclip/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+folderAccess:
+  - id: downloads
+    name: Download folder
+    note: ReClip saves media here. Defaults to Downloads/ReClip in Umbrel Files. Changing the folder applies to new downloads.
+    mounts:
+      - service: web
+        targetPath: /app/downloads
+        readOnly: false
