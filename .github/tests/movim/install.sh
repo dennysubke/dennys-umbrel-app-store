@@ -48,20 +48,23 @@ openssl req -new -newkey rsa:2048 -nodes -subj "/CN=$xmpp" -keyout "$state/serve
 printf 'subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' "$xmpp" > "$state/leaf.ext"
 openssl x509 -req -in "$state/server.csr" -CA "$state/ca.crt" -CAkey "$state/ca.key" -CAcreateserial \
   -days 2 -extfile "$state/leaf.ext" -out "$state/server.crt"
-host mkdir -p /tmp/movim-xmpp-certs
-docker cp "$state/server.crt" "movim-host:/tmp/movim-xmpp-certs/$xmpp.crt"
-docker cp "$state/server.key" "movim-host:/tmp/movim-xmpp-certs/$xmpp.key"
-host chgrp -R "$(inner run --rm --entrypoint id "$image" -g prosody)" /tmp/movim-xmpp-certs
-host chmod 640 "/tmp/movim-xmpp-certs/$xmpp.crt" "/tmp/movim-xmpp-certs/$xmpp.key"
+# Systemd mounts a private /tmp inside the nested host. Its app-data volume is shared with Docker.
+certs=/home/umbrel/umbrel/movim-ci-certs
+host install -d -m 755 "$certs"
+for pair in "server.crt:$xmpp.crt" "server.key:$xmpp.key" "ca.crt:ci-ca.pem"; do
+  docker exec -i movim-host sh -c 'umask 077; cat > "$1"' sh "$certs/${pair#*:}" < "$state/${pair%%:*}"
+done
+host chgrp -R "$(inner run --rm --entrypoint id "$image" -g prosody)" "$certs"
+host chmod 640 "$certs/$xmpp.crt" "$certs/$xmpp.key"
+host chmod 644 "$certs/ci-ca.pem"
 inner network create movim-ci
 inner run -d --name movim-xmpp --hostname "$xmpp" --network movim-ci --network-alias "$xmpp" \
-  -e "PROSODY_VIRTUAL_HOSTS=$xmpp" -v /tmp/movim-xmpp-certs:/etc/prosody/certs:ro "$image"
+  -e "PROSODY_VIRTUAL_HOSTS=$xmpp" -v "$certs:/etc/prosody/certs:ro" "$image"
 for name in robin sam; do inner exec movim-xmpp prosodyctl register "$name" "$xmpp" "disposable-$name-ci"; done
-docker cp "$state/ca.crt" movim-host:/tmp/movim-xmpp-ca.crt
 
 connect_and_wait() {
   inner network connect movim-ci "$web"
-  inner cp /tmp/movim-xmpp-ca.crt "$web:/usr/local/share/ca-certificates/movim-ci.crt"
+  inner cp "$certs/ci-ca.pem" "$web:/usr/local/share/ca-certificates/movim-ci.crt"
   inner exec "$web" update-ca-certificates >/dev/null
   for attempt in {1..90}; do
     if curl --noproxy '*' -fsS --cacert "$state/umbrel.crt" --max-time 5 "$MOVIM_ORIGIN/login" \

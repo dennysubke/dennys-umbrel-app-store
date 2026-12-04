@@ -15,6 +15,10 @@ def open_conversation(browser, user, peer):
     context = browser.new_context(base_url=origin)
     page = context.new_page()
     page.set_default_timeout(30_000)
+    page.add_locator_handler(
+        page.locator("#onboarding"),
+        lambda: page.locator('button[onclick*="Onboarding_ajaxEnableRestricted"]').click(),
+    )
     page.goto("/login", wait_until="domcontentloaded")
     submit = page.locator('form[name="login"] input[type="submit"]')
     expect(submit).to_be_enabled(timeout=60_000)
