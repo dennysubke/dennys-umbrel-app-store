@@ -1,0 +1,71 @@
+x-app: &app
+  image: ghcr.io/karatektus/pl_mail:0.5.0@sha256:967748e4a4f7c05197343396453e57bd3abac166be33d1ff0ffb92f3f1c735c9
+  networks: [plmail]
+
+x-app-env: &app-env
+  APP_ENV: prod
+  APP_STORAGE_DIR: /app/var/data
+  APP_SECRETS_DIR: /app/var/data/secrets
+  APP_SECRETS_FILE: /app/var/data/secrets/generated.env
+  DATABASE_URL: postgresql://plmail:${APP_SEED:?Missing database password}@db:5432/plmail?serverVersion=18&charset=utf8
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-plmail_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "false"
+    networks: [default, plmail]
+
+  db:
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    restart: unless-stopped
+    networks: [plmail]
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_DB: plmail
+      POSTGRES_USER: plmail
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    command: [postgres, -c, shared_preload_libraries=pg_stat_statements, -c, pg_stat_statements.track=top]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, plmail, -d, plmail]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  setup:
+    <<: *app
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    command: [php, bin/console, 'app:setup', --no-interaction]
+    environment:
+      <<: *app-env
+      APP_DEV_USER_EMAIL: admin@plmail.local
+      APP_DEV_USER_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+    volumes:
+      - ${APP_DATA_DIR}/data/plmail:/app/var/data
+    healthcheck:
+      disable: true
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 35s
+    depends_on:
+      db: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    environment:
+      <<: *app-env
+      APP_ALL_IN_ONE: "1"
+      APP_PUBLIC_URL: https://${APP_DENNY_PLMAIL_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+    volumes:
+      - ${APP_DATA_DIR}/data/plmail:/app/var/data
+      - ${APP_DATA_DIR}/data/caddy-data:/data
+      - ${APP_DATA_DIR}/data/caddy-config:/config
+
+networks:
+  plmail: {}
