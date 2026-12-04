@@ -1,0 +1,44 @@
+name: Verify Notesnook on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-notesnook/**
+      - .github/tests/notesnook/**
+      - .github/workflows/notesnook.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name notesnook-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Notesnook from the community store
+        run: bash .github/tests/notesnook/host.sh install
+      - name: Open the web editor and exercise the self-hosted services
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/notesnook/notebook.py write
+      - name: Reopen the account, attachment and shared note after restarting
+        run: |
+          bash .github/tests/notesnook/host.sh restart
+          python3 .github/tests/notesnook/notebook.py read
+      - name: Show startup diagnostics on failure
+        if: failure()
+        run: |
+          docker exec notesnook-host docker ps -a --filter label=com.docker.compose.project=denny-notesnook
+          for service in db objects bucket identity sync events monograph web; do
+            docker exec notesnook-host docker logs --tail 16 "denny-notesnook_${service}_1" 2>&1 | sed -E 's#([?&](code|access_token|X-Amz-Signature)=)[^& ]+#\1[redacted]#g' || true
+          done

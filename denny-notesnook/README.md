@@ -1,0 +1,24 @@
+# Notesnook on Umbrel
+
+Open Notesnook from your Umbrel dashboard, trust the local HTTPS certificate and create your Notesnook account. The editor connects to the sync, identity, event and attachment services on this Umbrel. Download the account recovery key during setup. Notes you make before creating an account are local to that browser until you sign in and sync.
+
+## Connect another device
+
+Before signing in on the Notesnook desktop or mobile app, open **Settings → Customization → Servers**. Enter the addresses below using your Umbrel's actual hostname, LAN IP and app port. Select **Test connection**, save, let the app restart, then sign in with the account you created on Umbrel. Trust the same Umbrel certificate authority on that device.
+
+| Server | Example for a device at `umbrel.local` and `192.168.1.50` |
+| --- | --- |
+| Sync | `https://umbrel.local:8864/sync` |
+| Authentication | `https://umbrel.local:8864/auth` |
+| Events (SSE) | `https://umbrel.local:8864/events` |
+| Monograph | `https://192.168.1.50:8864` |
+
+Monograph serves published notes on your Umbrel's LAN IP, on a separate browser origin from the editor. Anyone who can reach that address can open a published link, subject to the password or other sharing options you choose. Keeping your Umbrel at a stable LAN IP keeps those links valid.
+
+## Accounts and backups
+
+Set `DISABLE_SIGNUPS` to `true` in the Umbrel app settings after everyone has registered. To receive password-reset links or use email two-factor authentication, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME` and `SMTP_PASSWORD`. For two-factor authentication without a mail server, use an authenticator app and keep its recovery codes.
+
+Umbrel app-data backups include the database, attachment store and signing keys. For a portable copy of your own notes, use Notesnook's backup or export settings. Keep the recovery key and the password for encrypted backups somewhere you can access if you lose this device.
+
+[Notesnook source](https://github.com/streetwriters/notesnook) · [Self-hosting guide](https://help.notesnook.com/self-hosting) · [Sync server](https://github.com/streetwriters/notesnook-sync-server) · [Web container](https://hub.docker.com/r/heyfworld/notesnook-web)
