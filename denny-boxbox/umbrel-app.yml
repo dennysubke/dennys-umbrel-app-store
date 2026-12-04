@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-boxbox
+name: BoxBox
+tagline: Browse, edit and share files from your Umbrel
+category: files & productivity
+version: "0.4.0"
+port: 8856
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxbox/logo.png
+description: |-
+  Open a folder in BoxBox to browse thumbnails, preview photos and PDFs, edit text files or search by name. Upload a whole folder with its subfolders intact. Share a file for viewing, or give someone an upload link to collect files. You can set an expiry and revoke a link at any time.
+
+  Sign in as admin with the password shown by Umbrel. Your BoxBox drive is Downloads/BoxBox in Umbrel Files. To work on an existing folder, select it in the app’s Folder access settings. Changes made in BoxBox appear in that folder.
+
+  A link created at your local Umbrel address works on your network. To share over the internet, open BoxBox through a reachable HTTPS domain before copying the link. The “Upload only” folder option also lets recipients view and download existing files.
+releaseNotes: |-
+  First release in Denny’s Community Store. BoxBox 0.4.0 remembers each folder’s view and sort order, adds folder colors and emblems, and lets you rename files in place.
+developer: Radhey Kalra
+website: https://boxbox.radhey.dev
+repo: https://github.com/jR4dh3y/BoxBox
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/165
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxbox/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxbox/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxbox/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: files
+    name: BoxBox drive
+    note: BoxBox can read, edit and delete files in this folder. Defaults to Downloads/BoxBox in Umbrel Files. Revoke existing share links before switching folders.
+    mounts:
+      - service: web
+        targetPath: /files
+        readOnly: false

@@ -10,7 +10,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Give your club, team or household a shared workspace. Break a project into tasks, assign them to people and move them across a board. Add an event to the calendar or open a document, spreadsheet or whiteboard to edit it together.
 
-  Create your owner account when you first open Initiative. You can then create a community, invite people and choose which projects and files they can access. Dashboards bring deadlines, tasks and progress from multiple projects into one view.
+  On first launch, choose Sign in and create your owner account. You can then create a community, invite people and choose which projects and files they can access. Dashboards bring deadlines, tasks and progress from multiple projects into one view.
 
   Your work and uploads are stored on your Umbrel. To send sign-in codes and password resets, connect an SMTP server under Settings → Platform → Email.
 releaseNotes: |-
@@ -26,7 +26,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/2.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/3.webp
 dependencies: []
-path: /login
+path: ""
 defaultUsername: ""
 defaultPassword: ""
 storage:

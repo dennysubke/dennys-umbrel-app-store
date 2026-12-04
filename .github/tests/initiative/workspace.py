@@ -28,7 +28,8 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     page = browser.new_page(locale="en-US")
     page.set_default_timeout(60000)
-    page.goto(origin + "/login")
+    page.goto(origin)
+    page.locator('a[href^="/login"]:visible').first.click()
     client = page.request
     assert checked(client.get(api + "/auth/bootstrap"), 200)["has_users"] is (not creating)
     if creating:
@@ -88,4 +89,7 @@ with sync_playwright() as playwright:
           };
           ws.onclose = ({code}) => { clearTimeout(timer); reject(Error(`WebSocket closed: ${code}`)); };
         })""")
+    with page.expect_response(lambda r: r.url == api + "/me" and r.status == 200):
+        page.goto(origin)
+    assert "/login" not in page.url and "/welcome" not in page.url
     browser.close()
