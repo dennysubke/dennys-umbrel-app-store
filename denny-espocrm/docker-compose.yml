@@ -1,0 +1,102 @@
+x-espo-image: &espo-image espocrm/espocrm:10.1.5@sha256:755c8284b6e5071cf6ba16a96ef9f84ba73f938314a97a2fd96b6bbd969b4052
+x-espo-volumes: &espo-volumes
+  - ${APP_DATA_DIR}/data/espo:/var/www/html/data
+  - ${APP_DATA_DIR}/data/custom:/var/www/html/custom
+  - ${APP_DATA_DIR}/data/client-custom:/var/www/html/client/custom
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-espocrm_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "false"
+
+  db:
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks:
+      backend:
+        aliases: [denny-espocrm-db]
+    environment:
+      MARIADB_DATABASE: espocrm
+      MARIADB_USER: espocrm
+      MARIADB_PASSWORD: ${APP_DENNY_ESPOCRM_DB_PASSWORD}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_ESPOCRM_DB_ROOT_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      start_period: 1m
+      retries: 24
+
+  web:
+    image: *espo-image
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [default, backend]
+    environment:
+      ESPOCRM_DATABASE_PLATFORM: Mysql
+      ESPOCRM_DATABASE_HOST: denny-espocrm-db
+      ESPOCRM_DATABASE_NAME: espocrm
+      ESPOCRM_DATABASE_USER: espocrm
+      ESPOCRM_DATABASE_PASSWORD: ${APP_DENNY_ESPOCRM_DB_PASSWORD}
+      ESPOCRM_ADMIN_USERNAME: admin
+      ESPOCRM_ADMIN_PASSWORD: ${APP_PASSWORD}
+      ESPOCRM_SITE_URL: &site-url https://${APP_DENNY_ESPOCRM_HOST}:${APP_PROXY_PORT}
+      ESPOCRM_CONFIG_SITE_URL: *site-url
+      ESPOCRM_CONFIG_USE_WEB_SOCKET: "true"
+      ESPOCRM_CONFIG_WEB_SOCKET_URL: wss://${APP_DENNY_ESPOCRM_HOST}:${APP_PROXY_PORT}/wss
+      ESPOCRM_CONFIG_WEB_SOCKET_ZERO_M_Q_SUBSCRIBER_DSN: tcp://*:7777
+      ESPOCRM_CONFIG_WEB_SOCKET_ZERO_M_Q_SUBMISSION_DSN: tcp://denny-espocrm-ws:7777
+    volumes: *espo-volumes
+    configs:
+      - source: apache-umbrel
+        target: /etc/apache2/conf-enabled/umbrel.conf
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://127.0.0.1/') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
+      retries: 12
+
+  daemon:
+    image: *espo-image
+    restart: unless-stopped
+    user: www-data
+    entrypoint: docker-daemon.sh
+    depends_on:
+      web: {condition: service_healthy}
+    networks: [default, backend]
+    volumes: *espo-volumes
+
+  websocket:
+    image: *espo-image
+    restart: unless-stopped
+    user: www-data
+    entrypoint: docker-websocket.sh
+    depends_on:
+      web: {condition: service_healthy}
+    networks:
+      backend:
+        aliases: [denny-espocrm-ws]
+    volumes: *espo-volumes
+
+configs:
+  apache-umbrel:
+    content: |
+      # Umbrel terminates TLS. Keep WebSocket traffic on the same origin as the CRM.
+      SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on
+      ProxyRequests Off
+      <Location /wss>
+          ProxyPass ws://denny-espocrm-ws:8080
+          ProxyPassReverse ws://denny-espocrm-ws:8080
+      </Location>
+
+networks:
+  backend:
+    internal: true
