@@ -1,0 +1,7 @@
+with-contenv
+if { /etc/s6-overlay/scripts/fix-logs }
+if { /etc/s6-overlay/scripts/fix-uidgid }
+if { /etc/s6-overlay/scripts/fix-perms }
+if { gosu flarum:flarum /bin/sh /opt/umbrel/install.sh }
+if { /etc/s6-overlay/scripts/config }
+gosu flarum:flarum php /opt/flarum/flarum assets:publish --no-interaction
