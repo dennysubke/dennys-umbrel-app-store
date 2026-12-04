@@ -89,7 +89,11 @@ async function start() {
     if (env.LEMMY_SMTP_USER) config.email.smtp_login = env.LEMMY_SMTP_USER;
     if (env.LEMMY_SMTP_PASSWORD) config.email.smtp_password = env.LEMMY_SMTP_PASSWORD;
   }
-  if (local) writeAtomic("/settings/local-only", "");
+  if (local) {
+    // Serve LAN image previews from their original, authenticated TLS address.
+    config.pictrs.image_mode = "None";
+    writeAtomic("/settings/local-only", "");
+  }
   const provisioning = !fs.existsSync(initialized);
   const bootstrap = new URL(backend);
   bootstrap.port = "8540";

@@ -49,6 +49,8 @@ services:
     entrypoint: [/bin/sh, -ec]
     command:
       - |
+        cat /etc/ssl/certs/ca-certificates.crt /run/umbrel-ca.pem > /tmp/lemmy-ca.pem
+        export SSL_CERT_FILE=/tmp/lemmy-ca.pem
         until [ -s /settings/config.json ]; do sleep 1; done
         if [ ! -f /instance/initialized ]; then
           LEMMY_CONFIG_LOCATION=/settings/bootstrap.json lemmy_server --disable-activity-sending --disable-scheduled-tasks &
@@ -67,10 +69,13 @@ services:
     environment:
       LEMMY_CONFIG_LOCATION: /settings/config.json
       LEMMY_DATABASE_URL: postgresql://lemmy:${APP_DENNY_LEMMY_DB_PASSWORD}@db:5432/lemmy
+    extra_hosts:
+      - ${APP_DENNY_LEMMY_LAN_HOST}:host-gateway
     depends_on:
       db: {condition: service_healthy}
       media: {condition: service_started}
     volumes:
+      - ${UMBREL_ROOT}/lan-ingress/ca.pem:/run/umbrel-ca.pem:ro
       - ${APP_DATA_DIR}/runtime/config:/settings:ro
       - ${APP_DATA_DIR}/data/instance:/instance:ro
     networks: [lemmy]

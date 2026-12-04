@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-lemmy
 name: Lemmy
-tagline: Host communities, share links and follow conversations across the fediverse
+tagline: A community forum for sharing links and following discussions across the fediverse
 category: social
 version: "0.19.21"
 port: 8536
@@ -19,7 +19,7 @@ website: https://join-lemmy.org/
 repo: https://github.com/LemmyNet/lemmy
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/169
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lemmy/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lemmy/2.webp

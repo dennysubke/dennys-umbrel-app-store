@@ -100,6 +100,12 @@ if creating:
     post = api("post", {"community_id": community["id"], "name": title}, token=token)["post_view"]["post"]
     api("comment", {"post_id": post["id"], "content": reply}, token=token)
     path = upload(token)
+    if mode == "local":
+        image_post = api("post", {"community_id": community["id"], "name": "Garden photo", "url": canonical + path}, token=token)["post_view"]["post"]
+        def preview_ready():
+            post = api("post?id=" + str(image_post["id"]))["post_view"]["post"]
+            return post.get("thumbnail_url") == canonical + path and (post.get("url_content_type") or "").startswith("image/")
+        wait_for(preview_ready, 100)
     media_headers, picture = request(path)
     assert media_headers.get_content_type().startswith("image/")
     (state / "content.json").write_text(json.dumps({"id": post["id"], "image": path, "digest": hashlib.sha256(picture).hexdigest()}))
