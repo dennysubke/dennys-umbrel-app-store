@@ -1,0 +1,41 @@
+name: Verify PeerTube on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-peertube/**
+      - .github/tests/peertube/**
+      - .github/workflows/peertube.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            mode: local
+          - runner: ubuntu-24.04-arm
+            mode: public
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      PEERTUBE_TEST_MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install PeerTube in umbrelOS 2.0.1
+        run: bash .github/tests/peertube/host.sh install
+      - name: Set up the instance, upload a film, play it and broadcast
+        run: python3 .github/tests/peertube/videos.py create
+      - name: Restart PeerTube and check the same channel, film and media
+        run: |
+          bash .github/tests/peertube/host.sh restart
+          python3 .github/tests/peertube/videos.py verify
+      - name: Show app service state on failure
+        if: failure()
+        run: |
+          docker exec peertube-host docker ps -a --filter label=com.docker.compose.project=denny-peertube
+          for service in gateway web db redis; do
+            docker exec peertube-host docker logs --tail 35 "denny-peertube_${service}_1" || true
+          done
