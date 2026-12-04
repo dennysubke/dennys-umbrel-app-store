@@ -20,7 +20,9 @@ PAYLOAD = b'#!/bin/sh\nexit\n'
 def api(client, path, *, data=None, headers=None):
     response = client.fetch('/api/v1/' + path, method='GET' if data is None else 'POST',
                             data=data, headers=headers)
-    assert response.ok, f'{path.split("?")[0]} returned {response.status}'
+    if not response.ok:
+        message = response.json().get('statusMessage') if 'application/json' in response.headers.get('content-type', '') else ''
+        raise AssertionError(f'{path.split("?")[0]} returned {response.status} {message}')
     body = response.text()
     if not body:
         return None
@@ -53,8 +55,9 @@ def setup(page, credentials):
     invite = api(api_client, 'admin/auth/invitation', headers=setup_headers,
                  data={'isAdmin': True, 'expires': expiry.isoformat()})
     assert invite['inviteUrl'].startswith(ORIGIN + '/auth/register?id=')
-    api(api_client, 'auth/signup/simple', data={**credentials, 'email': 'player@example.invalid',
-                                                 'invitation': invite['id']})
+    user = api(api_client, 'auth/signup/simple', data={**credentials, 'email': 'player@example.invalid',
+                                                       'invitation': invite['id']})
+    assert user['admin'] and user['username'] == credentials['username']
     api(api_client, 'setup', data={}, headers=setup_headers)
     (STATE / 'setup-url').unlink()
 
@@ -62,12 +65,16 @@ def setup(page, credentials):
 def sign_in(page, credentials):
     page.goto(ORIGIN + '/auth/signin')
     # Nuxt serves the form before Vue attaches its submit handler.
-    page.wait_for_function("() => Boolean(document.querySelector('#__nuxt')?.__vue_app__)")
+    page.wait_for_function("() => document.querySelector('#__nuxt')?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false")
     page.locator('#username').fill(credentials['username'])
     page.locator('#password').fill(credentials['password'])
     with page.expect_response(lambda r: urlsplit(r.url).path == '/api/v1/auth/signin/simple' and r.request.method == 'POST') as signin:
         page.get_by_role('button', name='Sign in', exact=True).click()
-    assert signin.value.json()['result'] == 'signin'
+    response = signin.value
+    submitted = response.request.post_data_json
+    assert all(submitted.get(k) == v for k, v in credentials.items()), 'The form submitted different credentials'
+    result = response.json()
+    assert response.ok and result.get('result') == 'signin', (response.status, result.get('message'), result.get('statusMessage'))
     assert api(page.context.request, 'admin') is True
 
 
