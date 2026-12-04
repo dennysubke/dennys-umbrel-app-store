@@ -82,10 +82,27 @@ host docker inspect "$web" | jq -e '.[0] |
   (.HostConfig.PortBindings // {} | length == 0) and
   (.NetworkSettings.Networks | keys == ["denny-yarrtube_yarrtube"]) and
   (.Mounts | any(.Destination == "/config" and .RW) and any(.Destination == "/videos" and .RW))' >/dev/null
-# Docker requires a PID column even when the assertion only uses UID/GID.
-host docker top "$web" -eo pid,uid,gid,comm | awk '
-  NR > 1 && $4 == "yarrtube" { found = 1; if ($2 != 1000 || $3 != 1000) exit 1 }
-  END { if (!found) exit 1 }
+# Inspect the daemon inside its own PID namespace. Docker-in-Docker process
+# listings can report host namespace IDs or a platform-dependent command name.
+host docker exec --user 1000:1000 "$web" deno eval '
+let found = false;
+for (const process of Deno.readDirSync("/proc")) {
+  if (!/^\d+$/.test(process.name)) continue;
+  let command;
+  try {
+    command = Deno.readTextFileSync(`/proc/${process.name}/cmdline`).split("\0")[0];
+  } catch { continue; }
+  if (command.split("/").pop() !== "yarrtube") continue;
+  const status = Deno.readTextFileSync(`/proc/${process.name}/status`);
+  const uid = status.match(/^Uid:\s+(.+)$/m)?.[1].trim().split(/\s+/);
+  const gid = status.match(/^Gid:\s+(.+)$/m)?.[1].trim().split(/\s+/);
+  console.log(JSON.stringify({process: process.name, uid, gid}));
+  if (!uid || !gid || ![...uid, ...gid].every(id => id === "1000")) {
+    throw new Error("YarrTube must run with UID and GID 1000");
+  }
+  found = true;
+}
+if (!found) throw new Error("The running YarrTube daemon was not found");
 '
 host docker exec --user 1000:1000 "$web" sh -c 'test -w /config && test -w /videos'
 
