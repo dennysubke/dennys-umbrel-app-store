@@ -1,0 +1,56 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-drop_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "false"
+    networks: [default, drop]
+
+  web:
+    image: ghcr.io/drop-oss/drop:0.4.0-rc-6@sha256:b870394689800800db03f2e28d3db15b38ed002fb6f99f791197c7a603a74815
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    networks: [drop]
+    environment:
+      EXTERNAL_URL: https://${APP_DENNY_DROP_HOST}:${APP_PROXY_PORT}
+      DATABASE_URL: postgresql://drop:${APP_SEED:?Missing Drop database credential}@db:5432/drop
+      # The release image embeds a nightly display version in Nuxt’s defaults.
+      NUXT_DROP_VERSION: v0.4.0-rc-6
+      CHECK_FOR_UPDATES: "false"
+      NGINX_CONFIG: /etc/drop/nginx.conf
+    volumes:
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/drop/nginx.conf:ro
+      - ${APP_DATA_DIR}/data/server:/data
+      - ${UMBREL_ROOT}/home/Downloads/Drop:/library:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: [sh, -ec, 'pnpm prisma migrate deploy && exec node /app/app/server/index.mjs']
+    healthcheck:
+      test: [CMD, node, -e, "Promise.all(['http://127.0.0.1:3000/api/v1', 'http://127.0.0.1:5000/healthcheck'].map(u => fetch(u))).then(rs => process.exit(rs.every(r => r.ok) ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      start_period: 90s
+      retries: 5
+
+  db:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [drop]
+    environment:
+      POSTGRES_DB: drop
+      POSTGRES_USER: drop
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Drop database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, drop, -d, drop]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 24
+
+networks:
+  drop: {}
