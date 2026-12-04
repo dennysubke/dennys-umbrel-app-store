@@ -9,6 +9,7 @@ services:
   web:
     image: ghcr.io/delonium/movim-container:v0.35.5@sha256:0a6eccfc4d69b2848764ba5126489b0280e17d378f1d8817cae31a3924e1921a
     restart: unless-stopped
+    entrypoint: ["/bin/sh", "/opt/umbrel/movim-start.sh"]
     stop_grace_period: 45s
     networks: [movim]
     depends_on:
@@ -25,6 +26,7 @@ services:
         soft: 65536
         hard: 65536
     volumes:
+      - ${APP_DATA_DIR}/hooks/movim/start.sh:/opt/umbrel/movim-start.sh:ro
       - ${APP_DATA_DIR}/data/cache:/var/www/movim/cache
       - ${APP_DATA_DIR}/data/log:/var/www/movim/log
       - ${APP_DATA_DIR}/data/public-cache:/var/www/movim/public/cache

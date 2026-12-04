@@ -75,6 +75,14 @@ connect_and_wait() {
 }
 
 connect_and_wait
+# Separate fresh visitors must receive separate session cookies.
+cookie() {
+  curl --noproxy '*' -fsS --cacert "$state/umbrel.crt" -c - -o /dev/null "$MOVIM_ORIGIN/login" |
+    awk '$6 == "MOVIM_SESSION_ID" { print $7 }'
+}
+first=$(cookie)
+second=$(cookie)
+[[ ${#first} == 32 && ${#second} == 32 && "$first" != "$second" ]]
 python3 .github/tests/movim/chat.py send
 inner exec --user www-data "$web" php daemon.php setAdmin "robin@$xmpp"
 before=$(inner exec "$web" sha256sum /var/www/movim/cache/vapid_keys.json)

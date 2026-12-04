@@ -4,6 +4,7 @@ import re
 import sys
 
 from playwright.sync_api import expect, sync_playwright
+from urllib.parse import urlsplit
 
 
 origin = os.environ["MOVIM_ORIGIN"]
@@ -15,18 +16,29 @@ def open_conversation(browser, user, peer):
     context = browser.new_context(base_url=origin)
     page = context.new_page()
     page.set_default_timeout(30_000)
+    page.on("pageerror", lambda error: print(f"{user} script error: {error}", flush=True))
+    page.on("requestfailed", lambda req: print(f"{user}: {urlsplit(req.url).path} {req.failure}", flush=True))
+    page.on("response", lambda res: print(f"{user}: {res.status} {urlsplit(res.url).path}", flush=True) if res.status >= 400 else None)
+    page.on("websocket", lambda ws: print(f"{user}: WebSocket {urlsplit(ws.url).path}", flush=True))
     page.add_locator_handler(
         page.locator("#onboarding"),
         lambda: page.locator('button[onclick*="Onboarding_ajaxEnableRestricted"]').click(),
     )
     page.goto("/login", wait_until="domcontentloaded")
     submit = page.locator('form[name="login"] input[type="submit"]')
-    expect(submit).to_be_enabled(timeout=60_000)
+    try:
+        expect(submit).to_be_enabled(timeout=60_000)
+    except AssertionError:
+        print(page.evaluate("""() => ({doc: document.readyState, base: window.BASE_URI,
+            socket: window.MovimWebsocket?.connection?.readyState,
+            scripts: Array.from(document.scripts, s => s.src).filter(Boolean)})"""), flush=True)
+        raise
     assert page.evaluate("isSecureContext && MovimWebsocket.connection.url === 'wss://' + location.host + '/ws/'")
     page.locator("#username").fill(f"{user}@{domain}")
     page.locator("#password").fill(f"disposable-{user}-ci")
     submit.click()
     page.wait_for_url(re.compile(r"/(news|chat)(?:[/?#]|$)"), timeout=60_000)
+    assert page.evaluate("window.USER_JID") == f"{user}@{domain}"
     page.goto(f"/chat/{peer}@{domain}", wait_until="domcontentloaded")
     expect(page.locator("#chat_textarea")).to_be_visible(timeout=60_000)
     return page
