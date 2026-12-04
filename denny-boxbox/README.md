@@ -1,6 +1,6 @@
 # BoxBox on Umbrel
 
-Open BoxBox from your Umbrel dashboard and sign in as `admin` with the password in the app’s credentials. Double-click the **BoxBox** drive to open it. Files you upload there also appear under **Umbrel Files → Downloads → BoxBox**.
+Open BoxBox from your Umbrel dashboard and sign in as `admin` with the password in the app’s credentials. Select the **BoxBox** drive in the sidebar. Files you upload there also appear under **Umbrel Files → Downloads → BoxBox**.
 
 ## Choosing a folder
 
@@ -8,7 +8,7 @@ To browse an existing collection, open **BoxBox → Settings → Folder access**
 
 ## Sharing
 
-Right-click a file or folder and choose **Share**. Select the access level and expiry, then copy the link. Recipients can open it without a BoxBox account. For example, use **Upload only** on a folder to collect files. To share outside your LAN, open BoxBox at your externally reachable HTTPS address and copy the link from there.
+Right-click a file or folder and choose **Share file…** or **Share folder…**. Select the expiry and, for folders, the access level. Choose **Create link** and copy the link. Recipients can open it without a BoxBox account. For example, use **Upload only** on a folder to collect files. To share outside your LAN, open BoxBox at your externally reachable HTTPS address and copy the link from there.
 
 ## Backups
 
