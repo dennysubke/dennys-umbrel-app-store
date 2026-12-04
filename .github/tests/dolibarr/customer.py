@@ -30,12 +30,17 @@ with sync_playwright() as playwright:
         code = page.locator("#customer_code")
         if code.is_visible() and code.is_editable() and not code.input_value():
             code.fill("HARB-001")
-        page.locator("form").filter(has=page.locator("#name")).locator(".button-save").click()
-        page.goto("/societe/list.php")
-        link = page.get_by_role("link", name=customer, exact=True).first
-        expect(link).to_be_visible()
-        card_url = urljoin(origin, link.get_attribute("href"))
-        customer_id = re.search(r"[?&](?:socid|id)=(\d+)", card_url).group(1)
+        with page.expect_response(
+            lambda response: response.request.method == "POST" and "/societe/card.php" in response.url
+        ) as create:
+            page.locator("form").filter(has=page.locator("#name")).locator(".button-save").click()
+        result = create.value
+        location = result.headers.get("location", "")
+        match = re.search(r"[?&](?:socid|id)=(\d+)", location)
+        if result.status not in (302, 303) or not match:
+            messages = page.locator(".error, .jnotify-message, .warning").all_inner_texts()
+            raise AssertionError(f"Customer creation returned {result.status}: {messages}")
+        customer_id = match.group(1)
         (state / "customer-id").write_text(customer_id)
         page.goto(f"/societe/document.php?socid={customer_id}")
         page.locator('input[type="file"]').first.set_input_files(
