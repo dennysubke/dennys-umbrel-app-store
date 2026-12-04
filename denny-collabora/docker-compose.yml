@@ -1,20 +1,33 @@
-version: '3.7'
-
 services:
   app_proxy:
     environment:
       APP_HOST: denny-collabora_server_1
       APP_PORT: 9980
+      # Nextcloud discovery and editor WebSockets carry their own credentials.
       PROXY_AUTH_ADD: "false"
+
   server:
-    image: collabora/code:24.04.12.3.1@sha256:76d50a50c39210ae85ce20e422f4241a2080f10e0fcee65733f22eba8a00ec73
+    image: collabora/code:26.04.6.2.1@sha256:a2f5d4e88addd46033d8440f7a13b82f7e6fe444bf8c6b5a3eadc789f0b5342b
     restart: on-failure
-    cap_add:
-      - MKNOD
+    stop_grace_period: 1m
+    cap_add: [MKNOD]
+    networks:
+      default:
+        aliases: [denny-collabora-code]
+    extra_hosts:
+      - "${APP_DENNY_COLLABORA_HOST}:host-gateway"
+    volumes:
+      - ${UMBREL_ROOT}/lan-ingress/ca.pem:/run/umbrel-ca.pem:ro
     environment:
-      - VIRTUAL_HOST=umbrel.local
-      - VIRTUAL_PORT=9980
-      - username=admin
-      - password=umbrel
-      - domain=umbrel\.local
-      - extra_params=--o:ssl.enable=false --o:ssl.termination=true
+      username: admin
+      password: ${APP_PASSWORD}
+      server_name: ${APP_DENNY_COLLABORA_HOST}:${APP_PROXY_PORT}
+      aliasgroup1: https://${APP_DENNY_COLLABORA_HOST}:${APP_NEXTCLOUD_PORT:-8081}
+      aliasgroup2: http://nextcloud_web_1:80
+      extra_params: >-
+        --o:ssl.enable=false
+        --o:ssl.termination=true
+        --o:ssl.ssl_verification=true
+        --o:ssl.ca_file_path=/run/umbrel-ca.pem
+        --o:storage.ssl.ca_file_path=/run/umbrel-ca.pem
+        --o:storage.wopi.alias_groups[@mode]=groups
