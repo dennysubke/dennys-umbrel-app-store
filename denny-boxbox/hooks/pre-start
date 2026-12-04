@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+umask 077
+
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for directory in state uploads; do
+  [ ! -L "$root/$directory" ]
+  install -d -o 1000 -g 1000 -m 0700 -- "$root/$directory"
+done
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/BoxBox"
+
+# BoxBox reads bcrypt credentials, while Umbrel displays the app-specific plaintext.
+hash=$(printf '%s\n' "${APP_PASSWORD:?Missing Umbrel app password}" | mkpasswd --stdin --method=bcrypt --rounds=12)
+temp=$(mktemp "${APP_DATA_DIR}/config/runtime.XXXXXX")
+trap 'rm -f -- "$temp"' EXIT
+BOXBOX_ADMIN_HASH="$hash" yq '.users.admin = strenv(BOXBOX_ADMIN_HASH)' "${APP_DATA_DIR}/config/boxbox.yml" > "$temp"
+chown root:1000 "$temp"
+chmod 0440 "$temp"
+mv -fT -- "$temp" "${APP_DATA_DIR}/config/runtime.yml"
