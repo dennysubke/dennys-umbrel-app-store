@@ -1,0 +1,51 @@
+manifestVersion: "2.0"
+id: denny-drop
+name: Drop
+tagline: Host a storefront for your DRM-free games
+category: gaming
+version: "0.4.0-rc-6"
+port: 8857
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drop/logo.png
+description: |-
+  Turn your DRM-free game collection into a storefront for the people you invite. Browse covers in the browser, choose what to play, then install and launch it on your computer with the Drop desktop client. Each game can have its own versions, launch commands, screenshots and description.
+
+  On first launch, open Drop’s app logs in Umbrel and copy the complete link containing /setup?token=. Follow it to create your administrator account. In the setup wizard, add a library source with the path /library. This points to Downloads/Drop in Umbrel Files.
+
+  For the default library layout, put each game in its own folder and each version in a subfolder. Import the game and its version in the admin library. Drop reads your original files in place. You can choose a different source folder in Umbrel’s Folder access settings.
+releaseNotes: |-
+  First release in Denny’s Community Store. Includes Drop 0.4.0-rc-6, its download service and PostgreSQL. The game source folder is mounted read-only and can be selected in Umbrel Files.
+developer: Drop OSS
+website: https://droposs.org
+repo: https://github.com/Drop-OSS/drop
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-drop
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drop/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drop/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drop/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: games
+    name: Game library
+    note: Drop reads games from this folder. The default is Downloads/Drop in Umbrel Files. Keep the same game and version folders when moving an existing library.
+    mounts:
+      - service: web
+        targetPath: /library
+        readOnly: true
+environment:
+  - name: EXTERNAL_URL
+    services: [web]
+    note: The full HTTPS address that browsers and desktop clients can reach. The default is your Umbrel LAN address. Set this when using your own domain.
+  - name: IGDB_CLIENT_ID
+    services: [web]
+    note: Optional Twitch application client ID for fetching game metadata from IGDB.
+  - name: IGDB_CLIENT_SECRET
+    services: [web]
+    note: Optional Twitch application client secret for the IGDB integration.
