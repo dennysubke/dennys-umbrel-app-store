@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-initiative
+name: Initiative
+tagline: Plan projects, edit documents and share a team calendar
+category: files & productivity
+version: "0.82.0"
+port: 8179
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/logo.png
+description: |-
+  Give your club, team or household a shared workspace. Break a project into tasks, assign them to people and move them across a board. Add an event to the calendar or open a document, spreadsheet or whiteboard to edit it together.
+
+  On first launch, choose Sign in and create your owner account. You can then create a community, invite people and choose which projects and files they can access. Dashboards bring deadlines, tasks and progress from multiple projects into one view.
+
+  Your work and uploads are stored on your Umbrel. To send sign-in codes and password resets, connect an SMTP server under Settings → Platform → Email.
+releaseNotes: |-
+  First release in Denny’s Community Store. Initiative 0.82.0 adds document and spreadsheet themes, picture editing and dashboard widgets that can be embedded in your files.
+developer: Beyonders Studio
+website: https://beyonders-studio.github.io/initiative/
+repo: https://github.com/beyonders-studio/initiative
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/166
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-initiative/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: APP_URL
+    services: [web]
+    note: Full HTTPS origin for invites, sign-in and passkeys when using your own domain. Defaults to your local Umbrel HTTPS address.

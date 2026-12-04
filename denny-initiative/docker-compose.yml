@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-initiative_web_1
+      APP_PORT: 8173
+      PROXY_AUTH_ADD: "false"
+    networks: [default, initiative]
+
+  web:
+    image: ghcr.io/beyonders-studio/initiative:0.82.0@sha256:78698fb7c239771ae9564f925a0590bee2718908f0b7b17a8dc04b88c99cf384
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 45s
+    networks: [initiative]
+    environment:
+      APP_URL: https://${APP_DENNY_INITIATIVE_HOST}:${APP_PROXY_PORT}
+      BEHIND_PROXY: "true"
+      DATABASE_URL: postgresql+asyncpg://initiative:${APP_DENNY_INITIATIVE_DB_PASSWORD:?Missing database password}@db:5432/initiative
+      SECRET_KEY: ${APP_DENNY_INITIATIVE_SECRET:?Missing Initiative secret key}
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8173/api/v1/readyz', timeout=8).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 2m
+      retries: 5
+
+  db:
+    image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [initiative]
+    environment:
+      POSTGRES_USER: initiative
+      POSTGRES_DB: initiative
+      POSTGRES_PASSWORD: ${APP_DENNY_INITIATIVE_DB_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, initiative, -d, initiative]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 24
+
+networks:
+  initiative: {}
