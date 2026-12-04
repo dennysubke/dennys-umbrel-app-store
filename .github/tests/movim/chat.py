@@ -1,0 +1,40 @@
+"""Check two independent XMPP accounts through Movim's real HTTPS and WebSocket entry point."""
+import os
+import re
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+
+origin = os.environ["MOVIM_ORIGIN"]
+domain = "xmpp.movim.test"
+message = "The reading group meets at the library on Friday."
+
+
+def open_conversation(browser, user, peer):
+    context = browser.new_context(base_url=origin)
+    page = context.new_page()
+    page.set_default_timeout(30_000)
+    page.goto("/login", wait_until="domcontentloaded")
+    submit = page.locator('form[name="login"] input[type="submit"]')
+    expect(submit).to_be_enabled(timeout=60_000)
+    assert page.evaluate("isSecureContext && MovimWebsocket.connection.url === 'wss://' + location.host + '/ws/'")
+    page.locator("#username").fill(f"{user}@{domain}")
+    page.locator("#password").fill(f"disposable-{user}-ci")
+    submit.click()
+    page.wait_for_url(re.compile(r"/(news|chat)(?:[/?#]|$)"), timeout=60_000)
+    page.goto(f"/chat/{peer}@{domain}", wait_until="domcontentloaded")
+    expect(page.locator("#chat_textarea")).to_be_visible(timeout=60_000)
+    return page
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    sam = open_conversation(browser, "sam", "robin")
+    if sys.argv[1] == "send":
+        robin = open_conversation(browser, "robin", "sam")
+        composer = robin.locator("#chat_textarea")
+        composer.fill(message)
+        composer.press("Enter")
+    expect(sam.get_by_text(message, exact=True).first).to_be_visible(timeout=60_000)
+    browser.close()

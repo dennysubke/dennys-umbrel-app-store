@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+app=denny-movim
+web=denny-movim_web_1
+state="$RUNNER_TEMP/movim"
+fixture="$state/store"
+repo="$fixture/repositories/umbrel-apps.git"
+mkdir -p "$repo"
+
+host() { docker exec movim-host "$@"; }
+inner() { host docker "$@"; }
+umbrel() { host umbreld client "$@"; }
+
+for attempt in {1..90}; do
+  if umbrel user.exists.query >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+umbrel user.register.mutate --name Movim --password disposable-movim-host >/dev/null
+cp -r "$app" umbrel-app-store.yml "$repo/"
+git -C "$repo" init -q --initial-branch=main
+git -C "$repo" add .
+git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install Movim'
+npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
+node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
+umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+umbrel apps.install.mutate --appId "$app"
+umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .port == 4592 and .requiresHttps)' >/dev/null
+domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
+[[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
+printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
+export MOVIM_ORIGIN="https://$domain:4592"
+[[ $(inner exec "$web" printenv DAEMON_URL) == "$MOVIM_ORIGIN/" ]]
+umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$state/umbrel.crt"
+mkdir -p "$HOME/.pki/nssdb"
+if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password; fi
+certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n movim-umbrel-ci -i "$state/umbrel.crt"
+
+# Provide a private XMPP service with its own accounts and TLS chain to the test clients.
+xmpp=xmpp.movim.test
+image=prosodyim/prosody:13.0@sha256:a16187c6d836237a507184985c902cd4e58267390df23ebd6d111b0c30916d01
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=Movim CI CA' \
+  -addext 'basicConstraints=critical,CA:TRUE' -keyout "$state/ca.key" -out "$state/ca.crt" 2>/dev/null
+openssl req -new -newkey rsa:2048 -nodes -subj "/CN=$xmpp" -keyout "$state/server.key" -out "$state/server.csr" 2>/dev/null
+printf 'subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' "$xmpp" > "$state/leaf.ext"
+openssl x509 -req -in "$state/server.csr" -CA "$state/ca.crt" -CAkey "$state/ca.key" -CAcreateserial \
+  -days 2 -extfile "$state/leaf.ext" -out "$state/server.crt"
+host mkdir -p /tmp/movim-xmpp-certs
+docker cp "$state/server.crt" "movim-host:/tmp/movim-xmpp-certs/$xmpp.crt"
+docker cp "$state/server.key" "movim-host:/tmp/movim-xmpp-certs/$xmpp.key"
+host chgrp -R "$(inner run --rm --entrypoint id "$image" -g prosody)" /tmp/movim-xmpp-certs
+host chmod 640 "/tmp/movim-xmpp-certs/$xmpp.crt" "/tmp/movim-xmpp-certs/$xmpp.key"
+inner network create movim-ci
+inner run -d --name movim-xmpp --hostname "$xmpp" --network movim-ci --network-alias "$xmpp" \
+  -e "PROSODY_VIRTUAL_HOSTS=$xmpp" -v /tmp/movim-xmpp-certs:/etc/prosody/certs:ro "$image"
+for name in robin sam; do inner exec movim-xmpp prosodyctl register "$name" "$xmpp" "disposable-$name-ci"; done
+docker cp "$state/ca.crt" movim-host:/tmp/movim-xmpp-ca.crt
+
+connect_and_wait() {
+  inner network connect movim-ci "$web"
+  inner cp /tmp/movim-xmpp-ca.crt "$web:/usr/local/share/ca-certificates/movim-ci.crt"
+  inner exec "$web" update-ca-certificates >/dev/null
+  for attempt in {1..90}; do
+    if curl --noproxy '*' -fsS --cacert "$state/umbrel.crt" --max-time 5 "$MOVIM_ORIGIN/login" \
+        -o "$state/login.html" 2>/dev/null && grep -q 'name="username"' "$state/login.html"; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+connect_and_wait
+python3 .github/tests/movim/chat.py send
+inner exec --user www-data "$web" php daemon.php setAdmin "robin@$xmpp"
+before=$(inner exec "$web" sha256sum /var/www/movim/cache/vapid_keys.json)
+# The extra network belongs to the test fixture and is restored on the new container.
+inner network disconnect movim-ci "$web"
+umbrel apps.stop.mutate --appId "$app"
+umbrel apps.start.mutate --appId "$app"
+connect_and_wait
+python3 .github/tests/movim/chat.py reopen
+after=$(inner exec "$web" sha256sum /var/www/movim/cache/vapid_keys.json)
+[[ $before == "$after" ]]
+[[ $(inner exec denny-movim_db_1 psql -U movim -Atc "SELECT admin FROM users WHERE id='robin@$xmpp'") == t ]]
