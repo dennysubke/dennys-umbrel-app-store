@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-kanzo
+name: Kanzo
+tagline: A shared task board for you and your coding agents
+category: files & productivity
+version: "0.4.3"
+port: 8925
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kanzo/logo.png
+description: |-
+  Plan a project on a Kanban board and let your coding agent work from the same cards. Drag tasks from To do through Doing and Review to Done. Set a priority, link a task to the work it depends on, and leave comments or images for the next person. Search across projects or switch to a list to review tasks by status.
+
+  Open Kanzo from your Umbrel and create your first project. Your Umbrel login protects the board. To connect an MCP client, use the app's HTTPS address followed by /mcp and the app password shown in Umbrel as its bearer token. A connected client can read and change the board. Tasks, comments and attachments are stored on your Umbrel.
+releaseNotes: |-
+  First release in Denny’s Community Store. Kanzo 0.4.3 adds P0–P3 priorities, agent handoff comments and task moves between projects. This package provides an authenticated browser board and a separate credential for MCP clients.
+developer: Emanuele Micheletti
+website: https://kanzo.space
+repo: https://github.com/emanuele-em/kanzo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/178
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kanzo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kanzo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kanzo/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: KANZO_EXTRA_HOST
+    services: [board]
+    note: Optional additional hostname served by your reverse proxy. Enter the hostname only.
