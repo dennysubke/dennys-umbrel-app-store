@@ -1,0 +1,81 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-pinepods_web_1
+      APP_PORT: 8040
+      PROXY_AUTH_ADD: "false"
+    networks: [default, pinepods]
+
+  web:
+    image: madeofpendletonwool/pinepods:0.9.2@sha256:a0463a3a2d7762ba198f94c6aee8856feb0393594792ad0466ae4c170e4bb86c
+    restart: unless-stopped
+    stop_grace_period: 45s
+    entrypoint: ["/bin/sh", "/opt/umbrel/pinepods-start.sh"]
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+    networks: [pinepods]
+    environment:
+      PINEPODS_LAN_URL: https://${APP_DENNY_PINEPODS_HOST}:${APP_PROXY_PORT}
+      SEARCH_API_URL: https://search.pinepods.online/api/search
+      PEOPLE_API_URL: https://people.pinepods.online
+      DB_TYPE: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: pinepods
+      DB_USER: pinepods
+      DB_PASSWORD: ${APP_SEED:?Missing PinePods database password}
+      VALKEY_HOST: valkey
+      VALKEY_PORT: "6379"
+      FULLNAME: Umbrel Administrator
+      USERNAME: admin
+      PASSWORD: ${APP_PASSWORD:?Missing PinePods administrator password}
+      EMAIL: admin@pinepods.local
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/pinepods/start.sh:/opt/umbrel/pinepods-start.sh:ro
+      - ${APP_DATA_DIR}/data/downloads:/opt/pinepods/downloads
+      - ${APP_DATA_DIR}/data/backups:/opt/pinepods/backups
+      - ${APP_DATA_DIR}/data/local-media:/opt/pinepods/local-media
+      - ${UMBREL_ROOT}/home/Downloads/PinePods:/opt/pinepods/local-media/library:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8040/api/health | jq -e '.database and .redis' >/dev/null"]
+      interval: 20s
+      timeout: 8s
+      start_period: 90s
+      retries: 5
+
+  db:
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [pinepods]
+    environment:
+      POSTGRES_DB: pinepods
+      POSTGRES_USER: pinepods
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing PinePods database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, pinepods, -d, pinepods]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:8.1.12-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    restart: unless-stopped
+    networks: [pinepods]
+    command: [valkey-server, --appendonly, "yes"]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  pinepods: {}
