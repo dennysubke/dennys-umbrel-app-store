@@ -4,7 +4,7 @@ name: Overleaf
 tagline: An efficient solution for writing, formatting, and collaborating on LaTeX documents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overleaf/logo.png
 category: files & productivity
-version: "4.2.8"
+version: "4.2.9"
 port: 8063
 description: >-
   Overleaf is a web-based platform that provides a user-friendly environment for creating and editing LaTeX documents. LaTeX is a widely used typesetting system, particularly in academia and technical fields, for creating well-formatted, professional documents such as research papers, dissertations, technical reports, and academic articles.
@@ -23,6 +23,9 @@ description: >-
 
  
   🔑 Once the Overleaf instance is running, visit  "umbrel.local:8063/launchpad" to set up your first admin user.
+
+
+  This legacy package uses the official amd64-only Overleaf image. Native ARM64 devices are not supported. The Overleaf 4.2 and MongoDB 4.4 release lines have reached end of life; upgrading to a current Overleaf release requires a separate data migration.
 developer: Overleaf Ltd.
 website: https://overleaf.com/
 submitter: dennysubke
@@ -34,16 +37,13 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overleaf/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overleaf/3.jpg
 releaseNotes: >-
-  ℹ️ Overleaf versions beyond 4.2.8 require MongoDB releases that depend on AVX/AVX2 CPU support. Systems without AVX capability cannot run these newer MongoDB versions, making Overleaf 4.2.3 the latest release that remains fully compatible. This hardware limitation prevents updating to more recent Overleaf versions on non-AVX systems.
-  
-  
-  This update introduces several improvements to the Visual Editor, including easier table editing, direct image insertion, symbol previews, and enhanced chemical formula rendering. 
-  
-  
-  XeLaTeX is now included by default for non-sandboxed compiles, and the legacy source editor has been removed. 
-  
-  
-  Additional updates include a configurable session length, an upgrade to Node v18.18.2, and restored public access to the SAML metadata endpoint.
+  Updates the legacy Overleaf Community Edition image reference to 4.2.9, the last patch of the end-of-life 4.2 series. The verified Community Edition images have identical application filesystem layers; this is not a new feature or security upgrade for Community Edition.
+
+
+  Existing MongoDB 4.4, Redis 6.2 and storage paths are retained. The database initializer now preserves existing replica sets and waits for a writable primary before starting Overleaf.
+
+
+  This is not an upgrade to the current Overleaf release. Review UPGRADE.md and take a consistent backup before upgrading. Official release notes: https://docs.overleaf.com/on-premises/release-notes/release-notes-4.x.x
 dependencies:
 path: ""
 defaultUsername: ""

@@ -14,10 +14,13 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: sharelatex/sharelatex:4.2.8@sha256:904776b0e0722ba4f44e5397cba33bfe9584488c74c0aa7accce96a2477b2761
+    image: sharelatex/sharelatex:4.2.9@sha256:d6f75a80484ecb44cfcc7b38c34d0259d8cc49eed9f767b6caf8588e7a53fc1a
+    platform: linux/amd64
     depends_on:
       mongo:
         condition: service_healthy
+      mongo-init-replica:
+        condition: service_completed_successfully
       redis:
         condition: service_started
     links:
@@ -43,7 +46,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/mongo:/data/db
     healthcheck:
-      test: echo 'db.stats().ok' | mongo localhost:27017/test --quiet
+      test: ["CMD", "mongo", "--host", "127.0.0.1", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)"]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -56,16 +59,15 @@ services:
       - ${APP_DATA_DIR}/data/redis:/data
 
   mongo-init-replica:
-    image: mongo:4.4
+    image: mongo:4.4@sha256:52c42cbab240b3c5b1748582cc13ef46d521ddacae002bbbda645cebed270ec0
     depends_on:
-      - mongo
-    entrypoint: >
-      bash -c "
-      until mongo --host mongo --eval 'print(\"waiting for mongo\")'; do sleep 2; done;
-      mongo --host mongo --eval 'rs.initiate({_id: \"overleaf\", members: [{_id: 0, host: \"mongo:27017\"}]})'"
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ${APP_DATA_DIR}/hooks/init-replica.js:/opt/overleaf/init-replica.js:ro
+    entrypoint: ["mongo", "--host", "mongo", "--quiet", "/opt/overleaf/init-replica.js"]
     restart: "on-failure"
 
-# Overleaf in a version higher than 4.X requires MongoDB 5.0+, which necessitates a CPU with AVX support. 
-# This means that older servers, like those with CPUs lacking AVX, will not work with Overleaf higher versions than 4.X. 
-# If you're using an older server, it's recommended to stick with Overleaf version 4.3.2 or to set up MongoDB with an older version (like 4.4) for compatibility. 
-# For more details on this issue, you can refer to the full discussion: https://github.com/overleaf/toolkit/issues/216
+# Legacy compatibility candidate, not an upgrade to the current Overleaf series.
+# Keep the existing MongoDB/Redis data formats. A supported newer Overleaf release
+# requires a staged database and application migration; see UPGRADE.md.

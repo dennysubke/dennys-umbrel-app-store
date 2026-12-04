@@ -2,7 +2,7 @@ version: '3'
  
 services:
   gladys:
-    image: gladysassistant/gladys:v4.48.0@sha256:536b970e67911effbc6f8ce7596c6b044630f24cc79706e05aa1b89f0ae665dd
+    image: gladysassistant/gladys:v5.3.6@sha256:c6f69f41e27c7725e5f1626d6bdbc378822c63d2d0a7d4533e3e0461569d1478
     container_name: gladys
     restart: on-failure
     privileged: true
@@ -22,10 +22,3 @@ services:
       - /var/lib/gladysassistant:/var/lib/gladysassistant
       - /dev:/dev
       - /run/udev:/run/udev:ro
-  watchtower:
-    image: containrrr/watchtower
-    restart: on-failure
-    container_name: watchtower
-    command: --cleanup --include-restarting
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
