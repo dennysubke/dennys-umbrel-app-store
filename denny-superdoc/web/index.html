@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fa">
+  <title>SuperDoc</title>
+  <link rel="icon" href="/mark.webp">
+  <link rel="stylesheet" href="/runtime/editor/dist-cdn/superdoc.min.css">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/runtime/fonts/dist/superdoc-fonts.min.js"></script>
+  <script defer src="/config.js"></script>
+  <script defer src="/runtime/editor/dist-cdn/superdoc.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="file-bar">
+    <div class="brand"><img src="/mark.webp" width="32" height="36" alt="">SuperDoc</div>
+    <div class="file-info"><strong id="filename">Untitled.docx</strong><span id="status" role="status">Opening editor…</span></div>
+    <nav aria-label="Document actions">
+      <button id="new" type="button" disabled>New</button>
+      <button id="open" type="button" disabled>Open DOCX</button>
+      <button id="download" type="button" disabled>Download DOCX</button>
+      <input id="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+    </nav>
+  </header>
+  <div id="toolbar"></div>
+  <main><div id="editor"></div></main>
+  <footer><a href="/about.html" target="_blank" rel="noopener">Source &amp; licenses</a></footer>
+</body>
+</html>
