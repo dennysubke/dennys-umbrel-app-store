@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-notesnook
+name: Notesnook
+tagline: An encrypted notebook that syncs across your devices
+category: files & productivity
+version: "3.4.14"
+port: 8864
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-notesnook/logo.png
+description: |-
+  Write notes, organize them in notebooks, and find them again with tags and search. Put checklists, images, files and code alongside your writing. Notesnook encrypts your notes on your device before syncing them to your Umbrel. Publish a single note with Monograph when you want to share a link.
+
+  Open Notesnook from your Umbrel dashboard and create an account to sync. The web editor is already connected to your own server. To connect the desktop or mobile app, add /umbrel-servers.txt to the web address and copy the four URLs shown there. Shared links work for people who can reach your Umbrel.
+
+  On Raspberry Pi, this app requires a Pi 5 or newer. Trust the Umbrel HTTPS certificate on each device. Save your recovery key. Before signing out for the first time, choose an authenticator app in Settings → Authentication → Change 2FA method, or configure SMTP in the Umbrel app settings so you can receive login codes and password-reset emails.
+releaseNotes: |-
+  First community store release with the Notesnook 3.4.14 web editor, the v1.0-beta.52 sync, identity and event services, and Monograph 1.3.1. Accounts, synced notes and attachments are stored on your Umbrel.
+developer: Streetwriters
+website: https://notesnook.com
+repo: https://github.com/streetwriters/notesnook
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/159
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-notesnook/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-notesnook/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-notesnook/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: DISABLE_SIGNUPS
+    services: [identity]
+    note: Set to true after registering everyone who should have an account. Existing users can still sign in.
+  - name: SMTP_HOST
+    services: [identity]
+    note: SMTP hostname for account recovery and email authentication codes.
+  - name: SMTP_PORT
+    services: [identity]
+    note: SMTP port supplied by your mail provider, such as 465 or 587.
+  - name: SMTP_USERNAME
+    services: [identity]
+    note: SMTP login, usually the sender's email address.
+  - name: SMTP_PASSWORD
+    services: [identity]
+    note: SMTP password or app-specific mail password.
+  - name: NOTESNOOK_SENDER_EMAIL
+    services: [identity]
+    note: Optional sender address when your SMTP username is not an email address.
