@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-plmail
+name: plMail
+tagline: Read your mailboxes together and keep your calendar in view
+category: files & productivity
+version: "0.5.0"
+port: 30519
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plmail/logo.png
+description: |-
+  Bring your existing mailboxes into one searchable inbox. Follow a conversation across replies, label it or find an attachment by searching for the sender and a few words from the message. Keep the calendar open beside your mail, turn a follow-up into a task and save the layout as a workspace.
+
+  Sign in as admin@plmail.local with the password shown by Umbrel. Open Settings → Mail accounts to add a mailbox with its incoming IMAP and outgoing SMTP settings. Gmail and Outlook can also connect through OAuth after an administrator registers the provider credentials.
+
+  plMail stores synced mail, calendars and attachments on your Umbrel. It can sync calendars with Google, Microsoft or CalDAV. Its optional writing and search tools can use an Ollama server on your network.
+releaseNotes: |-
+  First community store release. plMail 0.5.0 adds customizable workspaces and task lists that can sync with CalDAV or Microsoft To Do.
+developer: Paul Lützner
+website: https://karatektus.github.io/pl_mail/
+repo: https://github.com/karatektus/pl_mail
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/181
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plmail/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plmail/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plmail/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@plmail.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: APP_PUBLIC_URL
+    services: [web]
+    note: Full HTTPS origin if you publish plMail on your own domain. Defaults to the local HTTPS address opened by Umbrel. Used for mobile pairing, calendar links and provider callbacks.
