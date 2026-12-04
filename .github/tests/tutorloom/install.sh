@@ -67,7 +67,11 @@ cmp "$fixture/cover.png" "$fixture/download"
 [[ $(request -o /dev/null -w '%{http_code}' "${cover%%\?*}") == 404 ]]
 request -f -H 'Range: bytes=0-7' "$cover" -o "$fixture/range"
 head -c 8 "$fixture/cover.png" | cmp - "$fixture/range"
-host docker exec denny-tutorloom_worker_1 celery -A lms_core inspect ping --timeout 8 | grep -q pong
+host docker exec denny-tutorloom_worker_1 celery -A lms_core inspect ping --timeout 8 > "$fixture/worker-ping"
+grep -q pong "$fixture/worker-ping"
+
+request -f -H 'Content-Type: application/json' --data '{"email":"admin@tutorloom.local"}' "$origin/api/auth/forgot-password/" -o /dev/null
+host docker exec denny-tutorloom_api_1 python -c "from pathlib import Path; assert any('reset-password' in p.read_text() for p in Path('/app/outbox').glob('*.log'))"
 
 changed='Ci-Course-Password-Changed-8924!'
 jq -nc --arg old "$initial" --arg new "$changed" '{current_password:$old,new_password:$new,confirm_password:$new}' |

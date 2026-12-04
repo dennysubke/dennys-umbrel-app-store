@@ -29,7 +29,7 @@ RUN groupadd -g 10001 tutorloom && useradd --no-log-init -u 10001 -g tutorloom -
     python manage.py collectstatic --no-input --verbosity 0
 ENV DJANGO_SETTINGS_MODULE=umbrel_settings
 USER 10001:10001
-CMD ["gunicorn", "lms_core.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "2", "--timeout", "120"]
+CMD ["gunicorn", "lms_core.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "2", "--timeout", "120", "--no-control-socket"]
 
 FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS web
 COPY --from=frontend /frontend/dist/ /usr/share/nginx/html/
