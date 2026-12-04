@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-fileship
 name: Fileship
-tagline: Share files and screenshots from your own cloud
-category: files & productivity
+tagline: A file and screenshot sharing service for your own cloud
+category: files
 version: "6.8.1"
 port: 8854
 requiresHttps: true

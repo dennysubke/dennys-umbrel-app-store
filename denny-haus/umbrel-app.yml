@@ -3,7 +3,7 @@ id: denny-haus
 name: Haus
 tagline: A calm space for focus and productivity
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-haus/logo.png
-category: files & productivity
+category: files
 version: "0.0.2"
 port: 8392
 description: >-

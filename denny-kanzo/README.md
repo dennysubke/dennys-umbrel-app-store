@@ -1,5 +1,7 @@
 # Kanzo on Umbrel
 
+A shared task board for you and your coding agents
+
 Open Kanzo from the Umbrel dashboard and sign in to Umbrel if prompted. Choose **New project**, give it a name and a short slug, then choose **New task**. Drag cards between columns or open a card to add a priority, dependency, image or comment. Anyone granted access to this app in Umbrel shares the same board.
 
 ## Connect an MCP client

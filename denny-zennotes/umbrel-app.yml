@@ -3,7 +3,7 @@ id: denny-zennotes
 name: ZenNotes
 tagline: A keyboard-first Markdown workspace for notes
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zennotes/logo.png
-category: files & productivity
+category: files
 version: "2.13.1"
 port: 7878
 description: >-

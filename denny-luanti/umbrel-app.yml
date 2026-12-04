@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-luanti
 name: Luanti 
-tagline: A limitless playground for builders, adventurers, and creators
+tagline: A voxel game engine for building and exploring virtual worlds
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-luanti/logo.png
-category: gaming
+category: media
 version: "5.11.0"
 port: 30000
 description: >-

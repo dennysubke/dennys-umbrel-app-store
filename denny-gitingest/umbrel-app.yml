@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-gitingest
 name: Gitingest
-tagline: An effortless way to make Git repositories LLM-friendly
+tagline: A tool that turns Git repositories into text for AI models
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gitingest/logo.png
-category: developer tools
+category: developer
 version: "0.1.3"
 port: 8895
 description: >-

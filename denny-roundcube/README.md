@@ -1,5 +1,7 @@
 # Roundcube on Umbrel
 
+A webmail client for your existing mailbox
+
 Roundcube gives an existing mailbox a web interface on your Umbrel. Your mail provider handles message storage, delivery and mailbox passwords. You can also use an account on your own mail server, including mailcow or Stalwart.
 
 ## Connect your mailbox

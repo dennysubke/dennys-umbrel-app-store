@@ -1,5 +1,7 @@
 # OpenPost on Umbrel
 
+A publishing studio for creating and scheduling social posts
+
 Install OpenPost from Denny’s Community App Store, open it from your dashboard and create an account. The first account becomes the instance administrator. Create a workspace to start drafting posts, editing media and planning your calendar. Additional team members can join by invitation.
 
 ## Connect social accounts

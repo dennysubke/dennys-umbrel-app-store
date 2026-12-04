@@ -3,7 +3,7 @@ id: denny-ghost
 name: Ghost
 tagline: A platform for creators to publish, grow, and monetize their content
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ghost/logo.png
-category: files & productivity
+category: files
 version: "5.109.2"
 port: 3368
 description: >-

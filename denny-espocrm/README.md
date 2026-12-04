@@ -1,5 +1,7 @@
 # EspoCRM on Umbrel
 
+A CRM for tracking customers, sales and follow-ups
+
 Open EspoCRM from the Umbrel dashboard. Sign in as `admin` with the app password shown in Umbrel. The first launch initializes the CRM database. Under **Administration → Users**, add a separate user for each team member and assign roles. Add your first company under **Accounts** and link a **Contact** or **Opportunity** to it.
 
 The background daemon runs scheduled jobs, including reminders and mail collection. Configure mail accounts in EspoCRM to use email features. Live notifications share the app’s HTTPS port (`8936`).

@@ -1,5 +1,7 @@
 # Monline on Umbrel
 
+A budget planner for subscriptions and recurring payments
+
 Install Monline from Denny’s Community Store and open it from your Umbrel dashboard. On first launch, choose **Start a new installation** to create the administrator account, or restore a full Monline `.tar.gz` backup. The setup wizard fills in the server URL from your browser. Open the app at the address you intend to use for invitation and account links.
 
 ## Start tracking a subscription

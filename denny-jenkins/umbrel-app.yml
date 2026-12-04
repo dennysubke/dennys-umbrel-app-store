@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-jenkins
 name: Jenkins
-tagline: An automation server which enables developers to reliably build, test, and deploy their software
+tagline: An automation server for building, testing and deploying software
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jenkins/logo.png
-category: developer tools
+category: developer
 version: "2.480"
 port: 3212
 description: >-

@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-kanzo
 name: Kanzo
 tagline: A shared task board for you and your coding agents
-category: files & productivity
+category: files
 version: "0.4.3"
 port: 8925
 requiresHttps: true

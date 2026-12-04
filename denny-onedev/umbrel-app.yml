@@ -3,7 +3,7 @@ id: denny-onedev
 name: OneDev
 tagline: A streamlined server for code, builds, and packages
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onedev/logo.png
-category: developer tools
+category: developer
 version: "16.0.2"
 port: 6610
 description: >-

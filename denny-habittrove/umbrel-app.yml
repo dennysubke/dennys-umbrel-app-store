@@ -3,7 +3,7 @@ id: denny-habittrove
 name: HabitTrove
 tagline: A gamified habit tracking application
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-habittrove/logo.png
-category: files & productivity
+category: files
 version: "0.2.5"
 port: 3094
 description: >-

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-ihatemoney
 name: IHateMoney
-tagline: A simple shared budget manager web application 
+tagline: A shared budget manager for tracking group expenses
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ihatemoney/logo.png
 category: finance
 version: "6.1.5"

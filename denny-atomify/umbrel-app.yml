@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-atomify
 name: Atomify
-tagline: A customizable ambient atmosphere creator
+tagline: An ambient sound mixer for focus, relaxation and sleep
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-atomify/logo.png
 category: media
 version: "0.0.1"

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-beaverhabits
 name: Beaver Habit Tracker
-tagline: A self-hosted habit tracking app without "Goals"
+tagline: A habit tracker for recording daily routines
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-beaverhabits/logo.png
-category: files & productivity
+category: files
 version: "0.6.2"
 port: 8732
 description: >-

@@ -3,7 +3,7 @@ id: denny-wastebin
 name: Wastebin
 tagline: A minimal pastebin
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wastebin/logo.png
-category: files & productivity
+category: developer
 version: "3.4.0"
 port: 8087
 description: >-

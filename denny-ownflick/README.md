@@ -1,5 +1,7 @@
 # OwnFlick on Umbrel
 
+A private feed for your photos, videos and music
+
 Install OwnFlick from Denny’s Community Store and open it from the Umbrel dashboard. Enter the app password shown by Umbrel. OwnFlick uses one shared library and password for its viewers.
 
 ## Add your media

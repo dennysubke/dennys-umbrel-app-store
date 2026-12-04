@@ -1,5 +1,7 @@
 # TutorLoom on Umbrel
 
+A teaching platform for building courses and tracking learner progress
+
 Open TutorLoom from the Umbrel dashboard and sign in with **admin@tutorloom.local** and the app password shown by Umbrel. The first launch creates **Umbrel Academy** and **Batch 1**. The account can use the institute portal and the Django administration page at `/admin/`. You can change the initial password in the app. Restarts and updates preserve it.
 
 ## Teaching your first course

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-odoo
 name: Odoo
-tagline: A suite of web based open source business apps
+tagline: A suite of open-source business applications
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-odoo/logo.png
-category: files & productivity
+category: files
 version: "18.0"
 port: 8069
 description: >-

@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-open-notebook
 name: Open Notebook
 tagline: An AI research notebook for asking questions about your sources
-category: AI
+category: ai
 version: "1.16.0"
 port: 8502
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-notebook/logo.png

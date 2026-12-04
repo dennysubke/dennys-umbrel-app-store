@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-movim
 name: Movim
-tagline: Chat with friends and follow community blogs on XMPP
+tagline: An XMPP client for chats and community blogs
 category: social
 version: "0.35.5"
 port: 4592

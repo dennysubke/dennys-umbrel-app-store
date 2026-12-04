@@ -3,7 +3,7 @@ id: denny-vert
 name: VERT
 tagline: A file conversion utility
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vert/logo.png
-category: files & productivity
+category: files
 version: "sha-d89a343"
 port: 3884
 description: >-

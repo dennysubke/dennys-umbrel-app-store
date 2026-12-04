@@ -3,7 +3,7 @@ id: denny-homehub
 name: HomeHub
 tagline: A modern hub for family organization
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homehub/logo.png
-category: files & productivity
+category: files
 version: " 0.2.1.4"
 port: 5059
 description: >-

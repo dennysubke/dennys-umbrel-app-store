@@ -1,5 +1,7 @@
 # Ente Photos Self-Hosting Guide
 
+An end-to-end encrypted platform for photo storage and sharing
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Initial Setup After Installation](#initial-setup-after-installation)

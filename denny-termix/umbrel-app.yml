@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-termix
 name: Termix
-tagline: A server management platform with SSH terminal
+tagline: A server management dashboard with an SSH terminal
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-termix/logo.png
-category: networking
+category: developer
 version: "1.7.3"
 port: 6444
 description: >-

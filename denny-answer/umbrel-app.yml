@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-answer
 name: Answer
-tagline: A Q&A platform software for teams at any scale
+tagline: A Q&A platform for teams
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-answer/logo.png
 category: social
 version: "2.0.1"

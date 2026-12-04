@@ -3,7 +3,7 @@ id: denny-mafl
 name: Mafl
 tagline: An intuitive service for organizing your homepage
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mafl/logo.png
-category: files & productivity
+category: files
 version: "0.15.4"
 port: 3069
 description: >-

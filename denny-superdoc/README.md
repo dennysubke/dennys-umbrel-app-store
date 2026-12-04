@@ -1,5 +1,7 @@
 # SuperDoc on Umbrel
 
+A browser-based Word document editor with tracked changes
+
 Open SuperDoc from your Umbrel dashboard using its HTTPS address on port `8853`. Sign in with your Umbrel account. The app opens a blank document. Choose **Open DOCX** to edit a Word file from your device.
 
 Use the toolbar to format text, insert tables and images, add comments, or switch between Editing, Suggesting and Viewing. Choose **Download DOCX** or press **Ctrl+S** (**Cmd+S** on macOS) to download a copy including comments and tracked changes. Edits stay in the open browser tab until you download them. To continue on another device, transfer the downloaded file and open it there.

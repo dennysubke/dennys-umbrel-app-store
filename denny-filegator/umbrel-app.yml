@@ -3,7 +3,7 @@ id: denny-filegator
 name: FileGator 
 tagline: An application for managing files and folders
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filegator/logo.png
-category: files & productivity
+category: files
 version: "7.13.0"
 port: 8434
 description: >-

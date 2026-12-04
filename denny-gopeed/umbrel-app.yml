@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-gopeed
 name: Gopeed
-tagline: A modern download manager
+tagline: A download manager for HTTP and BitTorrent transfers
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gopeed/logo.png
-category: media
+category: networking
 version: "1.6.11"
 port: 9999
 description: >-

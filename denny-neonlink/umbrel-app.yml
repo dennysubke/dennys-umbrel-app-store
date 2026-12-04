@@ -3,7 +3,7 @@ id: denny-neonlink
 name: NeonLink
 tagline: A simple self-hosted bookmark service
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neonlink/logo.png
-category: files & productivity
+category: files
 version: "1.4.19"
 port: 8332
 description: >-

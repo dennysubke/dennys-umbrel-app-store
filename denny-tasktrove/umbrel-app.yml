@@ -3,7 +3,7 @@ id: denny-tasktrove
 name: TaskTrove
 tagline: A task manager that respects your privacy
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tasktrove/logo.png
-category: files & productivity
+category: files
 version: "0.3.0"
 port: 3493
 description: >-

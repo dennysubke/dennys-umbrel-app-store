@@ -3,7 +3,7 @@ id: denny-vito
 name: Vito
 tagline: A secure, self-hosted secret sharing application
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vito/logo.png
-category: files & productivity
+category: files
 version: "0.0.4"
 port: 9998
 description: >-

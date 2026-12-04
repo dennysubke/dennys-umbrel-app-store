@@ -3,7 +3,7 @@ id: denny-cloudcmd
 name: Cloud Commander
 tagline: A file manager for the web
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cloudcmd/logo.png
-category: files & productivity
+category: files
 version: "19.0.5"
 port: 8631
 description: >-

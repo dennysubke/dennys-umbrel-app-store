@@ -3,7 +3,7 @@ id: denny-moocup
 name: Moocup
 tagline: A visual editor to create stunning screenshots
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moocup/logo.png
-category: files & productivity
+category: files
 version: "1.0.0"
 port: 3458
 description: >-

@@ -1,5 +1,7 @@
 # Fileship on Umbrel
 
+A file and screenshot sharing service for your own cloud
+
 Open Fileship from the Umbrel dashboard and sign in as `admin` with the initial password shown by Umbrel. To choose another password, open **Settings → Security**. The initial password is unique to this installation. Restarts and updates preserve your current login.
 
 ## Uploads and sharing

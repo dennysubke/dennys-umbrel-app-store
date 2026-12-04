@@ -3,7 +3,7 @@ id: denny-slink
 name: Slink
 tagline: A powerful image sharing platform
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-slink/logo.png
-category: files & productivity
+category: files
 version: "1.7.3"
 port: 8811
 description: >-

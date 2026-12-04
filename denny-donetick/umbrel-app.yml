@@ -3,7 +3,7 @@ id: denny-donetick
 name: Donetick
 tagline: An intelligent way to organize tasks and chores
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-donetick/logo.png
-category: files & productivity
+category: files
 version: "0.1.64"
 port: 8121
 description: >-

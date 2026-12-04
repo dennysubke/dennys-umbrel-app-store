@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-picsur
 name: Picsur
-tagline: An easy to use image sharing service
+tagline: An image hosting and sharing service
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picsur/logo.png
-category: files & productivity
+category: files
 version: "0.5.6"
 port: 8286
 description: >-

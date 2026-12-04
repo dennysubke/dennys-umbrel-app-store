@@ -3,7 +3,7 @@ id: denny-kitchenowl
 name: KitchenOwl
 tagline: A grocery list and recipe manager
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kitchenowl/logo.png
-category: files & productivity
+category: files
 version: "0.6.11"
 port: 8474
 description: >-

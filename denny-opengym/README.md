@@ -1,5 +1,7 @@
 # openGym on Umbrel
 
+A workout planner and training log for your home gym
+
 Install openGym from Denny’s Community App Store. On umbrelOS 2, trust your Umbrel’s local HTTPS certificate on each device and open the app from the dashboard. For a device named `umbrel`, the address is `https://umbrel.local:3487`.
 
 Create the first profile with a passkey or password to become the administrator. To require invitations for additional profiles, set `INVITE_ONLY` to `1` in the app’s Umbrel settings after registering. Generate invitations in openGym’s admin dashboard. To connect a mobile app, generate a one-time pairing code in **Settings → Account** in a signed-in browser.

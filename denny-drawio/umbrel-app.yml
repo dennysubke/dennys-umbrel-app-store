@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-drawio
 name: draw.io
-tagline: A configurable diagramming and whiteboarding visualization application
+tagline: A web-based diagram editor and whiteboard
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drawio/logo.png
-category: files & productivity
+category: files
 version: "24.7.17"
 port: 5022
 description: >-

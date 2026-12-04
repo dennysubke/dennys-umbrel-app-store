@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-doory
 name: Doory
 tagline: A design studio for posters, invitations and presentations
-category: files & productivity
+category: files
 version: "0.3.1"
 port: 8851
 requiresHttps: true

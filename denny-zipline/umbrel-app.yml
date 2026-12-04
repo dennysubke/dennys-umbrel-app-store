@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-zipline
 name: Zipline
-tagline: An advanced solution for seamless and secure file sharing
+tagline: A self-hosted file and screenshot server with ShareX support
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zipline/logo.png
-category: files & productivity
+category: files
 version: "4.6.4"
 port: 3472
 description: >-

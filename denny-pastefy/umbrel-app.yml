@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-pastefy
 name: Pastefy
-tagline: An easy paste for seamless sharing
+tagline: A pastebin for sharing text and code snippets
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pastefy/logo.png
-category: developer tools
+category: developer
 version: "6.7.5"
 port: 9900
 description: >-

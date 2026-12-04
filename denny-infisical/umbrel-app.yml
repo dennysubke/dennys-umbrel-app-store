@@ -3,7 +3,7 @@ id: denny-infisical
 name: Infisical
 tagline: A platform for secrets, certificates, and privileged access management
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-infisical/logo.png
-category: developer tools
+category: developer
 version: "0.154.6"
 port: 8311
 description: >-

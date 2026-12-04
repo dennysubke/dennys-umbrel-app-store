@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-manyfold
 name: Manyfold
-tagline: A digital asset manager for 3d print files
+tagline: A library for organizing 3D models and print files
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-manyfold/logo.png
-category: Home & Automation
+category: files
 version: "0.129.4"
 port: 3214
 description: >-

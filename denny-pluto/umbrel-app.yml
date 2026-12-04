@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-pluto
 name: Pluto
-tagline: A real time mining monitor
+tagline: A real-time monitor for Bitcoin miners
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pluto/logo.png
 category: bitcoin
 version: "0.6.0-rc.1"

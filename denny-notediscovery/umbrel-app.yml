@@ -3,7 +3,7 @@ id: denny-notediscovery
 name: NoteDiscovery
 tagline: A lightweight, privacy-focused note-taking application
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-notediscovery/logo.png
-category: files & productivity
+category: files
 version: "0.6.1"
 port: 8734
 description: >-

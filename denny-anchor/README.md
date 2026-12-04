@@ -1,5 +1,7 @@
 # Anchor on Umbrel
 
+A notebook that syncs your notes across devices
+
 Install Anchor from Denny’s Community Store and open it from your dashboard. Choose **Create an account** to register the first administrator. Under **Admin → Sign-in**, you can close registration or require approval for new users.
 
 ## Connect a phone

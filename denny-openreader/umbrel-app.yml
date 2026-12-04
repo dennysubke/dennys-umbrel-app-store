@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-openreader
 name: OpenReader WebUI
-tagline: A document reader with Text-to-Speech capabilities
+tagline: A document reader with text-to-speech playback
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openreader/logo.png
-category: AI
+category: ai
 version: "0.2.6"
 port: 3391
 description: >-

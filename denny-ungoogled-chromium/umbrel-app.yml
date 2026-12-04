@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-ungoogled-chromium
 name: Ungoogled Chromium
-tagline: An optimized, privacy-focused browser experience
+tagline: A Chromium browser without Google services
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ungoogled-chromium/logo.png
 category: networking
 version: "135.0.7049"

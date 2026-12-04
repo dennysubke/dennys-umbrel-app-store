@@ -1,5 +1,7 @@
 # ReClip on Umbrel
 
+A downloader for saving video and audio from links
+
 Open ReClip from your Umbrel dashboard. Paste one link or a list of links, choose **MP4** or **MP3**, then choose **Fetch**. Select a resolution when the source offers several. Choose **Download** on a card or **Download All** for a batch. The browser can save the result to your device as well.
 
 ## Finding your files

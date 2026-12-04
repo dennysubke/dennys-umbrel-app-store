@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-actualbudget
 name: Actual Budget
-tagline: A super fast privacy-focused app for managing your finances
+tagline: A privacy-focused budgeting app for personal finances
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-actualbudget/logo.png
 category: finance
 version: "26.7.0"

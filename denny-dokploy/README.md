@@ -1,5 +1,7 @@
 # Dokploy on Umbrel
 
+A deployment platform for apps, databases and Docker Compose projects
+
 Dokploy is a self-hosted deployment platform for managing applications, databases, Docker Compose projects, domains, certificates, logs, backups, and automated deployments from a central interface.
 
 ## ⚠️ Important security warning

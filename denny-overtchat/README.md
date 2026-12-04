@@ -1,5 +1,7 @@
 # OvertChat on Umbrel
 
+A private chat workspace for local and hosted AI models
+
 1. Install OvertChat, trust the local HTTPS certificate from your Umbrel settings on your device, and open the app from the dashboard. The default port is `4718`.
 2. Open the **OvertChat app logs** in Umbrel and find the `[setup]` line from the `web` service. Paste the one-time code into OvertChat and choose your administrator email and password. Add other accounts under **Settings → Users**.
 3. Under **Settings → Models**, add a model provider. For the official Ollama app installed on the same Umbrel, choose **Custom**, use `http://ollama_ollama_1:11434/v1` as the base URL and select a model you have downloaded in Ollama. A hosted provider uses its own API key. OvertChat sends prompts and the files used in a request to the selected provider.

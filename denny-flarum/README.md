@@ -1,5 +1,7 @@
 # Flarum on Umbrel
 
+A community forum for questions, ideas and ongoing discussions
+
 Install **Flarum** from Denny’s Community Store and open it from your dashboard. The first start creates the database and prepares the forum. Log in as **admin** with the password shown under **App settings → Default credentials**. Flarum has its own accounts and permissions for visitors and members.
 
 ## Set up the forum

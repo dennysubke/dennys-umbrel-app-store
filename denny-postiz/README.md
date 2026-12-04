@@ -1,5 +1,7 @@
 # Postiz on Umbrel
 
+A social media calendar for planning and publishing posts
+
 Install **Postiz** from Denny’s Community Store and open it from the Umbrel dashboard. Choose **Open over HTTPS** if Umbrel asks, then choose **Sign Up** to create the first account. Returning users can open the same icon to reach their calendar. The app ID is `denny-postiz` and the web port is `4007`.
 
 ## Connect a channel

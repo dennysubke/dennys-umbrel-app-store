@@ -1,5 +1,7 @@
 # Oxynote on Umbrel
 
+A team wiki with live metrics and logs alongside runbooks
+
 Open Oxynote from your Umbrel dashboard. Sign in as **admin@example.com** with the password under **Oxynote → App settings → Default credentials**. Change the email address in your profile. You can also choose a new password there. A restart preserves your changes.
 
 ## Invite your team

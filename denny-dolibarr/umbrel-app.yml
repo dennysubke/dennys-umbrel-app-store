@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-dolibarr
 name: Dolibarr
 tagline: A business suite for customers, invoices, projects and stock
-category: files & productivity
+category: files
 version: "24.0.4"
 port: 8852
 requiresHttps: true

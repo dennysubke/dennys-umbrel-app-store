@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-glances
 name: Glances
-tagline: An eye on your system
+tagline: A real-time monitor for system resources
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-glances/logo.png
 category: networking
 version: "4.5.5"

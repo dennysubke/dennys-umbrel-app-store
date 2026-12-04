@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-baikal
 name: Baikal
-tagline: A lightweight CalDAV+CardDAV server
+tagline: A lightweight CalDAV and CardDAV server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-baikal/logo.png
 category: networking
 version: "0.9.5"

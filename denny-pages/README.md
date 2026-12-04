@@ -1,5 +1,7 @@
 # Pages
 
+A static website host with a browser-based editor
+
 Pages is a lightweight static website host designed for Umbrel. It combines a polished control panel, an integrated template library, browser-based editing, local backups, and flexible publishing over the local network, custom domains, Umbrel Tor, or a completely independent Onion v3 address for each website.
 
 <p align="center">

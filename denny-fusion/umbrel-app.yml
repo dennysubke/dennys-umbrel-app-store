@@ -3,7 +3,7 @@ id: denny-fusion
 name: Fusion
 tagline: A lightweight RSS reader
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fusion/logo.png
-category: files & productivity
+category: social
 version: "0.9.8"
 port: 8899
 description: >-

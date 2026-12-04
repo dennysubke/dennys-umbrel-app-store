@@ -1,5 +1,7 @@
 # Bisq for Umbrel
 
+A private peer-to-peer Bitcoin exchange
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-bisq/logo.png" alt="Bisq logo" width="100">
 </p>

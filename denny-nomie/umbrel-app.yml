@@ -3,7 +3,7 @@ id: denny-nomie
 name: Nomie
 tagline: A privacy-first journaling app for tracking life on your terms
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nomie/logo.png
-category: social
+category: files
 version: "6.3.0"
 port: 8737
 description: >-

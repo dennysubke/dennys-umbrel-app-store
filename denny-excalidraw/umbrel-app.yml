@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-excalidraw
 name: Excalidraw
-tagline: An open source virtual hand-drawn style whiteboard
+tagline: A collaborative whiteboard for hand-drawn diagrams
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excalidraw/logo.png
-category: files & productivity
+category: files
 version: "0.18.0"
 port: 4422
 description: >-

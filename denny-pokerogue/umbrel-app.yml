@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-pokerogue
 name: PokéRogue
-tagline: A roguelite journey through endless battles
+tagline: A browser-based Pokémon roguelite with turn-based battles
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pokerogue/logo.png
-category: gaming
+category: media
 version: "1.12.0.8"
 port: 8370
 description: >-

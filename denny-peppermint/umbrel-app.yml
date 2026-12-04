@@ -3,7 +3,7 @@ id: denny-peppermint
 name: Peppermint
 tagline: An issue management & help desk solution
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peppermint/logo.png
-category: developer tools
+category: developer
 version: "0.5.5"
 port: 3588
 description: >-

@@ -3,7 +3,7 @@ id: denny-glass-keep
 name: Glass Keep
 tagline: A fast and elegant note keeper
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-glass-keep/logo.png
-category: files & productivity
+category: files
 version: "1.0.8"
 port: 8153
 description: >-

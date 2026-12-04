@@ -3,7 +3,7 @@ id: denny-coolify
 name: Coolify
 tagline: A lightweight platform to deploy apps easily
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-coolify/logo.png
-category: developer tools
+category: developer
 version: "4.1.2"
 port: 8527
 description: >-

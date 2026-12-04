@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-bookstack
 name: BookStack
-tagline: An organized way to manage and share your knowledge
+tagline: A wiki that organizes team documentation into books
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bookstack/logo.png
-category: files & productivity
+category: files
 version: "25.02.5"
 port: 8875
 description: >-

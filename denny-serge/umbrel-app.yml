@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-serge
 name: Serge
-tagline: An easy way to chat with Alpaca & other LLaMa based models
+tagline: A chat interface for local language models
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-serge/logo.png
-category: AI
+category: ai
 version: "0.9.0"
 port: 8803
 description: >-

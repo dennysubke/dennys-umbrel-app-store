@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-bip47-verifier
 name: BIP47 Message Verifier
-tagline: An easy way to verify BIP47 signatures
+tagline: A tool for verifying messages signed with BIP47 notification addresses
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bip47-verifier/logo.png
 category: bitcoin
 version: "1.0.0"

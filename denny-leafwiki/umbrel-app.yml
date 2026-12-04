@@ -3,7 +3,7 @@ id: denny-leafwiki
 name: LeafWiki
 tagline: A real wiki app without the heavy stack
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leafwiki/logo.png
-category: files & productivity
+category: files
 version: "0.11.3"
 port: 8066
 description: >-

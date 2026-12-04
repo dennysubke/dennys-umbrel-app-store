@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-haptic
 name: Haptic
-tagline: A privacy first markdown app
+tagline: A privacy-first Markdown note-taking app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-haptic/logo.png
-category: files & productivity
+category: files
 version: "0.1.4"
 port: 3842
 description: >-

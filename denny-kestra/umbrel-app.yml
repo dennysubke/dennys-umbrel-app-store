@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-kestra
 name: Kestra
-tagline: A platform to simplify the creation, management, and execution of complex workflows
+tagline: A workflow automation platform for data and infrastructure
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kestra/logo.png
-category: files & productivity
+category: automation
 version: "0.19.2"
 port: 8082
 description: >-

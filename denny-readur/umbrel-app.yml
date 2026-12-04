@@ -3,7 +3,7 @@ id: denny-readur
 name: Readur
 tagline: An intuitive OCR platform for documents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readur/logo.png
-category: files & productivity
+category: files
 version: "2.3.1"
 port: 8111
 description: >-

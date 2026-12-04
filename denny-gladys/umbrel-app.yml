@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-gladys
 name: Gladys Assistant
-tagline: An intelligent, privacy-first solution for seamless smart home automation
+tagline: A privacy-focused hub for smart home automation
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gladys/logo.png
-category: Home & Automation
+category: automation
 version: "5.3.6"
 port: 9212
 description: >-

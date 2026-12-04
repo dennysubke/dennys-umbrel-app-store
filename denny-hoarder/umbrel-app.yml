@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-hoarder
 name: Hoarder
-tagline: A self-hosted bookmark everything app
+tagline: A bookmark manager for saving links, images and notes
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hoarder/logo.png
-category: files & productivity
+category: files
 version: "0.18.0"
 port: 3888
 description: >-

@@ -3,7 +3,7 @@ id: denny-palmr
 name: Palmr
 tagline: A private alternative to WeTransfer
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-palmr/logo.png
-category: files & productivity
+category: files
 version: "3.0.0-beta.11"
 port: 5487
 description: >-

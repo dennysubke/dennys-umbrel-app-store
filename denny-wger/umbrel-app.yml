@@ -3,7 +3,7 @@ id: denny-wger
 name: wger
 tagline: A fitness tracker for workouts and nutrition
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wger/logo.png
-category: files & productivity
+category: files
 version: "2.4"
 port: 8450
 description: >-

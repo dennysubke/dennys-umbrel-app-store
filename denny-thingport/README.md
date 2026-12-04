@@ -1,5 +1,7 @@
 # Thingport on Umbrel
 
+A personal library for your 3D printing models
+
 Install **Thingport** from Denny’s Community Store and open it from the Umbrel dashboard. Create the first account to become the administrator. You can manage registration and invitations in Thingport’s administration settings. The app ID is `denny-thingport` and its web port is `3846`.
 
 ## Add models

@@ -3,7 +3,7 @@ id: denny-chevereto
 name: Chevereto
 tagline: A fast, reliable way to store and share your images
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chevereto/logo.png
-category: files & productivity
+category: files
 version: "4.2.4"
 port: 8048
 description: >-

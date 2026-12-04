@@ -3,7 +3,7 @@ id: denny-retroassembly
 name: RetroAssembly
 tagline: A personal retro game collection cabinet
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-retroassembly/logo.png
-category: gaming
+category: media
 version: "1.0"
 port: 5999
 description: >-

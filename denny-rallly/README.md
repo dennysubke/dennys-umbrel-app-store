@@ -1,5 +1,7 @@
 # Rallly on Umbrel
 
+A scheduling tool for finding a date through group polls
+
 Organizers sign in by email to create and manage polls. Set up outgoing mail before the first sign-in. People invited to vote can participate as guests.
 
 ## Email and administration

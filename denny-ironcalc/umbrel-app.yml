@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-ironcalc
 name: IronCalc
 tagline: A spreadsheet editor for formulas, templates and Excel files
-category: files & productivity
+category: files
 version: "0.9.1"
 port: 2080
 requiresHttps: true

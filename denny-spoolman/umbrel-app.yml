@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-spoolman
 name: Spoolman
-tagline: An efficient filament manager
+tagline: A filament inventory manager for 3D printing
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spoolman/logo.png
-category: Home & Automation
+category: automation
 version: " 0.22.1"
 port: 7912
 description: >-

@@ -3,7 +3,7 @@ id: denny-filerise
 name: FileRise
 tagline: A secure platform for file management
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filerise/logo.png
-category: files & productivity
+category: files
 version: "1.3.9"
 port: 8733
 description: >-

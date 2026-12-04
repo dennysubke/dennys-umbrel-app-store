@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-alexandrie
 name: Alexandrie
 tagline: A private workspace for Markdown notes and team wikis
-category: files & productivity
+category: files
 version: "8.14.4"
 port: 8294
 requiresHttps: true

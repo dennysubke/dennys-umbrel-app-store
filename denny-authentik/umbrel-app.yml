@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-authentik
 name: Authentik
-tagline: An open-source Identity Provider
+tagline: An open-source identity provider
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-authentik/logo.png
 category: networking
 version: "2025.10.2"

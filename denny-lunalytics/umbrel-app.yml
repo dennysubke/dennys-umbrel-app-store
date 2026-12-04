@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-lunalytics
 name: Lunalytics
-tagline: A monitoring tool for teams
+tagline: An uptime monitor for HTTP and TCP services
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lunalytics/logo.png
 category: networking
 version: "0.9.7"

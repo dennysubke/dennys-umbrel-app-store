@@ -1,8 +1,8 @@
 manifestVersion: 1
 id: denny-ente-auth
-category: files & productivity
+category: files
 name: Ente Auth
-tagline: An 2FA authenticator with end-to-end encrypted backups
+tagline: A two-factor authenticator with end-to-end encrypted backups
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ente-auth/logo.png
 version: "4.3.5"
 port: 43000

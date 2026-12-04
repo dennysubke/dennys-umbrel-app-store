@@ -1,5 +1,7 @@
 # QRdx on Umbrel
 
+A QR code editor with editable destinations and scan statistics
+
 Open QRdx from the Umbrel dashboard and choose a content type in the playground. Enter the text or link, style the preview and download the code. A static code embeds its content and works after printing even if the Umbrel is offline.
 
 ## Installation

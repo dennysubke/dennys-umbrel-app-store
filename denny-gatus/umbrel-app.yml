@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-gatus
 name: Gatus
-tagline: An uptime guardian for critical endpoints
+tagline: An uptime monitor for services and APIs
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gatus/logo.png
 category: networking
 version: "5.13.1"

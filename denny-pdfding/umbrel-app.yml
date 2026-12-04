@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-pdfding
 name: PdfDing
-tagline: An accessible tool for flawless PDF editing
+tagline: A PDF manager for reading and annotating documents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pdfding/logo.png
-category: files & productivity
+category: files
 version: "1.1.0"
 port: 8866
 description: >-

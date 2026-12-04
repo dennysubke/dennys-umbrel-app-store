@@ -1,5 +1,7 @@
 # Memtly on Umbrel
 
+A shared event gallery for photos and videos from guests
+
 Open Memtly from the Umbrel dashboard. Use the profile menu to sign in as **admin** with the password under **App settings → Default credentials**. The first launch downloads the tools Memtly uses for video thumbnails. It reuses them on later starts.
 
 ## Invite guests

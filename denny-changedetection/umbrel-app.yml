@@ -3,7 +3,7 @@ id: denny-changedetection
 name: Changedetection
 tagline: An easy tool to track website changes and get alerts for updates
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-changedetection/logo.png
-category: networking
+category: automation
 version: "0.49.1"
 port: 5555
 description: >-

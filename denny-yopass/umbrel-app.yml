@@ -3,7 +3,7 @@ id: denny-yopass
 name: Yopass
 tagline: A secure platform to share encrypted secrets
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yopass/logo.png
-category: files & productivity
+category: files
 version: "11.17.0"
 port: 8193
 description: >-

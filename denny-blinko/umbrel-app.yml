@@ -3,7 +3,7 @@ id: denny-blinko
 name: Blinko
 tagline: An AI-powered hub for your ideas and notes
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blinko/logo.png
-category: files & productivity
+category: files
 version: "0.38.5"
 port: 1111
 description: >-

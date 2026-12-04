@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-scummvm
 name: ScummVM
-tagline: A home for classic adventures
+tagline: A browser-based player for classic adventure games
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scummvm/logo.png
-category: gaming
+category: media
 version: "2026.3.0"
 port: 8373
 description: >-

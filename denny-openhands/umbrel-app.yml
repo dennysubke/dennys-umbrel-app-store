@@ -3,7 +3,7 @@ id: denny-openhands
 name: OpenHands
 tagline: A local AI agent for writing and improving code
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openhands/logo.png
-category: AI
+category: ai
 version: "0.32.0"
 port: 3993
 description: >-

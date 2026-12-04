@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-myip
 name: MyIP
-tagline: A better IP-Toolbox
+tagline: An IP address lookup and network diagnostics toolbox
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myip/logo.png
 category: networking
 version: "4.3.2"

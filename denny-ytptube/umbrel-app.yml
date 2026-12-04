@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-ytptube
 name: YTPTube
-tagline: A WebGUI for yt-dlp with concurrent downloads support
+tagline: A web interface for downloading videos with yt-dlp
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/logo.png
 category: media
 version: "1.0.1"

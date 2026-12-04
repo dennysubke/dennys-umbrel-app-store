@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-stalwart
 name: Stalwart
-tagline: An all-in-one Mail & Collaboration server
+tagline: A mail and collaboration server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stalwart/logo.png
-category: networking
+category: files
 version: "0.14.1"
 port: 18080
 description: >-

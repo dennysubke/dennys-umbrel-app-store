@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-kubo
 name: Kubo
-tagline: A private gateway to the distributed web
+tagline: An IPFS node and gateway for sharing files on a peer-to-peer network
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kubo/logo.png
-category: files & productivity
+category: networking
 version: "0.42.0"
 port: 8396
 description: >-

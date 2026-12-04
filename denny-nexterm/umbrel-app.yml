@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-nexterm
 name: Nexterm
-tagline: An efficient way to manage remote terminals with ease
+tagline: A web interface for connecting to remote terminals
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexterm/logo.png
 category: networking
 version: "1.0.2"

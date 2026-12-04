@@ -1,3 +1,7 @@
+# slskd
+
+A web client for the Soulseek file-sharing network
+
 # Configuration 
 
 The application is highly configurable while coming out of the box with sensible defaults.

@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-thingport
 name: Thingport
 tagline: A personal library for your 3D printing models
-category: Home & Automation
+category: files
 version: "1.8.0"
 port: 3846
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-thingport/logo.png

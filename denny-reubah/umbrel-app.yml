@@ -3,7 +3,7 @@ id: denny-reubah
 name: Reubah
 tagline: A tool for processing images and converting documents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reubah/logo.png
-category: files & productivity
+category: files
 version: "0.0.1"
 port: 8739
 description: >-

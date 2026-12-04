@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-olivetin
 name: OliveTin
-tagline: A command center that fits in your browser
+tagline: A web interface for running predefined shell commands
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-olivetin/logo.png
-category: networking
+category: automation
 version: "2025.6.22"
 port: 8951
 description: >-

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-wallos
 name: Wallos
-tagline: An empowering app to effortlessly manage your finances and track subscriptions and expenses
+tagline: A subscription tracker for recurring expenses
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wallos/logo.png
 category: finance
 version: "2.32.0"

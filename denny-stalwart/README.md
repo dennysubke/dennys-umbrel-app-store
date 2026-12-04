@@ -5,6 +5,8 @@
 
 # Stalwart Setup Guide for Umbrel
 
+A mail and collaboration server
+
 ## 🔐 Log in to the Web Interface
 
 Once Stalwart is installed, open the web interface at:  

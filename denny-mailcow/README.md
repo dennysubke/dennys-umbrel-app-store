@@ -1,5 +1,7 @@
 # mailcow on Umbrel
 
+A mail server for your domains with webmail and shared calendars
+
 This package runs mailcow: dockerized **2026-11b** on 64-bit Intel/AMD and ARM Umbrels. It includes the upstream admin panel, SOGo webmail and groupware, Postfix, Dovecot, Rspamd and ClamAV.
 
 ## First sign-in

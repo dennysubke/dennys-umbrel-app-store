@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-notesnook
 name: Notesnook
 tagline: An encrypted notebook that syncs across your devices
-category: files & productivity
+category: files
 version: "3.4.14"
 port: 8864
 requiresHttps: true

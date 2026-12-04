@@ -3,7 +3,7 @@ id: denny-microbin
 name: MicroBin
 tagline: A tiny, self-contained, configurable paste bin and URL shortener
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-microbin/logo.png
-category: files & productivity
+category: files
 version: "2.0.4"
 port: 8065
 description: >-

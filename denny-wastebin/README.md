@@ -1,0 +1,3 @@
+# Wastebin
+
+A minimal pastebin

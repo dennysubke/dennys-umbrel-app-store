@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-noflux
 name: Noflux
-tagline: A simple decentralized feed reader powered by Nostr
+tagline: A decentralized feed reader built on Nostr
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-noflux/logo.png
-category: files & productivity
+category: social
 version: "0.1.0"
 port: 8064
 description: >-

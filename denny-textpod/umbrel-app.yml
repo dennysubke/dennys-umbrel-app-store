@@ -3,7 +3,7 @@ id: denny-textpod
 name: Textpod
 tagline: An extremely simple note-taking app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-textpod/logo.png
-category: files & productivity
+category: files
 version: "0.1.2"
 port: 8099
 description: >-

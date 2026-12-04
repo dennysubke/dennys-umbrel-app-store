@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-dashy
 name: Dashy
-tagline: A personal dashboard built for you
+tagline: A personal dashboard for your apps and bookmarks
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/logo.png
-category: files & productivity
+category: files
 version: "3.1.1"
 port: 4444
 description: >-

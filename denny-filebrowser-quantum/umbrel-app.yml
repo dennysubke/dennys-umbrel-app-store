@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-filebrowser-quantum
 name: FileBrowser Quantum
-tagline: A better filebrowser than Filebrowser
+tagline: A web file manager with indexed search
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filebrowser-quantum/logo.png
-category: files & productivity
+category: files
 version: "0.7.8"
 port: 8633
 description: >-

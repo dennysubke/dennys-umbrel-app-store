@@ -3,7 +3,7 @@ id: denny-codebox
 name: Pastefy CodeBox
 tagline: An efficient tool for sharing and storing code
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-codebox/logo.png
-category: developer tools
+category: developer
 version: "1.0.12"
 port: 9996
 description: >-

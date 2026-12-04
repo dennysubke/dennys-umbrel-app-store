@@ -1,5 +1,7 @@
 # Narratarr on Umbrel
 
+An audiobook library and player with built-in discovery
+
 Open Narratarr from your Umbrel dashboard. Sign in as **admin** with the password under **Narratarr → App settings → Default credentials**. Create a separate account for each listener in **Settings → Users** so everyone keeps their own progress.
 
 ## Add your first audiobook

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-mumble
 name: Mumble Server
-tagline: A low-latency, high-quality voice chat
+tagline: A low-latency voice chat server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mumble/logo.png
 category: social
 version: "1.5.634"

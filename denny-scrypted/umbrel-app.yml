@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-scrypted
 name: Scrypted
-tagline: A high performance home video integration platform
+tagline: A smart home platform for connecting security cameras
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrypted/logo.png
-category: Home & Automation
+category: automation
 version: "0.122.0"
 port: 11080
 description: >-

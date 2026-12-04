@@ -3,7 +3,7 @@ id: denny-foldergram
 name: Foldergram
 tagline: A private Instagram-style feed for your memories
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-foldergram/logo.png
-category: files & productivity
+category: files
 version: "1.2.2"
 port: 4141
 description: >-

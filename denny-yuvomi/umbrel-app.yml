@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-yuvomi
 name: Yuvomi
 tagline: A shared family planner for calendars, chores, meals and budgets
-category: files & productivity
+category: files
 version: "2.98.0"
 port: 8826
 requiresHttps: true

@@ -3,7 +3,7 @@ id: denny-appwrite
 name: Appwrite
 tagline: An all-in-one platform for app development
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-appwrite/logo.png
-category: developer tools
+category: developer
 version: "1.9.5"
 port: 8191
 description: >-

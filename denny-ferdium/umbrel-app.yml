@@ -3,7 +3,7 @@ id: denny-ferdium
 name: Ferdium
 tagline: An all-in-one messaging hub
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ferdium/logo.png
-category: files & productivity
+category: social
 version: "2.0.10"
 port: 3333
 description: >-

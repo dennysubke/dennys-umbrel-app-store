@@ -1,5 +1,7 @@
 # Doory on Umbrel
 
+A design studio for posters, invitations and presentations
+
 Doory by Siam, creator and maintainer of Doory. [Upstream project](https://github.com/shaongitbd/doory) · [Signed upstream license](LICENSE-Doory)
 
 Open **Doory** from the Umbrel dashboard. Choose a starter template or a blank design. Guest drafts stay in the current browser. Sign in to save projects on your Umbrel and work with other people.

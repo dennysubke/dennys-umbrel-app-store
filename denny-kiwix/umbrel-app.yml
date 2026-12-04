@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-kiwix
 name: Kiwix
-tagline: An ocean of knowledge, ready to dive into offline
+tagline: An offline reader for Wikipedia and other archives
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kiwix/logo.png
-category: files & productivity
+category: files
 version: "3.7.0"
 port: 8889
 description: >-

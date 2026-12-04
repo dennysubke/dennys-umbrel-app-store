@@ -3,7 +3,7 @@ id: denny-livebook
 name: Livebook
 tagline: An interactive web app for writing and collaborating on code notebooks
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-livebook/logo.png
-category: developer tools
+category: developer
 version: "0.15.5"
 port: 8372
 description: >-

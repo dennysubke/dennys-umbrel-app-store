@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-openhab
 name: openHAB
-tagline: An open platform for seamless integration and automation in smart homes
+tagline: A smart home hub for connecting devices and automating routines
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openhab/logo.png
-category: Home & Automation
+category: automation
 version: "4.2.2"
 port: 8780
 description: >-

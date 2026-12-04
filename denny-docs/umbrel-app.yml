@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-docs
 name: Docs
 tagline: A collaborative editor for documents and team knowledge
-category: files & productivity
+category: files
 version: "6.1.1"
 port: 8849
 requiresHttps: true

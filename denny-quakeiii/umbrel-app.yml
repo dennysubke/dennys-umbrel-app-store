@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-quakeiii
 name: Quake III Arena
-tagline: An explosive journey into the heart of '90s gaming madness
+tagline: A browser-based version of Quake III Arena
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quakeiii/logo.png
-category: gaming
+category: media
 version: "1.0"
 port: 8789
 description: >-

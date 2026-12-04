@@ -3,7 +3,7 @@ id: denny-glance
 name: Glance
 tagline: A self-hosted dashboard that puts all your feeds in one place
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-glance/logo.png
-category: files & productivity
+category: files
 version: "0.7.13"
 port: 8907
 description: >-

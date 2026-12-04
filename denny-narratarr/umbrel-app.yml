@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-narratarr
 name: Narratarr
-tagline: Discover, organize and listen to audiobooks
+tagline: An audiobook library and player with built-in discovery
 category: media
 version: "0.9.8"
 port: 8485

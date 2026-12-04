@@ -3,7 +3,7 @@ id: denny-babybuddy
 name: Baby Buddy
 tagline: An all-in-one baby tracker
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-babybuddy/logo.png
-category: files & productivity
+category: files
 version: "2.7.1"
 port: 8673
 description: >-

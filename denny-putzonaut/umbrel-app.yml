@@ -27,7 +27,7 @@ environment:
     services: [web]
     default: ""
     note: "SMTP login supplied by your mail provider."
-category: files & productivity
+category: files
 name: Putzonaut
 version: "0.26.3"
 tagline: A playful chore planner for the whole family

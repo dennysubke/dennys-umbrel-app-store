@@ -3,7 +3,7 @@ id: denny-docusaurus
 name: Docusaurus
 tagline: A streamlined way to build powerful documentation sites
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docusaurus/logo.png
-category: files & productivity
+category: developer
 version: "2.0.0-rc.1"
 port: 9550
 description: >-

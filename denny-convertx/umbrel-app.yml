@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-convertx
 name: ConvertX
-tagline: A self-hosted online file converter that converts tons of file types
+tagline: A self-hosted converter for documents, images and other files
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-convertx/logo.png
-category: files & productivity
+category: files
 version: "0.6.0"
 port: 13000
 description: >-

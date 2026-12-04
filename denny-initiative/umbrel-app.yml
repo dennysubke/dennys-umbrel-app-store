@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-initiative
 name: Initiative
-tagline: Plan projects, edit documents and share a team calendar
-category: files & productivity
+tagline: A team workspace for projects, documents and shared calendars
+category: files
 version: "0.82.0"
 port: 8179
 requiresHttps: true

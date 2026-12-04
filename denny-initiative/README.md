@@ -1,5 +1,7 @@
 # Initiative on Umbrel
 
+A team workspace for projects, documents and shared calendars
+
 Open Initiative from the Umbrel dashboard. Choose **Sign in**, then **Sign up** on the first-account screen. This account owns the server. Create it before giving anyone else the address. Initiative asks for your date of birth once during first sign-in to check age limits. Create a community, add an initiative to it, then create a project and invite your team. You can copy an invitation link without setting up email. For sign-in codes and password resets, configure SMTP under **Settings → Platform → Email**.
 
 ## Connecting your devices

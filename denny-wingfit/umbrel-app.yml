@@ -3,7 +3,7 @@ id: denny-wingfit
 name: Wingfit
 tagline: An open-source minimalist fitness app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wingfit/logo.png
-category: files & productivity
+category: files
 version: "5.2.2"
 port: 8950
 description: >-

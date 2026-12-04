@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-rallly
 name: Rallly
-tagline: Find a date that works for everyone with calendar polls
-category: files & productivity
+tagline: A scheduling tool for finding a date through group polls
+category: files
 version: "4.17.2"
 port: 8873
 requiresHttps: true

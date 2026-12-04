@@ -1,5 +1,7 @@
 # Movim on Umbrel
 
+An XMPP client for chats and community blogs
+
 Open Movim from the Umbrel dashboard and sign in with an XMPP address such as `name@example.org` and its password. The first launch prepares PostgreSQL and starts the Movim daemon. Trust your Umbrel’s local HTTPS certificate on devices you use with the app.
 
 Movim hosts the web interface to your XMPP account. You can use an existing provider, including a separately hosted Prosody or ejabberd server. Room hosting, file uploads, publish-subscribe communities and message archives depend on the features your provider offers. You can find a provider through [join.movim.eu](https://join.movim.eu/).

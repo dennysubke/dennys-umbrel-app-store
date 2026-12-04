@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-mermaid
 name: Mermaid Live Editor
-tagline: A live editor for instant Mermaid diagram visualization
+tagline: A live editor for diagrams written in Mermaid syntax
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mermaid/logo.png
-category: developer tools
+category: developer
 version: "11.2.1"
 port: 9084
 description: >-

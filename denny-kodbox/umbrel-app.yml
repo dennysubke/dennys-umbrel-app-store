@@ -3,7 +3,7 @@ id: denny-kodbox
 name: kodbox
 tagline: A seamless web-based file manager for effortless cloud storage
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kodbox/logo.png
-category: files & productivity
+category: files
 version: "1.56"
 port: 8383
 description: >-

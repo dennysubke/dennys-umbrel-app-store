@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-superdoc
 name: SuperDoc
-tagline: Edit Word documents and review tracked changes in your browser
-category: files & productivity
+tagline: A browser-based Word document editor with tracked changes
+category: files
 version: "2.37.0"
 port: 8853
 requiresHttps: true

@@ -3,7 +3,7 @@ id: denny-librephotos
 name: LibrePhotos
 tagline: A photo management service
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librephotos/logo.png
-category: files & productivity
+category: files
 version: "2025w28"
 port: 8150
 description: >-

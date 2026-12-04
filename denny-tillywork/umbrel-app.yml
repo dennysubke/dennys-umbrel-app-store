@@ -3,7 +3,7 @@ id: denny-tillywork
 name: Tillywork
 tagline: A work management solution for startups
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tillywork/logo.png
-category: files & productivity
+category: files
 version: "0.1.2"
 port: 8556
 description: >-

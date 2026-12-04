@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-drop
 name: Drop
-tagline: Host a storefront for your DRM-free games
-category: gaming
+tagline: A private storefront for your DRM-free game collection
+category: media
 version: "0.4.0-rc-6"
 port: 8857
 requiresHttps: true

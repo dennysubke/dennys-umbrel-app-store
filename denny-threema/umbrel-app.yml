@@ -3,7 +3,7 @@ id: denny-threema
 name: Threema Web
 tagline: An intuitive and secure web client for Threema users
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-threema/logo.png
-category: files & productivity
+category: files
 version: "2.6.5"
 port: 8855
 description: >-

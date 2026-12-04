@@ -3,7 +3,7 @@ id: denny-flatnotes
 name: Flatnotes
 tagline: A self-hosted note-taking app with flat Markdown file storage
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flatnotes/logo.png
-category: files & productivity
+category: files
 version: "5.5.4"
 port: 8061
 description: >-

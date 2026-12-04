@@ -3,7 +3,7 @@ id: denny-groupoffice
 name: Group Office
 tagline: An enterprise CRM and groupware tool
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-groupoffice/logo.png
-category: files & productivity
+category: files
 version: "25.0.33"
 port: 9090
 description: >-

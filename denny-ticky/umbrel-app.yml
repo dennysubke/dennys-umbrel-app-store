@@ -3,7 +3,7 @@ id: denny-ticky
 name: Ticky
 tagline: A modern Kanban board app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ticky/logo.png
-category: files & productivity
+category: files
 version: "1.14.0"
 port: 4088
 description: >-

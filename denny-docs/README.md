@@ -1,5 +1,7 @@
 # Docs on Umbrel
 
+A collaborative editor for documents and team knowledge
+
 [Docs](https://github.com/suitenumerique/docs) is La Suite numérique’s collaborative document editor. This package runs the editor, Keycloak, PostgreSQL, Valkey and versioned S3-compatible storage on your Umbrel.
 
 ## First sign-in

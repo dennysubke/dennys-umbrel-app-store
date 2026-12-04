@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-dozzle
 name: Dozzle
-tagline: A realtime log viewer for Docker containers
+tagline: A live log viewer for Docker containers
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dozzle/logo.png
-category: networking
+category: developer
 version: "8.12.8"
 port: 8558
 description: >-

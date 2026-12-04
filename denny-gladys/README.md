@@ -1,5 +1,7 @@
 # Gladys upgrade candidate — review of PR #80
 
+A privacy-focused hub for smart home automation
+
 This is a prepared candidate, not an approved release. Review date: 2026-12-04.
 
 ## Compared versions

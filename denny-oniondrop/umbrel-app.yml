@@ -3,7 +3,7 @@ id: denny-oniondrop
 name: OnionDrop
 tagline: A private file drop powered by OnionShare
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oniondrop/logo.png
-category: files & productivity
+category: files
 version: "0.2.0"
 port: 8397
 description: >-

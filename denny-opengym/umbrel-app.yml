@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-opengym
 name: openGym
 tagline: A workout planner and training log for your home gym
-category: files & productivity
+category: files
 version: "1.4.6"
 port: 3487
 requiresHttps: true

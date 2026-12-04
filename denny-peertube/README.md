@@ -1,5 +1,7 @@
 # PeerTube on Umbrel
 
+A federated video platform for uploads and live streams
+
 Open PeerTube from the dashboard. On first launch, confirm your permanent address with the password under **PeerTube → App settings → Default credentials**. Sign in as **root** with the same password. Set your own account email and update the instance contact email in **Administration → Settings**. Both initially use `root@` followed by your chosen hostname.
 
 ## Choose where your channels live

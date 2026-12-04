@@ -3,7 +3,7 @@ id: denny-networkingtoolbox
 name: Networking Toolbox
 tagline: An offline-first toolbox for networking
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-networkingtoolbox/logo.png
-category: networking
+category: developer
 version: "1.3.0"
 port: 3686
 description: >-

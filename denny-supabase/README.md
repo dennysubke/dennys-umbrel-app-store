@@ -1,6 +1,8 @@
 
 # Supabase Self-Hosting Guide
 
+An open-source Firebase alternative
+
 ## Introduction
 
 This guide provides instructions for setting up and configuring a self-hosted Supabase installation on Umbrel.

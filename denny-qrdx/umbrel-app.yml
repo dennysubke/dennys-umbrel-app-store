@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-qrdx
 name: QRdx
-tagline: Design QR codes, update destinations and track scans
-category: files & productivity
+tagline: A QR code editor with editable destinations and scan statistics
+category: files
 version: "2026.12.4"
 port: 8923
 requiresHttps: true

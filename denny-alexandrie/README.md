@@ -1,5 +1,7 @@
 # Alexandrie on Umbrel
 
+A private workspace for Markdown notes and team wikis
+
 Open Alexandrie from the dashboard, trust your Umbrel's local HTTPS certificate on this device, and choose **Sign up** on the login screen. Your account can immediately create notes, workspaces and teams.
 
 For instance administration, copy your numeric ID from **Settings → Profile** in Alexandrie. Enter it under **ADMIN_ACCOUNTS** in Umbrel's app settings and save. Multiple IDs can be separated by commas. Set **CONFIG_DISABLE_SIGNUP** to `true` to close registration. Password reset by email is available after configuring SMTP in the same settings.

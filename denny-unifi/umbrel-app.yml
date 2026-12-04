@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-unifi
 name: UniFi Network Server
-tagline: An intuitive solution for seamless network management
+tagline: A management console for UniFi network devices
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-unifi/logo.png
 category: networking
 version: "9.0.114"

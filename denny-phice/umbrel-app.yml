@@ -3,7 +3,7 @@ id: denny-phice
 name: Phice
 tagline: A lightweight privacy-friendly Facebook front end
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-phice/logo.png
-category: files & productivity
+category: social
 version: "0.0.1"
 port: 5777
 description: >-

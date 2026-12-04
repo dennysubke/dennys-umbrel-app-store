@@ -1,5 +1,7 @@
 # Bisq 2 Node for Umbrel
 
+A private Bisq 2 node for mobile trading
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-bisq2/logo.png" alt="Bisq logo" width="100">
 </p>

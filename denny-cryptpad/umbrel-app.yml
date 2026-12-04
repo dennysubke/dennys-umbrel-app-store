@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-cryptpad
 name: CryptPad
 tagline: An all-in-one encrypted workspace for your team
-category: files & productivity
+category: files
 version: "2026.10.2-umbrel.1"
 port: 3790
 requiresHttps: true

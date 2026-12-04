@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-espocrm
 name: EspoCRM
-tagline: Keep track of customers, sales opportunities and follow-ups
-category: files & productivity
+tagline: A CRM for tracking customers, sales and follow-ups
+category: files
 version: "10.1.5"
 port: 8936
 requiresHttps: true

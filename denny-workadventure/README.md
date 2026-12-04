@@ -1,5 +1,7 @@
 # WorkAdventure on Umbrel
 
+A virtual office where walking up to someone starts a conversation
+
 Install the app, trust your Umbrel's local HTTPS certificate on each device, and open WorkAdventure from the dashboard. Choose a name and avatar, allow the camera and microphone if you want to use them, and walk up to another participant. Use the room's invitation link to meet in the same office. Anyone with network access to the office can join as a guest.
 
 ## Maps

@@ -1,5 +1,7 @@
 # Pixelfed on Umbrel
 
+A self-hosted photo community for sharing albums across the fediverse
+
 Install Pixelfed from Denny’s Community Store and open it from the dashboard. The first start creates the database, imports the location directory and generates the instance and OAuth keys. Sign in with **admin@pixelfed.invalid** and the password under **App settings → Default credentials**. The account’s public username is **photoadmin**. Changing its password in Pixelfed takes effect across restarts.
 
 ### Using Pixelfed at home

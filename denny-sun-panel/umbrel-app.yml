@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-sun-panel
 name: Sun Panel
-tagline: An elegant home panel
+tagline: A dashboard for organizing links to your apps
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sun-panel/logo.png
-category: files & productivity
+category: files
 version: "1.8.0"
 port: 3911
 description: >-

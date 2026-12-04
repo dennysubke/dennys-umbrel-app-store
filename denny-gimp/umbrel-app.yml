@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-gimp
 name: Gimp
-tagline: An open-source powerhouse for image editing
+tagline: An open-source image editor for retouching and illustration
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gimp/logo.png
-category: files & productivity
+category: files
 version: "2.10.38"
 port: 3388
 description: >-

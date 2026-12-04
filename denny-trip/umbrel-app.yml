@@ -3,7 +3,7 @@ id: denny-trip
 name: TRIP
 tagline: A minimalist map tracker and trip planner
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-trip/logo.png
-category: files & productivity
+category: files
 version: "1.3.0"
 port: 8952
 description: >-

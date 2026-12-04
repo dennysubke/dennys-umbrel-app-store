@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-dockerizalo
 name: Dockerizalo
-tagline: A simple deployment platform
+tagline: A deployment platform for Docker apps from Git repositories
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dockerizalo/logo.png
-category: developer tools
+category: developer
 version: "1.4.0"
 port: 8522
 description: >-

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-grav
 name: Grav
-tagline: A Fast, Simple, and Flexible, file-based Web-platform
+tagline: A flat-file content management system for websites
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grav/logo.png
-category: developer tools
+category: developer
 version: "1.7.48"
 port: 8888
 description: >-

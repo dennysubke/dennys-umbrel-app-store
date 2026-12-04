@@ -3,7 +3,7 @@ id: denny-komodo
 name: Komodo
 tagline: A tool to build and deploy software
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-komodo/logo.png
-category: developer tools
+category: developer
 version: "1.18.4"
 port: 9120
 description: >-

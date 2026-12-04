@@ -3,7 +3,7 @@ id: denny-papermerge
 name: Papermerge
 tagline: An open-source document management system for digital archives
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-papermerge/logo.png
-category: files & productivity
+category: files
 version: "3.5.3"
 port: 12000
 description: >-

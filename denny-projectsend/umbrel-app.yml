@@ -3,7 +3,7 @@ id: denny-projectsend
 name: ProjectSend
 tagline: A private file sharing platform for client access
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-projectsend/logo.png
-category: files & productivity
+category: files
 version: "r1720"
 port: 8181
 description: >-

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-ashigaru
 name: Ashigaru Terminal
-tagline: A non-custodial client boosting transaction anonymity
+tagline: A non-custodial Bitcoin wallet for Whirlpool CoinJoin
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ashigaru/logo.png
 category: bitcoin
 version: "1.0.0"

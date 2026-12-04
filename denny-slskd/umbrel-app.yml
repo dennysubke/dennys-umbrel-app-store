@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-slskd
 name: slskd
-tagline: A modern client-server application for the Soulseek file sharing network
+tagline: A web client for the Soulseek file-sharing network
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-slskd/logo.png
 category: media
 version: "0.22.5"

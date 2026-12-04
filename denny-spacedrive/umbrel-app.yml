@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-spacedrive
 name: Spacedrive
-tagline: A file manager from the future
+tagline: A file manager for organizing files across storage locations
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spacedrive/logo.png
-category: files & productivity
+category: files
 version: "0.4.2"
 port: 8199
 description: >-

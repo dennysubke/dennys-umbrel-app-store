@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-gotify
 name: Gotify
-tagline: A simple server for sending and receiving messages
+tagline: A server for sending push notifications to your devices
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gotify/logo.png
-category: networking
+category: automation
 version: "2.6.3"
 port: 8784
 description: >-

@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-peertube
 name: PeerTube
-tagline: Publish videos and live streams on your own community channels
+tagline: A federated video platform for uploads and live streams
 category: media
 version: "9.0.0"
 port: 8871

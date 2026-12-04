@@ -3,7 +3,7 @@ id: denny-ronindojo
 category: bitcoin
 name: RoninDojo
 version: "3.1.0-umbrel.6"
-tagline: Pair your Bitcoin wallet with your own Dojo
+tagline: A private Dojo backend for your Bitcoin wallet
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ronindojo/logo.png
 description: >-
   A community port of RoninDojo for Umbrel, with the RoninUI dashboard and its own Dojo wallet backend. This app includes the Dojo tracker, MariaDB database, Soroban and a private Tor wallet endpoint. It uses your existing Bitcoin Node or Bitcoin Knots and your selected Electrum server (Electrs or Fulcrum). Fulcrum supports batched wallet imports.

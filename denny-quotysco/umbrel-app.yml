@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-quotysco
 name: Quotysco
-tagline: A creative hub for bloggers, writers, and visionaries
+tagline: A blogging platform for publishing articles and sharing ideas
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quotysco/logo.png
 category: social
 version: "2.0.0"

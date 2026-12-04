@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-collabora
 name: Collabora Office
-tagline: Edit documents, spreadsheets and presentations together in Nextcloud
-category: files & productivity
+tagline: An online office suite for editing documents together in Nextcloud
+category: files
 version: "26.04.6.2.1"
 port: 9980
 requiresHttps: true

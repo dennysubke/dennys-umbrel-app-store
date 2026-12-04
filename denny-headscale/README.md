@@ -4,6 +4,8 @@
 
 # Headscale Self-Hosting Guide
 
+A self-hosted control server for Tailscale networks
+
 ## 📦 Introduction
 
 This guide provides detailed instructions for setting up and configuring a self-hosted **Headscale** instance on your **Umbrel server**.

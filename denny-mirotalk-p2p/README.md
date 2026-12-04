@@ -1,5 +1,7 @@
 # MiroTalk P2P on Umbrel
 
+A browser-based meeting room for peer-to-peer video calls
+
 ## Start a meeting
 
 1. Install MiroTalk P2P. On each device, trust the local HTTPS certificate from your Umbrel's settings, then open the app from the dashboard.

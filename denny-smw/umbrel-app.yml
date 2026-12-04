@@ -3,7 +3,7 @@ id: denny-smw
 name: Super Mario War
 tagline: A chaotic multiplayer party game
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smw/logo.png
-category: gaming
+category: media
 version: "2.0"
 port: 8791
 description: >-

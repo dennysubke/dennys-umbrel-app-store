@@ -1,5 +1,7 @@
 # Mitra on Umbrel
 
+A calendar for your events, tasks and routines
+
 Open Mitra from your Umbrel dashboard on HTTPS port `8847`. Trust Umbrel’s local certificate on the devices you use. Choose **Add your first integration → Mitra**, give the calendar a name and save. You can start adding events and tasks right away.
 
 ## Connected calendars

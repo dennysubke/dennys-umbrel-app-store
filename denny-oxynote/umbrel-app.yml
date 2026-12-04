@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-oxynote
 name: Oxynote
-tagline: Keep live metrics and logs beside the pages that explain them
-category: files & productivity
+tagline: A team wiki with live metrics and logs alongside runbooks
+category: files
 version: "0.12.2"
 port: 8932
 requiresHttps: true

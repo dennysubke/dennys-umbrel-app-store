@@ -3,7 +3,7 @@ id: denny-leto
 name: LetoReader
 tagline: An open-source speed reader for faster, focused reading
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leto/logo.png
-category: files & productivity
+category: files
 version: "3"
 port: 5001
 description: >-

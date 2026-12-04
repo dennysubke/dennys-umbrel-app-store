@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-karakeep
 name: Karakeep
-tagline: A bookmark-everything app
+tagline: A bookmark manager for links, notes and images
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karakeep/logo.png
-category: files & productivity
+category: files
 version: "0.24.1"
 port: 8620
 description: >-

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-headscale
 name: Headscale
-tagline: An open-source, self-hosted VPN solution built with WireGuard
+tagline: A self-hosted control server for Tailscale networks
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/logo.png
 category: networking
 version: "0.26.1"

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-ontime
 name: Ontime
-tagline: A modular tool for timing automation
+tagline: A live event timer and rundown planner
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ontime/logo.png
-category: files & productivity
+category: files
 version: "4.1.0"
 port: 4101
 description: >-

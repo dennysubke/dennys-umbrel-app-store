@@ -3,7 +3,7 @@ id: denny-resiliosync
 name: Resilio Sync
 tagline: A secure way to keep files in sync
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-resiliosync/logo.png
-category: files & productivity
+category: files
 version: "3.1.0"
 port: 8777
 description: >-

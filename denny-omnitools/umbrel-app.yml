@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-omnitools
 name: OmniTools
-tagline: An all-in-one collection of powerful web-based tools for everyday tasks
+tagline: A browser toolbox for working with text, images and other files
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-omnitools/logo.png
-category: files & productivity
+category: files
 version: "0.5.0"
 port: 8678
 description: >-

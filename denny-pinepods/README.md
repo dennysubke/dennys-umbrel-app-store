@@ -1,5 +1,7 @@
 # PinePods on Umbrel
 
+A podcast player that syncs subscriptions and listening progress
+
 Open PinePods from your dashboard and sign in as **admin** with the password in **PinePods → App settings → Default credentials**. Update the administrator email and password in PinePods. You can create separate accounts for other listeners.
 
 ## Start a library

@@ -3,7 +3,7 @@ id: denny-titra
 name: Titra
 tagline: A simple time tracker for teams
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-titra/logo.png
-category: files & productivity
+category: files
 version: "1.0.10"
 port: 3471
 description: >-

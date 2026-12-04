@@ -3,7 +3,7 @@ id: denny-altus
 name: Altus
 tagline: A WhatsApp client with themes and multiple account support
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-altus/logo.png
-category: files & productivity
+category: social
 version: "5.4.0"
 port: 3344
 description: >-

@@ -3,7 +3,7 @@ id: denny-enclosed
 name: Enclosed
 tagline: A minimalistic web application designed for sending private and secure notes
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-enclosed/logo.png
-category: files & productivity
+category: files
 version: "1.6.9"
 port: 8525
 description: >-

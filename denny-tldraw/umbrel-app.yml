@@ -3,7 +3,7 @@ id: denny-tldraw
 name: tldraw
 tagline: An intuitive whiteboard for ideas
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tldraw/logo.png
-category: files & productivity
+category: files
 version: "2.0.0"
 port: 8505
 description: >-

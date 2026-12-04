@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-plmail
 name: plMail
-tagline: Read your mailboxes together and keep your calendar in view
-category: files & productivity
+tagline: A unified inbox and calendar for your existing mailboxes
+category: files
 version: "0.5.0"
 port: 30519
 requiresHttps: true

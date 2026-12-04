@@ -1,5 +1,7 @@
 # Coolify for Umbrel
 
+A lightweight platform to deploy apps easily
+
 This package runs Coolify with its own isolated Docker daemon. Coolify does not receive access to Umbrel's Docker socket and cannot manage Umbrel's application containers.
 
 ## Ports

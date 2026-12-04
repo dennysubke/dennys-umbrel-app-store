@@ -1,5 +1,7 @@
 # Open Notebook on Umbrel
 
+An AI research notebook for asking questions about your sources
+
 Install Open Notebook from Denny’s Umbrel App Store and open it from your dashboard. Sign in with the app password shown by Umbrel. The workspace is shared by everyone with that password. The default port is `8502`.
 
 ## Connect a model

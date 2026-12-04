@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-teable
 name: Teable
-tagline: An AI no-code database
+tagline: A no-code relational database with a spreadsheet interface
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teable/logo.png
-category: developer tools
+category: developer
 version: "1.8.0"
 port: 8599
 description: >-

@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-yarrtube
 name: YarrTube
-tagline: Follow YouTube channels and keep your own video library
+tagline: A personal video library that saves new uploads from YouTube channels
 category: media
 version: "1.0.1"
 port: 8935

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-evershop
 name: Evershop
-tagline: An All-in-One Open Source E-commerce Solution
+tagline: An open-source platform for building and running an online store
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-evershop/logo.png
-category: files & productivity
+category: files
 version: "1.2.2"
 port: 3385
 description: >-

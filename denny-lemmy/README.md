@@ -1,5 +1,7 @@
 # Lemmy on Umbrel
 
+A community forum for sharing links and following discussions across the fediverse
+
 Open Lemmy from the dashboard, choose the permanent address for your instance and confirm with the Lemmy password under **App settings → Default credentials**. The first start prepares PostgreSQL and creates the **admin** account. Sign in with the same password. You can change it in Lemmy afterwards. Registration starts closed.
 
 ## Choose an address

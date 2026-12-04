@@ -3,7 +3,7 @@ id: denny-homarr
 name: Homarr
 tagline: A customizable browser home page to interact with your Umbrel
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homarr/logo.png
-category: files & productivity
+category: files
 version: "1.21.0 "
 port: 7575
 description: >-

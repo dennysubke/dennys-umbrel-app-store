@@ -3,7 +3,7 @@ id: denny-waha
 name: WAHA
 tagline: A one-click WhatsApp API
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-waha/logo.png
-category: networking
+category: developer
 version: "2025.10.3"
 port: 8992
 description: >-

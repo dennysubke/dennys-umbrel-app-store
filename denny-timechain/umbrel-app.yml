@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-timechain
 name: Timechain Calendar
-tagline: A journey through Bitcoin’s timechain
+tagline: A calendar of Bitcoin blocks and milestones
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-timechain/logo.png
 category: bitcoin
 version: "0.5.47"

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-brave
 name: Brave
-tagline: A browser that puts you first
+tagline: A web browser with built-in ad and tracker blocking
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brave/logo.png
 category: networking
 version: "1.79.126"

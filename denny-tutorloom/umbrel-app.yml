@@ -1,8 +1,8 @@
 manifestVersion: "2.0"
 id: denny-tutorloom
 name: TutorLoom
-tagline: Build courses, teach groups and track learner progress
-category: files & productivity
+tagline: A teaching platform for building courses and tracking learner progress
+category: files
 version: "1.0.7"
 port: 8924
 requiresHttps: true

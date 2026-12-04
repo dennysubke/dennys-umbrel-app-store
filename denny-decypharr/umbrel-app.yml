@@ -3,7 +3,7 @@ id: denny-decypharr
 name: Decypharr
 tagline: An advanced solution for automated Debrid downloads
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-decypharr/logo.png
-category: files & productivity
+category: media
 version: "1.0.2"
 port: 8282
 description: >-

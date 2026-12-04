@@ -3,7 +3,7 @@ id: denny-fontgenerator
 name: Font Generator
 tagline: A creative text styling app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fontgenerator/logo.png
-category: files & productivity
+category: files
 version: "0.3.6"
 port: 3876
 description: >-

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-keycloak
 name: Keycloak
-tagline: An Open Source Identity and Access Management
+tagline: An identity and access management server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keycloak/logo.png
-category: developer tools
+category: developer
 version: "26.2.4"
 port: 8711
 description: >-

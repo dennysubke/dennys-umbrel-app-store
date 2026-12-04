@@ -3,7 +3,7 @@ id: denny-mazanoke
 name: Mazanoke
 tagline: A self-hosted local image optimizer
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mazanoke/logo.png
-category: files & productivity
+category: files
 version: "1.1.5"
 port: 3474
 description: >-

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-grimoire
 name: Grimoire
-tagline: A bookmark manager for the wizards
+tagline: A bookmark manager for organizing and finding saved links
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimoire/logo.png
-category: files & productivity
+category: files
 version: "0.5.0"
 port: 5173
 description: >-

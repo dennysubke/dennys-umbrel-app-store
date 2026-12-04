@@ -3,7 +3,7 @@ id: denny-thunderbird
 name: Thunderbird
 tagline: A secure, flexible, and efficient email client
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-thunderbird/logo.png
-category: networking
+category: files
 version: "24.12.1"
 port: 5858
 description: >-

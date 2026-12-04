@@ -1,5 +1,7 @@
 # plMail on Umbrel
 
+A unified inbox and calendar for your existing mailboxes
+
 Open plMail from the Umbrel dashboard and sign in as **admin@plmail.local** with the password in the app’s Umbrel details. The first launch creates the administrator before it starts serving requests. You can edit the account under **Admin → Users** and change your password under **Settings → Security**. Later starts keep your accounts and passwords.
 
 ## Connect your mailbox

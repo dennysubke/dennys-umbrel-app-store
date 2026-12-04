@@ -1,5 +1,7 @@
 # Collabora Office on Umbrel
 
+An online office suite for editing documents together in Nextcloud
+
 This package runs Collabora Online Development Edition (CODE) for Writer, Calc and Impress. Open and share files from a WOPI storage application such as Nextcloud. The Collabora dashboard opens the server administration console.
 
 ## Connect Nextcloud on the same Umbrel

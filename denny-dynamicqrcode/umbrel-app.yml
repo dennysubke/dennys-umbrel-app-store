@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-dynamicqrcode
 name: Dynamic QR Code
-tagline: An intuitive dashboard for seamless QR code creation
+tagline: A dashboard for creating and managing dynamic QR codes
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dynamicqrcode/logo.png
-category: files & productivity
+category: files
 version: "2.2.7"
 port: 8216
 description: >-

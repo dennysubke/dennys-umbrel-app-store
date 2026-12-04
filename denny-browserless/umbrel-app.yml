@@ -3,7 +3,7 @@ id: denny-browserless
 name: Browserless
 tagline: A powerful browser automation service
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-browserless/logo.png
-category: developer tools
+category: developer
 version: "2.33.0"
 port: 3353
 description: >-

@@ -1,5 +1,7 @@
 # Grimmory on Umbrel
 
+A home library for ebooks, comics and audiobooks
+
 Open Grimmory from the Umbrel dashboard, trust Umbrel’s local HTTPS certificate if prompted, and create your administrator account. Create additional accounts in Grimmory for other readers. They can open `/login` on your Grimmory address and use their own credentials.
 
 ## Add books

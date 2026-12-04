@@ -3,7 +3,7 @@ id: denny-rstudio
 name: RStudio
 tagline: An intuitive IDE for data analysis
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rstudio/logo.png
-category: developer tools
+category: developer
 version: "4.4.2"
 port: 8787
 description: >-

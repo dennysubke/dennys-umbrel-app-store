@@ -3,7 +3,7 @@ id: denny-torrserver
 name: TorrServer
 tagline: A torrent streaming server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-torrserver/logo.png
-category: networking
+category: media
 version: "MatriX.144.5"
 port: 5665
 description: >-

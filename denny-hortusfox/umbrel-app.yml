@@ -3,7 +3,7 @@ id: denny-hortusfox
 name: HortusFox
 tagline: A collaborative plant tracking and management application
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hortusfox/logo.png
-category: files & productivity
+category: files
 version: "5.1"
 port: 8838
 description: >-

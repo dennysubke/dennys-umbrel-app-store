@@ -3,7 +3,7 @@ id: denny-liquid-photos
 name: Liquid Photos
 tagline: An easy tool for exploring photo sets
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-liquid-photos/logo.png
-category: files & productivity
+category: files
 version: "2025.08.22"
 port: 6363
 description: >-

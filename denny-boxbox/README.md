@@ -1,5 +1,7 @@
 # BoxBox on Umbrel
 
+A file manager for browsing, editing and sharing files
+
 Open BoxBox from your Umbrel dashboard and sign in as `admin` with the password in the app’s credentials. Select the **BoxBox** drive in the sidebar. Files you upload there also appear under **Umbrel Files → Downloads → BoxBox**.
 
 ## Choosing a folder

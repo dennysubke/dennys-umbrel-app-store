@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-checkcle
 name: CheckCle
-tagline: A Full-Stack Monitoring Platform
+tagline: A monitoring dashboard for servers and services
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-checkcle/logo.png
 category: networking
 version: "1.5.0"

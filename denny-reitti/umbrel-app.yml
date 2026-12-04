@@ -3,7 +3,7 @@ id: denny-reitti
 name: Reitti
 tagline: A location tracking and analysis application
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reitti/logo.png
-category: files & productivity
+category: files
 version: "2.4.2"
 port: 8744
 description: >-

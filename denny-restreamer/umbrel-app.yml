@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-restreamer
 name: Restreamer
-tagline: An easy to use open source video server
+tagline: A video server for live broadcasting
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-restreamer/logo.png
-category: files & productivity
+category: files
 version: "2.12.0"
 port: 8135
 description: >-

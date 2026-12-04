@@ -3,7 +3,7 @@ id: denny-puter
 name: Puter
 tagline: An advanced, open-source internet operating system
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/logo.png
-category: files & productivity
+category: files
 version: "2.4.2"
 port: 4100
 description: >-

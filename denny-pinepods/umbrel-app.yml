@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-pinepods
 name: PinePods
-tagline: Keep your podcasts and listening progress in sync across devices
+tagline: A podcast player that syncs subscriptions and listening progress
 category: media
 version: "0.9.2"
 port: 8040

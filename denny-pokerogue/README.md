@@ -2,7 +2,7 @@
 
 # 🎮 PokéRogue on Umbrel
 
-### Catch Pokémon, stack absurd items, defeat bosses, and blame critical hits.
+A browser-based Pokémon roguelite with turn-based battles
 
 </div>
 

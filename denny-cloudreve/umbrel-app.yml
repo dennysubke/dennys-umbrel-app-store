@@ -3,7 +3,7 @@ id: denny-cloudreve
 name: Cloudreve
 tagline: A self-hosted file management system with multi-cloud support
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cloudreve/logo.png
-category: files & productivity
+category: files
 version: "4.15.0"
 port: 5212
 description: >-

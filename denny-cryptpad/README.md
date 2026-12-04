@@ -1,5 +1,7 @@
 # CryptPad on Umbrel
 
+An all-in-one encrypted workspace for your team
+
 Install **CryptPad** from Denny’s Community Store. The app ID is `denny-cryptpad` and the web port is `3790`.
 
 ## Open your workspace

@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-spotube
 name: Spotube
-tagline: An Open Source Spotify Client for every platform
+tagline: An open-source music player for your Spotify library
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spotube/logo.png
 category: media
 version: "3.8.3"

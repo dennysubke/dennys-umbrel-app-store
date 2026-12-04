@@ -3,7 +3,7 @@ id: denny-spis
 name: SPIS
 tagline: A simple private image server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spis/logo.png
-category: files & productivity
+category: files
 version: "0.9.10"
 port: 8222
 description: >-

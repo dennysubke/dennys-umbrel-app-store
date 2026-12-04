@@ -1,5 +1,7 @@
 # Yuvomi on Umbrel
 
+A shared family planner for calendars, chores, meals and budgets
+
 Install **Yuvomi** from Denny’s Community App Store. Trust the local certificate in Umbrel’s HTTPS settings and open Yuvomi from the dashboard. For a device named `umbrel`, the address is `https://umbrel.local:8826`.
 
 Create the first administrator account before sharing the address. Sign in, set your household’s time zone, then invite family members. You can copy an invitation link directly. To send invitations or password resets by email, configure SMTP in Yuvomi’s household settings.

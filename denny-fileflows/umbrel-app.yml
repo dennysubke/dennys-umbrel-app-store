@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-fileflows
 name: FileFlows
-tagline: A file processing app that performs actions on files using a tree flow structure
+tagline: A visual workflow editor for automating file processing
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fileflows/logo.png
-category: networking
+category: automation
 version: "24.0.9"
 port: 19200
 description: >-

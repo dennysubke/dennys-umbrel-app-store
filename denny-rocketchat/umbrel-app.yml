@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-rocketchat
 name: Rocket.Chat
-tagline: A real time chat platform for teams
+tagline: A real-time chat platform for teams
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rocketchat/logo.png
-category: files & productivity
+category: social
 version: "7.13.0"
 port: 3112
 description: >-

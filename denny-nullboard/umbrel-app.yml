@@ -3,7 +3,7 @@ id: denny-nullboard
 name: Nullboard
 tagline: A minimalist take on a kanban board and task list manager
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nullboard/logo.png
-category: files & productivity
+category: files
 version: "2023.11.05"
 port: 1001
 description: >-

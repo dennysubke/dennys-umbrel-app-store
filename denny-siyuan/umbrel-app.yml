@@ -3,7 +3,7 @@ id: denny-siyuan
 name: SiYuan
 tagline: A privacy-first personal knowledge management system
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-siyuan/logo.png
-category: files & productivity
+category: files
 version: "3.1.28"
 port: 6806
 description: >-

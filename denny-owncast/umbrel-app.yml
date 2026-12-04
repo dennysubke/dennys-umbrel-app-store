@@ -3,7 +3,7 @@ id: denny-owncast
 name: Owncast
 tagline: A free and open source live video and web chat server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-owncast/logo.png
-category: social
+category: media
 version: "0.1.3"
 port: 8055
 description: >-

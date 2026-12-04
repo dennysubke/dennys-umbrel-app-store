@@ -1,5 +1,7 @@
 # OpenCloud on Umbrel
 
+A private cloud for syncing and sharing files
+
 Install OpenCloud from Denny's Umbrel App Store on umbrelOS 2 or later. Trust the local HTTPS certificate from your Umbrel's settings on each client device. Open the app from the dashboard and sign in as `admin` with the password shown by Umbrel.
 
 OpenCloud uses a fixed HTTPS address for sign-in and sync, for example `https://umbrel.local:8845`. The app redirects requests made by IP address or over HTTP to that address. Use the address in your browser after the redirect when connecting a desktop or mobile client. Your device and anyone opening a share link must be able to reach that hostname on the local network.

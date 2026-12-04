@@ -1,5 +1,7 @@
 # Dolibarr on Umbrel
 
+A business suite for customers, invoices, projects and stock
+
 Open Dolibarr from your Umbrel dashboard. The first start creates the database and can take a few minutes. Sign in as `admin` with the app password shown by Umbrel. The local HTTPS address uses port `8852`.
 
 1. Open **Home → Setup → Company/Organization** and enter your organization, country and currency.

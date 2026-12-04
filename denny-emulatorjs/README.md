@@ -4,6 +4,8 @@
 
 # EmulatorJS on Umbrel
 
+A browser-based emulator for playing retro games
+
 Once the app is installed, you can access the backend interface at:
 
 **http://umbrel.local:3662/**

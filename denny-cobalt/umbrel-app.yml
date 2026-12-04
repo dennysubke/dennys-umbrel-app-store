@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-cobalt
 name: Cobalt
-tagline: A media downloader that doesn't piss you off
+tagline: A downloader for videos, audio and photos
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cobalt/logo.png
 category: media
 version: "11.5"

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-picprose  
 name: PicProse
-tagline: An article cover image generator tool for stunning visuals
+tagline: A cover image generator for articles and social posts
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picprose/logo.png
-category: files & productivity
+category: files
 version: "0.1.1"
 port: 3345
 description: >-

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-slash
 name: Slash
-tagline: A link shortener that simplifies the managing and sharing of links
+tagline: A URL shortener for creating and sharing custom links
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-slash/logo.png
-category: files & productivity
+category: files
 version: "1.0.0"
 port: 5231
 description: >-

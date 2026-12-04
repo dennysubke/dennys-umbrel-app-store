@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-grimmory
 name: Grimmory
 tagline: A home library for ebooks, comics and audiobooks
-category: media
+category: files
 version: "3.5.1"
 port: 6067
 requiresHttps: true

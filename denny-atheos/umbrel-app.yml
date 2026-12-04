@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-atheos
 name: Atheos
-tagline: A web-based IDE framework with a small footprint and minimal requirements
+tagline: A lightweight code editor and IDE for your browser
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-atheos/logo.png
-category: developer tools
+category: developer
 version: "5.5.0"
 port: 8728
 description: >-

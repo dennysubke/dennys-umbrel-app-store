@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-habitica
 name: Habitica
-tagline: An RPG for your life
+tagline: A task manager that turns daily habits into quests
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-habitica/logo.png
-category: files & productivity
+category: files
 version: "5.36.4"
 port: 3944
 description: >-

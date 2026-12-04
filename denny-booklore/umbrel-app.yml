@@ -3,7 +3,7 @@ id: denny-booklore
 name: BookLore
 tagline: An app for managing and reading books
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklore/logo.png
-category: files & productivity
+category: files
 version: "1.2.1"
 port: 6060
 description: >-

@@ -1,5 +1,7 @@
 # YarrTube on Umbrel
 
+A personal video library that saves new uploads from YouTube channels
+
 YarrTube follows YouTube channels and public playlists, saves new videos and plays your collection in the browser. The official image includes yt-dlp, FFmpeg and Deno. Your Umbrel account protects access to the app.
 
 ## Set up YouTube

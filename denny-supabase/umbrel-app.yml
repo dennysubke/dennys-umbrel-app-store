@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-supabase
-category: developer tools
+category: developer
 name: Supabase
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/logo.png
-tagline: An open source Firebase alternative
+tagline: An open-source Firebase alternative
 version: "2025.05.21"
 port: 53000
 description: >-

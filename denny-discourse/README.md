@@ -1,5 +1,7 @@
 # Discourse on Umbrel
 
+A community forum for conversations that stay easy to find
+
 Install **Discourse** from Denny’s Community Store and open it from the dashboard. On first start Discourse migrates the database and compiles the forum assets. Allow several minutes. Sign in as **forumadmin** using the password shown under **App settings → Default credentials**. The Discourse setup wizard lets you name your community and choose its language and theme.
 
 ### Email and invitations

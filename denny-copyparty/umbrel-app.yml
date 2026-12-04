@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-copyparty
 name: copyparty
-tagline: A versatile all-in-one file server for everything
+tagline: A file server for sharing, searching and streaming files
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-copyparty/logo.png
-category: files & productivity
+category: files
 version: "1.19.19"
 port: 3923
 description: >-

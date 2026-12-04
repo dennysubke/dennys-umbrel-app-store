@@ -1,5 +1,7 @@
 # IronCalc on Umbrel
 
+A spreadsheet editor for formulas, templates and Excel files
+
 Open IronCalc from your Umbrel dashboard and sign in with your Umbrel account. Choose **Blank workbook**, import an `.xlsx` file, or start with a template. The dashboard opens the local HTTPS address on port `2080` so you can copy and paste cells and sharing links.
 
 **Save your work.** IronCalc automatically saves editable workbooks in this browser profile. Choose **File → Download (.xlsx)** to keep a separate copy or move your work to another device. Removing this site's browser data also removes its local workbooks.

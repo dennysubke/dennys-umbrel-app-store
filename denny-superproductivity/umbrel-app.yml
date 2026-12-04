@@ -3,7 +3,7 @@ id: denny-superproductivity
 name: Super Productivity
 tagline: An efficient way to manage tasks, time, and projects all in one place
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superproductivity/logo.png
-category: files & productivity
+category: files
 version: "10.2.3"
 port: 8020
 description: >-

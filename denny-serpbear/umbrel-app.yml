@@ -3,7 +3,7 @@ id: denny-serpbear
 name: SerpBear
 tagline: An SEO tool designed for accuracy and simplicity
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-serpbear/logo.png
-category: files & productivity
+category: files
 version: "2.0.6"
 port: 3232
 description: >-

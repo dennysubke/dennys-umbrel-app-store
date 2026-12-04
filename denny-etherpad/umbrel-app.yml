@@ -3,7 +3,7 @@ id: denny-etherpad
 name: Etherpad
 tagline: An intuitive tool for real-time collaborative writing
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-etherpad/logo.png
-category: files & productivity
+category: files
 version: "2.2.7"
 port: 9002
 description: >-

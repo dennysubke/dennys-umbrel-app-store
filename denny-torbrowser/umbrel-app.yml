@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-torbrowser
 name: Tor Browser
-tagline: An invisible shield for your browsing experience
+tagline: A browser that routes traffic through the Tor network
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-torbrowser/logo.png
 category: networking
 version: "15.0.1"

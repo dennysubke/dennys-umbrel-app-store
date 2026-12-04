@@ -3,7 +3,7 @@ id: denny-sparkyfitness
 name: SparkyFitness
 tagline: A comprehensive fitness tracking and management app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sparkyfitness/logo.png
-category: files & productivity
+category: files
 version: "0.16.1"
 port: 8499
 description: >-

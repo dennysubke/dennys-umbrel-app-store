@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-reclip
 name: ReClip
-tagline: Save videos and audio from links to your Umbrel
+tagline: A downloader for saving video and audio from links
 category: media
 version: "2026.7.10"
 port: 8934

@@ -3,7 +3,7 @@ id: denny-wanderer
 name: Wanderer
 tagline: A self-hosted trail database
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wanderer/logo.png
-category: files & productivity
+category: files
 version: "0.17.0"
 port: 3111
 description: >-

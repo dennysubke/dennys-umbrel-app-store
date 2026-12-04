@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-blackcandy
 name: Black Candy
-tagline: A self hosted music streaming server
+tagline: A self-hosted music streaming server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blackcandy/logo.png
 category: media
 version: "3.0.0"

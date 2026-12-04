@@ -1,10 +1,10 @@
 manifestVersion: 1
 id: denny-wbo
-category: files & productivity
+category: files
 name: Online Whiteboard
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wbo/logo.png
 version: "1.20.1"
-tagline: An online collaborative Whiteboard that is simple, free, easy to use and to deploy
+tagline: An online whiteboard for drawing together in real time
 description: >-
   WBO is a collaborative whiteboard platform that enables real-time interaction between multiple users, making it perfect for creative brainstorming, project planning, teaching, and teamwork. It is browser-based and open-source, requiring no installations or accounts.
 

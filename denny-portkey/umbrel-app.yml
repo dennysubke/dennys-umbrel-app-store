@@ -3,7 +3,7 @@ id: denny-portkey
 name: portkey
 tagline: An engaging startup hub for favorite links and custom pages
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-portkey/logo.png
-category: files & productivity
+category: files
 version: "1.2.0"
 port: 3343
 description: >-

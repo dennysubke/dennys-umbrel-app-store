@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-docmost
 name: Docmost
-tagline: An collaborative wiki and documentation software
+tagline: A collaborative wiki for team documentation
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docmost/logo.png
-category: files & productivity
+category: files
 version: "0.20.4"
 port: 8941
 description: >-

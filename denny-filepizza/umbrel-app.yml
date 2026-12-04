@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-filepizza
 name: FilePizza
-tagline: A peer to peer file transfers in your browser
+tagline: A tool for peer-to-peer file transfers in your browser
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filepizza/logo.png
-category: files & productivity
+category: files
 version: "2"
 port: 8089
 description: >-

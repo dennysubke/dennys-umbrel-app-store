@@ -3,7 +3,7 @@ id: denny-jotty
 name: Jotty
 tagline: A simple app for notes and checklists
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jotty/logo.png
-category: files & productivity
+category: files
 version: "1.9.2"
 port: 3396
 description: >-

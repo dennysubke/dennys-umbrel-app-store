@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-mitra
 name: Mitra
 tagline: A calendar for your events, tasks and routines
-category: files & productivity
+category: files
 version: "0.8.0"
 port: 8847
 requiresHttps: true

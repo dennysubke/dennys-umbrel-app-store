@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-github
 name: Github Desktop
-tagline: An efficient way to manage your code
+tagline: A graphical client for managing Git repositories
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-github/logo.png
-category: developer tools
+category: developer
 version: "3.4.8"
 port: 3303
 description: >-

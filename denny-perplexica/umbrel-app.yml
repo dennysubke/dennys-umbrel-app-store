@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-perplexica
 name: Perplexica
-tagline: An AI-powered answering engine
+tagline: An AI search engine that answers questions using web sources
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-perplexica/logo.png
-category: AI
+category: ai
 version: "1.11.2"
 port: 3444
 description: >-

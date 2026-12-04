@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-centrifugo
 name: Centrifugo
-tagline: A highly scalable real-time messaging server platform
+tagline: A real-time messaging server for web and mobile apps
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-centrifugo/logo.png
-category: networking
+category: developer
 version: "5.4.6"
 port: 8086
 description: >-

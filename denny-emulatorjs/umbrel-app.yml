@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-emulatorjs
 name: EmulatorJS
-tagline: An immersive browser retro gaming experience
+tagline: A browser-based emulator for playing retro games
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-emulatorjs/logo.png
-category: gaming
+category: media
 version: "1.9.2"
 port: 8662
 description: >-

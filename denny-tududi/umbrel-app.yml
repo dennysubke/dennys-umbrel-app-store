@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-tududi
 name: Tududi
-tagline: A thoughtful way to manage everything
+tagline: A task manager for daily work and personal projects
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tududi/logo.png
-category: files & productivity
+category: files
 version: "1.2.4"
 port: 3382
 description: >-

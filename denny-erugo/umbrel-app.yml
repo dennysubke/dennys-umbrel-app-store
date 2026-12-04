@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-erugo
 name: Erugo
-tagline: A powerful file sharing platform
+tagline: A self-hosted file-sharing platform
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-erugo/logo.png
-category: files & productivity
+category: files
 version: "0.1.1"
 port: 8564
 description: >-

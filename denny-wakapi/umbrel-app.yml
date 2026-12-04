@@ -3,7 +3,7 @@ id: denny-wakapi
 name: Wakapi
 tagline: A minimalist, self-hosted WakaTime-compatible backend for coding statistics
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wakapi/logo.png
-category: developer tools
+category: developer
 version: "2.12.2"
 port: 3366
 description: >-

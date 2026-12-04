@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-ryot
 name: Ryot
-tagline: An intelligent way to track, organize, and optimize your digital life
+tagline: A personal tracker for media, fitness and other activities
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ryot/logo.png
-category: files & productivity
+category: files
 version: "8.2.1"
 port: 18030
 description: >-

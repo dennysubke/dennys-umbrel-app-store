@@ -3,7 +3,7 @@ id: denny-qrding
 name: QRding
 tagline: A simple self-hosted QR code generator
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qrding/logo.png
-category: files & productivity
+category: files
 version: "0.1.2"
 port: 3329
 description: >-

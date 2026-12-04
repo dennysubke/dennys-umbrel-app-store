@@ -3,7 +3,7 @@ id: denny-eigenfocus
 name: Eigenfocus
 tagline: An all-in-one project management, planning and time tracking app
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eigenfocus/logo.png
-category: files & productivity
+category: files
 version: "1.5.1"
 port: 3390
 description: >-

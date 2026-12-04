@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-linkstack
 name: LinkStack
-tagline: A highly customizable link sharing platform with an intuitive, easy to use user interface
+tagline: A customizable profile page for sharing your links
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkstack/logo.png
-category: social
+category: files
 version: "4.2.3"
 port: 8190
 description: >-

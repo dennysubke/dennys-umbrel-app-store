@@ -3,7 +3,7 @@ id: denny-bytebase
 name: Bytebase
 tagline: A GitOps platform for databases
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bytebase/logo.png
-category: developer tools
+category: developer
 version: "3.8.1"
 port: 8999
 description: >-

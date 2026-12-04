@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-websurfx
 name: Websurfx
-tagline: A fast, private, secure open source SearX alternative
+tagline: A privacy-focused metasearch engine
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-websurfx/logo.png
 category: networking
 version: "1.0.0"

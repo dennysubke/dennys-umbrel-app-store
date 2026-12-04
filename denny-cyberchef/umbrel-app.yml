@@ -3,7 +3,7 @@ id: denny-cyberchef
 name: CyberChef
 tagline: An intuitive web app for exploring and decoding data effortlessly
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cyberchef/logo.png
-category: developer tools
+category: developer
 version: "10.19.4"
 port: 8817
 description: >-

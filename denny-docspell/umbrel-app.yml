@@ -3,7 +3,7 @@ id: denny-docspell
 name: Docspell
 tagline: A personal document organizer
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docspell/logo.png
-category: files & productivity
+category: files
 version: "0.42.0"
 port: 7853
 description: >-

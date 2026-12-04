@@ -1,6 +1,6 @@
 manifestVersion: 1
 id: denny-arcane
-category: developer tools
+category: developer
 name: Arcane
 version: "1.8.0"
 tagline: An easy and modern Docker management platform

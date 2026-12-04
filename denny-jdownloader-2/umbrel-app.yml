@@ -3,7 +3,7 @@ id: denny-jdownloader-2
 name: JDownloader 2
 tagline: An advanced download manager for seamless file handling
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jdownloader-2/logo.png
-category: files & productivity
+category: networking
 version: "24.11.1"
 port: 5800
 description: >-

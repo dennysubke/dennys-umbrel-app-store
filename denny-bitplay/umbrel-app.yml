@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-bitplay
 name: BitPlay
-tagline: A seamless way to stream torrents directly in your browser
+tagline: A browser player for streaming video from torrents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitplay/logo.png
 category: media
 version: "main"

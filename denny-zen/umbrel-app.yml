@@ -3,7 +3,7 @@ id: denny-zen
 name: Zen
 tagline: A simple app for focused and private note-taking
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen/logo.png
-category: files & productivity
+category: files
 version: "1.0.0"
 port: 8094
 description: >-

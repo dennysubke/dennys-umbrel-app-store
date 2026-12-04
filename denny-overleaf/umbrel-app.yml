@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-overleaf
 name: Overleaf
-tagline: An efficient solution for writing, formatting, and collaborating on LaTeX documents
+tagline: A collaborative LaTeX editor
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overleaf/logo.png
-category: files & productivity
+category: files
 version: "4.2.9"
 port: 8063
 description: >-

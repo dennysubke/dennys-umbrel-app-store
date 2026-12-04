@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-webtop
 name: Ubuntu Mate
-tagline: An easy-to-use desktop that brings the power of Ubuntu to your fingertips
+tagline: An Ubuntu MATE desktop you can use in your browser
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtop/logo.png
-category: files & productivity
+category: files
 version: "04d8319c"
 port: 3399
 description: >-

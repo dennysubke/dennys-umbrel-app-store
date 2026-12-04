@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-memtly
 name: Memtly
-tagline: Collect your guests’ photos and videos in one event gallery
+tagline: A shared event gallery for photos and videos from guests
 category: media
 version: "1.0.7.7"
 port: 4877

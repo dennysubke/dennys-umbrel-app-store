@@ -3,7 +3,7 @@ id: denny-readeck
 name: Readeck
 tagline: A simple app to save the web's precious content
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readeck/logo.png
-category: files & productivity
+category: files
 version: "0.19.0"
 port: 8858
 description: >-

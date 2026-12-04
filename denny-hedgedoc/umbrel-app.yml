@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-hedgedoc  
 name: HedgeDoc
-tagline: A secure and flexible markdown solution for teams
+tagline: A collaborative Markdown editor for teams
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hedgedoc/logo.png
-category: files & productivity
+category: files
 version: "1.10.3"
 port: 3456
 description: >-

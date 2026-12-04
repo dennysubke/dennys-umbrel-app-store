@@ -1,5 +1,7 @@
 # Drop on Umbrel
 
+A private storefront for your DRM-free game collection
+
 Drop serves your own DRM-free game files. Manage the collection in a browser and install games with the Drop desktop client on each player’s computer.
 
 ## First launch

@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-dumbware
 name: DumbWare Suite
-tagline: A simple suite for everyday tasks
+tagline: A suite of everyday tools for notes, tasks and budgeting
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dumbware/logo.png
-category: files & productivity
+category: files
 version: "1.0.0"
 port: 13330
 description: >-

@@ -3,7 +3,7 @@ id: denny-standardnotes
 name: Standard Notes
 tagline: A secure note-taking app with end-to-end encryption
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-standardnotes/logo.png
-category: files & productivity
+category: files
 version: "3.200.4"
 port: 3977
 description: >-

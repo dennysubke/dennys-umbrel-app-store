@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-planka
 name: Planka
-tagline: A powerful and elegant open source tool for project tracking
+tagline: A Kanban board for managing team projects
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-planka/logo.png
-category: files & productivity
+category: files
 version: "2.1.1"
 port: 1338
 description: >-

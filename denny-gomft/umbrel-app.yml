@@ -3,7 +3,7 @@ id: denny-gomft
 name: GoMFT
 tagline: An innovative web-based file transfer application
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomft/logo.png
-category: files & productivity
+category: files
 version: "0.2.11"
 port: 8979
 description: >-

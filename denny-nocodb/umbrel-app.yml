@@ -3,7 +3,7 @@ id: denny-nocodb
 name: NocoDB
 tagline: A seamless no-code platform for database management
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nocodb/logo.png
-category: files & productivity
+category: files
 version: "0.257.2"
 port: 8096
 description: >-

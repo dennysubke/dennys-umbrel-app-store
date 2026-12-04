@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: denny-lucky
 name: Lucky
-tagline: An intuitive network management solution with powerful features
+tagline: A network toolbox for port forwarding and dynamic DNS
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lucky/logo.png
 category: networking
 version: "2.15.7"

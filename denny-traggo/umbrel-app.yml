@@ -3,7 +3,7 @@ id: denny-traggo
 name: Traggo
 tagline: An open-source time tracking tool designed for self-hosting
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-traggo/logo.png
-category: files & productivity
+category: files
 version: "0.5.0"
 port: 3083
 description: >-

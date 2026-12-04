@@ -1,9 +1,9 @@
 manifestVersion: 1
 id: denny-kavita
 name: Kavita
-tagline: A fast, feature rich, cross platform reading server
+tagline: A reading server for books, comics and manga
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kavita/logo.png
-category: files & productivity
+category: files
 version: "0.8.6"
 port: 5444
 description: >-
