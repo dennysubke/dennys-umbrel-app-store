@@ -1,0 +1,81 @@
+x-source: &source ${APP_DATA_DIR}/build-source/${APP_DENNY_QRDX_REVISION}
+x-database-url: &database-url postgresql://qrdx:${APP_SEED:?Missing QRdx database password}@db:5432/qrdx
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-qrdx_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "false"
+    networks: [default, qrdx]
+
+  web:
+    build:
+      context: *source
+      target: runner
+      args:
+        NEXT_PUBLIC_APP_URL: ${APP_DENNY_QRDX_ORIGIN:?Missing QRdx origin}
+    restart: unless-stopped
+    init: true
+    networks: [qrdx]
+    depends_on:
+      db-proxy:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_APP_URL: ${APP_DENNY_QRDX_ORIGIN}
+      BETTER_AUTH_URL: ${APP_DENNY_QRDX_ORIGIN}
+      BETTER_AUTH_SECRET: ${APP_DENNY_QRDX_SESSION:?Missing QRdx session secret}
+      INTEGRATION_ENCRYPTION_KEY: ${APP_DENNY_QRDX_INTEGRATIONS:?Missing QRdx integration key}
+      DATABASE_URL: *database-url
+      DATABASE_HTTP_ENDPOINT: http://db-proxy:4444/sql
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/ok').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+
+  db:
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [qrdx]
+    environment:
+      POSTGRES_DB: qrdx
+      POSTGRES_USER: qrdx
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing QRdx database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "qrdx", "-d", "qrdx"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  db-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main@sha256:cd2ae14edf2feafbc3330492de5c80506f77274c3bd013154cdef697bdeb768a
+    restart: unless-stopped
+    networks: [qrdx]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PG_CONNECTION_STRING: *database-url
+
+  migrate:
+    build:
+      context: *source
+      target: migrator
+    restart: "no"
+    networks: [qrdx]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *database-url
+
+networks:
+  qrdx: {}

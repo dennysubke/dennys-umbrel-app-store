@@ -1,0 +1,70 @@
+manifestVersion: "2.0"
+id: denny-qrdx
+name: QRdx
+tagline: Design QR codes, update destinations and track scans
+category: files & productivity
+version: "2026.12.4"
+port: 8923
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qrdx/logo.png
+description: |-
+  Make a QR code for a link, contact card or Wi-Fi network. Adjust colors, shapes and frames in the editor, then download an SVG for print or a PNG for sharing. Static codes work without an account.
+
+  Sign in to save dynamic codes, change where a printed code points, publish a landing page or follow scan counts. Umbrel keeps your accounts, codes and scan records in a local PostgreSQL database. To create accounts, configure GitHub, Google or email sign-in through Resend in the advanced app settings.
+
+  The first installation builds the upstream web app on your Umbrel. Allow at least 8 GB of available memory for the build. For dynamic codes that people can scan outside your home network, set up a public HTTPS address before printing them.
+releaseNotes: Initial community package of the December 4 QRdx source snapshot (12caedd), with a local database, an anonymous editor and configurable sign-in.
+developer: Ritesh Bucha and QRdx contributors
+website: https://qrdx.dev/
+repo: https://github.com/qrdxinc/qrdx
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/175
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qrdx/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qrdx/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qrdx/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: false
+storage:
+  dataRoot: data
+environment:
+  - name: QRDX_PUBLIC_ORIGIN
+    services: [web]
+    note: Your public HTTPS origin, for example https://qr.example.org. Leave empty to use the Umbrel HTTPS address on port 8923. Changing this setting rebuilds the web app.
+  - name: GITHUB_CLIENT_ID
+    services: [web]
+    note: GitHub OAuth app client ID. Use the callback path /api/auth/callback/github on your chosen origin.
+  - name: GITHUB_CLIENT_SECRET
+    services: [web]
+    note: Secret belonging to the GitHub OAuth app.
+  - name: GOOGLE_CLIENT_ID
+    services: [web]
+    note: Google Web application OAuth client ID. Use the redirect path /api/auth/callback/google on your chosen origin.
+  - name: GOOGLE_CLIENT_SECRET
+    services: [web]
+    note: Secret belonging to the Google OAuth client.
+  - name: RESEND_API_KEY
+    services: [web]
+    note: Resend API key for email sign-in codes. Also set EMAIL_FROM.
+  - name: EMAIL_FROM
+    services: [web]
+    note: Sender email address on a domain verified with Resend.
+  - name: ADMIN_EMAILS
+    services: [web]
+    note: Comma-separated verified account email addresses allowed to open /admin.
+  - name: R2_ACCOUNT_ID
+    services: [web]
+    note: Optional Cloudflare R2 account ID for uploaded files. Configure all four R2 credentials and bucket settings together.
+  - name: R2_ACCESS_KEY_ID
+    services: [web]
+    note: R2 access key ID scoped to the uploads bucket.
+  - name: R2_SECRET_ACCESS_KEY
+    services: [web]
+    note: R2 secret access key paired with the access key ID.
+  - name: R2_BUCKET
+    services: [web]
+    note: Bucket name. Allow PUT and the Content-Type header from the QRdx origin in the bucket CORS policy.
