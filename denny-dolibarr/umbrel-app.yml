@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-dolibarr
+name: Dolibarr
+tagline: A business suite for customers, invoices, projects and stock
+category: files & productivity
+version: "24.0.4"
+port: 8852
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dolibarr/logo.png
+description: |-
+  Keep a customer's contact details, quotes, orders and invoices together. Turn an accepted quote into an order or invoice, record payments and see which invoices are still open. Switch on the modules you need for projects, warehouses, purchasing or a point-of-sale counter.
+
+  Open Dolibarr from your Umbrel dashboard and sign in as admin with the app password shown by Umbrel. In Home → Setup, enter your organization and country, then choose your modules. The first launch prepares an empty database. Your records, uploaded files and generated documents stay on your Umbrel.
+releaseNotes: |-
+  This first community store release includes Dolibarr 24.0.4, MariaDB and a scheduler for recurring jobs. Dolibarr 24.0.4 fixes the handling of bank loan payments and invoice lines created from shipments.
+developer: Dolibarr Foundation
+website: https://www.dolibarr.org/
+repo: https://github.com/Dolibarr/dolibarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/162
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dolibarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dolibarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dolibarr/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dolibarr/4.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
