@@ -30,8 +30,7 @@ trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 umbrel apps.install.mutate --appId "$app"
-umbrel apps.list.query | jq -e --arg app "$app" '.[] | select(.id == $app and .port == 8040 and .requiresHttps) | .credentials | select(.defaultUsername == "admin" and (.defaultPassword | length > 16))' > "$PINEPODS_TEST_STATE/credentials.json"
-echo "::add-mask::$(jq -r .defaultPassword "$PINEPODS_TEST_STATE/credentials.json")"
+credentials=$(umbrel apps.list.query | jq -ec --arg app "$app" '.[] | select(.id == $app and .port == 8040 and .requiresHttps) | .credentials | select(.defaultUsername == "admin" and (.defaultPassword | length > 16))')
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
@@ -52,7 +51,4 @@ docker exec -i pinepods-host tee "$media/fixture.wav" < "$PINEPODS_TEST_STATE/fi
 host chmod 755 "$media"
 host chmod 644 "$media/fixture.wav"
 host docker inspect denny-pinepods_web_1 | jq -e '.[0].Mounts | any(.Destination == "/opt/pinepods/local-media/library" and (.RW == false))' >/dev/null
-python3 .github/tests/pinepods/player.py create
-umbrel apps.stop.mutate --appId "$app"
-umbrel apps.start.mutate --appId "$app"
-python3 .github/tests/pinepods/player.py verify
+printf '%s\n' "$credentials" | python3 .github/tests/pinepods/player.py
