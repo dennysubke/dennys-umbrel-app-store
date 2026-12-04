@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+umask 077
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L "$root/fileship" ] && [ ! -L "$root/postgres" ] || exit 1
+install -d -o 1000 -g 1000 -m 0700 -- "$root/fileship"
+mkdir -p -- "$root/postgres"
+
+# Umbrel reads the installed manifest for its credential dialog.
+# Keep the initial password out of the store repository and private on disk.
+: "${APP_DENNY_FILESHIP_INITIAL_PASSWORD:?Missing initial admin password}"
+manifest="${APP_DATA_DIR}/umbrel-app.yml"
+temp=$(mktemp "${manifest}.XXXXXX")
+trap 'rm -f -- "$temp"' EXIT
+yq '.defaultPassword = strenv(APP_DENNY_FILESHIP_INITIAL_PASSWORD)' "$manifest" > "$temp"
+chown --reference="$manifest" "$temp"
+mv -f -- "$temp" "$manifest"
