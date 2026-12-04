@@ -19,7 +19,7 @@ website: https://memtly.com/
 repo: https://github.com/Memtly/Memtly.Community
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-memtly
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/170
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-memtly/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-memtly/2.webp
