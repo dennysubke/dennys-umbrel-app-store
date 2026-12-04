@@ -19,7 +19,7 @@ website: https://flarum.org/
 repo: https://github.com/flarum/framework
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/168
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flarum/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flarum/2.webp
