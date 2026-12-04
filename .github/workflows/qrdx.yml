@@ -32,3 +32,6 @@ jobs:
           docker exec qrdx-host docker ps -a --filter label=com.docker.compose.project=denny-qrdx
           docker exec qrdx-host docker logs --tail 60 denny-qrdx_web_1 || true
           docker exec qrdx-host docker logs --tail 40 denny-qrdx_migrate_1 || true
+          docker exec qrdx-host journalctl -u umbrel-startup -u umbreld -u umbrel --no-pager -o cat |
+            grep -Ei 'error|failed|not found|unable|unknown flag|no such file|checksum' |
+            sed -E 's#(postgres(ql)?://)[^ @]+@#\1[redacted]@#g' | tail -65 || true
