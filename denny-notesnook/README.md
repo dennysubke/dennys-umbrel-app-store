@@ -1,8 +1,10 @@
 # Notesnook on Umbrel
 
-Open Notesnook from your Umbrel dashboard, trust the local HTTPS certificate and create your Notesnook account. The editor connects to the sync, identity, event and attachment services on this Umbrel. Download the account recovery key during setup. Notes you make before creating an account are local to that browser until you sign in and sync.
+Open Notesnook from your Umbrel dashboard, trust the local HTTPS certificate and create your Notesnook account. The editor connects to the sync, identity, event and attachment services on this Umbrel. Save your account recovery key from Settings → Profile. Notes you make before creating an account are local to that browser until you sign in and sync.
 
 MongoDB 7 requires AVX on x86-64 or ARMv8.2-A or later on ARM. For Raspberry Pi installations, use a Pi 5. [MongoDB hardware requirements](https://www.mongodb.com/docs/v7.0/administration/production-notes/)
+
+**Before your first logout**, set up an authenticator in **Settings → Authentication → Change 2FA method** and save the recovery codes, or configure SMTP in Umbrel. Notesnook 3.4.14 asks for an email code by default when you sign in on a new device.
 
 ## Connect another device
 

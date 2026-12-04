@@ -12,7 +12,7 @@ description: |-
 
   Open Notesnook from your Umbrel dashboard and create an account to sync. The web editor is already connected to your own server. To connect the desktop or mobile app, add /umbrel-servers.txt to the web address and copy the four URLs shown there. Shared links work for people who can reach your Umbrel.
 
-  On Raspberry Pi, this app requires a Pi 5 or newer. Trust the Umbrel HTTPS certificate on each device. Save your Notesnook recovery key somewhere safe. Configure SMTP in the app settings to receive password-reset emails or email verification codes.
+  On Raspberry Pi, this app requires a Pi 5 or newer. Trust the Umbrel HTTPS certificate on each device. Save your recovery key. Before signing out for the first time, choose an authenticator app in Settings → Authentication → Change 2FA method, or configure SMTP in the Umbrel app settings so you can receive login codes and password-reset emails.
 releaseNotes: |-
   First community store release with the Notesnook 3.4.14 web editor, the v1.0-beta.52 sync, identity and event services, and Monograph 1.3.1. Accounts, synced notes and attachments are stored on your Umbrel.
 developer: Streetwriters

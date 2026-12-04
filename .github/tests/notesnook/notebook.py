@@ -5,6 +5,7 @@ import secrets
 import ssl
 import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPSHandler, ProxyHandler
@@ -17,6 +18,20 @@ creating = sys.argv[1] == 'write'
 attachment = b'Notesnook attachment round trip on Umbrel'
 name = 'UmbrElAttachment01'
 title = 'Field notes from the coast'
+
+
+def receive_mail(subject):
+    wget = ['docker', 'exec', 'notesnook-host', 'docker', 'exec', 'denny-notesnook_web_1', 'wget', '-qO-']
+    base = 'http://notesnook-test-mail:8025/api/v1/'
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        inbox = json.loads(subprocess.check_output(wget + [base + 'messages']))
+        for item in inbox['messages']:
+            if subject in item['Subject'].lower():
+                return json.loads(subprocess.check_output(wget + [base + 'message/' + item['ID']]))['Text']
+        time.sleep(0.5)
+    raise AssertionError('Expected email did not arrive: ' + subject)
+
 with sync_playwright() as pw:
     api = pw.request.new_context()
     config = api.get(origin + '/config.js').text()
@@ -59,6 +74,11 @@ with sync_playwright() as pw:
         email, password = json.loads((state / 'login').read_text())
         page.get_by_role('button', name='Login', exact=True).click()
         page.locator('input[type=email]').fill(email)
+        page.locator('button[type=submit]').click()
+        code_field = page.locator('input[autocomplete=one-time-code]')
+        code_field.wait_for()
+        code = re.search(r'\b\d{6}\b', receive_mail('2fa code'))[0]
+        code_field.fill(code)
         page.locator('button[type=submit]').click()
         page.locator('input[type=password]').fill(password)
         page.locator('button[type=submit]').click()
@@ -107,11 +127,7 @@ with sync_playwright() as pw:
         assert not refused.ok and 'not allowed' in refused.text().lower()
         recovery = api.post(origin + '/auth/account/recover', form={'email': email, 'client_id': 'notesnook'})
         assert recovery.ok, recovery.status
-        mail = ['docker', 'exec', 'notesnook-host', 'docker', 'exec', 'denny-notesnook_web_1', 'wget', '-qO-']
-        inbox = json.loads(subprocess.check_output(mail + ['http://notesnook-test-mail:8025/api/v1/messages']))
-        message_id = next(item['ID'] for item in inbox['messages'] if 'reset' in item['Subject'].lower())
-        message = json.loads(subprocess.check_output(mail + ['http://notesnook-test-mail:8025/api/v1/message/' + message_id]))
-        link = re.search(r'https://[^\s]+/_account/confirm\?[^\s]+', message['Text'])[0]
+        link = re.search(r'https://[^\s]+/_account/confirm\?[^\s]+', receive_mail('reset'))[0]
         assert link.startswith(origin + '/_account/confirm?')
         confirmed = api.get(link, max_redirects=0)
         assert confirmed.status == 302 and confirmed.headers['location'].startswith(origin + '/account/recovery?')
