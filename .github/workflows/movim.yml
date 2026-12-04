@@ -34,6 +34,7 @@ jobs:
         if: failure()
         run: |
           docker exec movim-host docker ps -a
+          docker exec movim-host docker exec denny-movim_db_1 psql -U movim -c "SELECT user_id, active FROM sessions" || true
           for name in denny-movim_web_1 denny-movim_db_1 movim-xmpp; do
             docker exec movim-host docker logs --tail 100 "$name" 2>&1 || true
           done

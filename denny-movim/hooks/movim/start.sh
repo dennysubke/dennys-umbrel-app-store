@@ -1,10 +1,13 @@
 #!/bin/sh
 set -eu
 
-# In 0.35.5 a parallel page request can run before XMPP resource binding has finished.
-# Keep pending logins unauthenticated and let the daemon expire abandoned attempts.
+# In 0.35.5 a second HTTP request can run between the database and daemon
+# updates during XMPP resource binding. Only the daemon should tear down a
+# session. HTTP may authenticate it only after both sides report it active.
 bootstrap=/var/www/movim/src/Movim/Bootstrap.php
-if grep -Fq '                    $session->delete();' "$bootstrap" && ! grep -Fq 'if (!$session->active) return null;' "$bootstrap"; then
-    sed -i '/^                    \$session->delete();$/i\                    if (!$session->active) return null;' "$bootstrap"
+if grep -Fq '                    $session->delete();' "$bootstrap"; then
+    sed -i '/^    private function checkSession()/,/^    }$/ {
+        /^            if (\$session) {$/,/^            }$/c\            return $process && $session && $session->active ? $session : null;
+    }' "$bootstrap"
 fi
 exec /init

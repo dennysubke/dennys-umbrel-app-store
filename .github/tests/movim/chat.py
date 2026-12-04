@@ -2,9 +2,9 @@
 import os
 import re
 import sys
-
-from playwright.sync_api import expect, sync_playwright
 from urllib.parse import urlsplit
+
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, expect, sync_playwright
 
 
 origin = os.environ["MOVIM_ORIGIN"]
@@ -37,7 +37,14 @@ def open_conversation(browser, user, peer):
     page.locator("#username").fill(f"{user}@{domain}")
     page.locator("#password").fill(f"disposable-{user}-ci")
     submit.click()
-    page.wait_for_url(re.compile(r"/(news|chat)(?:[/?#]|$)"), timeout=60_000)
+    try:
+        page.wait_for_url(re.compile(r"/(news|chat)(?:[/?#]|$)"), wait_until="domcontentloaded", timeout=60_000)
+    except PlaywrightTimeout:
+        print(f"{user}: {page.url}", page.locator("body").inner_text()[:750], flush=True)
+        print(page.evaluate("""() => ({user: window.USER_JID, ready: document.readyState,
+            socket: window.MovimWebsocket?.connection?.readyState, quick: window.Login?.isQuick()})"""), flush=True)
+        raise
+    page.wait_for_function("typeof USER_JID !== 'undefined'")
     assert page.evaluate("window.USER_JID") == f"{user}@{domain}"
     page.goto(f"/chat/{peer}@{domain}", wait_until="domcontentloaded")
     expect(page.locator("#chat_textarea")).to_be_visible(timeout=60_000)
