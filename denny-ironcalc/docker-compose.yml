@@ -12,6 +12,8 @@ services:
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
+    # The upstream Caddy binary carries this file capability.
+    cap_add: [NET_BIND_SERVICE]
     security_opt: [no-new-privileges:true]
     volumes:
       - ${APP_DATA_DIR}/config/Caddyfile:/etc/caddy/Caddyfile:ro
