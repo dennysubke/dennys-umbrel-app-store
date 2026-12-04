@@ -1,0 +1,56 @@
+manifestVersion: "2.0"
+id: denny-oxynote
+name: Oxynote
+tagline: Keep live metrics and logs beside the pages that explain them
+category: files & productivity
+version: "0.12.2"
+port: 8932
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxynote/logo.png
+description: |-
+  Write a runbook and put the chart you watch during a rollout right next to the instructions. Oxynote can query Prometheus for metrics, Loki for logs and SQL databases for charts. You can also start with an ordinary wiki page and add a checklist, a diagram or a code example.
+
+  Invite teammates to edit a page together and discuss a passage in the margin. Protect a page to send edits through a draft, compare the changes and approve them before merging.
+
+  Sign in as admin@example.com with the password shown by Umbrel. In your profile, set your own email address. You can copy invitation links from workspace settings. To send invitations and password resets by email, add an SMTP relay in the advanced app settings.
+releaseNotes: |-
+  First community store release. Oxynote 0.12.2 adds a page activity history and keeps revisions of edited or deleted comments.
+developer: Oxynote contributors
+website: https://oxynote.io
+repo: https://github.com/oxynote/oxynote
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/179
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxynote/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxynote/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxynote/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@example.com
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: OXYNOTE_PUBLIC_URL
+    services: [web, setup]
+    note: The HTTPS origin people open when using your own domain. Leave unset to use the Umbrel dashboard address.
+  - name: OXYNOTE_SMTP_DSN
+    services: [web]
+    note: Optional SMTP relay for invitations and password resets. Example format is smtps://user:password@mail.example.org:465. Also set the sender address.
+  - name: OXYNOTE_EMAIL_FROM_ADDRESS
+    services: [web]
+    note: Sender address authorized by your SMTP relay.
+  - name: OXYNOTE_AI_ASSISTANT_PROVIDER
+    services: [web]
+    note: Optional assistant provider. Enter ollama, openai, anthropic, google or openrouter, then configure the model and any required credentials.
+  - name: OXYNOTE_AI_ASSISTANT_MODEL
+    services: [web]
+    note: Model identifier for your chosen provider.
+  - name: OXYNOTE_AI_ASSISTANT_BASE_URL
+    services: [web]
+    note: Inference server address reachable from the app. Use this for a local Ollama server.
+  - name: OXYNOTE_AI_ASSISTANT_API_KEY
+    services: [web]
+    note: API key for your chosen provider. A local Ollama server usually needs no key.

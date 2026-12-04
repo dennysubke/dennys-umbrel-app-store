@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L "$root/instance" ]
+# The embedded PostgreSQL cluster and its secret files belong to Oxynote's image user.
+install -d -m 0700 -o 65532 -g 65532 -- "$root/instance"

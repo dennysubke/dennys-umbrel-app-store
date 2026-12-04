@@ -1,0 +1,48 @@
+x-oxynote-image: &image ghcr.io/oxynote/oxynote:0.12.2@sha256:a3490f073b44dd3de4f1f2e27c9c3472b94520fd9dc5da0fe9b425c64b2b0668
+x-public-url: &public-url https://${APP_DENNY_OXYNOTE_HOST}:${APP_PROXY_PORT}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-oxynote_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+    networks: [default, oxynote]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  web:
+    image: *image
+    restart: unless-stopped
+    stop_grace_period: 60s
+    networks: [oxynote]
+    environment:
+      OXYNOTE_PUBLIC_URL: *public-url
+    volumes:
+      - ${APP_DATA_DIR}/data/instance:/oxynote/data
+
+  # The upstream login page displays a shared password on a new installation.
+  # Rotate it through Oxynote's account API before app_proxy opens the workspace.
+  setup:
+    image: *image
+    restart: "no"
+    entrypoint: ["/usr/bin/node", "/setup.mjs"]
+    networks: [oxynote]
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /oxynote/data
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      OXYNOTE_PUBLIC_URL: *public-url
+      UMBREL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/config/setup.mjs:/setup.mjs:ro
+
+networks:
+  oxynote: {}
