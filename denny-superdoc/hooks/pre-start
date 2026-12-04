@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+umask 022
+
+# The upstream browser build, its matching engine and its font pack are served on this Umbrel.
+cache="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/runtime"
+release="$cache/2.37.0"
+if [ -f "$release/.ready" ]; then exit 0; fi
+mkdir -p "$cache"
+stage=$(mktemp -d "$cache/.install.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+mkdir "$stage/site"
+chmod 755 "$stage/site"
+
+unpack() {
+    directory=$1
+    url=$2
+    checksum=$3
+    shift 3
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --retry 3 --connect-timeout 15 --max-time 300 --output "$stage/package.tgz" "$url"
+    printf '%s  %s\n' "$checksum" "$stage/package.tgz" | sha256sum --check --status
+    mkdir "$stage/site/$directory"
+    tar -xzf "$stage/package.tgz" --no-same-owner --strip-components=1 -C "$stage/site/$directory" "$@"
+}
+
+unpack editor https://registry.npmjs.org/superdoc/-/superdoc-2.37.0.tgz \
+    e6b3cccef75a609c3fe0d39ef49a44364b6cd0bd19bb09604ee9791d3f4e7602 \
+    package/dist-cdn package/LICENSE package/NOTICE
+unpack engine https://registry.npmjs.org/@superdoc/docx-engine/-/docx-engine-0.36.0.tgz \
+    f3b5b76b9f5b99bd1cab1c028298a99e0b2d0ade9ba3630983b2c9aac8c63c21 \
+    package/dist-cdn
+unpack fonts https://registry.npmjs.org/@superdoc/fonts/-/fonts-0.8.0.tgz \
+    e881831cb8057d6e94a1e560e80ddbb0c582d4219e1086f787defe8f5ab6e893 \
+    package/dist/superdoc-fonts.min.js package/assets
+
+touch "$stage/site/.ready"
+# A second start can finish the same immutable release first.
+mv -T "$stage/site" "$release" || test -f "$release/.ready"

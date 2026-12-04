@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-superdoc
+name: SuperDoc
+tagline: Edit Word documents and review tracked changes in your browser
+category: files & productivity
+version: "2.37.0"
+port: 8853
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superdoc/logo.png
+description: |-
+  Open a Word (.docx) file or start with a blank page. Write and format text, work with tables and images, and use Suggesting mode to track revisions. Open a comment thread to review feedback alongside the passage it refers to.
+
+  Choose Download DOCX to keep a Word file with your edits, comments and tracked changes. Documents are edited in your browser. Download your work before closing the tab or moving to another device.
+
+  Open SuperDoc from your Umbrel dashboard and sign in with your Umbrel account. The first start downloads the editor, DOCX engine and fonts. Your Umbrel serves those files locally on subsequent starts.
+releaseNotes: |-
+  First community store release of SuperDoc. Version 2.37.0 improves text selection in Viewing mode and typing suggestions in long documents with tables.
+developer: SuperDoc
+website: https://www.superdoc.dev/
+repo: https://github.com/superdoc/docx-editor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/163
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superdoc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superdoc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-superdoc/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
