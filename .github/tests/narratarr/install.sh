@@ -89,6 +89,12 @@ api "$origin/api/library/$book/media" | jq -e '.duration == 4 and (.chapters | l
 [[ $(api -H 'Range: bytes=0-63' -o "$fixture/intro" -w '%{http_code}' "$origin/api/library/$book/stream/0") == 206 ]]
 head -c 64 "$fixture/chapter.wav" | cmp - "$fixture/intro"
 api -X PUT --data '{"position":2.5,"duration":4}' "$origin/api/library/$book/progress" | jq -e .ok >/dev/null
+listener='{"username":"reader","password":"disposable-listener-password","role":"listener"}'
+api --data "$listener" "$origin/api/users" | jq -e '.role == "listener"' >/dev/null
+request -f -c "$fixture/listener-cookies" -H 'Content-Type: application/json' --data "$listener" \
+  "$origin/api/auth/login" | jq -e '.user.role == "listener"' >/dev/null
+request -f -b "$fixture/listener-cookies" "$origin/api/library" |
+  jq -e --argjson book "$book" 'any(.[]; .id == $book and .listen_position == 0)' >/dev/null
 
 changed=disposable-changed-narratarr-password
 jq -nc --arg current "$password" --arg password "$changed" '{$current,$password}' |

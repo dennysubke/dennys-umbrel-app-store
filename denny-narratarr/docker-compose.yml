@@ -8,7 +8,7 @@ services:
 
   web:
     image: ghcr.io/narratarr/narratarr:0.9.8@sha256:4629427b68ca4e7eae9e59826904b448e0454f0abbe3bc023fb6d6f28a1dd624
-    restart: unless-stopped
+    restart: on-failure
     stop_grace_period: 30s
     environment:
       PUID: "1000"
