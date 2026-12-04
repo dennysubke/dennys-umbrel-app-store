@@ -93,6 +93,10 @@ def check_media():
     segment = next(line for line in manifest.splitlines() if line and not line.startswith("#"))
     status, sample = request(urlsplit(urljoin(variant_url, segment)).path, headers={"Range": "bytes=0-63"})
     assert status == 206 and len(sample) == 64
+    full_media = request(urlsplit(playlist["files"][0]["fileUrl"]).path)[1]
+    subprocess.run(["docker", "exec", "-i", "peertube-host", "docker", "exec", "-i", "denny-peertube_web_1",
+                    "ffmpeg", "-v", "error", "-i", "pipe:0", "-map", "0:v:0", "-frames:v", "1", "-f", "null", "-"],
+                   input=full_media, check=True, timeout=30)
     assert b"<html" in request("/w/" + video["shortUUID"])[1]
     return True
 
@@ -152,6 +156,14 @@ token = json.loads(raw)["access_token"]
 me = api("users/me", token=token)
 channel = me["videoChannels"][0]["id"]
 assert me["username"] == "root"
+if public:
+    channel_name = me["videoChannels"][0]["name"]
+    query = urlencode({"resource": "acct:" + channel_name + "@" + authority})
+    finger = json.loads(request("/.well-known/webfinger?" + query)[1])
+    actor_url = next(link["href"] for link in finger["links"] if link["rel"] == "self")
+    assert actor_url.startswith(canonical + "/")
+    actor = json.loads(request(urlsplit(actor_url).path, headers={"Accept": "application/activity+json"})[1])
+    assert actor["id"] == actor_url and actor["preferredUsername"] == channel_name
 if creating:
     assert not config["live"]["enabled"]
     print("Uploading a verification film to the root channel", flush=True)

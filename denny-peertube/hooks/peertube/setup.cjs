@@ -2,7 +2,8 @@ const fs = require("node:fs");
 const http = require("node:http");
 const {createHash, timingSafeEqual} = require("node:crypto");
 
-const configFile = "/config/production.json";
+// node-config reads local.json after the Docker production.yaml and before the admin UI overrides.
+const configFile = "/config/local.json";
 const launchFile = "/launch/index.html";
 const dnsName = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const digest = value => createHash("sha256").update(value).digest();
