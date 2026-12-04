@@ -15,6 +15,8 @@ services:
     environment:
       EXTERNAL_URL: https://${APP_DENNY_DROP_HOST}:${APP_PROXY_PORT}
       DATABASE_URL: postgresql://drop:${APP_SEED:?Missing Drop database credential}@db:5432/drop
+      # The release image embeds a nightly display version in Nuxt’s defaults.
+      NUXT_DROP_VERSION: v0.4.0-rc-6
       CHECK_FOR_UPDATES: "false"
       NGINX_CONFIG: /etc/drop/nginx.conf
     volumes:

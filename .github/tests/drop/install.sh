@@ -2,6 +2,7 @@
 set -euo pipefail
 umask 077
 app=denny-drop
+version=$(awk -F'"' '/^version:/{print $2}' "$app/umbrel-app.yml")
 export DROP_TEST_STATE="$RUNNER_TEMP/drop"
 fixture="$DROP_TEST_STATE/store"
 repo="$fixture/repositories/umbrel-apps.git"
@@ -43,7 +44,7 @@ certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n drop-umbrel-ci -i "$NODE_EXTRA
 wait_ready() {
   for attempt in $(seq 1 150); do
     if curl --noproxy '*' -fsS --cacert "$NODE_EXTRA_CA_CERTS" --max-time 5 "$DROP_ORIGIN/api/v1" 2>/dev/null |
-        jq -e --arg origin "$DROP_ORIGIN" '.appName == "Drop" and .external == $origin' >/dev/null &&
+        jq -e --arg origin "$DROP_ORIGIN" --arg version "v$version" '.appName == "Drop" and .version == $version and .external == $origin' >/dev/null &&
         [[ $(host docker inspect -f '{{.State.Health.Status}}' denny-drop_web_1) == healthy ]]; then return; fi
     sleep 2
   done
