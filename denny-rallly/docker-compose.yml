@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-rallly_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "false"
+    networks: [default, rallly]
+
+  web:
+    image: lukevella/rallly:4.17.2@sha256:e43d8f750728ba500f512c4f3ae2c26d66c2666e68447659825a8ed2618f7ced
+    restart: unless-stopped
+    networks: [rallly]
+    depends_on:
+      db: {condition: service_healthy}
+      garage: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgres://rallly:${APP_SEED:?Missing Rallly database password}@db:5432/rallly
+      SECRET_PASSWORD: ${APP_DENNY_RALLLY_SESSION:?Missing Rallly session secret}
+      NEXT_PUBLIC_BASE_URL: https://${APP_DENNY_RALLLY_HOST}:${APP_PROXY_PORT}
+      SUPPORT_EMAIL: support@rallly.invalid
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+      S3_ENDPOINT: http://garage:3900
+      S3_REGION: garage
+      S3_BUCKET_NAME: rallly
+      S3_ACCESS_KEY_ID: ${APP_DENNY_RALLLY_KEY_ID:?Missing Rallly storage key}
+      S3_SECRET_ACCESS_KEY: ${APP_DENNY_RALLLY_KEY_SECRET:?Missing Rallly storage secret}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/status').then(r=>r.json()).then(s=>process.exit(s.database==='connected'?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 8s
+      start_period: 90s
+      retries: 5
+
+  db:
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [rallly]
+    environment:
+      POSTGRES_DB: rallly
+      POSTGRES_USER: rallly
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Rallly database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, rallly, -d, rallly]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  garage:
+    image: dxflrs/garage:v2.3.0@sha256:866bd13ed2038ba7e7190e840482bc27234c4afaf77be8cfa439ae088c1e4690
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [rallly]
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_RPC_SECRET: ${APP_DENNY_RALLLY_RPC:?Missing Rallly storage RPC secret}
+      GARAGE_DEFAULT_ACCESS_KEY: ${APP_DENNY_RALLLY_KEY_ID:?Missing Rallly storage key}
+      GARAGE_DEFAULT_SECRET_KEY: ${APP_DENNY_RALLLY_KEY_SECRET:?Missing Rallly storage secret}
+      GARAGE_DEFAULT_BUCKET: rallly
+    volumes:
+      - ${APP_DATA_DIR}/config/garage.toml:/etc/garage.toml:ro
+      - ${APP_DATA_DIR}/data/garage/meta:/var/lib/garage/meta
+      - ${APP_DATA_DIR}/data/garage/objects:/var/lib/garage/data
+    healthcheck:
+      test: [CMD, /garage, stats, -a]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+networks:
+  rallly: {}
