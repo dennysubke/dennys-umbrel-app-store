@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+umask 077
+mkdir -p -- "$root/db"
+[ ! -L "$root/app" ]
+install -d -m 0700 -o 1000 -g 1000 -- "$root/app"
+
+# Create the default folders as the Umbrel Files user, also on a fresh install.
+media="${UMBREL_ROOT}/home/Downloads/Grimmory"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$media/Books" "$media/BookDrop"

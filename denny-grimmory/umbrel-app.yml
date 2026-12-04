@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-grimmory
+name: Grimmory
+tagline: A home library for ebooks, comics and audiobooks
+category: media
+version: "3.5.1"
+port: 6067
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimmory/logo.png
+description: |-
+  Put your ebooks, comics and audiobooks on one shelf. Read EPUBs, PDFs and comics in your browser, or listen to an audiobook a chapter at a time. Each reader has their own shelves, notes and reading progress. You can also browse your collection with OPDS or connect a Kobo or KOReader device.
+
+  Open Grimmory from your Umbrel dashboard and create the first administrator account. In Umbrel Files, copy books into Downloads/Grimmory/Books, then create a library in Grimmory and choose /books as its folder. To review new arrivals before adding them to a library, put them in Downloads/Grimmory/BookDrop.
+releaseNotes: |-
+  First release in Denny’s Community Store. Includes Grimmory 3.5.1, a private MariaDB database and separate library and BookDrop folders in Umbrel Files.
+developer: Grimmory
+website: https://grimmory.org
+repo: https://github.com/grimmory-tools/grimmory
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimmory/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimmory/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimmory/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: books
+    name: Book library
+    note: Grimmory can organize, rename or delete files in this folder. Defaults to Downloads/Grimmory/Books.
+    mounts:
+      - service: web
+        targetPath: /books
+        readOnly: false
+  - id: bookdrop
+    name: BookDrop inbox
+    note: Grimmory watches this folder for new imports. Defaults to Downloads/Grimmory/BookDrop.
+    mounts:
+      - service: web
+        targetPath: /bookdrop
+        readOnly: false

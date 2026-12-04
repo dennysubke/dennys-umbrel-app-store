@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-grimmory_web_1
+      APP_PORT: 6060
+      # Protect the dashboard launch and first administrator setup. Grimmory handles
+      # reader logins, API tokens, OPDS, Kobo and KOReader authentication itself.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/,/setup,/api/v1/setup"
+    networks: [default, library]
+
+  web:
+    image: ghcr.io/grimmory-tools/grimmory:v3.5.1@sha256:678d8e8af92f3587d4cfae28ffbe44854105ea56fed6b9590fc56b454f512585
+    restart: unless-stopped
+    environment:
+      USER_ID: "1000"
+      GROUP_ID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+      DATABASE_URL: jdbc:mariadb://db:3306/grimmory
+      DATABASE_USERNAME: grimmory
+      DATABASE_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      ALLOWED_ORIGINS: ""
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/app/data
+      - ${UMBREL_ROOT}/home/Downloads/Grimmory/Books:/books
+      - ${UMBREL_ROOT}/home/Downloads/Grimmory/BookDrop:/bookdrop
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [library]
+
+  db:
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: grimmory
+      MARIADB_USER: grimmory
+      MARIADB_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [library]
+
+networks:
+  library: {}
