@@ -75,7 +75,9 @@ with wave.open(sys.argv[1], "wb") as clip:
     clip.setparams((1, 2, 8000, 0, "NONE", ""))
     clip.writeframes(b"".join(struct.pack("<h", round(4096 * math.sin(i * 2 * math.pi * 220 / 8000))) for i in range(32000)))
 PY
-docker exec -i --user 1000:1000 narratarr-host sh -c 'cat > "$1"' sh "$source/chapter.wav" < "$fixture/chapter.wav"
+for chapter in 'Chapter 1.wav' 'Chapter 2.wav'; do
+  docker exec -i --user 1000:1000 narratarr-host sh -c 'cat > "$1"' sh "$source/$chapter" < "$fixture/chapter.wav"
+done
 host docker inspect ${app}_web_1 | jq -e '.[0].Mounts | any(.Destination == "/downloads" and (.RW == false)) and any(.Destination == "/audiobooks" and .RW)' >/dev/null
 api --data '{"folder":"/downloads"}' "$origin/api/import/scan" > "$fixture/scan"
 jq -e 'any(.books[]; .title == "Low Tide" and .author == "Harbor Press")' "$fixture/scan" >/dev/null
@@ -87,12 +89,12 @@ for attempt in {1..60}; do
   sleep 2
 done
 book=$(jq -er '.[] | select(.title == "Low Tide" and .status == "completed" and (.path | startswith("/audiobooks/"))) | .id' "$fixture/library")
-host test -s "$source/chapter.wav"
+host test -s "$source/Chapter 1.wav"
 echo 'Checking chapter information, streaming and per-listener progress'
-api "$origin/api/library/$book/media" | jq -e '.duration == 4 and (.chapters | length) == 1' >/dev/null
-[[ $(api -H 'Range: bytes=0-63' -o "$fixture/intro" -w '%{http_code}' "$origin/api/library/$book/stream/0") == 206 ]]
+api "$origin/api/library/$book/media" | jq -e '.duration == 8 and [.chapters[].start] == [0,4]' >/dev/null
+[[ $(api -H 'Range: bytes=0-63' -o "$fixture/intro" -w '%{http_code}' "$origin/api/library/$book/stream/1") == 206 ]]
 head -c 64 "$fixture/chapter.wav" | cmp - "$fixture/intro"
-api -X PUT --data '{"position":2.5,"duration":4}' "$origin/api/library/$book/progress" | jq -e .ok >/dev/null
+api -X PUT --data '{"position":5.5,"duration":8}' "$origin/api/library/$book/progress" | jq -e .ok >/dev/null
 listener='{"username":"reader","password":"disposable-listener-password","role":"listener"}'
 api --data "$listener" "$origin/api/users" | jq -e '.role == "listener"' >/dev/null
 request -f -c "$fixture/listener-cookies" -H 'Content-Type: application/json' --data "$listener" \
@@ -108,6 +110,6 @@ umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 ready
 login "$changed"
-api "$origin/api/library" | jq -e --argjson book "$book" 'any(.[]; .id == $book and .listen_position == 2.5)' >/dev/null
-api -o "$fixture/restored.wav" "$origin/api/library/$book/stream/0"
+api "$origin/api/library" | jq -e --argjson book "$book" 'any(.[]; .id == $book and .listen_position == 5.5)' >/dev/null
+api -o "$fixture/restored.wav" "$origin/api/library/$book/stream/1"
 cmp "$fixture/chapter.wav" "$fixture/restored.wav"
