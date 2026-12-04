@@ -1,0 +1,55 @@
+manifestVersion: "2.0"
+id: denny-narratarr
+name: Narratarr
+tagline: Discover, organize and listen to audiobooks
+category: media
+version: "0.9.8"
+port: 8485
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-narratarr/logo.png
+description: |-
+  Browse free LibriVox recordings and old-time radio, or bring in audiobooks you already own. Narratarr organizes your books by author and title. Its player lets you jump between chapters, change speed and set a sleep timer. Each listener has their own place in every book.
+
+  Sign in as admin with the password shown by Umbrel. To add your collection, copy one folder per book into Files → Downloads → audiobooks. In Narratarr, open Library → Import books, select Your library folder and scan it.
+
+  You can also read EPUBs, follow authors and series, and connect Audiobookshelf, Prowlarr or a download client. LibriVox works out of the box.
+releaseNotes: |-
+  First community store release. Narratarr 0.9.8 fixes a playback issue on iPhone where reopening a book could reset its saved position.
+developer: The Narratarr contributors
+website: https://narratarr.com
+repo: https://github.com/narratarr/narratarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/177
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-narratarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-narratarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-narratarr/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:audiobooks
+    name: Audiobook library
+    note: Narratarr files books here. Defaults to Downloads/audiobooks, the same library used by Audiobookshelf. Available at /audiobooks.
+    mounts:
+      - service: web
+        targetPath: /audiobooks
+        readOnly: false
+  - id: umbrel-downloads:narratarr-incoming
+    name: Import and download folder
+    note: Choose the folder containing completed downloads or books to copy into the library. Defaults to Downloads/narratarr-incoming. Available at /downloads.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: true
+environment:
+  - name: NARRATARR_HOSTS
+    services: [web]
+    note: Additional hostnames for your own reverse proxy, separated by commas. Enter bare hostnames. Include your app’s onion hostname if you also use Tor.
