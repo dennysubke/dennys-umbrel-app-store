@@ -17,8 +17,8 @@ mailbox = "organizer@example.org"
 
 
 def create(browser):
-    host = browser.new_page(locale="en-US")
-    host.goto(origin + "/new")
+    host = sign_in(browser)
+    host.goto(origin + "/new", wait_until="domcontentloaded")
     name = host.get_by_label(re.compile("title|event", re.I))
     expect(name).to_be_editable()
     host.get_by_title("Next month").click()
@@ -83,9 +83,16 @@ def sign_in(browser):
     page.wait_for_url(re.compile(r"/control-panel(?:[/?#]|$)"))
     page.reload()
     expect(page.get_by_role("link", name="Users", exact=True).first).to_be_visible()
+    return page
+
+
+def welcome(browser):
+    page = browser.new_page(locale="en-US")
+    page.goto(origin)
+    expect(page.get_by_role("button", name="Continue with email")).to_be_visible()
 
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
-    {"create": create, "reopen": reopen, "sign-in": sign_in}[sys.argv[1]](browser)
+    {"welcome": welcome, "create": create, "reopen": reopen}[sys.argv[1]](browser)
     browser.close()

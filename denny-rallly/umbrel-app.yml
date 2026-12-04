@@ -10,7 +10,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Pick a few dates or time slots for your next meetup, send one link and see when everyone can come. Guests can mark each option Yes, If need be or No. Compare the responses side by side and choose the final date. Timed polls adapt to each participant's time zone.
 
-  Open Rallly to create a poll. Guests can vote without an account. For email sign-in and notifications, enter your SMTP details and sender address in Umbrel's advanced app settings. To manage the instance, set INITIAL_ADMIN_EMAIL to your own address, sign in with that address and open /control-panel.
+  Before your first poll, enter your SMTP server and a verified sender address in Umbrel's advanced app settings. Set INITIAL_ADMIN_EMAIL to your own mailbox. Open Rallly, sign in with the code sent by email and visit /control-panel to claim administrator access. Invited guests can vote without an account.
 
   Share the default link with people on your home network. For invitations outside your network, connect a public HTTPS domain and set NEXT_PUBLIC_BASE_URL to that address. The free Personal tier covers one registered account and any number of guest voters.
 releaseNotes: Initial community release of Rallly 4.17.2 with persistent polls and uploads. This version limits removal of stored profile pictures to their owners.
@@ -25,7 +25,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rallly/2.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rallly/3.webp
 dependencies: []
-path: /new
+path: ""
 defaultUsername: ""
 defaultPassword: ""
 deterministicPassword: false

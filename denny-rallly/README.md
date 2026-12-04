@@ -1,6 +1,6 @@
 # Rallly on Umbrel
 
-Open Rallly from your Umbrel dashboard, give your poll a title and select a few dates or times. After creation, copy the **Invite link** and send it to the group. Participants can vote as guests. If you create the poll as a guest, keep the same browser and its cookies to manage it. Use a verified account to manage polls across devices.
+Organizers sign in by email to create and manage polls. Set up outgoing mail before the first sign-in. People invited to vote can participate as guests.
 
 ## Email and administration
 
@@ -9,6 +9,10 @@ In **Umbrel → Rallly → App settings → Advanced**, set `SMTP_HOST`, `SMTP_P
 Set `INITIAL_ADMIN_EMAIL` to your own mailbox and apply the settings. Open `/login` on your Rallly address, enter that email and the six-digit code Rallly sends you. Complete your profile, visit `/control-panel` and claim the administrator role. Email sign-in and notifications need a working SMTP provider.
 
 The Personal tier covers one registered account. Guest voters do not count toward the user limit. See [Rallly's self-hosting license tiers](https://support.rallly.co/self-hosting/licensing) for multi-user instances.
+
+## Create your first poll
+
+Open Rallly from the Umbrel dashboard and sign in. Choose **New poll**, give it a title and select possible dates or times. After creation, copy the **Invite link** and send it to the group. Participants mark their availability. Open the poll as its organizer to compare responses and finalize the date.
 
 ## Invite people outside your home network
 

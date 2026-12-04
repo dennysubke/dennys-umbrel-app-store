@@ -51,13 +51,7 @@ storage() {
   ' sh "$@"
 }
 wait_ready
-python3 .github/tests/rallly/poll.py create
-storage --data-binary 'rallly-upload' -X PUT
-umbrel apps.stop.mutate --appId "$app"
-umbrel apps.start.mutate --appId "$app"
-wait_ready
-[[ $(storage) == rallly-upload ]]
-python3 .github/tests/rallly/poll.py reopen
+python3 .github/tests/rallly/poll.py welcome
 
 umbrel apps.setSettings.mutate --appId "$app" --environment '[
   {"name":"INITIAL_ADMIN_EMAIL","value":"organizer@example.org"},
@@ -70,4 +64,12 @@ network=$(host docker inspect denny-rallly_web_1 | jq -er '.[0].NetworkSettings.
 host docker run -d --name rallly-test-mail --network "$network" -p 127.0.0.1:18825:8025 \
   axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d >/dev/null
 for attempt in {1..30}; do curl -fsS http://127.0.0.1:18825/readyz >/dev/null 2>&1 && break; sleep 1; done
-python3 .github/tests/rallly/poll.py sign-in
+[[ $(host docker exec denny-rallly_web_1 printenv SMTP_HOST) == rallly-test-mail ]]
+python3 .github/tests/rallly/poll.py create
+storage --data-binary 'rallly-upload' -X PUT
+host docker rm -f rallly-test-mail >/dev/null
+umbrel apps.stop.mutate --appId "$app"
+umbrel apps.start.mutate --appId "$app"
+wait_ready
+[[ $(storage) == rallly-upload ]]
+python3 .github/tests/rallly/poll.py reopen
