@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Boot umbrelOS 2.0.1
         run: |
+          bash .github/tests/notesnook/lan.sh setup
           docker run -d --name notesnook-host --hostname umbrel --privileged --network host --cgroupns host \
             --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
             -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
@@ -30,11 +31,11 @@ jobs:
         run: |
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --with-deps chromium
-          python3 .github/tests/notesnook/notebook.py write
+          bash .github/tests/notesnook/lan.sh write
       - name: Reopen the account, attachment and shared note after restarting
         run: |
           bash .github/tests/notesnook/host.sh restart
-          python3 .github/tests/notesnook/notebook.py read
+          bash .github/tests/notesnook/lan.sh read
       - name: Show startup diagnostics on failure
         if: failure()
         run: |

@@ -49,8 +49,33 @@ with sync_playwright() as pw:
         assert signup.value.ok, (signup.value.status, signup.value.text()[:300])
         token = signup.value.json()['access_token']
         (state / 'token').write_text(token)
+        (state / 'login').write_text(json.dumps([email, password]))
     else:
         token = (state / 'token').read_text()
+        email, password = json.loads((state / 'login').read_text())
+        page.get_by_role('button', name='Login', exact=True).click()
+        page.locator('input[type=email]').fill(email)
+        page.locator('button[type=submit]').click()
+        page.locator('input[type=password]').fill(password)
+        page.locator('button[type=submit]').click()
+
+    new_note = page.locator('button[title="Add a note"]').first
+    new_note.wait_for(timeout=90000)
+    private_title = 'Private coastal observations'
+    private_body = 'The saltmarsh path was clear at low tide.'
+    if creating:
+        new_note.click()
+        page.locator('textarea.editorTitle:visible').last.fill(private_title)
+        page.locator('.ProseMirror:visible').last.fill(private_body)
+        expect(page.get_by_text(private_body, exact=True).first).to_be_visible()
+        expect(page.get_by_text(private_title, exact=True).first).to_be_visible(timeout=30000)
+        page.locator('[title="All changes are synced."]').first.click(timeout=45000)
+        expect(page.locator('[title="All changes are synced."]').first).to_be_visible(timeout=45000)
+    else:
+        card = page.get_by_text(private_title, exact=True).first
+        card.click(timeout=90000)
+        expect(page.locator('.ProseMirror:visible').last).to_contain_text(private_body)
+
     headers = {'Authorization': 'Bearer ' + token}
     response = api.get(origin + '/sync/users', headers=headers)
     assert response.ok, response.status
