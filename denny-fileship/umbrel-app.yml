@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-fileship
+name: Fileship
+tagline: Share files and screenshots from your own cloud
+category: files & productivity
+version: "6.8.1"
+port: 8854
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fileship/logo.png
+description: |-
+  Drop a screenshot into Fileship and copy its link, or upload directly from ShareX. Organize files in folders, collect uploads through an inbox, write Markdown notes and create short links. Protect a share with a password, an expiration date or a view limit.
+
+  Open Fileship from your Umbrel and sign in as admin with the password Umbrel displays. Links made on your local Umbrel address work for people on the same network. For sharing over the internet, open Fileship through your own HTTPS domain and set the dashboard address under Administration → Instance → General.
+
+  Optional on-device AI adds image captions, OCR and search by description. It starts switched off. You can enable it under Administration → Instance → AI.
+releaseNotes: |-
+  First release in Denny’s Community Store. Includes Fileship 6.8.1, PostgreSQL 18, a private upload directory and per-installation administrator credentials. Updates are delivered by the Umbrel store.
+developer: Hanzydev
+website: https://fileship.app
+repo: https://github.com/hanzydev/Fileship
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-fileship
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fileship/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fileship/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fileship/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+storage:
+  dataRoot: data

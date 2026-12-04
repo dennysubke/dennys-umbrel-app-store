@@ -1,0 +1,84 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-fileship_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: unless-stopped
+    networks: [default, fileship]
+    entrypoint: [nginx]
+    command: [-g, "daemon off;"]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/hanzydev/fileship:6.8.1@sha256:8ed1b34a07e962df248d2b52be3ead8d8cefd8a6373beaca06b653c2988e32cd
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    stop_grace_period: 30s
+    security_opt: [no-new-privileges:true]
+    networks: [fileship]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_URL: postgresql://fileship:${APP_SEED:?Missing Umbrel app seed}@db:5432/fileship
+      INITIAL_ADMIN_PASSWORD: ${APP_DENNY_FILESHIP_INITIAL_PASSWORD:?Missing Fileship credential}
+      NUXT_DATA_DIRECTORY: /fileship/data
+      NUXT_PUBLIC_AI_ENABLED: "false"
+      NUXT_AI_PRESET: low
+      NUXT_TELEMETRY_ENABLED: "false"
+      NUXT_UPDATER_URL: http://127.0.0.1:3001
+      NITRO_SHUTDOWN_TIMEOUT: "25000"
+    volumes:
+      - ${APP_DATA_DIR}/data/fileship:/fileship/data
+      - ${APP_DATA_DIR}/config/seed-admin.cjs:/opt/umbrel/seed-admin.cjs:ro
+    command:
+      - sh
+      - -ec
+      - |
+        node node_modules/prisma/build/index.js migrate deploy
+        node /opt/umbrel/seed-admin.cjs
+        unset INITIAL_ADMIN_PASSWORD
+        exec node -r ./scripts/fixPrisma.js .output/server/index.mjs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+
+  db:
+    image: ghcr.io/hanzydev/fileship-postgres:6.8.1@sha256:74e669ca95b7b2946c76c705bab6d3e8da58ca7ba819cd0e01286fd55ba507dd
+    restart: unless-stopped
+    networks: [fileship]
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_USER: fileship
+      POSTGRES_DB: fileship
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, fileship, -d, fileship]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 24
+
+networks:
+  fileship: {}
