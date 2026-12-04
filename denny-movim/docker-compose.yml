@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-movim_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "false"
+    networks: [default, movim]
+
+  web:
+    image: ghcr.io/delonium/movim-container:v0.35.5@sha256:0a6eccfc4d69b2848764ba5126489b0280e17d378f1d8817cae31a3924e1921a
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/opt/umbrel/movim-start.sh"]
+    stop_grace_period: 45s
+    networks: [movim]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DAEMON_URL: https://${APP_DENNY_MOVIM_HOST}:${APP_PROXY_PORT}/
+      DB_HOST: db
+      DB_DATABASE: movim
+      DB_USERNAME: movim
+      DB_PASSWORD: ${APP_DENNY_MOVIM_DB_PASSWORD}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - ${APP_DATA_DIR}/hooks/movim/start.sh:/opt/umbrel/movim-start.sh:ro
+      - ${APP_DATA_DIR}/hooks/movim/login.js:/opt/umbrel/movim-login.js:ro
+      - ${APP_DATA_DIR}/data/cache:/var/www/movim/cache
+      - ${APP_DATA_DIR}/data/log:/var/www/movim/log
+      - ${APP_DATA_DIR}/data/public-cache:/var/www/movim/public/cache
+      - ${APP_DATA_DIR}/data/images:/var/www/movim/public/images
+      - ${APP_DATA_DIR}/data/emojis:/var/www/movim/public/emojis
+      - ${APP_DATA_DIR}/data/picture-proxy:/var/cache/picture_proxy
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "exit(@fsockopen('127.0.0.1', 8080) && @file_get_contents('http://127.0.0.1/theme/img/app/48.png') !== false ? 0 : 1);"
+      interval: 30s
+      timeout: 8s
+      start_period: 2m
+      retries: 5
+
+  db:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [movim]
+    environment:
+      POSTGRES_DB: movim
+      POSTGRES_USER: movim
+      POSTGRES_PASSWORD: ${APP_DENNY_MOVIM_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "movim", "-d", "movim"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  movim: {}
