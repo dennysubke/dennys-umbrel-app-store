@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-memtly
+name: Memtly
+tagline: Collect your guests’ photos and videos in one event gallery
+category: media
+version: "1.0.7.7"
+port: 4877
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-memtly/logo.png
+description: |-
+  Give everyone at your event one place to share photos and videos. Guests scan a QR code or follow an invitation link, then upload from their phone. Review their contributions before they appear in the gallery and play the approved photos and clips as a slideshow.
+
+  Sign in from the profile menu as admin with the password shown in Umbrel’s app settings. Under Galleries, open the event you want to share and use its QR code or link to invite guests. The initial gallery has its own access key. Guests can contribute without creating an account.
+
+  The local HTTPS link works on your network. To invite guests from elsewhere, open Memtly through your own public HTTPS address before sharing the gallery link. Photos, videos, thumbnails and settings stay on your Umbrel.
+releaseNotes: First community store release of Memtly Community Edition, formerly WeddingShare.
+developer: Memtly
+website: https://memtly.com/
+repo: https://github.com/Memtly/Memtly.Community
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/170
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-memtly/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-memtly/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-memtly/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

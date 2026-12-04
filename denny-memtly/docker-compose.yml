@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-memtly_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: "false"
+    networks: [default, memtly]
+
+  web:
+    image: memtly/memtly:1.0.7.7@sha256:e63d5ee89e3a4574a738011ed4fdb3cceae7a7518a6aa8e3b723d41dd4e8d0e8
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 45s
+    networks: [memtly]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    entrypoint: [/bin/sh, /opt/umbrel/start.sh]
+    environment:
+      DATABASE_TYPE: sqlite
+      ACCOUNT_ADMIN_PASSWORD: ${APP_PASSWORD}
+      SECURITY_ENCRYPTION_KEY: ${APP_DENNY_MEMTLY_ENCRYPTION_KEY}
+      SECURITY_ENCRYPTION_SALT: ${APP_DENNY_MEMTLY_ENCRYPTION_SALT}
+      SECURITY_HARDENING_ALLOW_INSECURE_GALLERIES: "false"
+      ACCOUNT_REGISTRATION_ENABLED: "false"
+      LOGGING_GRAYLOG_ENABLED: "false"
+      FORCE_HTTPS: "true"
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/opt/umbrel/start.sh:ro
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+      - ${APP_DATA_DIR}/data/thumbnails:/app/thumbnails
+      - ${APP_DATA_DIR}/data/custom-resources:/app/custom_resources
+      - ${APP_DATA_DIR}/data/temp:/app/temp
+      - ${APP_DATA_DIR}/data/tools:/app/tool-cache
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/5000
+          printf 'GET /Account/Login HTTP/1.1\r\nHost: localhost\r\nX-Forwarded-Proto: https\r\nConnection: close\r\n\r\n' >&3
+          IFS= read -r status <&3
+          [[ "$$status" == *' 200 '* ]]
+      interval: 30s
+      timeout: 8s
+      start_period: 3m
+      retries: 5
+
+networks:
+  memtly: {}
