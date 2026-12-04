@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-ironcalc_web_1
+      APP_PORT: 2080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, workbook]
+
+  web:
+    image: ghcr.io/ironcalc/ironcalc-caddy:0.9.1@sha256:90e6ebda9dd0a46d1910d0c459fb62e961067f5f9575b687268c0f85e51a34c4
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${APP_DATA_DIR}/config/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [server]
+    networks: [workbook]
+
+  server:
+    image: ghcr.io/ironcalc/ironcalc-server:0.9.1@sha256:3e30978764d130ba4939218cb9e23b880eb8aac03095a390aea69b629cabdb86
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    working_dir: /data
+    environment:
+      ROCKET_DATABASES: '{ironcalc={url="/data/ironcalc.sqlite"}}'
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -e ironcalc.sqlite ]; then
+          cp /app/ironcalc.sqlite ironcalc.sqlite.tmp
+          mv ironcalc.sqlite.tmp ironcalc.sqlite
+        fi
+        exec /app/ironcalc_server
+    volumes:
+      - ${APP_DATA_DIR}/data/workbooks:/data
+    networks: [workbook]
+
+networks:
+  workbook: {}
