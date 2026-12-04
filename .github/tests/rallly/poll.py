@@ -36,7 +36,7 @@ def upload_avatar(page):
     avatar = page.locator('img[src*="/api/storage/avatars/"]').first
     expect(avatar).to_be_visible()
     asset = urlsplit(avatar.get_attribute("src")).path
-    response = page.request.get(origin + asset)
+    response = page.goto(origin + asset)
     assert response.ok and response.headers["content-type"].startswith("image/")
     (state / "avatar.json").write_text(json.dumps({
         "path": asset, "sha256": hashlib.sha256(response.body()).hexdigest(),
@@ -77,7 +77,7 @@ def create(browser):
 def reopen(browser):
     page = browser.new_page(locale="en-US")
     asset = json.loads((state / "avatar.json").read_text())
-    response = page.request.get(origin + asset["path"])
+    response = page.goto(origin + asset["path"])
     assert response.ok and hashlib.sha256(response.body()).hexdigest() == asset["sha256"]
     page.goto((state / "invite").read_text())
     expect(page.get_by_role("heading", name=title)).to_be_visible()
