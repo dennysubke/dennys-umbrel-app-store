@@ -4,7 +4,7 @@ Open Narratarr from your Umbrel dashboard. Sign in as **admin** with the passwor
 
 ## Add your first audiobook
 
-Browse **Discover → LibriVox**, pick a recording and choose **Download**. Once it appears in **Library**, press play. You can jump to a chapter, change playback speed or set the sleep timer.
+Browse **Discover → LibriVox**, pick a recording and choose **Download**. In **Library**, select the book to open the player. If playback is paused, press **Play** in the player bar. Open **Now Playing** to jump to a chapter, change speed or set the sleep timer.
 
 For an existing collection, place each book in its own folder under **Files → Downloads → audiobooks**. Open **Library → Import books → Your library folder**, scan, and choose **Leave where they are** to index those folders in place. To copy books from a separate location, scan `/downloads` and select **Copy in**.
 
