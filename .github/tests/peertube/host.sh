@@ -44,6 +44,10 @@ domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server G
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
 printf 'https://%s:8871\n' "$domain" > "$state/origin"
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$state/ca.crt"
+# Umbrel rewrites legacy paths containing /data/storage. Check the installed bind.
+host docker inspect denny-peertube_web_1 | jq -e '.[0].Mounts | map({key: .Destination, value: .Source}) | from_entries |
+  .["/data"] == ((.["/config"] | rtrimstr("/config")) + "/media")' >/dev/null
+host docker exec denny-peertube_web_1 test -w /data
 host docker exec denny-peertube_web_1 ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=480x270:rate=25 \
   -f lavfi -i sine=frequency=440:sample_rate=44100 -t 3 -c:v libx264 -pix_fmt yuv420p -g 25 -c:a aac -movflags +faststart /tmp/umbrel-test.mp4
 host docker exec denny-peertube_web_1 cat /tmp/umbrel-test.mp4 > "$state/test.mp4"

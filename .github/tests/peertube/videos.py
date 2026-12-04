@@ -41,15 +41,16 @@ def form(path, fields):
 
 def wait(check, timeout=300):
     deadline = time.monotonic() + timeout
+    last_error = None
     while time.monotonic() < deadline:
         try:
             result = check()
             if result:
                 return result
-        except (URLError, OSError, ValueError):
-            pass
+        except (URLError, OSError, ValueError) as error:
+            last_error = error
         time.sleep(2)
-    raise RuntimeError("Timed out waiting for " + check.__name__)
+    raise RuntimeError("Timed out waiting for " + check.__name__) from last_error
 
 
 def expect_status(code, operation):
@@ -120,7 +121,10 @@ def test_broadcast(token):
 
 creating = sys.argv[1] == "create"
 if creating:
-    wait(lambda: b"Choose your PeerTube address" in request("/umbrel-launch")[1])
+    def welcome():
+        return b"Choose your PeerTube address" in request("/umbrel-launch")[1]
+    print("Opening the first-run form through Umbrel HTTPS", flush=True)
+    wait(welcome)
     assert credentials["defaultUsername"] == "root" and len(credentials["defaultPassword"]) == 32
     expect_status(403, lambda: setup("wrong-password", "local", ""))
     expect_status(400, lambda: setup(credentials["defaultPassword"], "public", "https://invalid.example/path"))
@@ -131,9 +135,15 @@ if creating:
         if error.code != 503:
             raise
 
-config = wait(lambda: api("config"))
+def server_config():
+    return api("config")
+
+
+print("Waiting for the PeerTube API", flush=True)
+config = wait(server_config)
 assert config["serverVersion"] == "9.0.0" and not config["signup"]["allowed"]
 assert config["federation"]["enabled"] is public and config["live"]["rtmp"]["port"] == 19355
+assert config["videoStudio"]["enabled"]
 assert (canonical + "/").encode() in request("/umbrel-launch")[1]
 oauth = api("oauth-clients/local")
 _, raw = form(base + "users/token", {**oauth, "username": "root", "password": credentials["defaultPassword"],
@@ -144,11 +154,14 @@ channel = me["videoChannels"][0]["id"]
 assert me["username"] == "root"
 if creating:
     assert not config["live"]["enabled"]
+    print("Uploading a verification film to the root channel", flush=True)
     uuid = upload(channel, token)
     (state / "video").write_text(uuid)
 else:
     uuid = (state / "video").read_text()
     assert config["live"]["enabled"]
+print("Checking the watch page, HLS playlists and media range requests", flush=True)
 wait(check_media)
 if creating:
+    print("Checking live ingest through the published RTMP port", flush=True)
     test_broadcast(token)

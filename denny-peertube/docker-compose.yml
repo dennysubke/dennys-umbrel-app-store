@@ -44,7 +44,7 @@ services:
       redis: {condition: service_healthy}
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
-      - ${APP_DATA_DIR}/data/storage:/data
+      - ${APP_DATA_DIR}/data/media:/data
       - ${APP_DATA_DIR}/runtime/launch:/launch
       - ${APP_DATA_DIR}/hooks/peertube:/umbrel:ro
       - ${UMBREL_ROOT}/lan-ingress/ca.pem:/run/umbrel-ca.pem:ro

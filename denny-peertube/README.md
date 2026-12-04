@@ -11,7 +11,7 @@ The dashboard shortcut opens the selected address after every restart. PeerTube 
 
 ## Publish and broadcast
 
-Upload from **Publish** and select a channel and visibility. Video transcoding runs on the Umbrel and can take time on a small device. Keep enough free space for the source upload, temporary files and each enabled resolution.
+Upload from **Publish** and select a channel and visibility. Studio is enabled for trimming footage or adding an intro and outro. Video transcoding runs on the Umbrel and can take time on a small device. Keep enough free space for the source upload, temporary files and each enabled resolution.
 
 For live video, enable live streaming in PeerTube administration and create a live from **Publish**. Use the RTMP server URL and private stream key shown by PeerTube in your encoder. TCP port **19355** carries ingest. For broadcasts from outside your home network, forward that port separately or connect your encoder over a VPN. RTMP is unencrypted. Viewers watch over the regular HTTPS address.
 

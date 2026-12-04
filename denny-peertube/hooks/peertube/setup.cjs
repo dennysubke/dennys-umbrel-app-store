@@ -55,6 +55,7 @@ async function chooseAddress() {
       writeAtomic(configFile, JSON.stringify({
         webserver: {https: true, hostname, port: mode === "local" ? localPort : 443},
         federation: {enabled: mode === "public"},
+        video_studio: {enabled: true},
         admin: {email: "root@" + hostname}
       }, null, 2) + "\n", 0o600);
       selected = true;
