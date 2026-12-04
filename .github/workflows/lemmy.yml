@@ -1,0 +1,41 @@
+name: Verify Lemmy on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-lemmy/**
+      - .github/tests/lemmy/**
+      - .github/workflows/lemmy.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            mode: local
+          - runner: ubuntu-24.04-arm
+            mode: public
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      LEMMY_TEST_MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS and install from the community store
+        run: bash .github/tests/lemmy/host.sh install
+      - name: Choose an address, sign in, post, reply and upload an image
+        run: python3 .github/tests/lemmy/forum.py create
+      - name: Restart the app and reopen the conversation and image
+        run: |
+          bash .github/tests/lemmy/host.sh restart
+          python3 .github/tests/lemmy/forum.py verify
+      - name: Show service state on failure
+        if: failure()
+        run: |
+          docker exec lemmy-host docker ps -a --filter label=com.docker.compose.project=denny-lemmy || true
+          for svc in ui server gateway media; do
+            docker exec lemmy-host docker logs --tail 35 "denny-lemmy_${svc}_1" || true
+          done
