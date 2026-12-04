@@ -1,0 +1,30 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-reclip_web_1
+      APP_PORT: 8899
+    networks: [default, reclip]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [reclip]
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - ${UMBREL_ROOT}/home/Downloads/ReClip:/app/downloads
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8899/', timeout=4).close()"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  reclip: {}

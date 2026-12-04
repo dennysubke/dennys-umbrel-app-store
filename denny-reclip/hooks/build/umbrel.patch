@@ -1,0 +1,185 @@
+--- a/app.py
++++ b/app.py
+@@ -4,6 +4,7 @@
+ import json
+ import subprocess
+ import threading
++from urllib.parse import urlsplit
+ from flask import Flask, request, jsonify, send_file, render_template
+ 
+ app = Flask(__name__)
+@@ -11,6 +12,21 @@
+ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+ 
+ jobs = {}
++
++
++@app.before_request
++def validate_media_link():
++    if request.endpoint not in {"get_info", "get_playlist_info", "start_download"}:
++        return
++    data = request.get_json(silent=True)
++    if isinstance(data, dict) and isinstance(data.get("url"), str):
++        try:
++            parts = urlsplit(data["url"].strip())
++            if parts.scheme in {"http", "https"} and parts.hostname:
++                return
++        except ValueError:
++            pass
++    return jsonify({"error": "Enter a complete HTTP or HTTPS media link"}), 400
+ 
+ 
+ def parse_ytdlp_json(stdout):
+@@ -31,18 +47,21 @@
+ 
+ def run_download(job_id, url, format_choice, format_id):
+     job = jobs[job_id]
+-    out_template = os.path.join(DOWNLOAD_DIR, f"{job_id}.%(ext)s")
+-
+-    cmd = ["yt-dlp", "--no-playlist", "-o", out_template]
++    prefix = f"{job_id} - "
++    out_template = os.path.join(DOWNLOAD_DIR, prefix + "%(title).140B.%(ext)s")
++
++    cmd = ["yt-dlp", "--no-playlist", "--windows-filenames", "-o", out_template]
+ 
+     if format_choice == "audio":
+         cmd += ["-x", "--audio-format", "mp3"]
+     elif format_id:
+-        cmd += ["-f", f"{format_id}+bestaudio/best", "--merge-output-format", "mp4"]
++        cmd += ["-f", f"{format_id}+bestaudio/{format_id}/best", "--merge-output-format", "mp4"]
+     else:
+         cmd += ["-f", "bestvideo+bestaudio/best", "--merge-output-format", "mp4"]
+ 
+-    cmd.append(url)
++    if format_choice != "audio":
++        cmd += ["--remux-video", "mp4"]
++    cmd += ["--", url]
+ 
+     try:
+         result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+@@ -51,7 +70,7 @@
+             job["error"] = result.stderr.strip().split("\n")[-1]
+             return
+ 
+-        files = glob.glob(os.path.join(DOWNLOAD_DIR, f"{job_id}.*"))
++        files = glob.glob(os.path.join(DOWNLOAD_DIR, prefix + "*"))
+         if not files:
+             job["status"] = "error"
+             job["error"] = "Download completed but no file was found"
+@@ -71,22 +90,22 @@
+                 except OSError:
+                     pass
+ 
++        job["file"] = chosen
++        job["filename"] = os.path.basename(chosen).removeprefix(prefix)
+         job["status"] = "done"
+-        job["file"] = chosen
+-        ext = os.path.splitext(chosen)[1]
+-        title = job.get("title", "").strip()
+-        # Sanitize title for filename
+-        if title:
+-            safe_title = "".join(c for c in title if c not in r'\/:*?"<>|').strip()[:100].strip()
+-            job["filename"] = f"{safe_title}{ext}" if safe_title else os.path.basename(chosen)
+-        else:
+-            job["filename"] = os.path.basename(chosen)
+     except subprocess.TimeoutExpired:
+         job["status"] = "error"
+         job["error"] = "Download timed out (5 min limit)"
+     except Exception as e:
+         job["status"] = "error"
+         job["error"] = str(e)
++    finally:
++        if job["status"] == "error":
++            for path in glob.glob(os.path.join(DOWNLOAD_DIR, prefix + "*")):
++                try:
++                    os.remove(path)
++                except OSError:
++                    pass
+ 
+ 
+ @app.route("/")
+@@ -101,7 +120,7 @@
+     if not url:
+         return jsonify({"error": "No URL provided"}), 400
+ 
+-    cmd = ["yt-dlp", "--no-playlist", "-j", url]
++    cmd = ["yt-dlp", "--no-playlist", "-j", "--", url]
+     try:
+         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+         if result.returncode != 0:
+@@ -113,7 +132,7 @@
+         best_by_height = {}
+         for f in info.get("formats", []):
+             height = f.get("height")
+-            if height and f.get("vcodec", "none") != "none":
++            if height and f.get("vcodec") != "none":
+                 tbr = f.get("tbr") or 0
+                 if height not in best_by_height or tbr > (best_by_height[height].get("tbr") or 0):
+                     best_by_height[height] = f
+@@ -147,7 +166,7 @@
+     if not url:
+         return jsonify({"error": "No URL provided"}), 400
+ 
+-    cmd = ["yt-dlp", "--flat-playlist", "-J", url]
++    cmd = ["yt-dlp", "--flat-playlist", "-J", "--", url]
+     try:
+         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+         if result.returncode != 0:
+@@ -174,7 +193,7 @@
+     if not url:
+         return jsonify({"error": "No URL provided"}), 400
+ 
+-    job_id = uuid.uuid4().hex[:10]
++    job_id = uuid.uuid4().hex[:16]
+     jobs[job_id] = {"status": "downloading", "url": url, "title": title}
+ 
+     thread = threading.Thread(target=run_download, args=(job_id, url, format_choice, format_id))
+--- a/templates/index.html
++++ b/templates/index.html
+@@ -415,6 +415,7 @@
+       document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+       btn.classList.add('active');
+       currentFormat = btn.dataset.format;
++      cardData.forEach((card, idx) => renderCard(idx));
+     }
+ 
+     function parseUrls(text) {
+@@ -431,7 +432,7 @@
+     function esc(s) {
+       const d = document.createElement('div');
+       d.textContent = s;
+-      return d.innerHTML;
++      return d.innerHTML.replace(/"/g, '&quot;');
+     }
+ 
+     function friendlyError(err) {
+@@ -568,15 +569,15 @@
+       if (isAudio) {
+         thumbHtml = `<div class="no-thumb" style="color:var(--accent)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
+       } else if (c.thumbnail) {
+-        thumbHtml = `<img src="${c.thumbnail}" alt="">`;
++        thumbHtml = `<img src="${esc(c.thumbnail)}" alt="">`;
+       } else {
+         thumbHtml = `<div class="no-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`;
+       }
+ 
+       let qualityChips = '';
+       if (!isAudio && c.formats && c.formats.length > 1) {
+-        qualityChips = c.formats.map(f =>
+-          `<button class="q-chip${f.id === c.selectedFormatId ? ' active' : ''}" onclick="pickFormat(${idx}, '${f.id}')">${f.label}</button>`
++        qualityChips = c.formats.map((f, index) =>
++          `<button class="q-chip${f.id === c.selectedFormatId ? ' active' : ''}" onclick="pickFormat(${idx}, ${index})">${esc(f.label)}</button>`
+         ).join('');
+       }
+ 
+@@ -614,8 +615,8 @@
+       document.getElementById('cards').appendChild(bar);
+     }
+ 
+-    function pickFormat(idx, formatId) {
+-      cardData[idx].selectedFormatId = formatId;
++    function pickFormat(idx, index) {
++      cardData[idx].selectedFormatId = cardData[idx].formats[index].id;
+       renderCard(idx);
+     }
+ 
