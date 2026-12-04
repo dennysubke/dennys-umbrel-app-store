@@ -48,7 +48,7 @@ with wave.open(sys.argv[1], "wb") as clip:
     clip.setparams((1, 2, 8000, 0, "NONE", ""))
     clip.writeframes(b"".join(struct.pack("<h", round(4096 * math.sin(i * 2 * math.pi * 440 / 8000))) for i in range(16000)))
 PY
-docker cp "$PINEPODS_TEST_STATE/fixture.wav" "pinepods-host:$media/fixture.wav"
+docker exec -i pinepods-host tee "$media/fixture.wav" < "$PINEPODS_TEST_STATE/fixture.wav" >/dev/null
 host chmod 755 "$media"
 host chmod 644 "$media/fixture.wav"
 host docker inspect denny-pinepods_web_1 | jq -e '.[0].Mounts | any(.Destination == "/opt/pinepods/local-media/library" and (.RW == false))' >/dev/null
