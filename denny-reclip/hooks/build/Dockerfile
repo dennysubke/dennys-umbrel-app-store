@@ -1,9 +1,11 @@
-# syntax=docker/dockerfile:1
 FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS source
 WORKDIR /src
-ADD --checksum=sha256:09e3d6489e86f9e70e363ad7f23d0f8714c9f01e6a816b0895d7f02a5011e1c0 https://codeload.github.com/averygan/reclip/tar.gz/1d161d15a4fe93d9b3371377f0a421dc3e965b10 /tmp/reclip.tar.gz
+RUN apk add --no-cache ca-certificates patch
+RUN wget -O /tmp/reclip.tar.gz https://codeload.github.com/averygan/reclip/tar.gz/1d161d15a4fe93d9b3371377f0a421dc3e965b10 && \
+    echo "09e3d6489e86f9e70e363ad7f23d0f8714c9f01e6a816b0895d7f02a5011e1c0  /tmp/reclip.tar.gz" | sha256sum -c - && \
+    tar -xzf /tmp/reclip.tar.gz --strip-components=1
 COPY umbrel.patch /tmp/umbrel.patch
-RUN tar -xzf /tmp/reclip.tar.gz --strip-components=1 && patch -p1 < /tmp/umbrel.patch
+RUN patch -p1 < /tmp/umbrel.patch
 
 FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 ENV HOME=/tmp PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

@@ -31,3 +31,5 @@ jobs:
         run: |
           docker exec reclip-host docker ps -a --filter label=com.docker.compose.project=denny-reclip
           docker exec reclip-host docker logs --tail 60 denny-reclip_web_1 || true
+          docker exec reclip-host journalctl -u umbrel-startup -u umbreld -u umbrel --no-pager -o cat |
+            grep -Ei 'error|failed|not found|unable|invalid|unknown|no such|checksum|denied|does not|not supported' | tail -65 || true
