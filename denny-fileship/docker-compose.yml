@@ -29,7 +29,9 @@ services:
     user: "1000:1000"
     stop_grace_period: 30s
     security_opt: [no-new-privileges:true]
-    networks: [fileship]
+    networks:
+      fileship:
+        aliases: [denny-fileship-web]
     environment:
       HOST: 0.0.0.0
       PORT: "3000"
