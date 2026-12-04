@@ -1,0 +1,40 @@
+name: Verify Rallly on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-rallly/**
+      - .github/tests/rallly/**
+      - .github/workflows/rallly.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name rallly-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Prepare Chromium
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Verify email sign-in, guest voting and persistent profile pictures
+        run: bash .github/tests/rallly/install.sh
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          docker exec rallly-host docker ps -a --filter label=com.docker.compose.project=denny-rallly
+          docker exec rallly-host docker logs --tail 50 denny-rallly_web_1 || true
+          docker exec rallly-host docker logs --tail 30 denny-rallly_db_1 || true
+          docker exec rallly-host docker logs --tail 30 denny-rallly_garage_1 || true

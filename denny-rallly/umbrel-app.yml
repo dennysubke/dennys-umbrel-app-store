@@ -1,0 +1,67 @@
+manifestVersion: "2.0"
+id: denny-rallly
+name: Rallly
+tagline: Find a date that works for everyone with calendar polls
+category: files & productivity
+version: "4.17.2"
+port: 8873
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rallly/logo.png
+description: |-
+  Pick a few dates or time slots for your next meetup, send one link and see when everyone can come. Guests can mark each option Yes, If need be or No. Compare the responses side by side and choose the final date. Timed polls adapt to each participant's time zone.
+
+  Before your first poll, enter your SMTP server and a verified sender address in Umbrel's advanced app settings. Set INITIAL_ADMIN_EMAIL to your own mailbox. Open Rallly, sign in with the code sent by email and visit /control-panel to claim administrator access. Invited guests can vote without an account.
+
+  Share the default link with people on your home network. For invitations outside your network, connect a public HTTPS domain and set NEXT_PUBLIC_BASE_URL to that address. The free Personal tier covers one registered account and any number of guest voters.
+releaseNotes: Initial community release of Rallly 4.17.2 with persistent polls and uploads. This version limits removal of stored profile pictures to their owners.
+developer: Luke Vella
+website: https://rallly.co/
+repo: https://github.com/lukevella/rallly
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/174
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rallly/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rallly/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rallly/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: false
+storage:
+  dataRoot: data
+environment:
+  - name: NEXT_PUBLIC_BASE_URL
+    services: [web]
+    note: Full HTTPS origin for invite links and sign-in. Defaults to the Umbrel HTTPS address with port 8873.
+  - name: INITIAL_ADMIN_EMAIL
+    services: [web]
+    note: Email address allowed to claim the first administrator role at /control-panel.
+  - name: SUPPORT_EMAIL
+    services: [web]
+    note: Your support mailbox. Rallly also uses it as the sender unless NOREPLY_EMAIL is set.
+  - name: NOREPLY_EMAIL
+    services: [web]
+    note: Optional sender address verified by your mail provider.
+  - name: SMTP_HOST
+    services: [web]
+    note: Outgoing mail server for sign-in codes and notifications.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_SECURE
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Use true for implicit TLS on port 465.
+  - name: SMTP_USER
+    services: [web]
+    note: Username supplied by your mail provider, if authentication is required.
+  - name: SMTP_PWD
+    services: [web]
+    note: SMTP password paired with SMTP_USER.
+  - name: ALLOWED_EMAILS
+    services: [web]
+    note: Optional comma-separated account email addresses or patterns such as *@example.org.
