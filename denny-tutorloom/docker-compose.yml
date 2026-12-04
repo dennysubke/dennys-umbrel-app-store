@@ -1,0 +1,109 @@
+x-backend: &backend
+  build:
+    context: ${APP_DATA_DIR}/build
+    target: backend
+  init: true
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  networks: [tutorloom]
+  environment: &environment
+    DEBUG: "False"
+    SECRET_KEY: ${APP_DENNY_TUTORLOOM_DJANGO:?Missing TutorLoom signing key}
+    UMBREL_LAN_HOST: ${APP_DENNY_TUTORLOOM_HOST}
+    FRONTEND_URL: https://${APP_DENNY_TUTORLOOM_HOST}:${APP_PROXY_PORT}
+    DB_HOST: db
+    DB_NAME: tutorloom
+    DB_USER: tutorloom
+    DB_PASSWORD: ${APP_SEED:?Missing TutorLoom database password}
+    REDIS_URL: redis://redis:6379/1
+    CELERY_BROKER_URL: redis://redis:6379/0
+    NUM_PROXIES: "2"
+  volumes:
+    - ${APP_DATA_DIR}/data/media:/app/media
+    - ${APP_DATA_DIR}/data/outbox:/app/outbox
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-tutorloom_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+    networks: [default, tutorloom]
+
+  db:
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [tutorloom]
+    environment:
+      POSTGRES_DB: tutorloom
+      POSTGRES_USER: tutorloom
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing TutorLoom database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, tutorloom, -d, tutorloom]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    networks: [tutorloom]
+    command: [redis-server, --appendonly, "yes"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  initialize:
+    <<: *backend
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      <<: *environment
+      INITIAL_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing first-login password}
+    command: [python, initialize.py]
+
+  api:
+    <<: *backend
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/admin/login/', timeout=4).close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  worker:
+    <<: *backend
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    command: [celery, -A, lms_core, worker, --loglevel=INFO, --concurrency=2]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/build
+      target: web
+    restart: unless-stopped
+    networks: [tutorloom]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy}
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/srv/uploads:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/login]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+networks:
+  tutorloom: {}

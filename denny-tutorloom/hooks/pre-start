@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+install -d -m 0700 -- "$root/postgres" "$root/redis"
+install -d -m 0755 -o 10001 -g 10001 -- "$root/media"
+install -d -m 0700 -o 10001 -g 10001 -- "$root/outbox"

@@ -1,0 +1,61 @@
+manifestVersion: "2.0"
+id: denny-tutorloom
+name: TutorLoom
+tagline: Build courses, teach groups and track learner progress
+category: files & productivity
+version: "1.0.7"
+port: 8924
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutorloom/logo.png
+description: |-
+  Build a course from chapters, lessons, quizzes and assignments. Group learners into batches, invite trainers and students, and give each person the right portal. Trainers can review submissions and leave feedback. Students follow their course roadmap and download a certificate when they finish.
+
+  Open TutorLoom from your Umbrel and sign in as admin@tutorloom.local with the app password shown by Umbrel. Your first organization, Umbrel Academy, and its first batch are ready. Courses, accounts and uploaded files stay on your Umbrel. Set up SMTP in the advanced app settings to send invitations and password resets by email.
+
+  The first installation builds the web app and API from the verified TutorLoom release and needs an internet connection.
+releaseNotes: |-
+  First release in Denny’s Community Store. TutorLoom 1.0.7 improves access controls for learner certificates, staff enrollment and grading. The Umbrel package includes the course builder, trainer and student portals, local file storage and background processing.
+developer: Pace Wisdom Solutions Pvt. Ltd.
+website: https://www.tutorloom.io/
+repo: https://github.com/pacewisdomhq/TutorLoom
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/176
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutorloom/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutorloom/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutorloom/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@tutorloom.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: FRONTEND_URL
+    services: [api, worker]
+    note: Full public HTTPS origin for invite and file links when using your own domain. Defaults to the local Umbrel HTTPS address.
+  - name: EMAIL_HOST
+    services: [api, worker]
+    note: SMTP server for invitations and password resets. With this field empty, messages are saved to the private local outbox.
+  - name: EMAIL_PORT
+    services: [api, worker]
+    note: SMTP port. Defaults to 587 for STARTTLS.
+  - name: EMAIL_HOST_USER
+    services: [api, worker]
+    note: SMTP account username.
+  - name: EMAIL_HOST_PASSWORD
+    services: [api, worker]
+    note: SMTP account or app password.
+  - name: DEFAULT_FROM_EMAIL
+    services: [api, worker]
+    note: Sender address authorized by your email provider.
+  - name: EMAIL_USE_TLS
+    services: [api, worker]
+    options: ["True", "False"]
+    note: Use STARTTLS. Defaults to True. Turn off when using implicit TLS.
+  - name: EMAIL_USE_SSL
+    services: [api, worker]
+    options: ["False", "True"]
+    note: Use implicit TLS (usually port 465). Defaults to False.
