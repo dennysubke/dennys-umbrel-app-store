@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+umask 077
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+mkdir -p -- "$root/server" "$root/postgres"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Drop"
