@@ -61,10 +61,12 @@ def setup(page, credentials):
 
 def sign_in(page, credentials):
     page.goto(ORIGIN + '/auth/signin')
+    # Nuxt serves the form before Vue attaches its submit handler.
+    page.wait_for_function("() => Boolean(document.querySelector('#__nuxt')?.__vue_app__)")
     page.locator('#username').fill(credentials['username'])
     page.locator('#password').fill(credentials['password'])
-    with page.expect_response(lambda r: r.url.endswith('/auth/signin/simple') and r.request.method == 'POST') as signin:
-        page.locator('#password').press('Enter')
+    with page.expect_response(lambda r: urlsplit(r.url).path == '/api/v1/auth/signin/simple' and r.request.method == 'POST') as signin:
+        page.get_by_role('button', name='Sign in', exact=True).click()
     assert signin.value.json()['result'] == 'signin'
     assert api(page.context.request, 'admin') is True
 
@@ -112,6 +114,8 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(args=['--no-sandbox'])
     context = browser.new_context(base_url=ORIGIN, locale='en-US')
     page = context.new_page()
+    page.on('pageerror', lambda error: print('Drop browser error:', error.name, str(error).split('?', 1)[0][:180], flush=True))
+    page.on('requestfailed', lambda req: print('Request failed:', urlsplit(req.url).path, req.failure, flush=True))
     # Separate cookie jar for the paired desktop, which authenticates using its certificate.
     device = pw.request.new_context(base_url=ORIGIN)
     state_file = STATE / 'player.json'
