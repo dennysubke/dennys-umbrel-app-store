@@ -67,6 +67,15 @@ with sync_playwright() as playwright:
     download = client.get(team + f"/files/{ids['file']}/download")
     assert download.ok and download.body() == attachment
     page.goto(origin + f"/c/{ids['community']}/i/{ids['initiative']}/projects/{ids['project']}")
+    if creating:
+        page.get_by_role("button", name="Date of birth").click()
+        date_input = page.get_by_role("textbox", name="Type or pick a date")
+        date_input.fill("1990-06-15")
+        date_input.press("Enter")
+        page.keyboard.press("Escape")
+        with page.expect_response(lambda r: r.url == api + "/me/age-confirmation" and r.request.method == "POST") as answer:
+            page.get_by_role("button", name="Continue", exact=True).click()
+        assert answer.value.ok
     expect(page.get_by_text(task_title, exact=True).first).to_be_visible(timeout=60000)
     if creating:
         # A heartbeat arrives only after the server has authenticated the WebSocket.
