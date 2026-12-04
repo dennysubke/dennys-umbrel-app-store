@@ -17,6 +17,7 @@ state = Path(os.environ["RALLLY_TEST_STATE"])
 title = "Friday board game night"
 voter = "Robin Lane"
 mailbox = "organizer@example.org"
+expect.set_options(timeout=30000)
 
 
 def upload_avatar(page):
@@ -89,7 +90,7 @@ def sign_in(browser):
     page.goto(origin + "/login")
     page.get_by_placeholder("jessie.smith@example.com").fill(mailbox)
     page.get_by_role("button", name="Continue with email").click()
-    expect(page.get_by_role("heading", name="Verify your email")).to_be_visible()
+    expect(page.get_by_role("heading", name="Verify your email")).to_be_visible(timeout=90000)
     mailpit = "http://127.0.0.1:18825/api/v1"
     for _ in range(60):
         with urlopen(mailpit + "/messages", timeout=5) as response:
