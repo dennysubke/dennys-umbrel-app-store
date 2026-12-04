@@ -1,0 +1,31 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-yarrtube_web_1
+      APP_PORT: 8080
+    networks: [default, yarrtube]
+
+  web:
+    image: ghcr.io/sergigp/yarrtube:1.0.1@sha256:fb93fa863c676dc3d1a721d4173092323dde2405dacced49d43726e13de82e45
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [yarrtube]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+      YARRTUBE_PORT: "8080"
+      YARRTUBE_DB_PATH: /config/yarrtube.db
+      YARRTUBE_VIDEOS_PATH: /videos
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/home/Downloads/YarrTube:/videos
+    healthcheck:
+      test: [CMD, deno, eval, "const r = await fetch('http://127.0.0.1:8080/status'); if (!r.ok) Deno.exit(1);"]
+      interval: 30s
+      timeout: 8s
+      start_period: 180s
+      retries: 5
+
+networks:
+  yarrtube: {}

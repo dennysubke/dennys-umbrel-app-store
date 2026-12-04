@@ -25,7 +25,10 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vidbee/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vidbee/3.jpg
 releaseNotes: >-
-  Before updating an existing installation, export its settings and uploaded cookie/config files from the old API container using the migration instructions. Earlier packages did not persist these files outside the container.
+  Before updating an existing installation, export its settings and uploaded cookie/config files from the old API container. Do not click Stop or Update in Umbrel before the export: removing the old container can permanently delete these files. Follow the instructions to stop only the API container with docker stop while keeping it available for export.
+
+
+  Required migration instructions: https://github.com/dennysubke/dennys-umbrel-app-store/blob/master/denny-vidbee/MIGRATION.md
 
 
   VidBee 2.1.0 adds bulk deletion and site filters to the download list. This package uses the production web server, persists settings, and prepares existing storage for the non-root API container. Download history and queue migration require a backup of both app data and the VidBee download directory.

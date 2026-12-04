@@ -1,0 +1,62 @@
+manifestVersion: "2.0"
+id: denny-yarrtube
+name: YarrTube
+tagline: Follow YouTube channels and keep your own video library
+category: media
+version: "1.0.1"
+port: 8935
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarrtube/logo.png
+description: |-
+  Follow YouTube channels and public playlists, and let YarrTube save new videos to your Umbrel. Choose the quality, how often each source is checked and how many channel videos to keep. Organize channels and playlists into categories and watch them as a shared feed.
+
+  Watch in the browser with subtitles, chapters and a queue, then continue from where you left off. Videos are also organized for media servers such as Plex and Jellyfin. Optional AI summaries and categorization work with your own Ollama server or an Anthropic API key.
+
+  Before adding a channel, open YarrTube's app settings in Umbrel and enter your YouTube Data API v3 key under Environment variables. Create the key in Google Cloud Console with YouTube Data API v3 enabled, then save the setting. Open YarrTube from the Umbrel dashboard and sign in to Umbrel if prompted.
+
+  Your videos appear in Files under Downloads/YarrTube. Choose a dedicated destination under Folder access if needed. Channel retention and playlist synchronization can remove videos from this folder. Changing the destination does not move your existing collection.
+releaseNotes: |-
+  First community store release of YarrTube 1.0.1, with Umbrel sign-in, persistent library settings, an adjustable video folder and support for Intel/AMD and ARM64 systems. YouTube synchronization requires your own YouTube Data API v3 key.
+developer: Sergi Gonzalez
+website: https://github.com/sergigp/yarrtube
+repo: https://github.com/sergigp/yarrtube
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/182
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarrtube/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarrtube/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarrtube/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: videos
+    name: Video library
+    note: YarrTube saves and manages videos here. Defaults to Downloads/YarrTube in Umbrel Files. Select a dedicated folder; retention can delete older videos. Changing the folder does not move existing files.
+    mounts:
+      - service: web
+        targetPath: /videos
+        readOnly: false
+environment:
+  - name: YOUTUBE_API_KEY
+    services: [web]
+    note: Required to follow YouTube channels and public playlists. Create a Google Cloud API key with YouTube Data API v3 enabled, enter it here and save.
+  - name: YARRTUBE_DOWNLOAD_CONCURRENCY
+    services: [web]
+    note: Number of simultaneous video downloads. The default is 2. Use 1 for sequential downloads.
+  - name: YARRTUBE_PLEX_URL
+    services: [web]
+    note: Optional Plex server address reachable from YarrTube, including its port. Set this together with the Plex token and Plex videos path to sync watched state and request library scans.
+  - name: YARRTUBE_PLEX_TOKEN
+    services: [web]
+    note: Optional Plex authentication token. Also set YARRTUBE_PLEX_URL and YARRTUBE_PLEX_VIDEOS_PATH.
+  - name: YARRTUBE_PLEX_VIDEOS_PATH
+    services: [web]
+    note: Path where Plex sees the same video library, which may differ from /videos. Also set the Plex URL and token, and give Plex access to the chosen folder.
+  - name: YARRTUBE_ANTHROPIC_API_KEY
+    services: [web]
+    note: Optional Anthropic API key for summaries and categorization. Requests are billed to your Anthropic account. Alternatively, configure your own Ollama server inside YarrTube.

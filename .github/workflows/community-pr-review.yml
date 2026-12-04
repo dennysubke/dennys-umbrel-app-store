@@ -41,6 +41,7 @@ jobs:
           python3 .github/tests/overleaf/validate.py
           python3 -m unittest discover -s .github/tests/vidbee -p 'test_*.py' -v
           python3 .github/tests/community-pr-review/lifecycle-check.test.py
+          python3 .github/tests/community-pr-review/lifecycle-io.test.py
       - name: Exercise MongoDB initializer decisions and Compose parsing
         run: |
           node --test .github/tests/overleaf/init-replica.test.mjs
@@ -49,6 +50,7 @@ jobs:
           bash -n .github/tests/overleaf/mongo-runtime.sh
           bash -n .github/tests/overleaf/upgrade-runtime.sh
           bash -n .github/tests/community-pr-review/umbrel-lifecycle.sh
+          bash -n .github/tests/community-pr-review/lifecycle-io.sh
           sh -n denny-vidbee/hooks/prepare-storage.sh
 
   registry:

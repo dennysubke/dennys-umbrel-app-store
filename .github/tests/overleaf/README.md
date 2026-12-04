@@ -25,6 +25,13 @@ test resources:
 bash .github/tests/overleaf/mongo-runtime.sh
 ```
 
+The comparison preserves the complete replica configuration and identity,
+including `version`, member settings and `replicaSetId`. MongoDB's election
+`term` must remain unchanged after repeated initialization and must increase
+after a database restart. Comparing the complete `rs.conf()` byte-for-byte
+across a restart is incorrect because MongoDB updates that election metadata
+when it becomes PRIMARY again.
+
 The Docker integration test has **not** run in the current review environment.
 
 ## Registry and architecture verification

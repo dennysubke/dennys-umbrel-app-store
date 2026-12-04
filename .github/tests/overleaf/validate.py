@@ -2,14 +2,75 @@
 """Package regression checks; this does not execute Overleaf or migrate data."""
 
 from pathlib import Path
+from copy import deepcopy
 import unittest
 import yaml
+from replica_config import assert_same_replica
 
 ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "denny-overleaf"
 COMPOSE = yaml.safe_load((APP / "docker-compose.yml").read_text())
 MANIFEST = yaml.safe_load((APP / "umbrel-app.yml").read_text())
 SERVICES = COMPOSE["services"]
+
+
+class ReplicaConfigComparison(unittest.TestCase):
+    def setUp(self):
+        self.before = {
+            "_id": "overleaf", "version": 1, "term": 1, "protocolVersion": 1,
+            "members": [{"_id": 0, "host": "mongo:27017", "votes": 1}],
+            "settings": {"replicaSetId": {"$oid": "6b132fa7df7b881ad079c730"}},
+        }
+
+    def test_repeat_initialization_preserves_every_field(self):
+        assert_same_replica(self.before, deepcopy(self.before))
+
+    def test_restart_accepts_the_observed_new_election_term(self):
+        after = deepcopy(self.before)
+        after["term"] = 2
+        assert_same_replica(self.before, after, restarted=True)
+
+    def test_repeat_initialization_rejects_an_election_change(self):
+        after = deepcopy(self.before)
+        after["term"] = 2
+        with self.assertRaisesRegex(AssertionError, "unexpectedly changed"):
+            assert_same_replica(self.before, after)
+
+    def test_restart_rejects_missing_or_backwards_elections(self):
+        for term in (0, 1):
+            with self.subTest(term=term):
+                after = deepcopy(self.before)
+                after["term"] = term
+                with self.assertRaisesRegex(AssertionError, "did not advance"):
+                    assert_same_replica(self.before, after, restarted=True)
+
+    def test_restart_rejects_configuration_or_identity_changes(self):
+        changes = {
+            "_id": "replacement", "version": 2,
+            "members": [{"_id": 0, "host": "other:27017", "votes": 1}],
+            "settings": {"replicaSetId": {"$oid": "6b132fa7df7b881ad079c731"}},
+        }
+        for field, value in changes.items():
+            with self.subTest(field=field):
+                after = deepcopy(self.before)
+                after.update({"term": 2, field: value})
+                with self.assertRaisesRegex(AssertionError, "identity/configuration changed"):
+                    assert_same_replica(self.before, after, restarted=True)
+
+    def test_restart_rejects_dropped_config_fields(self):
+        after = deepcopy(self.before)
+        after["term"] = 2
+        del after["protocolVersion"]
+        with self.assertRaisesRegex(AssertionError, "identity/configuration changed"):
+            assert_same_replica(self.before, after, restarted=True)
+
+    def test_restart_rejects_missing_or_invalid_terms(self):
+        for term in (None, "2", True):
+            with self.subTest(term=term):
+                after = deepcopy(self.before)
+                after["term"] = term
+                with self.assertRaisesRegex(AssertionError, "Missing/invalid election term"):
+                    assert_same_replica(self.before, after, restarted=True)
 
 
 class OverleafPackage(unittest.TestCase):

@@ -1,9 +1,12 @@
-# VidBee 1.3.14 → 2.1.0 migration review
+# VidBee 1.3.14 → 2.1.0 migration guide
 
-This is a prepared review candidate, not an approved unattended upgrade. Do not
-publish it until the backup/export below and the native amd64/arm64 Umbrel tests
-have passed. The current upstream release is 2.5.0; this conservative candidate
-deliberately retains the smaller 2.1.0 transition from PR #82.
+Existing installations require the export and backup steps below before updating.
+This package retains the smaller 2.1.0 transition from PR #82; upgrading to 2.5.0
+requires the separate migration described below.
+
+**Before exporting, do not click Stop or Update in Umbrel and do not remove the
+old API container. Its unmounted settings may be permanently deleted. Use only
+`docker stop denny-vidbee_api_1` to preserve the container for the export below.**
 
 ## Why the original PR needs preparation
 
@@ -57,7 +60,7 @@ It never starts, stops or removes a container itself.
 docker stop denny-vidbee_api_1
 ```
 
-Do not use the Umbrel Stop action or `umbreld apps.stop` for this capture step:
+Do not use the Umbrel Stop or Update actions, or `umbreld apps.stop`, before capture:
 Umbrel can remove the container and its unmounted settings. Do not start it again
 between the consistent backup and the update.
 

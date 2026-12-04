@@ -17,6 +17,8 @@ if [[ $app == denny-overleaf && $(uname -m) != x86_64 ]]; then
   echo 'Official Overleaf image is amd64 only; this native test must use an amd64 runner.' >&2; exit 2
 fi
 test_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lifecycle-io.sh
+source "$test_dir/lifecycle-io.sh"
 root="$(cd -- "$test_dir/../../.." && pwd)"
 state="$(mktemp -d "${RUNNER_TEMP:?}/umbrel-lifecycle-${app}-XXXXXXXX")"
 host_name="review-${app}-$(basename "$state")"
@@ -29,6 +31,11 @@ cleanup() {
   if ((result != 0)); then
     docker logs --tail 100 "$host_name" > "$evidence/host-failure.log" 2>&1 || true
     docker exec "$host_name" docker ps -a > "$evidence/container-failure.log" 2>&1 || true
+    docker exec "$host_name" findmnt > "$evidence/host-mounts.log" 2>&1 || true
+    docker exec "$host_name" journalctl -u umbrel --no-pager -n 150 > "$evidence/umbrel-failure.log" 2>&1 || true
+    for snapshot in readiness.log apps.json state.json containers.json gateway.json anonymous-headers; do
+      if [[ -f $state/$snapshot ]]; then cp "$state/$snapshot" "$evidence/failure-$snapshot"; fi
+    done
   fi
   # Names and volume ownership originate exclusively from this invocation.
   docker rm -f -v "$host_name" >/dev/null 2>&1 || true
@@ -84,16 +91,13 @@ case "$app" in
   denny-vidbee) port=3779; http_path=/; paths=(/home/umbrel/umbrel/app-data/denny-vidbee/data /home/umbrel/umbrel/home/Downloads/vidbee);;
 esac
 capture() {
-  # Flush CLI JSON to a regular file before copying: Docker pipes can truncate
-  # large immediate-process.exit console output from the Umbrel CLI.
-  host sh -ec 'umbreld client apps.list.query > /tmp/review-apps.json' || return 1
-  docker cp "$host_name:/tmp/review-apps.json" "$state/apps.json" >/dev/null || return 1
-  umbrel apps.state.query --appId "$app" > "$state/state.json" || return 1
+  lifecycle_host_json apps.list.query > "$state/apps.json" || return 1
+  lifecycle_host_json apps.state.query --appId "$app" > "$state/state.json" || return 1
   mapfile -t ids < <(host docker ps -aq --filter "label=com.docker.compose.project=$app")
   ((${#ids[@]} > 0)) || return 1
   host docker inspect "${ids[@]}" > "$state/containers.json" || return 1
   if [[ $app != denny-gladys ]]; then
-    docker cp "$host_name:/home/umbrel/umbrel/app-data/$app/app-gateway.json" "$state/gateway.json" >/dev/null || return 1
+    lifecycle_host_read "/home/umbrel/umbrel/app-data/$app/app-gateway.json" > "$state/gateway.json" || return 1
   fi
   python3 "$test_dir/lifecycle-check.py" "$root" "$app" "$state"
 }
@@ -128,7 +132,7 @@ PYAUTH
 }
 wait_app() {
   for attempt in {1..100}; do
-    if capture > "$state/readiness.log" 2>&1 && http_ready 2>/dev/null; then return 0; fi
+    if { capture && http_ready; } > "$state/readiness.log" 2>&1; then return 0; fi
     sleep 3
   done
   cat "$state/readiness.log" >&2
@@ -139,14 +143,14 @@ compile_overleaf() {
   local mode="$1" stage="$2"
   # Copy through both Docker boundaries. The script's synthetic project lives
   # only in this freshly allocated inner host's sharelatex bind mount.
-  docker cp "$root/.github/tests/overleaf/compile-probe.cjs" "$host_name:/tmp/review-compile.cjs" >/dev/null
+  lifecycle_host_write /tmp/review-compile.cjs < "$root/.github/tests/overleaf/compile-probe.cjs"
   host docker cp /tmp/review-compile.cjs denny-overleaf_web_1:/tmp/review-compile.cjs
   timeout 300 docker exec "$host_name" docker exec denny-overleaf_web_1 node /tmp/review-compile.cjs wait
   timeout 300 docker exec "$host_name" docker exec denny-overleaf_web_1 \
     node /tmp/review-compile.cjs "$mode" "$stage" > "$evidence/compile-$stage.log" 2>&1
   host docker cp "denny-overleaf_web_1:/var/lib/sharelatex/umbrel-review-fixture/output-$stage.pdf" \
     "/tmp/review-output-$stage.pdf"
-  docker cp "$host_name:/tmp/review-output-$stage.pdf" "$evidence/output-$stage.pdf" >/dev/null
+  lifecycle_host_read "/tmp/review-output-$stage.pdf" > "$evidence/output-$stage.pdf"
   python3 - "$evidence/output-$stage.pdf" <<'PYPDF'
 import sys
 from pypdf import PdfReader
@@ -169,7 +173,7 @@ for path in "${paths[@]}"; do
     sh "$path" "$marker" "synthetic-persistence:${app}:${path}:${marker}"
 done > "$evidence/markers-before.sha256"
 timeout 180 docker exec "$host_name" umbreld client apps.stop.mutate --appId "$app" >/dev/null
-umbrel apps.state.query --appId "$app" > "$state/stopped.json"
+lifecycle_host_json apps.state.query --appId "$app" > "$state/stopped.json"
 python3 - "$state/stopped.json" <<'PY'
 import json, sys
 assert json.load(open(sys.argv[1]))['state'] == 'stopped'

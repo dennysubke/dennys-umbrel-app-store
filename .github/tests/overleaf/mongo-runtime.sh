@@ -48,19 +48,28 @@ initialize() {
     "$mongo_image" mongo --host mongo --quiet /review/init-replica.js
 }
 
+replica_config() {
+  docker exec "$container_id" mongo --quiet --eval \
+    'var config = rs.conf(); config.term = Number(config.term); print(JSON.stringify(config))'
+}
+
 wait_for_mongo
 initialize
 docker exec "$container_id" mongo --quiet --eval \
   'assert.commandWorked(db.getSiblingDB("sharelatex").runCommand({insert: "review_probe", documents: [{_id: "persistent", value: "project-data-must-survive"}]}))'
-config_before="$(docker exec "$container_id" mongo --quiet --eval 'print(JSON.stringify(rs.conf()))')"
+config_before="$(replica_config)"
 
 # Repeated initialization must neither reset the replica set nor remove records.
 initialize
+config_reinitialized="$(replica_config)"
+python3 "${repo_root}/.github/tests/overleaf/replica_config.py" \
+  "$config_before" "$config_reinitialized"
 docker restart "$container_id" >/dev/null
 wait_for_mongo
 initialize
 docker exec "$container_id" mongo --quiet --eval \
   'assert.eq("project-data-must-survive", db.getSiblingDB("sharelatex").review_probe.findOne({_id: "persistent"}).value); assert.eq(true, db.isMaster().ismaster)'
-config_after="$(docker exec "$container_id" mongo --quiet --eval 'print(JSON.stringify(rs.conf()))')"
-[[ "$config_before" == "$config_after" ]]
+config_after="$(replica_config)"
+python3 "${repo_root}/.github/tests/overleaf/replica_config.py" --after-restart \
+  "$config_before" "$config_after"
 echo 'PASS: fresh initialization, repeated initialization, restart, replica config and record persistence.'
