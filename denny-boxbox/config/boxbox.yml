@@ -1,0 +1,5 @@
+mount_points:
+  - name: BoxBox
+    path: /files
+    kind: drive
+    read_only: false

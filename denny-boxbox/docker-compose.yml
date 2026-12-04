@@ -1,0 +1,30 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-boxbox_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: ghcr.io/jr4dh3y/boxbox:v0.4.0@sha256:cc6226513bb7672d864edd013bd5a26d3f7094a3c876a261abb595ef2c852580
+    user: "1000:1000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      BOXBOX_JWT_SECRET: ${APP_SEED:?Missing Umbrel app seed}
+      BOXBOX_TRUSTED_PROXIES: ${GATEWAY_IP:-}
+      TMPDIR: /tmp/boxbox
+    volumes:
+      - ${APP_DATA_DIR}/config/runtime.yml:/app/config.yaml:ro
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/uploads:/tmp/boxbox
+      - ${UMBREL_ROOT}/home/Downloads/BoxBox:/files
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
