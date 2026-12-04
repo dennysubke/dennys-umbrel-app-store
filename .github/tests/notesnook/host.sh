@@ -37,8 +37,19 @@ if [[ $1 == install ]]; then
   printf 'https://%s:8864\n' "$domain" > "$state/origin"
   umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$state/ca.crt"
 else
+  umbrel apps.setSettings.mutate --appId "$app" --environment '[
+    {"name":"DISABLE_SIGNUPS","value":"true"},
+    {"name":"SMTP_HOST","value":"notesnook-test-mail"},
+    {"name":"SMTP_PORT","value":"1025"},
+    {"name":"SMTP_USERNAME","value":"sender@example.com"},
+    {"name":"SMTP_PASSWORD","value":"test-mail-password"}
+  ]' >/dev/null
   umbrel apps.stop.mutate --appId "$app"
   umbrel apps.start.mutate --appId "$app"
+  network=$(host docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' denny-notesnook_identity_1)
+  host docker run -d --name notesnook-test-mail --network "$network" \
+    -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 \
+    axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d >/dev/null
 fi
 
 origin=$(cat "$state/origin")

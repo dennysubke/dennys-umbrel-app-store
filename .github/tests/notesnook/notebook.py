@@ -3,6 +3,7 @@ import os
 import re
 import secrets
 import ssl
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -17,7 +18,7 @@ attachment = b'Notesnook attachment round trip on Umbrel'
 name = 'UmbrElAttachment01'
 title = 'Field notes from the coast'
 with sync_playwright() as pw:
-    api = pw.request.new_context(ignore_https_errors=True)
+    api = pw.request.new_context()
     config = api.get(origin + '/config.js').text()
     urls = dict(re.findall(r'(NN_\w+):"(https://[^"\s]+)"', config))
     assert urls['NN_API_HOST'] == origin + '/sync'
@@ -32,7 +33,8 @@ with sync_playwright() as pw:
         assert (info['id'], info['instance']) == (identity, 'Notesnook on Umbrel'), info
     assert api.get(origin + '/sync/users').status == 401
     browser = pw.chromium.launch()
-    page = browser.new_page(ignore_https_errors=True)
+    page = browser.new_page()
+    page.on('requestfailed', lambda req: print('Request failed:', urlsplit(req.url).path, req.failure, flush=True))
     page.goto(origin)
     expect(page.get_by_text('Using Notesnook on Umbrel', exact=False)).to_be_visible(timeout=60000)
     if creating:
@@ -69,8 +71,8 @@ with sync_playwright() as pw:
         page.locator('.ProseMirror:visible').last.fill(private_body)
         expect(page.get_by_text(private_body, exact=True).first).to_be_visible()
         expect(page.get_by_text(private_title, exact=True).first).to_be_visible(timeout=30000)
-        page.locator('[title="All changes are synced."]').first.click(timeout=45000)
-        expect(page.locator('[title="All changes are synced."]').first).to_be_visible(timeout=45000)
+        page.locator('button[title^="Synced " i], button[title="click to sync" i]').first.click(timeout=45000)
+        expect(page.locator('button[title^="Synced " i], button[title="click to sync" i]').first).to_be_visible(timeout=45000)
     else:
         card = page.get_by_text(private_title, exact=True).first
         card.click(timeout=90000)
@@ -96,4 +98,17 @@ with sync_playwright() as pw:
     assert download.ok and download.body() == attachment, download.status
     page.goto((state / 'shared').read_text())
     expect(page.get_by_text('High water at noon.', exact=False).first).to_be_visible(timeout=30000)
+    if not creating:
+        refused = api.post(origin + '/sync/users', form={'email': 'new@example.com', 'password': secrets.token_urlsafe(24), 'client_id': 'notesnook'})
+        assert not refused.ok and 'not allowed' in refused.text().lower()
+        recovery = api.post(origin + '/auth/account/recover', form={'email': email, 'client_id': 'notesnook'})
+        assert recovery.ok, recovery.status
+        mail = ['docker', 'exec', 'notesnook-host', 'docker', 'exec', 'denny-notesnook_web_1', 'wget', '-qO-']
+        inbox = json.loads(subprocess.check_output(mail + ['http://notesnook-test-mail:8025/api/v1/messages']))
+        message_id = next(item['ID'] for item in inbox['messages'] if 'reset' in item['Subject'].lower())
+        message = json.loads(subprocess.check_output(mail + ['http://notesnook-test-mail:8025/api/v1/message/' + message_id]))
+        link = re.search(r'https://[^\s]+/auth/account/confirm\?[^\s]+', message['Text'])[0]
+        assert link.startswith(origin + '/auth/account/confirm?')
+        confirmed = api.get(link, max_redirects=0)
+        assert confirmed.status == 302 and confirmed.headers['location'].startswith(origin + '/account/recovery?')
     browser.close()

@@ -8,6 +8,9 @@ http {
     default_type application/octet-stream;
     access_log off;
     sendfile on;
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/wasm application/json image/svg+xml;
     client_body_temp_path /tmp/client;
     proxy_temp_path /tmp/proxy;
     fastcgi_temp_path /tmp/fastcgi;
@@ -28,6 +31,11 @@ http {
         root /usr/share/nginx/html;
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy no-referrer always;
+        location = /umbrel-servers {
+            default_type text/plain;
+            charset utf-8;
+            return 200 'Notesnook server addresses\n\nSync: ${WEB_URL}/sync\nAuthentication: ${WEB_URL}/auth\nEvents (SSE): ${WEB_URL}/events\nMonograph: ${PUBLISH_URL}\n';
+        }
         location = /config.js {
             default_type application/javascript;
             add_header Cache-Control 'no-store';

@@ -2,9 +2,11 @@
 
 Open Notesnook from your Umbrel dashboard, trust the local HTTPS certificate and create your Notesnook account. The editor connects to the sync, identity, event and attachment services on this Umbrel. Download the account recovery key during setup. Notes you make before creating an account are local to that browser until you sign in and sync.
 
+MongoDB 7 requires AVX on x86-64 or ARMv8.2-A or later on ARM. For Raspberry Pi installations, use a Pi 5. [MongoDB hardware requirements](https://www.mongodb.com/docs/v7.0/administration/production-notes/)
+
 ## Connect another device
 
-Before signing in on the Notesnook desktop or mobile app, open **Settings → Customization → Servers**. Enter the addresses below using your Umbrel's actual hostname, LAN IP and app port. Select **Test connection**, save, let the app restart, then sign in with the account you created on Umbrel. Trust the same Umbrel certificate authority on that device.
+Before signing in on the Notesnook desktop or mobile app, open **Settings → Customization → Servers**. Open `/umbrel-servers` on your Notesnook web address to copy the four addresses for your own Umbrel. The table shows an example. Select **Test connection**, save, let the app restart, then sign in with the account you created on Umbrel. Trust the same Umbrel certificate authority on that device.
 
 | Server | Example for a device at `umbrel.local` and `192.168.1.50` |
 | --- | --- |

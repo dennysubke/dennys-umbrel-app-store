@@ -22,5 +22,5 @@ if [[ $1 == write ]]; then
   sudo mkdir -p /etc/netns/notesnook-lan
   printf '127.0.0.1 localhost\n%s %s\n' "$address" "$hostname" | sudo tee /etc/netns/notesnook-lan/hosts >/dev/null
 fi
-sudo ip netns exec notesnook-lan sudo -H -u "$(id -un)" env RUNNER_TEMP="$RUNNER_TEMP" PATH="$PATH" \
+sudo ip netns exec notesnook-lan sudo -H -u "$(id -un)" env NODE_EXTRA_CA_CERTS="$RUNNER_TEMP/notesnook/ca.crt" RUNNER_TEMP="$RUNNER_TEMP" PATH="$PATH" \
   python3 .github/tests/notesnook/notebook.py "$1"

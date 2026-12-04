@@ -31,6 +31,10 @@ jobs:
         run: |
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+          mkdir -p "$HOME/.pki/nssdb"
+          if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password; fi
+          certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n notesnook-ci -i "$RUNNER_TEMP/notesnook/ca.crt"
           bash .github/tests/notesnook/lan.sh write
       - name: Reopen the account, attachment and shared note after restarting
         run: |
