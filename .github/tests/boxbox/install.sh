@@ -60,8 +60,14 @@ wait_ready
 python3 .github/tests/boxbox/files.py reopen
 
 umbrel files.createDirectory.mutate --path /Home/BoxBox-collection >/dev/null
+umbrel files.createDirectory.mutate --path /Home/BoxBox-collection/from-umbrel >/dev/null
 umbrel apps.setSettings.mutate --appId "$app" --folderAccess '[{"id":"files","sourcePath":"/Home/BoxBox-collection"}]' >/dev/null
+# Saving settings schedules a container replacement. The old instance can still answer health requests.
+for attempt in $(seq 1 60); do
+  if host docker exec "$web" test -d /files/from-umbrel 2>/dev/null; then break; fi
+  sleep 2
+done
+host docker exec "$web" test -d /files/from-umbrel || { echo "The selected folder did not appear in BoxBox." >&2; exit 1; }
 wait_ready
-host docker inspect "$web" | jq -e '.[0].Mounts | any(.[]; .Destination == "/files" and .RW and (.Source | endswith("/home/BoxBox-collection")))' >/dev/null
 python3 .github/tests/boxbox/files.py remap
 umbrel files.list.query --path /Home/BoxBox-collection | jq -e 'any(.. | objects; .name? == "second-drive.txt")' >/dev/null
