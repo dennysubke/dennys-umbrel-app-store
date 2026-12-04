@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+trap 'printf "Narratarr check failed at line %s\n" "$LINENO" >&2' ERR
 umask 077
 
 app=denny-narratarr
@@ -54,6 +55,7 @@ login() {
 }
 
 ready
+echo 'Checking the launch page and the generated admin login'
 request -f "$origin/" -o "$fixture/page"
 grep -q '<title>Narratarr</title>' "$fixture/page"
 request -f "$origin/static/app.js" -o "$fixture/app.js"
@@ -62,6 +64,7 @@ request -f "$origin/static/app.js" -o "$fixture/app.js"
 login "$password"
 
 # Put a book into the same shared input folder that the user sees in Umbrel Files.
+echo 'Checking the shared folders and importing the sample audiobook'
 downloads=/home/umbrel/umbrel/home/Downloads
 source="$downloads/narratarr-incoming/Harbor Press/Low Tide"
 host test -d "$downloads/audiobooks"
@@ -85,6 +88,7 @@ for attempt in {1..60}; do
 done
 book=$(jq -er '.[] | select(.title == "Low Tide" and .status == "completed" and (.path | startswith("/audiobooks/"))) | .id' "$fixture/library")
 host test -s "$source/chapter.wav"
+echo 'Checking chapter information, streaming and per-listener progress'
 api "$origin/api/library/$book/media" | jq -e '.duration == 4 and (.chapters | length) == 1' >/dev/null
 [[ $(api -H 'Range: bytes=0-63' -o "$fixture/intro" -w '%{http_code}' "$origin/api/library/$book/stream/0") == 206 ]]
 head -c 64 "$fixture/chapter.wav" | cmp - "$fixture/intro"
@@ -97,6 +101,7 @@ request -f -b "$fixture/listener-cookies" "$origin/api/library" |
   jq -e --argjson book "$book" 'any(.[]; .id == $book and .listen_position == 0)' >/dev/null
 
 changed=disposable-changed-narratarr-password
+echo 'Changing the password and restarting the app through Umbrel'
 jq -nc --arg current "$password" --arg password "$changed" '{$current,$password}' |
   api -X PUT --data-binary @- "$origin/api/auth/password" | jq -e '.user.username == "admin"' >/dev/null
 umbrel apps.stop.mutate --appId "$app"

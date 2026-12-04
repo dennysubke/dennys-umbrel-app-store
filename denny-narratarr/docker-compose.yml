@@ -16,6 +16,7 @@ services:
       TZ: ${TZ:-Etc/UTC}
       NARRATARR_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
       NARRATARR_HOSTS: ${APP_HIDDEN_SERVICE:-}
+      NARRATARR_TRUSTED_PROXIES: ${GATEWAY_IP:?Missing Umbrel gateway address}
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
       - ${UMBREL_ROOT}/data/storage/downloads/audiobooks:/audiobooks
