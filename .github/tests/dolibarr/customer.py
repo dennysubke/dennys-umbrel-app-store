@@ -43,7 +43,10 @@ with sync_playwright() as playwright:
         customer_id = match.group(1)
         (state / "customer-id").write_text(customer_id)
         page.goto(f"/societe/document.php?socid={customer_id}")
-        page.locator('input[type="file"]').first.set_input_files(
+        upload = page.locator('.divattachnewfile input[type="file"]')
+        if not upload.is_visible():
+            page.locator('a[href*="divattachnewfile"]').click()
+        upload.set_input_files(
             {"name": filename, "mimeType": "text/plain", "buffer": payload}
         )
         page.locator('input[name="sendit"]').click()
