@@ -31,4 +31,4 @@ jobs:
         run: |
           docker exec yarrtube-host docker ps -a --filter label=com.docker.compose.project=denny-yarrtube
           docker exec yarrtube-host docker logs --tail 60 denny-yarrtube_web_1 || true
-          docker exec yarrtube-host docker logs --tail 30 denny-yarrtube_app_proxy_1 || true
+          docker exec yarrtube-host journalctl -u umbreld --no-pager -n 40 || true

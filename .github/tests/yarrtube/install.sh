@@ -82,8 +82,9 @@ host docker inspect "$web" | jq -e '.[0] |
   (.HostConfig.PortBindings // {} | length == 0) and
   (.NetworkSettings.Networks | keys == ["denny-yarrtube_yarrtube"]) and
   (.Mounts | any(.Destination == "/config" and .RW) and any(.Destination == "/videos" and .RW))' >/dev/null
-host docker top "$web" -eo uid,gid,comm | awk '
-  NR > 1 && $3 == "yarrtube" { found = 1; if ($1 != 1000 || $2 != 1000) exit 1 }
+# Docker requires a PID column even when the assertion only uses UID/GID.
+host docker top "$web" -eo pid,uid,gid,comm | awk '
+  NR > 1 && $4 == "yarrtube" { found = 1; if ($2 != 1000 || $3 != 1000) exit 1 }
   END { if (!found) exit 1 }
 '
 host docker exec --user 1000:1000 "$web" sh -c 'test -w /config && test -w /videos'
