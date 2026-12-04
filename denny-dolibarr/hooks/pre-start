@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for directory in documents custom; do
+  [ ! -L "$root/$directory" ]
+  install -d -o 33 -g 33 -m 0750 -- "$root/$directory"
+done
+
+# An update must let the upstream entrypoint check the schema before Apache starts.
+if [ -f "$root/.check-dolibarr-upgrade" ]; then
+  rm -f -- "$root/documents/install.lock" "$root/.check-dolibarr-upgrade"
+fi
