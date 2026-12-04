@@ -51,6 +51,8 @@ def verify(data):
 
 
 def exercise(page, phase, origin, state):
+    if phase == "reopen":
+        page.set_viewport_size({"width": 390, "height": 844})
     page.goto(origin)
     expect(page.get_by_role("button", name="Download DOCX")).to_be_enabled()
     assert page.evaluate("window.isSecureContext")
@@ -72,6 +74,9 @@ def exercise(page, phase, origin, state):
         expect(page.locator("#filename")).to_have_text("Untitled.docx")
     else:
         open_file(page, "Field notes.docx", state.read_bytes())
+        # The imported page and the file actions must fit the phone viewport.
+        page.wait_for_function("""() => document.documentElement.scrollWidth <= innerWidth &&
+            document.querySelector('.ts-page')?.getBoundingClientRect().width <= innerWidth + 4""")
         verify(download(page))
 
 

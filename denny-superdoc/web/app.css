@@ -15,7 +15,7 @@ body { margin: 0; background: #f0f2f6; color: #17243b; font-family: system-ui, s
 .file-bar button:disabled { opacity: .48; cursor: wait; }
 :focus-visible { outline: 2px solid #245ee5; outline-offset: 2px; }
 #toolbar { position: sticky; top: 0; z-index: 20; background: #fff; }
-main { min-height: calc(100dvh - 130px); }
+main { overflow-x: auto; min-height: calc(100dvh - 130px); }
 #editor { width: 100%; }
 footer { text-align: center; padding: 12px; font-size: 12px; }
 footer a, .about a { color: #2758b2; }

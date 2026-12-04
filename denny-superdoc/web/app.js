@@ -65,6 +65,8 @@ async function replaceDocument(file) {
     filename.textContent = file?.name || 'Untitled.docx';
     document.title = filename.textContent + ' · SuperDoc';
     editor.setDocumentMode('editing');
+    // Replacing a DOCX recreates the page surface at 100% in SuperDoc 2.37.
+    editor.activeEditor?.pageMetrics?.setZoom(editor.ui.zoom.getSnapshot().value);
     revision = downloadedRevision = 0;
     showStatus('Ready');
   } catch (error) {
@@ -121,6 +123,7 @@ try {
     selector: '#editor',
     document: '/blank.docx',
     documentMode: 'editing',
+    zoom: { mode: window.matchMedia('(max-width: 700px)').matches ? 'fit-width' : 'manual' },
     user: { name: 'Local editor', email: 'editor@umbrel.local' },
     telemetry: { enabled: false },
     fonts: SuperDocFonts.superdocFonts,
