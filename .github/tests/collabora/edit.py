@@ -54,6 +54,7 @@ with sync_playwright() as pw:
     editor = next(frame for frame in page.frames if urlparse(frame.url).port == 9980 and "cool.html" in frame.url)
     canvas = editor.locator("#document-canvas, #map").first
     canvas.click(position={"x": 400, "y": 220})
+    editor.locator("div.clipboard").first.focus()
     page.keyboard.press("Control+End")
     page.keyboard.type(" Verified in Writer", delay=60)
     page.keyboard.press("Control+s")

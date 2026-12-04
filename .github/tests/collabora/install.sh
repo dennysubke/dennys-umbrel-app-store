@@ -65,12 +65,16 @@ for attempt in {1..120}; do
   sleep 3
 done
 occ status --output=json | jq -e '.installed' >/dev/null
+# Skip the first-login tour on the disposable Nextcloud account used by the browser test.
+occ app:disable firstrunwizard
 occ app:install richdocuments || occ app:enable richdocuments
 # The browser normally supplies this host when the admin saves Office settings.
 occ richdocuments:setup --wopi-url http://denny-collabora-code:9980 --callback-url "https://$domain:8081"
 [[ $(occ config:app:get richdocuments public_wopi_url) == "$origin" ]]
 # The internal callback also works for users who open Nextcloud using a different LAN address.
 occ richdocuments:setup --wopi-url http://denny-collabora-code:9980 --callback-url http://nextcloud_web_1
+# Match the normal Office settings UI: derive the callback from the browser request.
+occ config:app:delete richdocuments wopi_callback_url
 request -f -H 'Content-Type: application/json' --data '{"callbackUrl":"http://unauthorized.invalid/office"}' \
   "$origin/hosting/wopiAccessCheck" | jq -e '.status == "WopiHostNotAllowed"' >/dev/null
 umbrel apps.list.query | jq -er '.[] | select(.id == "nextcloud") | .credentials.defaultPassword' > "$fixture/nextcloud-password"
