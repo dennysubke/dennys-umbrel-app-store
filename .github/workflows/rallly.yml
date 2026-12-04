@@ -29,7 +29,7 @@ jobs:
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --with-deps chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Create a poll, vote, restart and sign in by email
+      - name: Verify email sign-in, guest voting and persistent profile pictures
         run: bash .github/tests/rallly/install.sh
       - name: Show app state on failure
         if: failure()

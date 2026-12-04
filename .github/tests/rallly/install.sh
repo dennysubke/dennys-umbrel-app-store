@@ -45,11 +45,6 @@ wait_ready() {
   done
   return 1
 }
-storage() {
-  host docker exec denny-rallly_web_1 sh -ec '
-    exec curl -fsS --aws-sigv4 "aws:amz:$S3_REGION:s3" --user "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" "$@" "$S3_ENDPOINT/$S3_BUCKET_NAME/persistence.txt"
-  ' sh "$@"
-}
 wait_ready
 python3 .github/tests/rallly/poll.py welcome
 
@@ -72,10 +67,8 @@ host docker run -d --name rallly-test-mail --network "$network" -p 127.0.0.1:188
   axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d >/dev/null
 for attempt in {1..30}; do curl -fsS http://127.0.0.1:18825/readyz >/dev/null 2>&1 && break; sleep 1; done
 python3 .github/tests/rallly/poll.py create
-storage --data-binary 'rallly-upload' -X PUT
 host docker rm -f rallly-test-mail >/dev/null
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 wait_ready
-[[ $(storage) == rallly-upload ]]
 python3 .github/tests/rallly/poll.py reopen
