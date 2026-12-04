@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+install -d -m 0700 -- "$root/postgres"
+
+# Keep a verified local copy so later starts use the same build context.
+# Only a fully extracted revision is made visible to Compose.
+revision=${APP_DENNY_QRDX_REVISION:?Missing QRdx source revision}
+cache="${APP_DATA_DIR}/build-source"
+source_dir="$cache/$revision"
+[ ! -f "$source_dir/Dockerfile" ] || exit 0
+install -d -m 0755 -- "$cache"
+work=$(mktemp -d "$cache/.fetch.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+curl -fsSL --retry 3 --connect-timeout 15 --max-time 300 \
+  "https://codeload.github.com/qrdxinc/qrdx/tar.gz/$revision" -o "$work/qrdx.tar.gz"
+(cd "$work" && echo 'dc81c074ec4c9a4e238ba4482919b8e1ac7884f64ace4211a5fd491762a2a0bc  qrdx.tar.gz' | sha256sum -c -)
+mkdir "$work/source"
+tar --extract --gzip --file "$work/qrdx.tar.gz" --directory "$work/source" \
+  --strip-components=1 --no-same-owner
+mv -T -- "$work/source" "$source_dir"

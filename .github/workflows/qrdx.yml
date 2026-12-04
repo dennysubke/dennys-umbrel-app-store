@@ -1,0 +1,37 @@
+name: Verify QRdx on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-qrdx/**
+      - .github/tests/qrdx/**
+      - .github/workflows/qrdx.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name qrdx-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install QRdx, decode an image and rescan a saved link after restart
+        run: bash .github/tests/qrdx/install.sh
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          docker exec qrdx-host docker ps -a --filter label=com.docker.compose.project=denny-qrdx
+          docker exec qrdx-host docker logs --tail 60 denny-qrdx_web_1 || true
+          docker exec qrdx-host docker logs --tail 40 denny-qrdx_migrate_1 || true
+          docker exec qrdx-host journalctl -u umbrel-startup -u umbreld -u umbrel --no-pager -o cat |
+            grep -Ei 'error|failed|not found|unable|unknown flag|no such file|checksum' |
+            sed -E 's#(postgres(ql)?://)[^ @]+@#\1[redacted]@#g' | tail -65 || true
