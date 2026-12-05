@@ -4,8 +4,9 @@ name: Actual Budget
 tagline: A privacy-focused budgeting app for personal finances
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-actualbudget/logo.png
 category: finance
-version: "26.7.0"
+version: "26.7.0-umbrel.1"
 port: 5006
+requiresHttps: true
 description: >-
   Actual Budget is a privacy-first personal finance tool designed for users to self-host their data and manage their budgets with complete control. It offers real-time budgeting, detailed tracking of expenses, and advanced reporting, empowering users to make informed financial decisions. The app supports encrypted syncing across multiple devices and features mobile apps for both iOS and Android, making financial management accessible on the go. With its clean and intuitive interface, Actual Budget simplifies complex finances while ensuring data remains secure and private.
 
@@ -48,10 +49,8 @@ description: >-
 
   🛡️ End-to-end encryption: Actaul Budget offers a syncing service which uses sophisticated distributed systems technology to sync changes across any number of devices.
 
-   
-  🔑 Initial Setup of Actual Budget:
 
-   During the initial setup of Actual Budget, you will need a password, which is set to "password." Please note that the HTTPS warning can be ignored.
+  🔑 Open Actual Budget over HTTPS. On first launch, choose a server password. If you already have a budget on this server, sign in with your existing password.
 
 developer: Shift Reset LLC
 website: https://actualbudget.com/
@@ -65,17 +64,8 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-actualbudget/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-actualbudget/4.jpg
 releaseNotes: >-
-  Actual Budget 26.7.0 introduces a new experimental bank sync provider for New Zealand through Akahu and makes the Actual CLI officially stable.
-
-
-  The release also improves tag management with show/hide options, better bulk actions, and new tag filters. Reports have been enhanced with configurable average ranges, trend lines, and better Balance Forecast functionality.
-
-
-  Budget automations received further improvements as well, including mobile support, notes, and more reliable links to schedules.
-
-
-  In addition, this update includes many bug fixes across bank sync, reports, mobile views, imports, security, and overall performance.
+  Fixed a startup failure caused by invalid proxy hostnames. Actual Budget now uses its built-in proxy settings, and Umbrel opens the app over HTTPS.
 dependencies:
 path: ""
-defaultUsername: "none"
-defaultPassword: "password"
+defaultUsername: ""
+defaultPassword: ""
