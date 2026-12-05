@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+install -d -m 0750 -o 1000 -g 1000 "${APP_DATA_DIR}/data/puter26"
+install -d -m 0755 -o 1000 -g 1000 "${APP_DATA_DIR}/data/puter26/gateway"
+install -d -m 0750 -o 10001 -g 10001 "${APP_DATA_DIR}/data/objects"
+install -d -m 0750 -o 999 -g 1000 "${APP_DATA_DIR}/data/valkey"

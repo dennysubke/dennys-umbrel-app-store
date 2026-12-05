@@ -1,0 +1,38 @@
+name: Verify Puter on Umbrel
+on:
+  push:
+    paths: ['denny-puter/**', '.github/tests/puter/**', '.github/workflows/puter.yml']
+  pull_request:
+    paths: ['denny-puter/**', '.github/tests/puter/**', '.github/workflows/puter.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, install: fresh}
+          - {runner: ubuntu-24.04-arm, install: fresh}
+          - {runner: ubuntu-24.04, install: upgrade}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot umbrelOS
+        run: |
+          docker run -d --name puter-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1 /sbin/init
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+      - name: Install, open the desktop, upload a file and restart
+        run: bash .github/tests/puter/host.sh "${{ matrix.install }}"
+      - name: Show container state on failure
+        if: failure()
+        run: docker exec puter-host docker ps -a --filter label=com.docker.compose.project=denny-puter

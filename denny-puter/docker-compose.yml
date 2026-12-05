@@ -1,23 +1,102 @@
-version: "3.8"
+x-puter-image: &puter_image ghcr.io/heyputer/puter:26.11@sha256:d2a07523e44421dae9d5de9e6a3f955456d2c1e9eaf769f053eecdcde1557628
+x-storage-image: &storage_image rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
 
 services:
   app_proxy:
     environment:
       APP_HOST: denny-puter_web_1
-      APP_PORT: 4100
+      APP_PORT: 8080
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: ghcr.io/heyputer/puter:2.5.1@sha256:0c5aa88f5d4db7749577b0118b16e674ff9db323604079b1b90ff6bafdcd0ab5
-    container_name: denny-puter_web_1
-    environment:
-      PUID: 1000
-      PGID: 1000
-      # Optional:
-      # CONFIG_PATH: /etc/puter
-      # HOST: 0.0.0.0
-      # PORT: 4100
-      # DANGEROUSLY_DISABLE_HOST_CHECK: "true"
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    depends_on:
+      puter: {condition: service_healthy}
     volumes:
-      - ${APP_DATA_DIR}/config:/etc/puter
-      - ${APP_DATA_DIR}/data:/var/puter
+      - ${APP_DATA_DIR}/data/puter26/gateway:/etc/nginx/conf.d:ro
+    networks: [default, puter]
+
+  puter:
+    image: *puter_image
+    restart: unless-stopped
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      bucket: {condition: service_completed_successfully}
+      valkey: {condition: service_healthy}
+    environment:
+      PUTER_CONFIG_PATH: /var/puter/runtime.json
+    volumes:
+      - ${APP_DATA_DIR}/data/puter26:/var/puter
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:4100/healthcheck]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+    networks: [puter]
+
+  setup:
+    image: *puter_image
+    entrypoint: [node, /opt/puter/umbrel-setup.cjs]
+    environment:
+      PUTER_DEVICE_HOST: ${APP_DENNY_PUTER_HOST:-${DEVICE_DOMAIN_NAME:-umbrel.local}}
+      PUTER_PUBLIC_PORT: ${APP_PROXY_PORT:-4100}
+      PUTER_SEED: ${APP_SEED:?Missing Puter app seed}
+      PUTER_PASSWORD: ${APP_PASSWORD:?Missing Puter app password}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/setup.cjs:/opt/puter/umbrel-setup.cjs:ro
+      - ${APP_DATA_DIR}/hooks/gateway.conf:/opt/puter/umbrel-gateway.conf:ro
+      - ${APP_DATA_DIR}/config:/etc/puter:ro
+      - ${APP_DATA_DIR}/data:/legacy:ro
+      - ${APP_DATA_DIR}/data/puter26:/var/puter
+    networks: [puter]
+
+  valkey:
+    image: valkey/valkey:8.1.12-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    restart: unless-stopped
+    user: "999:1000"
+    command: [/bin/sh, /start-valkey.sh]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/valkey.sh:/start-valkey.sh:ro
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: [CMD-SHELL, "valkey-cli cluster info | grep -q '^cluster_state:ok'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [puter]
+
+  storage:
+    image: *storage_image
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: puter-storage
+      RUSTFS_SECRET_KEY: ${APP_SEED:?Missing Puter app seed}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9000/health]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [puter]
+
+  bucket:
+    image: *storage_image
+    user: "1000:1000"
+    entrypoint: [/bin/sh, /init-bucket.sh]
+    depends_on:
+      storage: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    environment:
+      PUTER_SEED: ${APP_SEED:?Missing Puter app seed}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/bucket.sh:/init-bucket.sh:ro
+      - ${APP_DATA_DIR}/data:/legacy:ro
+      - ${APP_DATA_DIR}/data/puter26:/var/puter
+    networks: [puter]
+
+networks:
+  puter: {}
