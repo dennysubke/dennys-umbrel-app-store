@@ -33,10 +33,6 @@ This repository contains my custom Umbrel App Store. Unlike the official store, 
 
 ### Currently available apps
 
-Categories use the names shown in the Umbrel App Store. Start the English tagline with **A** or **An** and use the same wording in the manifest, the app README and this table.
-
-The Port column lists the Umbrel app port. Brave (app port 3934) also offers direct HTTPS on port 3935, and UniFi Network Server (app port 8892) offers direct HTTPS on port 8893. Plant-it (app port 8837) also accepts direct API connections on port 8836.
-
 | Nr. | Logo | App-Name | Tagline | Port | Category |
 | :---: | :---: | :-- | :-- | :---: | :-- |
 | 1 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-actualbudget/logo.png" /> | [Actual Budget](https://github.com/actualbudget/actual) | A privacy-focused budgeting app for personal finances | 5006 | Finance |
