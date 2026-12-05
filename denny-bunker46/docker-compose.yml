@@ -1,0 +1,85 @@
+x-source: &source ${APP_DATA_DIR}/build-source/${APP_BUNKER46_REVISION}
+x-origin: &origin https://${APP_BUNKER46_HOST}:${APP_PROXY_PORT}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-bunker46_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, bunker]
+
+  web:
+    build:
+      context: *source
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    user: "1000:1000"
+    cap_drop: [ALL]
+    # The pinned Caddy executable carries cap_net_bind_service in its file capabilities.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    networks: [bunker]
+    tmpfs:
+      - /config:uid=1000,gid=1000
+      - /data:uid=1000,gid=1000
+    depends_on:
+      server: {condition: service_healthy}
+
+  server:
+    build:
+      context: *source
+      dockerfile: apps/server/Dockerfile
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt: [no-new-privileges:true]
+    networks: [bunker]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://bunker46:${APP_BUNKER46_DB_PASSWORD:?Missing database password}@db:5432/bunker46
+      JWT_SECRET: ${APP_BUNKER46_JWT_SECRET:?Missing session secret}
+      JWT_REFRESH_SECRET: ${APP_BUNKER46_JWT_REFRESH_SECRET:?Missing refresh secret}
+      ENCRYPTION_KEY: ${APP_BUNKER46_ENCRYPTION_KEY:?Missing encryption key}
+      REDIS_URL: redis://redis:6379
+      ALLOW_REGISTRATION: "false"
+      COOKIE_SECURE: "true"
+      CORS_ORIGINS: *origin
+      WEBAUTHN_RP_ID: ${APP_BUNKER46_HOST}
+      WEBAUTHN_ORIGIN: *origin
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  db:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [bunker]
+    environment:
+      POSTGRES_DB: bunker46
+      POSTGRES_USER: bunker46
+      POSTGRES_PASSWORD: ${APP_BUNKER46_DB_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, bunker46, -d, bunker46]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    restart: unless-stopped
+    networks: [bunker]
+    command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+networks:
+  bunker: {}

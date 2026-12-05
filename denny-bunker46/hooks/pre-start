@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+install -d -m 0700 -- "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/postgres"
+revision=${APP_BUNKER46_REVISION:?Missing Bunker46 revision}
+cache="${APP_DATA_DIR}/build-source"
+source_dir="$cache/$revision"
+[ ! -f "$source_dir/apps/server/Dockerfile" ] || exit 0
+
+install -d -m 0755 -- "$cache"
+work=$(mktemp -d "$cache/.fetch.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+curl -fsSL --retry 3 --connect-timeout 15 --max-time 180 \
+  "https://codeload.github.com/dsbaars/bunker46/tar.gz/$revision" -o "$work/source.tar.gz"
+(cd "$work" && echo '28196df2e634dbbc4785f3c1f769be3b09d6467b41bb14e3b2f8bb59a4796662  source.tar.gz' | sha256sum -c -)
+mkdir "$work/source"
+tar -xzf "$work/source.tar.gz" -C "$work/source" --strip-components=1 --no-same-owner
+
+# Pin the multi-architecture base images in both upstream Dockerfiles.
+sed -i 's|^FROM node:24-slim AS base$|FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS base|' \
+  "$work/source/apps/server/Dockerfile" "$work/source/apps/web/Dockerfile"
+sed -i 's|^FROM caddy:2-alpine AS production$|FROM caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5 AS production|' \
+  "$work/source/apps/web/Dockerfile"
+mv -T -- "$work/source" "$source_dir"
