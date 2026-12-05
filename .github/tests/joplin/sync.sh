@@ -78,8 +78,9 @@ A note saved before the service restart.
 id: $note_id
 created_time: 2026-01-01T10:00:00.000Z
 updated_time: 2026-01-01T10:00:00.000Z
-type_: 1
 NOTE
+# Joplin reads properties backwards starting at the final byte of a sync item.
+printf %s 'type_: 1' >> "$fixture/note.md"
 request "$note_path" -H "X-API-AUTH: $token" -X PUT -F "file=@$fixture/note.md" >/dev/null
 request "$note_path" -H "X-API-AUTH: $token" | grep -Fx 'A note saved before the service restart.'
 
