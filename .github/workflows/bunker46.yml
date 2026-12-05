@@ -33,4 +33,6 @@ jobs:
         if: failure()
         run: |
           docker exec bunker-host docker ps -a --filter label=com.docker.compose.project=denny-bunker46
+          docker exec bunker-host docker inspect --format '{{.State.Error}}' denny-bunker46_web_1 || true
+          docker exec bunker-host docker logs --tail 25 denny-bunker46_web_1 || true
           docker exec bunker-host docker logs --tail 35 denny-bunker46_server_1 || true

@@ -16,6 +16,8 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     cap_drop: [ALL]
+    # The pinned Caddy executable carries cap_net_bind_service in its file capabilities.
+    cap_add: [NET_BIND_SERVICE]
     security_opt: [no-new-privileges:true]
     networks: [bunker]
     tmpfs:
