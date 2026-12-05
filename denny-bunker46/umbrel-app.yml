@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-bunker46
+name: Bunker46
+tagline: A remote signer for your Nostr keys
+category: social
+version: "0.1.0"
+port: 8466
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bunker46/logo.png
+description: |-
+  Use the same Nostr identity in several apps while keeping its private key on your Umbrel. Bunker46 receives signing requests over Nostr relays. Give each client its own connection and choose which methods and event kinds it can use. The dashboard shows recent signing activity, and you can revoke a client's access individually.
+
+  Open Bunker46 from your Umbrel dashboard and register the first account. Under Keys, import your Nostr key. In Connections, generate a bunker:// URI for each client and paste it into that client's remote-signer login. A teammate can post with the permissions you grant while you keep the nsec.
+
+  The first installation builds the web interface and signer on your device. Keep an offline recovery copy of your Nostr key and a full Umbrel backup that preserves the installation seed. Bunker46 needs that seed to decrypt its database after a restore.
+releaseNotes: |-
+  First community store release of Bunker46 0.1.0. Includes NIP-46 signing, per-client permissions, signing history, TOTP and passkeys over the Umbrel HTTPS address.
+developer: Djuri Baars
+website: https://bunker46.github.io/
+repo: https://github.com/dsbaars/bunker46
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/issues/83
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bunker46/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bunker46/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bunker46/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
