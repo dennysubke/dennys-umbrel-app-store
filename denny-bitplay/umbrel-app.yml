@@ -25,8 +25,16 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitplay/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitplay/3.jpg
 releaseNotes: >-
-  BitPlay currently does not use any versioning system, and there are no changelogs available to track updates or changes.
+  Streamed torrent data is stored in Files → Downloads → BitPlay. See the shared folders guide to preserve downloads from the previous package.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: torrent-data
+    name: Torrent downloads
+    note: BitPlay writes streamed and partially downloaded torrents here. Use a dedicated folder.
+    mounts:
+      - service: web
+        targetPath: /app/torrent-data
+        readOnly: false

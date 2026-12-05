@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Run from the refreshed community store as the Umbrel owner.
+set -euo pipefail
+umask 077
+
+die() { echo "$*" >&2; exit 1; }
+
+app=${1:-}
+store=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+[[ $(basename -- "$(dirname -- "$store")") == app-stores ]] || die "Run the copy in the Umbrel app-stores directory."
+root=$(dirname -- "$(dirname -- "$store")")
+installed="$root/app-data/$app"
+case "$app" in
+  denny-bitplay)    service=web;    source=/app/torrent-data; destination="$root/home/Downloads/BitPlay"; database='' ;;
+  denny-blackcandy) service=server; source=/app/storage;      destination="$installed/data/storage";       database=production.sqlite3 ;;
+  denny-papra)      service=web;    source=/app/app-data;     destination="$installed/data/archive";       database=db/db.sqlite ;;
+  *) die "Choose denny-bitplay, denny-blackcandy or denny-papra." ;;
+esac
+[[ $(id -u) == 1000 ]] || die "Run as the normal Umbrel user. The helper calls sudo for Docker and the app update."
+[[ -f "$installed/umbrel-app.yml" && -f "$store/$app/docker-compose.yml" ]] || die "Cannot find the installed app and its store package."
+grep -Fq ":$source" "$store/$app/docker-compose.yml" || die "Refresh the community store before running the helper."
+command -v umbreld >/dev/null || die "Open the umbrelOS host terminal."
+exec 9< "$installed"
+flock -n 9 || die "Another migration is running for $app."
+
+container=$(sudo docker inspect --format '{{.Id}}' "${app}_${service}_1") || die "The old container is missing. Restore an existing backup before continuing."
+mounts=$(sudo docker inspect --format '{{json .Mounts}}' "$container")
+if jq -e --arg src "$destination" --arg dst "$source" 'any(.[]; .Source == $src and .Destination == $dst)' <<<"$mounts" >/dev/null; then
+  echo "$app already uses the persistent folder."
+  exit 0
+fi
+if jq -e --arg p "$source" 'any(.[]; .Destination as $d | $p == $d or ($p | startswith($d + "/")) or ($d | startswith($p + "/")))' <<<"$mounts" >/dev/null; then
+  die "The container has a custom data mount. Review that mount before adopting this package."
+fi
+if [[ $app == denny-blackcandy ]]; then
+  for name in Umbrel-Music Umbrel-Downloads; do
+    [[ ! -e "$installed/media_data/$name" && ! -L "$installed/media_data/$name" ]] || die "Rename the existing media_data/$name folder before updating."
+  done
+fi
+[[ ! -L "$destination" ]] || die "The destination is a symbolic link. Choose how to preserve its contents first."
+if [[ -e "$destination" ]]; then
+  [[ -d "$destination" && -z $(ls -A -- "$destination") ]] || die "The destination already contains data. Nothing was overwritten."
+fi
+parent=$(dirname -- "$destination")
+mkdir -p -- "$parent"
+stage=$(mktemp -d -- "$parent/.media-migration.XXXXXX")
+restart_old=false
+cleanup() {
+  if [[ -d "$stage" ]]; then rm -rf -- "$stage"; fi
+  if [[ $restart_old == true ]]; then sudo docker start "$container" >/dev/null || true; fi
+}
+trap cleanup EXIT
+running=$(sudo docker inspect --format '{{.State.Running}}' "$container")
+if [[ $running == true ]]; then
+  # BitPlay creates its cache lazily on the first stream.
+  if [[ $app == denny-bitplay ]]; then sudo docker exec "$container" mkdir -p "$source"; fi
+  sudo docker stop "$container" >/dev/null
+  restart_old=true
+fi
+
+# Docker stop keeps the old container available for a cold, complete SQLite or media copy.
+if [[ $app == denny-bitplay ]]; then
+  umask 022
+fi
+sudo docker cp "$container:$source/." - | tar -xf - --no-same-owner --no-same-permissions -C "$stage"
+if [[ -n "$database" ]]; then
+  [[ -s "$stage/$database" && $(head -c 15 "$stage/$database") == 'SQLite format 3' ]] || die "The copied directory does not contain the expected SQLite database."
+fi
+if [[ $app == denny-bitplay ]]; then chmod 0755 "$stage"; fi
+mv -T -- "$stage" "$destination"
+restart_old=false
+echo "Saved $source in $destination. Applying the refreshed store package."
+sudo umbreld client apps.update.mutate --appId "$app" || die "Your copy is in $destination. After resolving the error, run: sudo umbreld client apps.update.mutate --appId $app"
+echo "Open $app and check your files."

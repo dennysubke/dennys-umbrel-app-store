@@ -18,3 +18,6 @@ services:
       - ${APP_DATA_DIR}/data/tvshows:/tvshows:rw
       - ${APP_DATA_DIR}/data/music:/music:rw
       - ${APP_DATA_DIR}/data/movies:/movies:rw
+      - ${UMBREL_ROOT}/home/Videos:/shared/videos:ro
+      - ${UMBREL_ROOT}/home/Music:/shared/music:ro
+      - ${UMBREL_ROOT}/home/Downloads:/downloads:ro

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+data="${APP_DATA_DIR}/data"
+[ ! -L "$data" ] && [ ! -L "$data/storage" ] && [ ! -L "${APP_DATA_DIR}/log" ] || exit 1
+install -d -o 1000 -g 1000 -m 0700 -- "$data/storage" "${APP_DATA_DIR}/log"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Music"

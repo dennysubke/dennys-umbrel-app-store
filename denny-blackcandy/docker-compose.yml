@@ -14,7 +14,10 @@ services:
       - ${APP_DATA_DIR}/log:/app/log
       - ${APP_DATA_DIR}/production.sqlite3:/app/db/production.sqlite3
       - ${APP_DATA_DIR}/uploads_data:/app/public/uploads
+      - ${APP_DATA_DIR}/data/storage:/app/storage
       - ${APP_DATA_DIR}/media_data:/media_data
+      - ${UMBREL_ROOT}/home/Music:/media_data/Umbrel-Music:ro
+      - ${UMBREL_ROOT}/home/Downloads:/media_data/Umbrel-Downloads:ro
     environment:
       PUID: "1000"
       PGID: "1000"

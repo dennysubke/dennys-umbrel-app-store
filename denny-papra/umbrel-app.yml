@@ -29,8 +29,16 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-papra/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-papra/4.jpg
 releaseNotes: >-
-  This update introduces support for Backblaze B2 and Azure Blob storage, webhook management, API keys, and editable searchable document content. It also adds a tag creation button, fixes ingestion configuration, properly handles file names without extensions, and excludes deleted documents from the document count.
+  The document archive is now persistent. Drop files in Files → Documents → Papra under the organization ID to import them. Existing installations should follow the migration guide before applying these changes.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: ingestion
+    name: Document inbox
+    note: Place files under your org_… subfolder. Papra moves processed files to ingestion-done.
+    mounts:
+      - service: web
+        targetPath: /app/ingestion
+        readOnly: false

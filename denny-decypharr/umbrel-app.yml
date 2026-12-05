@@ -4,7 +4,7 @@ name: Decypharr
 tagline: An advanced solution for automated Debrid downloads
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-decypharr/logo.png
 category: media
-version: "1.0.2"
+version: "1.0.2-umbrel.1"
 port: 8282
 description: >-
   🧩 Decypharr is an open source application written in Go that acts as a qBittorrent compatible API while integrating support for popular Debrid services such as Real Debrid, All Debrid, Torbox and Debrid Link. It is designed for seamless integration with automation tools like Sonarr, Radarr and Lidarr which can interact with it as if it were a standard qBittorrent client. This allows users to automate the process of downloading torrents through their premium Debrid accounts without needing to run a traditional torrent client or maintain their own seedbox.
@@ -33,8 +33,16 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-decypharr/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-decypharr/5.jpg
 releaseNotes: >-
-  Version 1.0.2 introduces support for per-file deletion and per-file repair instead of per-torrent repair. It also includes fixes for LoadLocation issues and minor TorBox-related bugs.
+  Downloaded files and symlinks can be written to Files → Downloads → Decypharr. The packaged qBittorrent download folder is now /downloads.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: downloads
+    name: Download output
+    note: Decypharr writes downloads or symlinks here. Set its qBittorrent download folder to /downloads.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: false

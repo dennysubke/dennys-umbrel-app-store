@@ -4,7 +4,7 @@ name: BookLore
 tagline: An app for managing and reading books
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklore/logo.png
 category: files
-version: "1.2.1"
+version: "1.2.1-umbrel.1"
 port: 6060
 description: >-
   📖 BookLore is a modern web application created to transform the way digital libraries are managed and experienced. It is designed for readers who want to bring order and beauty to their collection of books and comics while also making them instantly accessible. Instead of leaving files scattered across folders, BookLore gathers them into a central library that can be explored and enjoyed directly through the browser. It provides a seamless reading environment where organization, discovery, and enjoyment flow together.
@@ -49,14 +49,23 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklore/5.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklore/6.jpg
 releaseNotes: >-
-  The v1.2.1 update for Booklore fixes critical issues, including database lockouts caused by duplicate files, and improves file permission management in Docker. Users can now set USER_ID and GROUP_ID to ensure proper ownership of files, preventing previous permission problems.
-
-
-  A new feature, the “Books Finished per Month” heatmap, has been added to help track reading habits over time. Additional enhancements improve UX, such as expanding menu item clickable areas and preventing race conditions in file operations.
-
-
-  Several bug fixes address multi-book review dialogs, sidebar filter state on mobile, and rule evaluation in Magic Shelf. The update also includes maintenance and Docker Compose adjustments for smoother operation.
+  Add /shared/books or a subfolder of /downloads to read books from Umbrel Files. Your existing /books library is still available for uploads and edits. The same image is now pulled from BookLore’s official GitHub registry.
 dependencies: []
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: books
+    name: Books
+    note: Add /shared/books to a library for reading. Use the existing /books library for uploads and edits.
+    mounts:
+      - service: web
+        targetPath: /shared/books
+        readOnly: true
+  - id: umbrel-downloads
+    name: Downloads
+    note: Select a folder containing downloaded books when adding a library path.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: true

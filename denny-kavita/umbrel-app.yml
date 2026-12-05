@@ -4,7 +4,7 @@ name: Kavita
 tagline: A reading server for books, comics and manga
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kavita/logo.png
 category: files
-version: "0.8.6"
+version: "0.8.6-umbrel.1"
 port: 5444
 description: >-
   📚 Kavita is a comprehensive, open-source platform developed to manage, read, and organize digital reading materials, encompassing books, comics, manga, and webtoons. It is designed with a modern and intuitive web interface that is optimized for both desktop and mobile devices, ensuring a seamless reading experience across different screen sizes. Unlike conventional media servers that primarily focus on video or music content, Kavita is specifically tailored for reading materials, providing features and functionalities that cater to avid readers and collectors alike.
@@ -34,11 +34,23 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kavita/5.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kavita/6.jpg
 releaseNotes: >-
-  Version 0.8.6 of Kavita introduces several new features, including the ability to delete and rename Smart Filters, reorder the side navigation without accessing the customization screen, and a new cleanup task that scans and resolves media errors. The update also improves localization support, adjusts how EPUBs and PDFs are processed, and enhances the webtoon reading experience by allowing automatic switching based on image resolution. 
-  
-  
-  Additionally, numerous interface refinements, bug fixes, and dependency updates have been implemented to improve overall stability and user experience.
+  Add /shared/books to a library to read from Files → Books. Existing library and Downloads paths are preserved.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: books
+    name: Books
+    note: Add /shared/books to a Kavita library.
+    mounts:
+      - service: web
+        targetPath: /shared/books
+        readOnly: true
+  - id: umbrel-downloads
+    name: Downloads
+    note: Existing Downloads access. Select a book or comic folder inside /downloads for a library.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: false

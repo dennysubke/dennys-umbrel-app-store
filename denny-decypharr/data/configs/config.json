@@ -8,7 +8,7 @@
     }
   ],
   "qbittorrent": {
-    "download_folder": "${UMBREL_ROOT}/data/storage/downloads",
+    "download_folder": "/downloads",
     "categories": ["sonarr", "radarr"]
   },
   "use_auth": false,

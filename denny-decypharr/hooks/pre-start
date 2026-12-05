@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+# Run as the app and Files user when touching either the shared folder or the saved config.
+exec setpriv --reuid=1000 --regid=1000 --clear-groups sh -eu <<'MIGRATE'
+mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Decypharr"
+config="${APP_DATA_DIR}/data/configs/config.json"
+[ -f "$config" ] && [ ! -L "$config" ] || exit 0
+legacy='${UMBREL_ROOT}/data/storage/downloads'
+if jq -e --arg old "$legacy" '.qbittorrent.download_folder == $old' "$config" >/dev/null; then
+  temp=$(mktemp "${config}.XXXXXX")
+  trap 'rm -f -- "$temp"' EXIT
+  jq '.qbittorrent.download_folder = "/downloads"' "$config" > "$temp"
+  mv -f -- "$temp" "$config"
+fi
+MIGRATE

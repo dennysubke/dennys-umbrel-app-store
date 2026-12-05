@@ -4,7 +4,7 @@ name: Readur
 tagline: An intuitive OCR platform for documents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readur/logo.png
 category: files
-version: "2.3.1"
+version: "2.3.1-umbrel.1"
 port: 8111
 description: >-
   📄 Readur is a powerful and modern document management system designed to help individuals and teams efficiently organize, process, and access their digital documents. It combines a high-performance backend with a sleek and intuitive web interface to deliver a smooth and reliable user experience.
@@ -34,8 +34,23 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readur/5.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readur/6.jpg
 releaseNotes: >-
-  Version 2.3.1 improves WebDAV features by adding smart scanning, better subdirectory detection, and crash recovery. It also fixes multiple test and OCR retry issues to enhance stability. Additionally, dependencies were updated and minor documentation cleanup was performed.
+  Add /shared/documents as a Local Folder source to import from Files → Documents → Readur. The existing watch folder remains available.
 dependencies:
 path: ""
 defaultUsername: "admin"
 defaultPassword: "readur2024"
+folderAccess:
+  - id: documents
+    name: Document source
+    note: Create a Local Folder source for /shared/documents in Readur.
+    mounts:
+      - service: app
+        targetPath: /shared/documents
+        readOnly: true
+  - id: downloads
+    name: Downloads
+    note: Optionally select Downloads and add /downloads as a Local Folder source in Readur.
+    mounts:
+      - service: app
+        targetPath: /downloads
+        readOnly: true

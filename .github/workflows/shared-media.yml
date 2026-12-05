@@ -1,0 +1,58 @@
+name: Shared media folders
+on:
+  pull_request:
+    paths:
+      - 'denny-bitplay/**'
+      - 'denny-blackcandy/**'
+      - 'denny-swingmusic/**'
+      - 'denny-booklore/**'
+      - 'denny-kavita/**'
+      - 'denny-emby/**'
+      - 'denny-stremio/**'
+      - 'denny-decypharr/**'
+      - 'denny-papra/**'
+      - 'denny-readur/**'
+      - 'scripts/adopt-shared-folders'
+      - '.github/tests/shared-media/**'
+      - '.github/workflows/shared-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mounts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get -qq install -y python3-yaml
+      - run: sudo /usr/bin/python3 .github/tests/shared-media/verify.py --mount-io
+      - run: sudo bash .github/tests/shared-media/hooks.sh
+  booklore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo bash .github/tests/shared-media/booklore.sh
+  legacy-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [bitplay, blackcandy, papra]
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo bash .github/tests/shared-media/upgrade.sh "${{ matrix.app }}"
+  umbrel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name shared-media-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Upgrade through the store and change the download folder in app settings
+        run: bash .github/tests/shared-media/umbrel.sh

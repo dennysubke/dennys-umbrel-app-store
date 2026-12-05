@@ -8,6 +8,8 @@ services:
 
   web:
     image: ghcr.io/aculix/bitplay:main@sha256:2904ae6432d93683fd812b3753545eeb83b8afac20742778366664cd40036064
+    user: "1000:1000"
     restart: on-failure
     volumes:
       - ${APP_DATA_DIR}/data/config:/app/config
+      - ${UMBREL_ROOT}/home/Downloads/BitPlay:/app/torrent-data:rw
