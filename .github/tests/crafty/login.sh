@@ -15,13 +15,13 @@ commit_package() {
 }
 wait_for_login() {
   for attempt in {1..90}; do
-    if curl --noproxy '*' -fsS --max-time 5 "$origin/public/login" -o "$fixture/login.html" 2>/dev/null &&
+    if curl --noproxy '*' -fsSL --max-redirs 5 --max-time 5 "$origin/" -o "$fixture/login.html" 2>/dev/null &&
       grep -q 'id="login-form"' "$fixture/login.html"; then return 0; fi
     sleep 2
   done
   echo 'Crafty did not serve its login form' >&2
   curl --noproxy '*' -sS -o /dev/null --max-time 5 \
-    -w 'Gateway HTTP %{http_code}, redirect %{redirect_url}\n' "$origin/public/login" || true
+    -w 'Gateway HTTP %{http_code}, redirect %{redirect_url}\n' "$origin/" || true
   return 1
 }
 login() {
