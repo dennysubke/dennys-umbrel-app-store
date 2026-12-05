@@ -1,0 +1,64 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-bookorbit_web_1
+      APP_PORT: 3000
+      # Native clients use BookOrbit authentication. The first admin needs Umbrel's setup token.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, library]
+
+  web:
+    image: ghcr.io/bookorbit/bookorbit:3.11.0@sha256:4ae50b649a3625a799761bbdf9dfb8fff8e6ea83cb83a09df5f2bcd68b4e243e
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [library]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: [no-new-privileges:true]
+    environment:
+      APP_URL: https://${APP_BOOKORBIT_HOST}:${APP_PROXY_PORT}
+      JWT_SECRET: ${APP_BOOKORBIT_JWT:?Missing session secret}
+      SETUP_BOOTSTRAP_TOKEN: ${APP_PASSWORD:?Missing BookOrbit setup token}
+      POSTGRES_HOST: db
+      POSTGRES_USER: bookorbit
+      POSTGRES_DB: bookorbit
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing database password}
+      EMAIL_ENCRYPTION_KEY: ${APP_BOOKORBIT_EMAIL_KEY:?Missing email key}
+      MIGRATION_ENCRYPTION_KEY: ${APP_BOOKORBIT_MIGRATION_KEY:?Missing migration key}
+      BOOK_REQUEST_ENCRYPTION_KEY: ${APP_BOOKORBIT_REQUEST_KEY:?Missing book request key}
+      AI_ENCRYPTION_KEY: ${APP_BOOKORBIT_AI_KEY:?Missing AI key}
+      TZ: ${TZ:-Etc/UTC}
+      PUID: "1000"
+      PGID: "1000"
+      LIBRARY_BROWSE_ROOT: /books
+      BOOK_DOCK_PATH: /inbox
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/data
+      - ${UMBREL_ROOT}/home/Downloads/BookOrbit/Books:/books
+      - ${UMBREL_ROOT}/home/Downloads/BookOrbit/Inbox:/inbox
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [library]
+    environment:
+      POSTGRES_DB: bookorbit
+      POSTGRES_USER: bookorbit
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, bookorbit, -d, bookorbit]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 30
+
+networks:
+  library: {}
