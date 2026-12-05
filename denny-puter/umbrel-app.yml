@@ -33,9 +33,9 @@ submission: https://github.com/dennysubke/dennys-umbrel-app-store
 repo: https://github.com/HeyPuter/puter
 support: https://github.com/HeyPuter/puter/issues
 gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/2.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/3.jpg
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/3.webp
 releaseNotes: >-
   Updates Puter to 26.11 and fixes startup on Umbrel. Open the desktop from the app icon. New installs use admin and the password shown by Umbrel. Existing accounts keep their passwords. The upgrade imports the previous local SQLite database and files.
 
