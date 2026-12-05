@@ -35,4 +35,14 @@ services:
       - ${APP_DATA_DIR}/data/servers:/crafty/servers
       - ${APP_DATA_DIR}/data/config:/crafty/app/config
       - ${APP_DATA_DIR}/data/import:/crafty/import
+    configs:
+      # Crafty's launcher copies these defaults only into a fresh config volume.
+      - source: initial-admin
+        target: /crafty/app/config_original/default.json
+        mode: 0660
     restart: on-failure
+
+configs:
+  initial-admin:
+    content: |
+      {"username":"admin","password":"${APP_PASSWORD:?Umbrel app password is required}"}
