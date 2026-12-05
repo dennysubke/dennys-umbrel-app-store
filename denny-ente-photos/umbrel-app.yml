@@ -4,7 +4,7 @@ category: files
 name: Ente Photos
 tagline: An end-to-end encrypted platform for photo storage and sharing
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ente-photos/logo.png
-version: "1.0.10"
+version: "1.0.10-patch.1"
 port: 33000
 description: >-
   🐥 Ente Photos is a privacy-focused cloud service designed for securely storing and managing photos and videos. Unlike mainstream platforms like Google Photos or iCloud, Ente prioritizes user privacy through end-to-end encryption, ensuring that only the user has access to their data. Even Ente itself cannot view or analyze the content, preventing data mining and targeted advertising while protecting sensitive personal information.
@@ -27,7 +27,7 @@ developer: Ente
 website: https://ente.io
 submitter: Starfreck
 submission: https://github.com/getumbrel/umbrel-apps/pull/
-repo: https://github.com/ente-io/ente
+repo: https://github.com/ente/ente
 support: https://www.reddit.com/r/enteio/?rdt=39096
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ente-photos/1.jpg
@@ -36,8 +36,8 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ente-photos/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ente-photos/5.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ente-photos/6.jpg
-releaseNotes: >- 
-  The latest release of Ente Photos includes various bug fixes, performance enhancements, and updated translations. Key improvements focus on video editing, resumable uploads, and streaming performance, along with adjustments to the backup status screen and large file uploads. Additionally, several bugs related to iOS audio sessions, widget mounting, and Android ffmpeg-kit have been resolved, and minor UI updates and logging enhancements have been implemented.  
+releaseNotes: >-
+  Fixes the installation error when downloading Ente Photos. The server and web app now use Ente's current image registry. The included Silo object store reads existing MinIO data in place. Back up your Ente data and configuration before updating.
 dependencies:
 path: ""
 defaultUsername: ""

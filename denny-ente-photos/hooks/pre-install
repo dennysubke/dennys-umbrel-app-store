@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Umbrel updates exports.sh from the store. Install local configuration only once
+# so an update also retains values users edited in earlier versions.
+cd "${APP_DATA_DIR:?}"
+umask 077
+staging=$(mktemp -d .ente-setup.XXXXXX)
+trap 'rm -rf -- "$staging"' EXIT
+
+if [[ ! -e exports.sh ]]; then
+  db_password=$(openssl rand -hex 32)
+  storage_password=$(openssl rand -hex 32)
+  sed -e "s|@DB_PASSWORD@|$db_password|" -e "s|@STORAGE_PASSWORD@|$storage_password|" \
+    exports.defaults > "$staging/exports.sh"
+  chown --reference=exports.defaults "$staging/exports.sh"
+  ln "$staging/exports.sh" exports.sh || test -f exports.sh
+fi
+
+if [[ ! -e museum.yaml ]]; then
+  encryption_key=$(openssl rand -base64 32)
+  hash_key=$(openssl rand -base64 64 | tr -d '\n')
+  jwt_secret=$(openssl rand -base64 32)
+  sed -e "s|@ENCRYPTION_KEY@|$encryption_key|" -e "s|@HASH_KEY@|$hash_key|" \
+    -e "s|@JWT_SECRET@|$jwt_secret|" museum.defaults.yaml > "$staging/museum.yaml"
+  chown --reference=museum.defaults.yaml "$staging/museum.yaml"
+  ln "$staging/museum.yaml" museum.yaml || test -f museum.yaml
+fi

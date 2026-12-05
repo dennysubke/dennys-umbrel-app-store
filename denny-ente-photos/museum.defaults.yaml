@@ -1,13 +1,13 @@
 # Configuring museum
-# See All Configs here: https://github.com/ente-io/ente/blob/main/server/configurations/local.yaml
+# See All Configs here: https://github.com/ente/ente/blob/main/server/configurations/local.yaml
 
 # Key used for encrypting customer emails before storing them in DB
 key:
-    encryption: 873rJBK7oBtVBG3Ec7A+l0UXVmfz8sWO13cw5Upm8rs=
-    hash: MBUSdSYVG6WWliBQy+pbiVQSxnuCRazQVE86mB/V66vf4VMr5+2eCjhquiBd634aFMLLxjRM+hQxP/EpIk/8aQ==
+    encryption: "@ENCRYPTION_KEY@"
+    hash: "@HASH_KEY@"
 # JWT secrets
 jwt:
-    secret: 4v6Sp4i23HQwmwmw18_sPfW9lskVw3IhE96eOJTeTyM=
+    secret: "@JWT_SECRET@"
 
 # SMTP configuration (optional)
 # Configure credentials for sending emails from museum (e.g., OTP emails).
@@ -25,16 +25,6 @@ jwt:
 
 # Various low-level configuration options
 internal:
-    # Hardcoded verification codes.
-    # Uncomment this and set these to your email ID or domain so that you don't need to peek into the server logs for obtaining the OTP when trying to log into an instance you're developing on.
-    hardcoded-ott:
-        emails:
-            - "example@example.org,123456"
-        # When running in a local environment, hardcode the verification code to
-        # 123456 for email addresses ending with @example.org
-        local-domain-suffix: "@example.org"
-        local-domain-value: 123456
-    
     # List of user IDs that can use the admin API endpoints.
     # If this is not set, as a fallback, the first user is considered an admin.
     # admins: []
