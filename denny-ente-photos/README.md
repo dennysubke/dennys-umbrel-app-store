@@ -18,22 +18,11 @@ This guide provides instructions for setting up and configuring a self-hosted En
 
 ## Initial Setup After Installation
 
-After installing Ente Photos from the Umbrel app store, you need to configure the server's host information:
+Open **Ente Photos** in Denny’s Community App Store. When the page shows version **1.0.10-patch.1** or later, select **Install**. For an existing installation, back up your app data and configuration and select **Update**. The update reuses your database, photo storage and Ente keys.
 
-1. Open the Files app from the Umbrel dashboard
-2. Navigate to `apps` → `ente-photos`
-3. Locate and download the `export.sh` file to your computer
-4. Open the file in a text editor and update the following line with your Umbrel's IP address:
+New installations use your Umbrel’s local hostname automatically. Open Ente Photos from the dashboard. If you have not configured email, request a verification code in Ente and open **Troubleshoot** from its dashboard icon to read the code in the app logs.
 
-```bash
-# Replace with your Umbrel's IP or host name
-export ENTE_HOST="172.17.0.3" # your's might be different
-```
-
-5. Save the file and upload it back to the same location
-6. Restart the Ente Photos app from the Umbrel dashboard
-
-This configuration is essential for proper communication between the Ente server and clients.
+If your client devices use a different LAN hostname or IP address, edit `ENTE_HOST` in the installed app’s `exports.sh` and restart Ente Photos. Keep the other settings in that file, which includes the credentials for your storage and database.
 
 ## How to Use Predefined OTPs
 
@@ -47,7 +36,7 @@ This section explains how to set up predefined One-Time Passwords (OTPs) for you
 
 ### 2. Configure Predefined OTPs
 
-Open the `museum.yaml` file in a text editor. Find the `internal` section containing the `hardcoded-ott` configuration:
+Open the `museum.yaml` file in a text editor. The optional `hardcoded-ott` settings go under the existing `internal` section:
 
 ```yaml
 # Various low-level configuration options

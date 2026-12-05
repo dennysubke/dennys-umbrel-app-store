@@ -30,7 +30,9 @@ services:
       PROXY_AUTH_ADD: "false"
 
   museum:
-    image: ghcr.io/ente-io/server:f8f2e6f7c7efc43901b8fceaf42c302f632e802b@sha256:86750540c4252867ef43f79e75c88c351a4d377b5d27136a89f3b058a3eabb36
+    image: ghcr.io/ente/server:f8f2e6f7c7efc43901b8fceaf42c302f632e802b@sha256:86750540c4252867ef43f79e75c88c351a4d377b5d27136a89f3b058a3eabb36
+    extra_hosts:
+      - "${ENTE_HOST}=host-gateway"
     ports:
       - ${ENTE_API_PORT}:8080 # APIs will be mapped to 38080
     depends_on:
@@ -75,7 +77,7 @@ services:
     command: "TCP-LISTEN:3200,fork,reuseaddr TCP:minio:3200"
 
   web:
-    image: ghcr.io/ente-io/web:e8158ef45acc956e1f9a59716125233456d304e2@sha256:044e9f86062a9b70775e35bc5852483a6b7af53ffc3aa9b78931a4d794840f4f
+    image: ghcr.io/ente/web:e8158ef45acc956e1f9a59716125233456d304e2@sha256:044e9f86062a9b70775e35bc5852483a6b7af53ffc3aa9b78931a4d794840f4f
     ports:
       # - 33000:3000 # Photos web app will be mapped to 33000
       - ${ENTE_ACCOUNTS_PORT}:3001 # Accounts will be mapped to 33001
@@ -103,7 +105,7 @@ services:
     restart: on-failure
 
   minio:
-    image: minio/minio:RELEASE.2025-03-12T18-04-18Z@sha256:46b3009bf7041eefbd90bd0d2b38c6ddc24d20a35d609551a1802c558c1c958f
+    image: &storage_image pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
     ports:
       - "${MINIO_API_PORT}:3200" # MinIO API will be mapped to 33200
       - "${MINIO_CONSOLE_PORT}:3201" # MinIO Console will be mapped to 33201
@@ -115,14 +117,13 @@ services:
     restart: on-failure
 
   minio-provision:
-    image: minio/mc:RELEASE.2025-03-12T17-29-24Z@sha256:470f5546b596e16c7816b9c3fa7a78ce4076bb73c2c73f7faeec0c8043923123
+    image: *storage_image
     depends_on:
       - minio
     environment:
       <<: *env
     volumes:
-      - ${APP_DATA_DIR}/scripts/compose/minio-provision.sh:/provision.sh:ro
-      - ${APP_DATA_DIR}/data/minio-data:/data
+      - ${APP_DATA_DIR}/hooks/provision-buckets.sh:/provision.sh:ro
     entrypoint: sh /provision.sh
 volumes:
   postgres-data:
