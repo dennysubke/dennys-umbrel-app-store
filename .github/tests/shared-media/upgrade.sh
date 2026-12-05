@@ -13,7 +13,8 @@ case "$1" in
   blackcandy) service=server; source=/app/storage; dest="$APP_DATA_DIR/data/storage"; db=production.sqlite3; port=3000; health=/up ;;
   papra)      service=web; source=/app/app-data; dest="$APP_DATA_DIR/data/archive"; db=db/db.sqlite; port=1221; health=/api/health ;;
 esac
-export container="${app}_${service}_1"
+container="${app}_${service}_1"
+export expected_app="$app" expected_container="$container"
 cleanup() {
   result=$?
   if ((result)); then docker logs --tail 60 "$container" 2>/dev/null || true; fi
@@ -59,8 +60,8 @@ EXEC
 cat > "$work/bin/umbreld" <<'EXEC'
 #!/bin/sh
 set -eu
-[ "$*" = "client apps.update.mutate --appId ${container%_*_1}" ]
-[ "$(docker inspect --format '{{.State.Running}}' "$container")" = false ]
+[ "$*" = "client apps.update.mutate --appId $expected_app" ]
+[ "$(docker inspect --format '{{.State.Running}}' "$expected_container")" = false ]
 EXEC
 chmod +x "$work/bin/"*
 export PATH="$work/bin:$PATH"
