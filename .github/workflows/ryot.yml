@@ -1,0 +1,39 @@
+name: Verify Ryot on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-ryot/**
+      - .github/tests/ryot/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/ryot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            image: ghcr.io/getumbrel/umbrelos:2.0.0-beta.1@sha256:86a0b5734e298831ff4542a2dd9c7e53ccc62d000460c4eb2c0dd9f4bd00ee03
+          - runner: ubuntu-24.04-arm
+            image: ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot the Umbrel host
+        env:
+          UMBREL_IMAGE: ${{ matrix.image }}
+        run: |
+          docker run -d --name ryot-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd "$UMBREL_IMAGE" /sbin/init
+      - name: Install Ryot, open it from the gateway and reopen a saved collection after restart
+        run: bash .github/tests/ryot/install.sh
+      - name: Show database and app status
+        if: failure()
+        run: |
+          docker exec ryot-host docker ps -a --filter label=com.docker.compose.project=denny-ryot
+          docker exec ryot-host docker logs --tail 25 denny-ryot-db || true

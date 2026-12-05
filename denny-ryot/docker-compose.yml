@@ -8,6 +8,7 @@ services:
 
   web:
     image: ghcr.io/ignisda/ryot:v8.2.1@sha256:8198303ea5bd8566c77d03e8a40bef786a868e735da1bcfa4231eb1a79822ae4
+    container_name: denny-ryot_web_1
     environment:
       - WEB_INSECURE_COOKIE=true
       - VIDEO_GAMES_TWITCH_CLIENT_ID=xxxx # Optional, Ihre Twitch-ID, wird unten detailliert erklärt
@@ -18,19 +19,36 @@ services:
       # - SHOWS_TMDB_ACCESS_TOKEN=XXX
       - ITUNES_LOCALE=en
       - USERS_ALLOW_REGISTRATION=true
-      - DATABASE_URL=postgresql://postgres:umbrel@db:5432/ryot  # Verbindung zur PostgreSQL-Datenbank
-    restart: on-failure
+      - DATABASE_URL=postgresql://postgres:umbrel@denny-ryot-db:5432/ryot
+    restart: unless-stopped
     volumes:
       - ${APP_DATA_DIR}/data/ryot-data:/data
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    networks:
+      - default
+      - backend
 
   db:
-    image: postgres:latest
-    container_name: ryot-db
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    container_name: denny-ryot-db
+    restart: unless-stopped
     environment:
       - POSTGRES_DB=ryot
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=umbrel
     volumes:
       - ${APP_DATA_DIR}/data/db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ryot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true
