@@ -49,7 +49,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklore/5.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklore/6.jpg
 releaseNotes: >-
-  Add /shared/books or a subfolder of /downloads to read books from Umbrel Files. Your existing /books library is still available for uploads and edits.
+  Add /shared/books or a subfolder of /downloads to read books from Umbrel Files. Your existing /books library is still available for uploads and edits. The same image is now pulled from BookLore’s official GitHub registry.
 dependencies: []
 path: ""
 defaultUsername: ""

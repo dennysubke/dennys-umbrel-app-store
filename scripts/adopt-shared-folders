@@ -70,5 +70,5 @@ if [[ $app == denny-bitplay ]]; then chmod 0755 "$stage"; fi
 mv -T -- "$stage" "$destination"
 restart_old=false
 echo "Saved $source in $destination. Applying the refreshed store package."
-sudo umbreld client apps.update.mutate --appId "$app" || die "Your copy is in $destination. Retry the Umbrel app update after resolving its error."
+sudo umbreld client apps.update.mutate --appId "$app" || die "Your copy is in $destination. After resolving the error, run: sudo umbreld client apps.update.mutate --appId $app"
 echo "Open $app and check your files."

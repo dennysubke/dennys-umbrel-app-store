@@ -86,7 +86,7 @@ ready
 "${as_owner[@]}" "$store/scripts/adopt-shared-folders" "$app"
 if [[ $1 == blackcandy ]]; then
   touch "$UMBREL_ROOT/home/Music/Shared.mp3" "$UMBREL_ROOT/home/Downloads/Download.flac" "$APP_DATA_DIR/media_data/Existing.mp3"
-  docker exec "$container" bin/rails runner \
+  docker exec "$container" docker/entrypoint.sh bin/rails runner \
     'paths = MediaFile.file_paths("/media_data"); abort(paths.inspect) unless %w[/media_data/Existing.mp3 /media_data/Umbrel-Music/Shared.mp3 /media_data/Umbrel-Downloads/Download.flac].all? { |p| paths.include?(p) }'
 elif [[ $1 == papra ]]; then
   api="http://127.0.0.1:$port/api"

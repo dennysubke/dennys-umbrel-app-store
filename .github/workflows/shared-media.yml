@@ -27,6 +27,12 @@ jobs:
       - run: sudo apt-get -qq install -y python3-yaml
       - run: sudo /usr/bin/python3 .github/tests/shared-media/verify.py --mount-io
       - run: sudo bash .github/tests/shared-media/hooks.sh
+  booklore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo bash .github/tests/shared-media/booklore.sh
   legacy-data:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
