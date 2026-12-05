@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-app=denny-discourse
+app=discourse
 result="$RUNNER_TEMP/discourse-test"
 mkdir -p "$result"
 umbrel() { docker exec discourse-host umbreld client "$@"; }
@@ -15,7 +15,8 @@ if [[ $1 == install ]]; then
   fixture="$RUNNER_TEMP/discourse-store"
   repository="$fixture/repositories/umbrel-apps.git"
   mkdir -p "$repository"
-  cp -r "$app" umbrel-app-store.yml "$repository/"
+  cp -a "official-candidate/$app" "$repository/"
+  printf '%s\n' 'id: discourse' 'name: Discourse test store' > "$repository/umbrel-app-store.yml"
   git -C "$repository" init -q --initial-branch=main
   git -C "$repository" add .
   git -C "$repository" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install Discourse'
@@ -44,10 +45,10 @@ else
 fi
 
 umask 077
-umbrel apps.list.query | jq -e --arg app "$app" '.[] | select(.id == $app and .port == 4587 and .requiresHttps)' > "$result/app.json"
-host=$(docker exec discourse-host docker exec denny-discourse_web_1 printenv DISCOURSE_HOSTNAME)
+umbrel apps.list.query | jq -e --arg app "$app" '.[] | select(.id == $app and .port == 4590 and .requiresHttps)' > "$result/app.json"
+host=$(docker exec discourse-host docker exec discourse_web_1 printenv DISCOURSE_HOSTNAME)
 [[ $host =~ ^[A-Za-z0-9.-]+\.local$ ]]
-origin="https://$host:4587"
+origin="https://$host:4590"
 if [[ $1 == install ]]; then
   printf '127.0.0.1 %s\n' "$host" | sudo tee -a /etc/hosts >/dev/null
   printf '%s\n' "$origin" > "$result/origin"
