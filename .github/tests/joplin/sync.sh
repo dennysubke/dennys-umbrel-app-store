@@ -90,8 +90,9 @@ if [[ $scenario == upgrade ]]; then
   cp -r "$app/." "$repo/$app/"
   commit_fixture 'Update Joplin'
   for attempt in {1..90}; do
-    if umbrel appStore.registry.query | jq -e --arg app "$app" --arg v "$version" \
-        'any(.[].apps[]; .id == $app and .version == $v)' >/dev/null; then break; fi
+    if umbrel apps.updates.query | jq -e --arg app "$app" --arg v "$version" \
+        'any(.[]; .id == $app and .version == $v)' >/dev/null; then break; fi
+    [[ $attempt -lt 90 ]] || { echo "Umbrel did not offer Joplin $version" >&2; exit 1; }
     sleep 5
   done
   umbrel apps.update.mutate --appId "$app"
