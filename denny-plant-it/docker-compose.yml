@@ -28,6 +28,9 @@ services:
       ALLOWED_ORIGINS: "*"
     volumes:
       - ${APP_DATA_DIR}/data/uploads:/upload-dir
+      - ${APP_DATA_DIR}/hooks/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8836:8080"
 
   db:
     image: mysql:8.0@sha256:f37951fc3753a6a22d6c7bf6978c5e5fefcf6f31814d98c582524f98eae52b21
