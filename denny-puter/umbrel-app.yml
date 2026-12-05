@@ -1,11 +1,12 @@
-manifestVersion: 1
+manifestVersion: "2.0"
 id: denny-puter
 name: Puter
 tagline: An advanced, open-source internet operating system
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/logo.png
 category: files
-version: "2.4.2"
+version: "26.11"
 port: 4100
+requiresHttps: true
 description: >-
   Puter is an advanced, open-source internet operating system designed to be feature-rich, exceptionally fast, and highly extensible. Puter can be used as:
 
@@ -36,10 +37,15 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-puter/3.jpg
 releaseNotes: >-
-  New features such as JSON support and custom templates,
-  numerous translation updates and corrections, documentation improvements,
-  as well as fixes and adjustments to the development structure.
-dependencies:
-path: ""
-defaultUsername: ""
-defaultPassword: ""
+  Updates Puter to 26.11 and fixes startup on Umbrel. Open the desktop from the app icon. New installs use admin and the password shown by Umbrel. Existing accounts keep their passwords. The upgrade imports the previous local SQLite database and files.
+
+dependencies: []
+path: "/desktop"
+defaultUsername: "admin"
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: PUTER_PUBLIC_URL
+    services: [setup]
+    note: Optional address used for sign-in and file transfers, for example https://192.168.1.20:4100 or https://puter.example.com. Defaults to your Umbrel's local HTTPS address.
