@@ -34,4 +34,6 @@ jobs:
         run: bash .github/tests/ente-photos/install.sh
       - name: Show app status on failure
         if: failure()
-        run: docker exec ente-host docker ps -a --filter label=com.docker.compose.project=denny-ente-photos || true
+        run: |
+          docker exec ente-host docker ps -a --filter label=com.docker.compose.project=denny-ente-photos
+          docker exec ente-host docker logs --tail 40 denny-ente-photos_museum_1

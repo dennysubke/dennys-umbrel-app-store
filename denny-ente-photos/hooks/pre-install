@@ -20,7 +20,8 @@ fi
 if [[ ! -e museum.yaml ]]; then
   encryption_key=$(openssl rand -base64 32)
   hash_key=$(openssl rand -base64 64 | tr -d '\n')
-  jwt_secret=$(openssl rand -base64 32)
+  # Museum decodes JWT secrets with URL-safe Base64.
+  jwt_secret=$(openssl rand -base64 32 | tr '/+' '_-')
   sed -e "s|@ENCRYPTION_KEY@|$encryption_key|" -e "s|@HASH_KEY@|$hash_key|" \
     -e "s|@JWT_SECRET@|$jwt_secret|" museum.defaults.yaml > "$staging/museum.yaml"
   chown --reference=museum.defaults.yaml "$staging/museum.yaml"
