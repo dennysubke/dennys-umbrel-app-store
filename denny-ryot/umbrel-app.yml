@@ -4,7 +4,7 @@ name: Ryot
 tagline: A personal tracker for media, fitness and other activities
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ryot/logo.png
 category: files
-version: "8.2.1"
+version: "8.2.1-umbrel.1"
 port: 18030
 description: >-
   Ryot is a versatile platform designed to simplify personal tracking and organization. It allows users to seamlessly monitor various aspects of their lives, such as media consumption and fitness activities, without relying on manual logging methods. With an intuitive interface and robust data integration, Ryot ensures a streamlined experience for keeping track of progress and habits.
@@ -30,13 +30,8 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ryot/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ryot/5.jpg
 releaseNotes: >-
-  This update introduces several improvements, including live updates on the imports page, better fitness tracking displays, and the ability to hide collections. 
-  
-  
-  Show cards now indicate the next or in-progress episode, and integrations automatically disable after repeated errors. 
-  
-  
-  Additionally, several bugs have been fixed, including incorrect media counts on person details pages and a long-standing issue in workout logging.
+  Fixes Ryot failing to open on umbrelOS 2.0. Ryot now waits for its own PostgreSQL 17 database to accept connections before starting.
+  Update Ryot in place to keep your existing PostgreSQL 17 data.
 dependencies:
 path: ""
 defaultUsername: ""
