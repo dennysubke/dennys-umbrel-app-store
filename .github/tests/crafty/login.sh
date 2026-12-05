@@ -20,6 +20,8 @@ wait_for_login() {
     sleep 2
   done
   echo 'Crafty did not serve its login form' >&2
+  curl --noproxy '*' -sS -o /dev/null --max-time 5 \
+    -w 'Gateway HTTP %{http_code}, redirect %{redirect_url}\n' "$origin/public/login" || true
   return 1
 }
 login() {
@@ -49,7 +51,8 @@ server_pid=$!
 trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-umbrel apps.install.mutate --appId "$app" >/dev/null
+echo "Installing the $scenario test package"
+umbrel apps.install.mutate --appId "$app"
 wait_for_login
 
 if [[ $scenario == upgrade ]]; then
@@ -57,13 +60,14 @@ if [[ $scenario == upgrade ]]; then
   login "$password" | jq -e '.status == "ok" and (.data.token | length > 0)' >/dev/null
   cp -r "$app/." "$repo/$app/"
   commit_package 'Update Crafty'
+  echo 'Waiting for Umbrel to offer the updated package'
   version=$(sed -n 's/^version: "\(.*\)"/\1/p' "$app/umbrel-app.yml")
   for attempt in {1..90}; do
     if umbrel apps.updates.query | jq -e --arg app "$app" --arg v "$version" \
       'any(.[]; .id == $app and .version == $v)' >/dev/null; then break; fi
     sleep 3
   done
-  umbrel apps.update.mutate --appId "$app" >/dev/null
+  umbrel apps.update.mutate --appId "$app"
   umbrel apps.details.query --appId "$app" | jq -e --arg v "$version" '.version == $v' >/dev/null
 else
   password=$(umbrel apps.details.query --appId "$app" | jq -er \
@@ -74,6 +78,7 @@ else
   jq -nc --arg password "$password" '{$password}' |
     curl --noproxy '*' -fsS --max-time 15 -X PATCH -H "Authorization: Bearer $token" \
       --json @- "$origin/api/v2/users/@me/" | jq -e '.status == "ok"' >/dev/null
+  echo 'Restarting Crafty after changing the admin password'
   umbrel apps.stop.mutate --appId "$app" >/dev/null
   umbrel apps.start.mutate --appId "$app" >/dev/null
 fi
