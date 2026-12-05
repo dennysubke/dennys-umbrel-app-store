@@ -4,7 +4,7 @@ name: Joplin Sync Server
 tagline: An open-source synchronization server for Joplin
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-joplin/logo.png
 category: files
-version: "3.0.1"
+version: "3.7.6"
 port: 22300
 description: >-
     Joplin Sync Server is an open-source synchronization server for Joplin, the popular note-taking and to-do application.
@@ -50,12 +50,14 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-joplin/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-joplin/3.jpg
 releaseNotes: >-
-  Several new features have been introduced, including support for Postgres replication and the ability to display uploaded data size in reports. 
-  A new report page has also been added. Performance improvements include optimizations for web client synchronization, logging, and delta change queries. 
-  Additionally, several packages have been updated, and the use of a slave database for reports has been implemented. 
-  Bug fixes include validation of records before adding items to users.
+  Joplin Server 3.7.6 adds native support for 64-bit Raspberry Pi and continues to support x86-64.
+  The server now uses your Umbrel's local hostname. Update existing installations in place to keep your notes and accounts.
 dependencies: []
 path: ""
 defaultUsername: "admin@localhost"
 defaultPassword: "admin"
 deterministicPassword: false
+environment:
+  - name: APP_BASE_URL
+    services: [server]
+    note: Optional full address used by your Joplin clients, for example https://notes.example.com. Leave empty to use your Umbrel's local address on port 22300.
