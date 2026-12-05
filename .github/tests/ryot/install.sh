@@ -2,11 +2,22 @@
 set -euo pipefail
 umask 077
 app=denny-ryot
-origin=http://localhost:18030
+lan_ip=198.18.76.1
+origin="http://$lan_ip:18030"
 fixture="$RUNNER_TEMP/ryot-store"
 repo="$fixture/repositories/umbrel-apps.git"
 host() { docker exec ryot-host "$@"; }
 umbrel() { host umbreld client "$@"; }
+
+# The 2.0 beta routes incoming LAN packets to apps via nftables.
+sudo ip netns add ryot-lan
+sudo ip link add ryot-gateway type veth peer name ryot-client
+sudo ip link set ryot-client netns ryot-lan
+sudo ip addr add "$lan_ip/30" dev ryot-gateway
+sudo ip link set ryot-gateway up
+sudo ip -n ryot-lan link set lo up
+sudo ip -n ryot-lan addr add 198.18.76.2/30 dev ryot-client
+sudo ip -n ryot-lan link set ryot-client up
 
 for attempt in {1..100}; do
   if umbrel user.exists.query >/dev/null 2>&1; then break; fi
@@ -27,16 +38,18 @@ for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 umbrel apps.install.mutate --appId "$app"
 
-web() { curl --noproxy '*' --silent --show-error --fail --max-time 10 "$@"; }
+web() {
+  sudo ip netns exec ryot-lan sudo -u "$(id -un)" curl --noproxy '*' --silent --show-error --fail --max-time 10 "$@"
+}
 cookies="$fixture/cookies"
 open_app() {
   local challenge auth_origin handoff ready=false
   for attempt in {1..60}; do
     challenge=$(web --output /dev/null --write-out '%{redirect_url}' "$origin/") || true
-    [[ $challenge == http://localhost*/app-auth\?* ]] && break
+    [[ $challenge == "http://$lan_ip:"*/app-auth\?* ]] && break
     sleep 2
   done
-  [[ $challenge == http://localhost*/app-auth\?* ]]
+  [[ $challenge == "http://$lan_ip:"*/app-auth\?* ]]
   auth_origin=${challenge%/app-auth\?*}
   handoff=$(web --json '{"password":"disposable-umbrel-test"}' -H "Origin: $auth_origin" \
     "$auth_origin/v1/account/login?${challenge#*\?}")
