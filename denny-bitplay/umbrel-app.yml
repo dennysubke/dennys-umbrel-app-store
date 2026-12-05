@@ -4,7 +4,7 @@ name: BitPlay
 tagline: A browser player for streaming video from torrents
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitplay/logo.png
 category: media
-version: "main"
+version: "main-umbrel.1"
 port: 3347
 description: >-
   BitPlay is an open-source web application developed by Aculix Technologies that allows users to stream video content directly from torrent files or magnet links without needing to download the entire file first. It’s designed to provide a seamless, browser-based streaming experience using a clean and intuitive interface. Built with Go, BitPlay manages torrent sessions in the background and handles video playback through a built-in HTML5 player. The application automatically detects and converts subtitles from SRT to VTT format, making them compatible with most modern browsers.
@@ -25,7 +25,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitplay/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitplay/3.jpg
 releaseNotes: >-
-  Streamed torrent data is stored in Files → Downloads → BitPlay. See the shared folders guide to preserve downloads from the previous package.
+  BitPlay saves streamed torrents in Files → Home → Downloads → BitPlay. Updating removes any torrent data stored only inside the old container.
 dependencies:
 path: ""
 defaultUsername: ""

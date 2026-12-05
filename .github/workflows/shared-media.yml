@@ -12,7 +12,6 @@ on:
       - 'denny-decypharr/**'
       - 'denny-papra/**'
       - 'denny-readur/**'
-      - 'scripts/adopt-shared-folders'
       - '.github/tests/shared-media/**'
       - '.github/workflows/shared-media.yml'
   workflow_dispatch:
@@ -33,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: sudo bash .github/tests/shared-media/booklore.sh
-  legacy-data:
+  app-storage:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -42,7 +41,7 @@ jobs:
         app: [bitplay, blackcandy, papra]
     steps:
       - uses: actions/checkout@v6
-      - run: sudo bash .github/tests/shared-media/upgrade.sh "${{ matrix.app }}"
+      - run: sudo bash .github/tests/shared-media/runtime.sh "${{ matrix.app }}"
   umbrel:
     runs-on: ubuntu-24.04
     timeout-minutes: 22

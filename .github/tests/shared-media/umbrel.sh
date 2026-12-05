@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the original BitPlay package, adopt the same-version update and change its folder in Umbrel.
+# Install BitPlay, apply the advertised store update and change its folder in Umbrel.
 set -euo pipefail
 app=denny-bitplay
 container=denny-bitplay_web_1
@@ -30,21 +30,21 @@ umbrel user.register.mutate --name Owner --password 'disposable-test-password' >
 store_url=$(cat "$fixture/url")
 umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
 umbrel apps.install.mutate --appId "$app"
-host docker exec "$container" sh -ec 'mkdir -p /app/torrent-data && echo original > /app/torrent-data/sample.mp4'
+host docker exec "$container" sh -ec 'echo configured > /app/config/example.txt'
 cp -a "$app/." "$repository/$app/"
-mkdir -p "$repository/scripts"
-cp -a scripts/adopt-shared-folders "$repository/scripts/"
-publish_fixture "Shared folders at the original version"
+publish_fixture "Publish shared download folder update"
+
 # Re-add the disposable fixture store to trigger its normal pull immediately.
 umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
 umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
-helper=$(host find "$root/app-stores" -name adopt-shared-folders -type f | head -1)
-test -n "$helper"
-# The test owner runs in a non-interactive terminal.
-host sh -ec 'printf "umbrel ALL=(root) NOPASSWD: %s, %s\n" "$(command -v docker)" "$(command -v umbreld)" >/etc/sudoers.d/shared-media-ci; chmod 0440 /etc/sudoers.d/shared-media-ci'
-docker exec --user umbrel shared-media-host bash "$helper" "$app"
-test "$(host cat "$root/home/Downloads/BitPlay/sample.mp4")" = original
-test "$(host docker exec "$container" cat /app/torrent-data/sample.mp4)" = original
+version=$(sed -n 's/^version: "\(.*\)"/\1/p' "$app/umbrel-app.yml")
+umbrel apps.updates.query | jq -e --arg app "$app" --arg version "$version" \
+  'any(.[]; .id == $app and .version == $version)' >/dev/null
+umbrel apps.update.mutate --appId "$app"
+umbrel apps.details.query --appId "$app" | jq -e --arg version "$version" '.version == $version' >/dev/null
+test "$(host docker exec "$container" cat /app/config/example.txt)" = configured
+host docker exec "$container" sh -ec 'echo shared > /app/torrent-data/sample.mp4'
+test "$(host cat "$root/home/Downloads/BitPlay/sample.mp4")" = shared
 
 # Change the source through the same settings API as the dashboard.
 umbrel files.createDirectory.mutate --path '/Home/Other downloads' >/dev/null
@@ -58,7 +58,7 @@ done
 host docker exec "$container" test -d /app/torrent-data/selected
 host docker exec "$container" sh -ec 'echo new > /app/torrent-data/second.mp4'
 test "$(host cat "$root/home/Other downloads/second.mp4")" = new
-test "$(host cat "$root/home/Downloads/BitPlay/sample.mp4")" = original
+test "$(host cat "$root/home/Downloads/BitPlay/sample.mp4")" = shared
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 test "$(host docker exec "$container" cat /app/torrent-data/second.mp4)" = new
