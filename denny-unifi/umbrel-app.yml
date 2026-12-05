@@ -4,8 +4,9 @@ name: UniFi Network Server
 tagline: A management console for UniFi network devices
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-unifi/logo.png
 category: networking
-version: "9.0.114"
+version: "9.0.114-umbrel.1"
 port: 8892
+requiresHttps: true
 description: >-
   The UniFi Network Server is a software platform developed by Ubiquiti Networks to manage and monitor UniFi network devices, which include routers, switches, access points, and other networking hardware. The UniFi ecosystem is designed to provide scalable, high-performance network solutions, and the Network Server serves as the central hub for controlling and overseeing these devices. It acts as a centralized management console, allowing network administrators to configure, monitor, and maintain the entire UniFi network infrastructure from a single interface.
 
@@ -16,16 +17,10 @@ description: >-
   One of the key benefits of the UniFi Network Server is its user-friendly interface, which simplifies network management tasks. It provides a streamlined approach for both experienced network administrators and those new to managing network infrastructures. The platform can be deployed either on local servers or through cloud-based solutions, offering flexibility depending on the needs of the organization. Overall, the UniFi Network Server is an essential tool for businesses and individuals looking to manage and optimize their UniFi-based network infrastructure efficiently.
 
 
-  ⚙️ The UniFi Network Application requires several ports for proper functionality:
+  Open UniFi Network Server from your umbrelOS 2 dashboard and choose Open over HTTPS if prompted. The console uses your Umbrel’s current address on port 8892. In Umbrel’s network settings, you can download the local HTTPS certificate to trust it on this device. Existing bookmarks for direct HTTPS access on port 8893 still work.
 
 
-  Port 8893 is used for the web interface of the controller and is only accessible via HTTPS. Port 3478/UDP is the STUN port, which allows devices outside the local network to connect. Port 10001/UDP is required for discovering UniFi access points within the local network. Port 8080 is used for communication between the controller and UniFi devices.
-
-
-  Port 1900/UDP is necessary when the “Make controller discoverable on L2 network” option is enabled. Ports 8843 and 8880 are used for the UniFi guest portal — 8893 for HTTPS redirects and 8892 for HTTP redirects. Port 6789 enables throughput testing via the UniFi mobile app. Finally, port 5514/UDP is used to send remote syslog data to external logging systems.
-
-
-  ⚠️ Important: The web interface only works with TLS (HTTPS). Access over plain HTTP is not possible. Reverse proxies or Cloudflare Tunnel setups must forward HTTPS traffic directly to port 8893.
+  UniFi uses UDP 3478 for STUN, UDP 10001 for discovery, UDP 1900 for L2 discovery and UDP 5514 for syslog. The guest portal uses ports 8843 (HTTPS) and 8880 (HTTP), and the mobile throughput test uses port 6789.
 developer: Ubiquiti Inc.
 website: https://ui.com/eu/en
 submitter: dennysubke
@@ -39,8 +34,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-unifi/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-unifi/5.jpg
 releaseNotes: >-
-  The release 9.0.114 reverts the JRE to version 17, addressing compatibility or performance issues, and includes an update to UniFi Network Server version 9.0.114. The changes also reflect improvements or fixes based on feedback from remote updates, ensuring better functionality and stability.
+  The dashboard now opens the UniFi console over HTTPS on port 8892 using your Umbrel’s current address. Existing direct HTTPS links on port 8893 still work.
 dependencies:
-path: "https://umbrel.local:8893"
 defaultUsername: ""
 defaultPassword: ""

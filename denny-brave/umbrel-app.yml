@@ -4,8 +4,9 @@ name: Brave
 tagline: A web browser with built-in ad and tracker blocking
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brave/logo.png
 category: networking
-version: "1.79.126"
+version: "1.79.126-umbrel.1"
 port: 3934
+requiresHttps: true
 description: >-
   🦁 Brave is a modern web browser designed to give users full control over their online experience by placing privacy, security, and speed at the forefront. Unlike traditional browsers that often expose users to tracking technologies and aggressive advertising networks, Brave is built to shield its users from the moment they start browsing. It blocks third-party ads, trackers, and cross-site cookies by default, significantly reducing data collection and page load times. This streamlined browsing experience not only improves performance but also enhances user safety by minimizing exposure to malicious scripts and hidden surveillance techniques.
 
@@ -22,10 +23,7 @@ description: >-
   At its core, Brave redefines the relationship between users and the web. It challenges the status quo of data-driven business models by proving that a faster, safer, and more respectful internet is not only possible but already here. It’s a browser that respects your time, protects your data, and restores the sense of trust and autonomy that has long been missing from the modern web.
 
 
-  ⚙️ The application is available at https://umbrel.local:3935. 
-  
-  
-  Since a self signed SSL certificate is used, your browser will show a security warning when accessing the page for the first time. You need to manually accept it to continue.
+  Open Brave from your umbrelOS 2 dashboard and choose Open over HTTPS if prompted. The dashboard uses your Umbrel’s current address on port 3934. In Umbrel’s network settings, you can download the local HTTPS certificate to trust it on this device.
 developer: Brave Software
 website: https://brave.com/
 submitter: dennysubke
@@ -38,8 +36,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brave/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brave/4.jpg
 releaseNotes: >-
-  This version addresses multiple stability issues, including crashes related to the shields panel and Google sign-in navigation. It also resolves a problem with importing from Trezor wallets when Trezor Connect is outdated. Additionally, Chromium has been updated to version 137.0.7151.119.
+  The dashboard now opens Brave over HTTPS on port 3934 using your Umbrel’s current address.
 dependencies:
-path: "https://umbrel.local:3935"
 defaultUsername: ""
 defaultPassword: ""

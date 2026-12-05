@@ -3,8 +3,22 @@ version: '3.7'
 services:
   app_proxy:
     environment:
-      APP_HOST: denny-unifi_web_1
+      APP_HOST: denny-unifi_gateway_1
       APP_PORT: 8080
+
+  gateway:
+    image: nginx:1.30.5-alpine@sha256:bf3201ab56f23e5954646379c775d511fc466e9f11376d9725361064ad07ed35
+    user: "1000:1000"
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;"]
+    depends_on:
+      - web
+    volumes:
+      - ${APP_DATA_DIR}/hooks/nginx.conf:/etc/nginx/nginx.conf:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: on-failure
 
   web:
     image: ghcr.io/linuxserver/unifi-network-application:9.0.114@sha256:08c141dc6ba08fe05db01306ab633ac0478ef8677a1f308ef73bc3342f6f02f1

@@ -4,7 +4,7 @@ name: Cobalt
 tagline: A downloader for videos, audio and photos
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cobalt/logo.png
 category: media
-version: "11.5"
+version: "11.7.1"
 port: 9009
 description: >-
   Cobalt is a powerful and intuitive media downloader built to simplify the process of saving your favorite content from the web. Designed for users who want to enjoy their media without the interruptions of ads, trackers, or paywalls, Cobalt offers a streamlined experience. Whether you're downloading videos, music, images, or other types of media, Cobalt acts as a proxy that fetches content directly from its source, ensuring a fast and seamless process.
@@ -16,7 +16,7 @@ description: >-
   Cobalt is ideal for anyone who values simplicity and control over their media downloads. With its easy-to-use interface and efficient functionality, you can quickly retrieve and store content without the usual hassle. Whether you’re an enthusiast collecting media or someone simply trying to access content without restrictions, Cobalt makes it easy to download what you love, whenever you want.
 
 
-  ⚠️ To ensure proper functionality, go to /settings/instances and set the processing server to http://umbrel.local:9000.
+  Open Cobalt from your Umbrel dashboard. The web app connects to its bundled processing server automatically.
 developer: imputnet
 website: https://cobalt.tools/
 submitter: dennysubke
@@ -30,7 +30,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cobalt/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cobalt/5.jpg
 releaseNotes: >-
-  This version adds a warning about the deprecation of API_EXTERNAL_PROXY in api/env and updates youtubei.js to version 15.0.1.
+  Cobalt 11.7.1 connects to the bundled API and streams downloads through the address you used to open the app. If you previously entered a local processing server manually, open Settings → Instances and switch off “use a custom processing server” in that browser. API clients can continue to use port 9013.
 dependencies:
 path: ""
 defaultUsername: ""
