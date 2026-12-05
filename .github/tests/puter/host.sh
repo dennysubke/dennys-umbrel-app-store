@@ -31,10 +31,16 @@ for i in {1..30}; do [[ -s "$state/url" ]] && break; sleep 1; done
 umbrel appStore.addRepository.mutate --url "$(cat "$state/url")" >/dev/null
 umbrel apps.install.mutate --appId denny-puter
 if [[ $1 == upgrade ]]; then
-  data=/home/umbrel/umbrel/app-data/denny-puter/data
-  for i in {1..100}; do host sh -c 'test -n "$(ls -A "$1"/storage 2>/dev/null)"' sh "$data" && break; sleep 2; done
+  data=$(host docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/puter"}}{{.Source}}{{end}}{{end}}' denny-puter_web_1)
+  [[ -n $data ]]
+  for i in {1..100}; do
+    if host test -s "$data/puter-database.sqlite" && host sh -c 'test -n "$(ls -A "$1"/storage 2>/dev/null)"' sh "$data"; then break; fi
+    sleep 2
+  done
+  host test -s "$data/puter-database.sqlite"
   umbrel apps.stop.mutate --appId denny-puter
-  docker cp -L "puter-host:$data/puter-database.sqlite" "$state/legacy.sqlite"
+  # Managed app data is mounted inside umbrelOS. Read it in that mount namespace.
+  host cat "$data/puter-database.sqlite" > "$state/legacy.sqlite"
   python3 - "$state" <<'PYTHON'
 import json, pathlib, sqlite3, sys
 state = pathlib.Path(sys.argv[1])
@@ -43,8 +49,7 @@ with sqlite3.connect(state / 'legacy.sqlite') as db:
     (state / 'previous-password').write_text(json.loads(password))
     db.execute("INSERT INTO kv(user_id,app,kkey_hash,kkey,value) VALUES (?,'global',12345,'previous-setting',?)", (owner, json.dumps({'enabled': True})))
 PYTHON
-  docker cp "$state/legacy.sqlite" "puter-host:$data/puter-database.sqlite"
-  host chown 1000:1000 "$data/puter-database.sqlite"
+  docker exec -i puter-host sh -c 'cat > "$1"' sh "$data/puter-database.sqlite" < "$state/legacy.sqlite"
   old_digest=$(host sha256sum "$data/puter-database.sqlite")
   git -C "$repo" rm -qr denny-puter
   cp -r denny-puter "$repo/"
