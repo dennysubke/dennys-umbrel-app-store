@@ -27,19 +27,18 @@ for attempt in {1..120}; do
   sleep 2
 done
 umbrel user.register.mutate --name Owner --password 'disposable-test-password' >/dev/null
-umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+store_url=$(cat "$fixture/url")
+umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
 umbrel apps.install.mutate --appId "$app"
 host docker exec "$container" sh -ec 'mkdir -p /app/torrent-data && echo original > /app/torrent-data/sample.mp4'
 cp -a "$app/." "$repository/$app/"
 mkdir -p "$repository/scripts"
 cp -a scripts/adopt-shared-folders "$repository/scripts/"
 publish_fixture "Shared folders at the original version"
-# umbrelOS periodically refreshes the community repository from the fixture.
-for attempt in {1..100}; do
-  helper=$(host find "$root/app-stores" -name adopt-shared-folders -type f | head -1)
-  [[ -n "$helper" ]] && break
-  sleep 5
-done
+# Re-add the disposable fixture store to trigger its normal pull immediately.
+umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
+umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
+helper=$(host find "$root/app-stores" -name adopt-shared-folders -type f | head -1)
 test -n "$helper"
 # The test owner runs in a non-interactive terminal.
 host sh -ec 'printf "umbrel ALL=(root) NOPASSWD: %s, %s\n" "$(command -v docker)" "$(command -v umbreld)" >/etc/sudoers.d/shared-media-ci; chmod 0440 /etc/sudoers.d/shared-media-ci'
@@ -48,8 +47,15 @@ test "$(host cat "$root/home/Downloads/BitPlay/sample.mp4")" = original
 test "$(host docker exec "$container" cat /app/torrent-data/sample.mp4)" = original
 
 # Change the source through the same settings API as the dashboard.
-host install -d -o 1000 -g 1000 "$root/home/Other downloads"
+umbrel files.createDirectory.mutate --path '/Home/Other downloads' >/dev/null
+umbrel files.createDirectory.mutate --path '/Home/Other downloads/selected' >/dev/null
 umbrel apps.setSettings.mutate --appId "$app" --folderAccess '[{"id":"torrent-data","sourcePath":"/Home/Other downloads"}]' >/dev/null
+# Applying app settings schedules a restart after the API returns.
+for attempt in {1..60}; do
+  if host docker exec "$container" test -d /app/torrent-data/selected 2>/dev/null; then break; fi
+  sleep 2
+done
+host docker exec "$container" test -d /app/torrent-data/selected
 host docker exec "$container" sh -ec 'echo new > /app/torrent-data/second.mp4'
 test "$(host cat "$root/home/Other downloads/second.mp4")" = new
 test "$(host cat "$root/home/Downloads/BitPlay/sample.mp4")" = original
