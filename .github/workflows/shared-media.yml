@@ -1,0 +1,39 @@
+name: Shared media folders
+on:
+  pull_request:
+    paths:
+      - 'denny-bitplay/**'
+      - 'denny-blackcandy/**'
+      - 'denny-swingmusic/**'
+      - 'denny-booklore/**'
+      - 'denny-kavita/**'
+      - 'denny-emby/**'
+      - 'denny-stremio/**'
+      - 'denny-decypharr/**'
+      - 'denny-papra/**'
+      - 'denny-readur/**'
+      - 'scripts/adopt-shared-folders'
+      - '.github/tests/shared-media/**'
+      - '.github/workflows/shared-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mounts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get -qq install -y python3-yaml
+      - run: sudo /usr/bin/python3 .github/tests/shared-media/verify.py --mount-io
+      - run: sudo bash .github/tests/shared-media/hooks.sh
+  legacy-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [bitplay, blackcandy, papra]
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo bash .github/tests/shared-media/upgrade.sh "${{ matrix.app }}"

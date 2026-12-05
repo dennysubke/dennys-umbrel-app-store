@@ -12,6 +12,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/mnt/:/mnt
       - ${APP_DATA_DIR}/data/configs/:/app
+      - ${UMBREL_ROOT}/home/Downloads/Decypharr:/downloads:rw
     environment:
       - PUID=1000
       - PGID=1000

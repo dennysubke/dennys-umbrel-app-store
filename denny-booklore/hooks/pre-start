@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Books"

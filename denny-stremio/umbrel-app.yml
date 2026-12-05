@@ -4,7 +4,7 @@ name: Stremio
 tagline: An all-in-one streaming hub for all your entertainment needs
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stremio/logo.png
 category: media
-version: "1.1.118"
+version: "1.1.118-umbrel.1"
 port: 10470
 description: >-
   Stremio is a free and open-source media streaming platform that allows users to watch movies, TV shows, live TV, and web channels all in one place. It aggregates content from a variety of sources and presents them in an easy-to-use interface, making it an all-in-one hub for entertainment. The platform is designed to support a variety of media types and provides users with a centralized location to organize and stream content.
@@ -36,8 +36,23 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stremio/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stremio/5.jpg
 releaseNotes: >-
-  The latest release, v1.1.118, includes improvements and updates such as Web version v5.0.0-beta.21, with a server URL at https://dl.strem.io/server/v4.20.8/desktop/server.js.
+  Connect Videos or Downloads in Umbrel app settings, then enable the Local Files add-on in the streaming server settings and restart Stremio.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: videos
+    name: Videos
+    note: Choose your Videos folder, then enable the Local Files add-on in the streaming server settings.
+    mounts:
+      - service: server
+        targetPath: /root/Videos
+        readOnly: true
+  - id: downloads
+    name: Downloads
+    note: Choose Downloads or a video subfolder for the Local Files add-on.
+    mounts:
+      - service: server
+        targetPath: /root/Downloads
+        readOnly: true

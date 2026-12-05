@@ -4,7 +4,7 @@ name: Swing Music
 tagline: A beautiful, self-hosted music player for your local audio files
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swingmusic/logo.png
 category: media
-version: "1.4.8"
+version: "1.4.8-umbrel.1"
 port: 1970
 description: >-
   Swing Music is a sleek, self-hosted music player built for your personal audio collection. Unlike streaming services like Spotify, you have complete control over your library—only the music you love makes the cut. Simply launch the app and access your entire collection right from your web browser. Enjoy seamless playback, advanced playlist features, and a user-friendly interface that feels like a custom-built music service. 
@@ -55,10 +55,23 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swingmusic/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swingmusic/5.jpg
 releaseNotes: >-
-  A new optional layout without a sidebar was added, along with a top bar search and centered content in the default layout. The app now uses a stronger WSGI server, supports ARM64, and has a proper timezone fix. Recent items display how long ago they were played/added, with no cutoff.
-
-  Bug fixes include improved queue management, playlist bounds, keyboard shortcuts, and lyrics plugin functionality.
+  Add /shared/music or /downloads to your root directories to play music from Umbrel Files.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: music
+    name: Music
+    note: Add /shared/music to the root directories in Swing Music.
+    mounts:
+      - service: server
+        targetPath: /shared/music
+        readOnly: true
+  - id: umbrel-downloads
+    name: Downloads
+    note: Add /downloads or a music subfolder to the root directories in Swing Music.
+    mounts:
+      - service: server
+        targetPath: /downloads
+        readOnly: true

@@ -18,3 +18,4 @@ services:
       - ${APP_DATA_DIR}/data/kavita_data:/manga:rw
       - ${UMBREL_ROOT}/data/storage/documents:/documents
       - ${UMBREL_ROOT}/data/storage/downloads:/downloads
+      - ${UMBREL_ROOT}/home/Books:/shared/books:ro

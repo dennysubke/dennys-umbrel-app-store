@@ -29,6 +29,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/uploads:/app/uploads
       - ${APP_DATA_DIR}/data/watch:/app/watch
+      - ${UMBREL_ROOT}/home/Documents/Readur:/shared/documents:ro
     depends_on:
       postgres:
         condition: service_healthy

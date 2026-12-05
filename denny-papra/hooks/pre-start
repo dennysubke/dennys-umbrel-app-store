@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+data="${APP_DATA_DIR}/data"
+[ ! -L "$data" ] && [ ! -L "$data/archive" ] || exit 1
+install -d -o 1000 -g 1000 -m 0700 -- "$data/archive"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$data/archive/db" "$data/archive/documents" "${UMBREL_ROOT}/home/Documents/Papra"

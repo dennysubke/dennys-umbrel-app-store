@@ -4,7 +4,7 @@ name: Emby
 tagline: A personal media server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-emby/logo.png
 category: media
-version: "4.8.11"
+version: "4.8.11-umbrel.1"
 port: 8097
 description: >-
   ▶️ Emby is a powerful media server software designed to help users manage, stream, and enjoy their personal collection of movies, TV shows, music, photos, and home videos across a wide range of devices. It acts as a central hub for all your digital media, automatically organizing content and enriching it with metadata like cover art, descriptions, and ratings. Emby provides a clean and intuitive interface that allows users to easily browse and play their media, whether they are at home or on the go.
@@ -35,11 +35,30 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-emby/6.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-emby/7.jpg
 releaseNotes: >-
-  The Emby 4.8.11 introduces numerous enhancements and fixes, including improved performance for library scans, live TV guide updates, and database operations. It brings full .NET 8 and SQLite 3.49.2 support, refined transcoding and subtitle handling, expanded customization options for users and libraries, and new UI features like drag-and-drop reordering and playback tweaks. 
-  
-  
-  This update significantly boosts server stability, efficiency, and the overall user experience.
+  Add /shared/videos, /shared/music or a subfolder of /downloads to an Emby library to play media from Umbrel Files.
 dependencies:
 path: ""
 defaultUsername: ""
 defaultPassword: ""
+folderAccess:
+  - id: videos
+    name: Videos
+    note: Add this path to a movie or TV library in Emby.
+    mounts:
+      - service: server
+        targetPath: /shared/videos
+        readOnly: true
+  - id: music
+    name: Music
+    note: Add this path to a music library in Emby.
+    mounts:
+      - service: server
+        targetPath: /shared/music
+        readOnly: true
+  - id: umbrel-downloads
+    name: Downloads
+    note: Add the relevant subfolder to an Emby library.
+    mounts:
+      - service: server
+        targetPath: /downloads
+        readOnly: true

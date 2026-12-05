@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+config="${APP_DATA_DIR}/data/config"
+[ ! -L "${APP_DATA_DIR}/data" ] && [ ! -L "$config" ] || exit 1
+install -d -o 1000 -g 1000 -m 0700 -- "$config"
+if [ -f "$config/settings.json" ]; then
+  chown -h 1000:1000 -- "$config/settings.json"
+fi
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/BitPlay"

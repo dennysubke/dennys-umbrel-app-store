@@ -44,8 +44,23 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blackcandy/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blackcandy/5.jpg
 releaseNotes: >-
-  Black Candy v3 introduces official mobile apps for Android and iOS, features a revamped user interface, and optimized performance. It also improves music library management and expands multilingual support.
+  Music and Downloads are available under the existing media path. The database and artwork now have persistent storage. Existing installations should follow the migration guide before applying these changes.
 dependencies: []
 path: ""
 defaultUsername: "admin@admin.com"
 defaultPassword: "foobar"
+folderAccess:
+  - id: music
+    name: Music
+    note: Black Candy scans these tracks under its existing media path.
+    mounts:
+      - service: server
+        targetPath: /media_data/Umbrel-Music
+        readOnly: true
+  - id: umbrel-downloads
+    name: Downloads
+    note: Black Candy can scan audio files in this folder.
+    mounts:
+      - service: server
+        targetPath: /media_data/Umbrel-Downloads
+        readOnly: true

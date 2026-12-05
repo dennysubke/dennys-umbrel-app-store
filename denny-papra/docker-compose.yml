@@ -11,10 +11,14 @@ services:
     environment:
       DOCUMENTS_DELETED_DOCUMENTS_RETENTION_DAYS: 30
       DOCUMENT_STORAGE_MAX_UPLOAD_SIZE: 10737418240
-      CLIENT_BASE_URL: http://umbrel-2.local:1221
-      SERVER_CORS_ORIGINS: http://umbrel-2.local:1221
-      TRUSTED_ORIGINS: http://umbrel-2.local:1221
-    #user: "1000:1000"
+      CLIENT_BASE_URL: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:1221
+      SERVER_CORS_ORIGINS: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:1221
+      TRUSTED_ORIGINS: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:1221
+      INGESTION_FOLDER_IS_ENABLED: "true"
+      INGESTION_FOLDER_POST_PROCESSING_STRATEGY: move
+    user: "1000:1000"
+    command: ["sh", "-ec", "./node_modules/.bin/tsx --env-file-if-exists=.env src/scripts/migrate-up.script.ts && exec node dist/index.js"]
     restart: on-failure
-    #volumes:
-      # ${APP_DATA_DIR}/data:/app/app-data:ro
+    volumes:
+      - ${APP_DATA_DIR}/data/archive:/app/app-data
+      - ${UMBREL_ROOT}/home/Documents/Papra:/app/ingestion:rw
