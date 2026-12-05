@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-droppedneedle
+name: DroppedNeedle
+tagline: A music library for discovering albums and sharing requests
+category: media
+version: "3.4.0"
+port: 8688
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-droppedneedle/logo.png
+description: |-
+  Give your record collection a listening room. Browse albums by cover, play tracks in the browser and discover music through recommendations. Friends can request an album or a single track, and you decide which requests to approve.
+
+  Open DroppedNeedle from your Umbrel dashboard and create the first administrator account. Copy your music into Files → Downloads → DroppedNeedle → music, then select /data/music under Settings → Library and scan it.
+
+  Bring your own download client to fulfill requests automatically. For phone players, enable the OpenSubsonic or Jellyfin-compatible API and create an app password for each device.
+releaseNotes: |-
+  First community store release of DroppedNeedle 3.4.0. This version adds smart playlists, album share links and a preview of proposed library changes before you apply them.
+developer: DroppedNeedle
+website: https://www.droppedneedle.com/
+repo: https://github.com/DroppedNeedle/DroppedNeedle
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-droppedneedle
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-droppedneedle/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-droppedneedle/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-droppedneedle/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:DroppedNeedle
+    name: Music and completed downloads
+    note: Choose the parent folder for your music and completed downloads. It is writable at /data and defaults to Downloads/DroppedNeedle.
+    mounts:
+      - service: web
+        targetPath: /data
+        readOnly: false

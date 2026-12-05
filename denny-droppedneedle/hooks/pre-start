@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+data="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in config cache plugins imports; do
+  [ ! -L "$data/$dir" ]
+  install -d -m 0700 -o 1000 -g 1000 -- "$data/$dir"
+done
+
+media="${UMBREL_ROOT}/home/Downloads/DroppedNeedle"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$media/music" "$media/complete"

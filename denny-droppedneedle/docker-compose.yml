@@ -1,0 +1,32 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-droppedneedle_web_1
+      APP_PORT: 8688
+      # The owner claims the first account. Listeners and music apps use DroppedNeedle's own login.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/,/setup,/api/v3/auth/setup"
+    networks: [default, music]
+
+  web:
+    image: droppedneedle/droppedneedle:v3.4.0@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [music]
+    command: ["python3", "/opt/umbrel/start.py"]
+    environment:
+      PORT: "8688"
+      TZ: ${TZ:-Etc/UTC}
+      SLSKD_DOWNLOADS_PATH: /data/complete
+    volumes:
+      - ${APP_DATA_DIR}/hooks/start.py:/opt/umbrel/start.py:ro
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/cache:/app/cache
+      - ${APP_DATA_DIR}/data/plugins:/app/plugins
+      - ${APP_DATA_DIR}/data/imports:/app/imports
+      - ${UMBREL_ROOT}/home/Downloads/DroppedNeedle:/data
+
+networks:
+  music: {}
