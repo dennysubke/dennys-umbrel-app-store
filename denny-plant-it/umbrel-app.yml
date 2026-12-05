@@ -4,7 +4,7 @@ name: Plant-it
 tagline: A gardening app for effortless plant tracking
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plant-it/logo.png
 category: files
-version: "0.10.0"
+version: "0.10.0-umbrel.1"
 port: 8837
 description: >-
   🌱 Plant it is an open source application designed to help you keep a detailed and organized record of your plant care. It focuses entirely on documenting what you do for your plants, giving you a clear and structured history of every action you take. Instead of guessing when you last watered or fertilized something, you can simply check your timeline and see all previous entries with precise information.
@@ -19,11 +19,10 @@ description: >-
   By combining structured documentation with visual history and plant information, Plant it turns plant care into an intuitive and well organized experience. It supports you in making better decisions, noticing patterns and maintaining a healthier collection through consistent and transparent tracking.
 
 
-  ⚙️ Quick Setup Guide: 
-  
-       1. After installation, the app opens at http://umbrel.local:8837. 
-       2. Enter http://umbrel.local:8836 as the server URL. (Hostname may differ on your system.)
-       3. Then click Continue to complete the setup process and start using Plant-it.
+  Open Plant-it from your Umbrel dashboard. On the first screen, enter the address you used to open the app, including http:// or https:// and the port if shown. For example, enter http://umbrel.local:8837. Plant-it adds /api automatically.
+
+
+  Existing clients on your local network can also connect directly to the API at http://umbrel.local:8836. Use your Umbrel’s hostname or IP address if it differs.
 developer: MDeLuise
 website: https://plant-it.org/
 submitter: dennysubke
@@ -36,10 +35,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plant-it/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plant-it/4.jpg
 releaseNotes: >-
-  The update brings Spring Boot 3.4.0, which increases overall security and improves compatibility. 
-  
-  
-  Several server dependencies were refreshed to boost stability and performance. Overall, the release focuses on a safer and more reliable backend.
+  Fixes the “Cannot connect to server” error during setup. The web app can now reach the API at its own address, and existing clients can use port 8836 again.
 dependencies:
 path: ""
 defaultUsername: ""
