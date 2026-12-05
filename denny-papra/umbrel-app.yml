@@ -4,7 +4,7 @@ name: Papra
 tagline: A minimalistic document archiving platform
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-papra/logo.png
 category: files
-version: "0.4.0"
+version: "0.4.0-umbrel.1"
 port: 1221
 description: >-
   📄 Papra is an open-source document management platform designed to help individuals, startups, and businesses organize and securely store their documents in a centralized location. The platform aims to simplify document handling by offering an intuitive interface where users can upload, categorize, and search their files easily.
@@ -29,7 +29,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-papra/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-papra/4.jpg
 releaseNotes: >-
-  The document archive is now persistent. Drop files in Files → Documents → Papra under the organization ID to import them. Existing installations should follow the migration guide before applying these changes.
+  To import a document, put it in the folder named for your organization ID under Files → Home → Documents → Papra. The archive now uses persistent storage. Updating removes any documents or database stored only inside the old container.
 dependencies:
 path: ""
 defaultUsername: ""

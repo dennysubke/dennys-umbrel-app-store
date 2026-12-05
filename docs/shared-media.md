@@ -18,18 +18,4 @@ On umbrelOS 2, open **App settings → Storage → Access to your folders** to c
 | Readur | `Documents/Readur`, plus `Downloads` (optional) | In **Sources**, create a **Local Folder** source for `/shared/documents` or a selected subfolder of `/downloads` and sync it. Both sources are read-only. The original watch folder and uploads are separate. |
 | BookStack | Browser upload | Attach a PDF to a wiki page, or use **Books → Import** for a BookStack Portable ZIP. BookStack has no directory scanner for PDF or EPUB libraries. |
 
-## Existing BitPlay, Black Candy and Papra installations
-
-**Run the migration before stopping, restarting or updating a legacy installation through Umbrel.** Older packages kept BitPlay’s torrent files, Black Candy’s SQLite database and artwork, or Papra’s database and documents in the container. Umbrel can remove that container when you stop or update the app. A backup of the old app-data folder alone does not include those files.
-
-These three packages retain their previous store version so the update is not offered before the files have been copied. Fresh installs already use persistent storage. For an existing installation on umbrelOS 2, refresh the community store, then open **Settings → Advanced settings → Terminal → umbrelOS** as the owner. Run the line for your app:
-
-```sh
-bash ~/umbrel/app-stores/dennysubke-dennys-umbrel-app-store-*/scripts/adopt-shared-folders denny-bitplay
-bash ~/umbrel/app-stores/dennysubke-dennys-umbrel-app-store-*/scripts/adopt-shared-folders denny-blackcandy
-bash ~/umbrel/app-stores/dennysubke-dennys-umbrel-app-store-*/scripts/adopt-shared-folders denny-papra
-```
-
-The helper needs free space for one copy of the old files. It stops the Docker container in place, copies its data, checks the database header where applicable, then applies the store package. It refuses to overwrite a populated destination or replace a custom data mount. If Umbrel has already removed the old container, the helper reports that a backup is needed. After the update, check a previous download, playlist or document in the app.
-
 [Umbrel folder settings](https://umbrel.com/support/apps/app-settings) · [BookStack import formats](https://www.bookstackapp.com/docs/user/export-import/)

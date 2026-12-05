@@ -2,6 +2,6 @@
 
 A minimalistic document archiving platform
 
-The document archive is now persistent. Drop files in Files → Documents → Papra under the organization ID to import them. Existing installations should follow the migration guide before applying these changes.
+To import a document, put it in the folder named for your organization ID under Files → Home → Documents → Papra.
 
 [Shared folder paths and setup](../docs/shared-media.md)

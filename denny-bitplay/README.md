@@ -2,6 +2,6 @@
 
 A browser player for streaming video from torrents
 
-Streamed torrent data is stored in Files → Downloads → BitPlay. See the shared folders guide to preserve downloads from the previous package.
+BitPlay saves streamed torrents in Files → Home → Downloads → BitPlay.
 
 [Shared folder paths and setup](../docs/shared-media.md)

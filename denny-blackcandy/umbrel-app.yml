@@ -4,7 +4,7 @@ name: Black Candy
 tagline: A self-hosted music streaming server
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blackcandy/logo.png
 category: media
-version: "3.0.0"
+version: "3.0.0-umbrel.1"
 port: 1980
 description: >-
   BlackCandy is an open-source, self-hosted music streaming server designed for users who prefer to manage their own music libraries privately. Built with simplicity in mind, BlackCandy lets users upload, organize, and stream music through a clean web interface. It supports common audio formats like MP3 and FLAC, and users can easily control their library from any device connected to the server.
@@ -44,7 +44,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blackcandy/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blackcandy/5.jpg
 releaseNotes: >-
-  Music and Downloads are available under the existing media path. The database and artwork now have persistent storage. Existing installations should follow the migration guide before applying these changes.
+  Put tracks in Files → Home → Music or Downloads, then sync the media library in Black Candy. The database and artwork now use persistent storage. Updating removes any database or artwork stored only inside the old container.
 dependencies: []
 path: ""
 defaultUsername: "admin@admin.com"
