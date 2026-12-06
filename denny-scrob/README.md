@@ -5,8 +5,10 @@ Scrob keeps a viewing diary for movies and TV, with personal ratings, lists and 
 ## First launch
 
 1. Open **Scrob → App settings → Default credentials** in Umbrel and copy the password. Open Scrob and enter it in the **Setup token** field when creating the first account. Choose your own username, email address and sign-in password. This account becomes the administrator.
-2. In Scrob, open **Settings → General** and add your **TMDB Read Access Token** for movie search, posters and metadata. You can get a read token from your TMDB account. [TMDB API settings](https://www.themoviedb.org/settings/api)
+2. In Scrob, open **Settings → General** and add your **TMDB Read Access Token** for library sync, movie search, posters and metadata. You can get a read token from your TMDB account. [TMDB API settings](https://www.themoviedb.org/settings/api)
 3. Open **Connections → Media Players** and add your media server using a URL reachable from Scrob. Select the libraries and sync directions you want, then start a sync. For live playback updates, copy the webhook URL from the connection into the corresponding media server. The server must be able to resolve and trust the HTTPS address in that URL.
+
+If you also installed the official Jellyfin app on this Umbrel, enter `http://jellyfin_server_1:8096` as its server URL in Scrob. For a Jellyfin webhook on the same Umbrel, replace the scheme, hostname and port in Scrob’s generated webhook URL with `http://denny-scrob_web_1:7330` and keep the path and query string. The two apps can then communicate on Umbrel’s Docker network.
 
 ## Accounts and storage
 

@@ -12,7 +12,7 @@ description: |-
 
   To create the first administrator, paste the password from Umbrel’s default credentials into Scrob’s Setup token field. Choose your own username and sign-in password. Further registrations are closed by default.
 
-  Add your TMDB Read Access Token in Settings → General for movie search, posters and metadata. Then open Connections → Media Players to select the server and libraries you want to sync.
+  Add your TMDB Read Access Token in Settings → General for library sync, movie search, posters and metadata. Then open Connections → Media Players to select the server and libraries you want to sync.
 releaseNotes: |-
   First community store release. Scrob 2.42.0 can remove newly watched titles from selected lists and restore those entries for up to seven days.
 developer: ellite and the Scrob contributors

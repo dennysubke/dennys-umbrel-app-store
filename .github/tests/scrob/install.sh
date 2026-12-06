@@ -66,6 +66,42 @@ register "$setup_token"
 session "$origin/api/proxy/auth/me" | jq -e '.username == "scrob-user" and .is_admin' >/dev/null
 session "$origin/api/proxy/auth/registration-status" | jq -e '.enabled == false and .setup_token_required == false' >/dev/null
 
+echo 'Connecting to the official Jellyfin app and discovering its movie library'
+umbrel apps.install.mutate --appId jellyfin
+jellyfin() {
+  local path=$1
+  shift
+  host docker exec jellyfin_server_1 curl --fail --silent --show-error --max-time 20 "$@" "http://127.0.0.1:8096$path"
+}
+for attempt in {1..90}; do
+  if jellyfin /Startup/User >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+jellyfin /Startup/User --json '{"Name":"screening","Password":"disposable-jellyfin-password"}'
+jellyfin /Startup/Complete -X POST
+jelly_auth='MediaBrowser Client="Scrob CI", Device="Umbrel", DeviceId="scrob-umbrel-fixture", Version="1.0"'
+jellyfin /Users/AuthenticateByName -H "Authorization: $jelly_auth" \
+  --json '{"Username":"screening","Pw":"disposable-jellyfin-password"}' > "$fixture/jellyfin-session.json"
+jelly_token=$(jq -er .AccessToken "$fixture/jellyfin-session.json")
+jelly_user=$(jq -er .User.Id "$fixture/jellyfin-session.json")
+host docker exec jellyfin_server_1 mkdir -p /downloads/Screenings
+jellyfin '/Library/VirtualFolders?name=Screenings&collectionType=movies&paths=%2Fdownloads%2FScreenings&refreshLibrary=true' \
+  -H "Authorization: $jelly_auth, Token=\"$jelly_token\"" --json '{}'
+jelly_url=http://jellyfin_server_1:8096
+jq -nc --arg url "$jelly_url" --arg token "$jelly_token" --arg user_id "$jelly_user" '{$url,$token,$user_id}' |
+  session --json @- "$origin/api/proxy/auth/test-jellyfin" | jq -e '.status == "ok"' >/dev/null
+connection=$(jq -nc --arg url "$jelly_url" --arg token "$jelly_token" --arg id "$jelly_user" \
+  '{type:"jellyfin",name:"Umbrel Jellyfin",$url,$token,server_user_id:$id}' |
+  session --json @- "$origin/api/proxy/auth/connections" | jq -er .id)
+for attempt in {1..45}; do
+  session "$origin/api/proxy/sync/connection/$connection/libraries" > "$fixture/libraries.json"
+  if jq -e 'any(.libraries[]; .name == "Screenings" and .type == "movies")' "$fixture/libraries.json" >/dev/null; then break; fi
+  sleep 2
+done
+jq -e 'any(.libraries[]; .name == "Screenings" and .type == "movies")' "$fixture/libraries.json" >/dev/null
+host docker exec jellyfin_server_1 curl -fsS http://denny-scrob_web_1:7330/api/proxy/auth/has-users |
+  jq -e '.has_users' >/dev/null
+
 echo 'Receiving a playback event from a client outside the Umbrel login'
 api_key=$(session "$origin/api/proxy/auth/me" | jq -er .api_key)
 request -H "X-Api-Key: $api_key" --json \
