@@ -57,6 +57,13 @@ request "$origin/web-apps/apps/api/documents/api.js" -o /dev/null
 [[ $(occ config:app:get eurooffice StorageUrl) == http://nextcloud_web_1/ ]]
 [[ $(occ config:app:get eurooffice jwt_header) == AuthorizationJwt ]]
 occ eurooffice:documentserver --check
+
+# A second installation must preserve an administrator's selected editor.
+occ config:app:set eurooffice DocumentServerUrl --value='https://configured.example.invalid/'
+host /home/umbrel/umbrel/app-data/denny-euro-office/hooks/post-install
+[[ $(occ config:app:get eurooffice DocumentServerUrl) == https://configured.example.invalid/ ]]
+occ config:app:set eurooffice DocumentServerUrl --value="$origin/"
+
 occ app:disable firstrunwizard
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"

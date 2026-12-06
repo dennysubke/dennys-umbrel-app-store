@@ -19,7 +19,7 @@ services:
         aliases: [denny-euro-office-docs]
       backend: {}
     environment:
-      DB_HOST: database
+      DB_HOST: denny-euro-office-db
       DB_NAME: eurooffice
       DB_USER: eurooffice
       DB_PWD: ${APP_SEED:?Missing Euro-Office database password}
@@ -49,7 +49,9 @@ services:
     image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     restart: unless-stopped
     stop_grace_period: 1m
-    networks: [backend]
+    networks:
+      backend:
+        aliases: [denny-euro-office-db]
     environment:
       POSTGRES_DB: eurooffice
       POSTGRES_USER: eurooffice
