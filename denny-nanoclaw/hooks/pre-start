@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+install -d -m 0700 -o 1000 -g 1000 -- "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/vm"

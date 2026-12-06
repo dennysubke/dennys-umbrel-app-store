@@ -1,0 +1,37 @@
+name: Verify NanoClaw on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-nanoclaw/**
+      - .github/tests/nanoclaw/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/nanoclaw.yml
+  workflow_dispatch:
+concurrency:
+  group: nanoclaw-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name nanoclaw-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Verify install, authentication, guest Docker and restart
+        run: bash .github/tests/nanoclaw/install.sh
+      - name: Show guest boot and app state on failure
+        if: failure()
+        run: |
+          docker exec nanoclaw-host docker ps -a --filter label=com.docker.compose.project=denny-nanoclaw
+          docker exec nanoclaw-host docker logs --tail 140 denny-nanoclaw_vm_1 || true

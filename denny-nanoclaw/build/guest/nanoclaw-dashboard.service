@@ -1,0 +1,14 @@
+[Unit]
+Description=NanoClaw read-only dashboard
+After=docker.service
+
+[Service]
+User=nanoclaw
+Group=nanoclaw
+WorkingDirectory=/home/nanoclaw/nanoclaw/tools/clidash
+ExecStart=/usr/local/bin/node server.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

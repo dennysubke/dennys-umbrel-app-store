@@ -1,0 +1,3 @@
+#!/bin/sh
+cd /home/nanoclaw/nanoclaw || exit 1
+exec /usr/local/bin/node dist/cli/client.js "$@"

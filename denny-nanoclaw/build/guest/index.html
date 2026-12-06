@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#043e41">
+  <title>NanoClaw</title>
+  <link rel="icon" href="/icon.png">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#f2f6f1;color:#102e33;font:16px/1.5 system-ui,sans-serif}
+    main,header{width:min(1060px,calc(100% - 48px));margin:auto}
+    header{padding:25px 0 20px;display:flex;align-items:center;gap:11px;font-size:22px;font-weight:780;letter-spacing:-.05em}
+    .mark{width:26px;height:26px;background:#1cbd9b;border-radius:33% 48% 33% 48%;box-shadow:inset -6px -5px 0 #087669}
+    .hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:clamp(28px,5vw,65px);background:#073e40;color:#ecfff5;border-radius:25px}
+    .hero:before,.hero:after{content:"";position:absolute;z-index:-1;width:550px;height:550px;border:1px solid #49807a;border-radius:50%;right:-175px;top:-210px;box-shadow:0 0 0 22px #073e40,0 0 0 23px #416e68,0 0 0 44px #073e40,0 0 0 45px #355f5c,0 0 0 69px #073e40,0 0 0 70px #315854}
+    .hero:after{top:auto;bottom:-520px;right:28%}
+    h1{font-size:clamp(39px,5.5vw,69px);line-height:1.04;letter-spacing:-.065em;margin:0 0 14px;max-width:620px}
+    .hero p{margin:0;color:#cee7de;font-size:clamp(15px,1.8vw,20px);max-width:520px}
+    .portrait{flex:none;width:clamp(95px,17vw,187px);aspect-ratio:1;border-radius:50%;background:#fff;overflow:hidden}.portrait img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.65)}
+    nav{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:20px 0}
+    nav a{position:relative;display:block;padding:24px 28px;background:#fff;border:1px solid #c9dbd2;border-radius:18px;color:inherit;text-decoration:none}
+    nav a:hover,nav a:focus-visible{border-color:#087960;box-shadow:0 3px 14px #0e493b15}
+    .symbol{width:40px;height:37px;display:grid;place-items:center;background:#d6f4e3;color:#075b4f;border-radius:10px;font:700 19px/1 monospace}
+    .arrow{position:absolute;right:24px;top:24px;color:#427368;font-size:23px}
+    h2{margin:15px 0 4px;letter-spacing:-.045em;font-size:25px}
+    nav p{margin:0;color:#435c58}
+    @media(max-width:600px){main,header{width:calc(100% - 28px)}header{padding:16px 0}.hero{padding:25px 21px;gap:10px}.portrait{width:74px}.hero h1{font-size:35px}nav{grid-template-columns:1fr;gap:10px;margin:12px 0}nav a{padding:18px 22px}h2{margin-top:8px}}
+  </style>
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true"></span>NanoClaw</header>
+  <main>
+    <section class="hero">
+      <div><h1>Your agent workspace</h1><p>Open the console to set up your first agent. Follow its conversations and activity in the dashboard.</p></div>
+      <div class="portrait"><img src="/icon.png" alt=""></div>
+    </section>
+    <nav aria-label="NanoClaw tools">
+      <a href="/console/"><span class="symbol" aria-hidden="true">›_</span><span class="arrow" aria-hidden="true">↗</span><h2>Console</h2><p>Set up a provider, connect a channel or chat with your agent.</p></a>
+      <a href="/dashboard/"><span class="symbol" aria-hidden="true">▥</span><span class="arrow" aria-hidden="true">↗</span><h2>Dashboard</h2><p>Inspect agent groups, sessions, message activity and logs.</p></a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+#cloud-config
+hostname: nanoclaw
+manage_etc_hosts: true
+disable_root: true
+ssh_pwauth: false
+users:
+  - name: nanoclaw
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+mounts:
+  - ["LABEL=NCRELEASE", "/mnt/nanoclaw", "iso9660", "ro,nosuid,nodev,x-systemd.device-timeout=60", "0", "0"]
+write_files:
+  - path: /etc/systemd/system/nanoclaw-appliance.service
+    content: |
+      [Unit]
+      Description=Prepare NanoClaw for Umbrel
+      Wants=network-online.target
+      After=network-online.target
+      RequiresMountsFor=/mnt/nanoclaw
+      StartLimitIntervalSec=0
+      [Service]
+      Type=oneshot
+      ExecStart=/bin/bash /mnt/nanoclaw/provision.sh
+      StandardOutput=journal+console
+      StandardError=journal+console
+      Restart=on-failure
+      RestartSec=30
+      RemainAfterExit=yes
+      TimeoutStartSec=0
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, --no-block, nanoclaw-appliance.service]

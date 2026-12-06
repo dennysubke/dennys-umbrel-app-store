@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-nanoclaw
+name: NanoClaw
+tagline: A personal AI assistant that runs each agent in its own container
+category: ai
+version: "2026.11.0"
+port: 4191
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nanoclaw/logo.png
+description: |-
+  Give a recurring job to an assistant you can message from your phone. NanoClaw keeps each agent’s conversations, working files and tools together, and runs its code inside a separate container. Use the browser console to pair a messaging channel, or chat directly from the console.
+
+  Sign in as nanoclaw with the password shown by Umbrel. Open Console and choose Set up NanoClaw. The wizard asks which model provider and channel you want to use. Bring your own provider credentials. The read-only dashboard shows your agents, sessions and recent activity.
+
+  This edition runs Debian and its own Docker engine in a virtual machine. Allow 4 GiB of RAM for the guest in addition to the memory used by Umbrel. Its disk grows as you add agents and images, up to 48 GiB. First installation needs internet access and takes several minutes. Hardware virtualization (KVM) is recommended. Software emulation is slower.
+releaseNotes: |-
+  First community store release, based on NanoClaw 2026.11.0. Includes the upstream setup wizard, browser console and read-only dashboard.
+developer: NanoCo
+website: https://nanoclaw.dev
+repo: https://github.com/nanocoai/nanoclaw
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/203
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nanoclaw/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nanoclaw/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nanoclaw/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: nanoclaw
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

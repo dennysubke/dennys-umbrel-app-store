@@ -1,0 +1,37 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-nanoclaw_vm_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+    networks: [default, nanoclaw]
+
+  vm:
+    build: ${APP_DATA_DIR}/build
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700
+    devices:
+      - ${APP_DENNY_NANOCLAW_ACCEL:-/dev/null}:/dev/kvm:rw
+    group_add:
+      - "${APP_DENNY_NANOCLAW_ACCEL_GID:-1000}"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Missing NanoClaw sign-in password}
+    volumes:
+      - ${APP_DATA_DIR}/data/vm:/state
+    networks: [nanoclaw]
+    stop_grace_period: 2m
+    healthcheck:
+      test: [CMD, python3, /opt/nanoclaw/vm.py, health]
+      interval: 30s
+      timeout: 5s
+      start_period: 20m
+      retries: 5
+
+networks:
+  nanoclaw: {}
