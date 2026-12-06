@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euro-Office on Umbrel</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; color: #242033; background: #f4f1fa; }
+    body { margin: 0; padding: 8vh 1.25rem; }
+    main { max-width: 42rem; margin: auto; }
+    h1 { font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1.05; letter-spacing: -.05em; margin: .6em 0 .3em; }
+    p { margin: .75rem 0 1.4rem; }
+    .open { display: inline-block; padding: .8rem 1.4rem; text-decoration: none; background: #5e35b1; color: white; border-radius: .65rem; font-weight: 650; }
+    details { margin-top: 2rem; padding: 1.15rem 0; border-top: 1px solid #9487a8; }
+    summary, dt { font-weight: 650; } summary { cursor: pointer; }
+    dt { margin-top: .75rem; } dd { margin: .15rem 0; overflow-wrap: anywhere; }
+    @media (prefers-color-scheme: dark) { :root { background: #20192d; color: #f3effb; } .open { background: #9c79e4; color: #181022; } }
+  </style>
+</head>
+<body><main>
+  <h1>Euro-Office</h1>
+  <p>Open a document, spreadsheet or presentation from Nextcloud Files to start editing.</p>
+  <a class="open" href="https://${APP_DENNY_EURO_OFFICE_HOST}:${APP_NEXTCLOUD_PORT}/apps/files/">Open Nextcloud Files</a>
+  <details><summary>Connect Nextcloud manually</summary>
+    <p>As a Nextcloud administrator, enable <strong>Nextcloud Office</strong> (app ID <code>eurooffice</code>). In its administration settings, enter these values and save.</p>
+    <dl>
+      <dt>Document Server address</dt><dd><code>https://${APP_DENNY_EURO_OFFICE_HOST}:${APP_PROXY_PORT}/</code></dd>
+      <dt>Secret key</dt><dd>Copy the password from the Euro-Office app details in Umbrel.</dd>
+      <dt>Authorization header in advanced settings</dt><dd><code>AuthorizationJwt</code></dd>
+      <dt>Document Server address for internal requests</dt><dd><code>http://denny-euro-office-docs/</code></dd>
+      <dt>Nextcloud address for internal requests</dt><dd><code>http://nextcloud_web_1/</code></dd>
+    </dl>
+    <p>Trust the Umbrel HTTPS certificate on each editing device. If you use an external domain, enter the HTTPS address of the editor that those devices can reach.</p>
+  </details>
+</main></body>
+</html>

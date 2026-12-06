@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+occ() { docker exec --user www-data nextcloud_web_1 php occ "$@"; }
+for attempt in {1..60}; do
+  if occ status --output=json 2>/dev/null | jq -e '.installed and (.maintenance | not)' >/dev/null; then
+    break
+  fi
+  if (( attempt == 60 )); then
+    echo "Nextcloud is still starting. Open the Euro-Office tile for the connection settings." >&2
+    exit 1
+  fi
+  sleep 3
+done
+
+# Read both configuration sources used by the connector. A reinstall must respect
+# an administrator's choice of server, including one configured in config.php.
+for scope in app system; do
+  if [[ -n $(occ "config:${scope}:get" eurooffice DocumentServerUrl 2>/dev/null || true) ]]; then
+    echo "Nextcloud already has a Euro-Office server configured."
+    exit 0
+  fi
+done
+
+apps=$(occ app:list --output=json)
+if jq -e '.disabled | has("eurooffice")' <<<"$apps" >/dev/null; then
+  occ app:enable eurooffice
+elif ! jq -e '.enabled | has("eurooffice")' <<<"$apps" >/dev/null; then
+  occ app:install eurooffice
+fi
+
+# Write the public URL last so an interrupted setup can be retried.
+occ config:app:set eurooffice DocumentServerInternalUrl --value='http://denny-euro-office-docs/'
+occ config:app:set eurooffice StorageUrl --value='http://nextcloud_web_1/'
+occ config:app:set eurooffice jwt_header --value='AuthorizationJwt'
+docker exec --user www-data --env APP_PASSWORD nextcloud_web_1 sh -ec \
+  'exec php occ config:app:set eurooffice jwt_secret --sensitive --value="${APP_PASSWORD:?}"' >/dev/null
+occ config:app:set eurooffice DocumentServerUrl --value="https://${APP_DENNY_EURO_OFFICE_HOST:?}:${APP_PROXY_PORT:?}/"

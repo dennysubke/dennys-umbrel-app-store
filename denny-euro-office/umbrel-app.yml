@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-euro-office
+name: Euro-Office
+tagline: Edit documents, spreadsheets and slides together in Nextcloud
+category: files
+version: "9.3.8"
+port: 9981
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-euro-office/logo.png
+description: |-
+  Open a document from Nextcloud Files and work on it with the people you shared it with. Write and review text, calculate and chart spreadsheet data, and build presentations in the browser. Nextcloud keeps the files, versions and sharing permissions on your Umbrel.
+
+  Euro-Office uses the official Nextcloud app on the same Umbrel. On a fresh setup, installation enables the Nextcloud Office connector (eurooffice) and connects it to the editor. Open the Euro-Office tile and choose Open Nextcloud Files. Existing connector settings can be changed in Nextcloud administration. The tile also shows the settings for manual setup. Trust your Umbrel HTTPS certificate on each device you edit from.
+
+  This is the upstream community build. Allow at least 4 GB of RAM and 10 GB of free storage for the Document Server, plus resources for Nextcloud and umbrelOS.
+releaseNotes: |-
+  First community store release of Euro-Office Document Server 9.3.8 for AMD64 and ARM64, with a local Nextcloud connection and a per-installation signing key.
+developer: Euro-Office contributors
+website: https://euro-office.github.io/documentation/
+repo: https://github.com/Euro-Office/DocumentServer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-euro-office
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-euro-office/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-euro-office/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-euro-office/3.webp
+dependencies:
+  - nextcloud
+path: /welcome/umbrel.html
+deterministicPassword: true
+storage:
+  dataRoot: data
