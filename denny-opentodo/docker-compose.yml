@@ -1,0 +1,24 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-opentodo_web_1
+      APP_PORT: 8080
+      # OpenTodo authenticates web, mobile and CalDAV clients itself.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, opentodo]
+
+  web:
+    image: ghcr.io/opentodoapp/opentodo:1.16.0@sha256:4910c99517a199a5d574cb1352fa29f783d83fe6c501878225a33724703a930a
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [opentodo]
+    environment:
+      OPENTODO_BASE_URL: https://${APP_DENNY_OPENTODO_HOST}:${APP_PROXY_PORT}
+      # Required only when the first visitor creates the owner account.
+      OPENTODO_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+
+networks:
+  opentodo: {}
