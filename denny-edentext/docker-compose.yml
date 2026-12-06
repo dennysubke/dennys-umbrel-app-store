@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-edentext_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, editor]
+
+  web:
+    image: ghcr.io/stffnb/edentext:v0.16.0@sha256:bd8675e3b44427bae546fa1f434cd899f4c0b6f8cc5e5dcd4801e18f257f0ea9
+    restart: unless-stopped
+    # The release already contains the static editor and its default settings.
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [editor]
+    depends_on: [relay]
+    volumes:
+      - ${APP_DATA_DIR}/config/site.conf:/etc/nginx/conf.d/default.conf:ro
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101,mode=0750
+      - /run:uid=101,gid=101,mode=0750
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/manifest.webmanifest"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  relay:
+    image: ghcr.io/stffnb/edentext-relay:v0.16.0@sha256:f1f92174c6cf251cef4cadebf021e84a2224d3bad25b5cb3e61eb9d64a2b3cc1
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [editor]
+    environment:
+      TRUST_PROXY: "1"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:4390/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  editor:
+    internal: true
