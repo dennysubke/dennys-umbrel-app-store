@@ -18,18 +18,27 @@ with sync_playwright() as playwright:
     )
     assert login.ok, login.status
     page = context.new_page()
-    video_bytes = []
+    video_packets = []
+
+    def record_frame(frame):
+        if not isinstance(frame, bytes):
+            return
+        # Selkies 2.3 sends JPEG stripes (0x03) or encoded video frames (0x04).
+        jpeg = frame[:1] == b"\x03" and frame[6:8] == b"\xff\xd8"
+        video = frame[:1] == b"\x04" and len(frame) > 12 and any(frame[6:8]) and any(frame[8:10])
+        if jpeg or video:
+            video_packets.append(len(frame))
 
     def record_socket(socket):
         if "/api/websockets" in socket.url:
-            socket.on("framereceived", lambda frame: video_bytes.append(len(frame)) if isinstance(frame, bytes) else None)
+            socket.on("framereceived", record_frame)
 
     page.on("websocket", record_socket)
     page.goto(f"{origin}/?socket_worker=false", wait_until="domcontentloaded")
     assert page.evaluate("window.isSecureContext && typeof VideoDecoder === 'function'")
     deadline = time.monotonic() + 90
-    while sum(video_bytes) < 32768 and time.monotonic() < deadline:
+    while not video_packets and time.monotonic() < deadline:
         page.wait_for_timeout(500)
-    assert sum(video_bytes) >= 32768, f"Received {sum(video_bytes)} stream bytes"
-    print(f"Authenticated desktop stream delivered {sum(video_bytes)} bytes over WSS")
+    assert video_packets, "The authenticated WebSocket did not deliver desktop video"
+    print(f"Authenticated desktop stream delivered {len(video_packets)} video packets over WSS")
     browser.close()
