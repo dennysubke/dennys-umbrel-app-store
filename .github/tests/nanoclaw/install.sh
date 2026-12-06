@@ -37,20 +37,29 @@ request() { curl --noproxy '*' -sS --max-time 12 --cacert "$fixture/ca.crt" --re
 ready() {
   local deadline=$((SECONDS + 1800))
   while (( SECONDS < deadline )); do
-    if [[ $(request -o /dev/null -w '%{http_code}' "$origin/" 2>/dev/null || true) == 401 ]]; then
+    if [[ $(request -o /dev/null -w '%{http_code}' "$origin/" 2>/dev/null || true) == 401 ]] &&
+       [[ $(request -u "nanoclaw:$pass" -o /dev/null -w '%{http_code}' "$origin/console/token" 2>/dev/null || true) == 200 ]] &&
+       [[ $(request -u "nanoclaw:$pass" -o /dev/null -w '%{http_code}' "$origin/dashboard/" 2>/dev/null || true) == 200 ]]; then
       return 0
     fi
     sleep 5
   done
+  for path in / /console/token /dashboard/; do
+    request -u "nanoclaw:$pass" -o /dev/null -w "$path HTTP %{http_code}\\n" "$origin$path" || true
+  done
   return 1
 }
+echo 'Waiting for the password-protected landing page, dashboard and console'
 ready
 host docker inspect "${app}_vm_1" | jq -e '.[0] | .HostConfig.Privileged == false and .HostConfig.ReadonlyRootfs and (.HostConfig.CapDrop | index("ALL") != null) and (.HostConfig.PortBindings // {} | length == 0) and ([.Mounts[] | select(.Type == "bind") | .Destination] == ["/state"]) and (.Config.User == "1000:1000")'
 for path in / /dashboard/ /api/clis /console/ /console/token; do
   [[ $(request -u nanoclaw:wrong -o /dev/null -w '%{http_code}' "$origin$path") == 401 ]]
 done
+echo 'Opening the landing page'
 request --fail -u "nanoclaw:$pass" "$origin/" | grep -q 'Your agent workspace'
+echo 'Opening the upstream dashboard'
 request --fail -u "nanoclaw:$pass" "$origin/dashboard/" | grep -q '<title>clidash</title>'
+echo 'Opening the browser console'
 request --fail -u "nanoclaw:$pass" "$origin/console/" -o "$fixture/terminal.html"
 grep -qi 'ttyd' "$fixture/terminal.html"
 "$fixture/venv/bin/python" .github/tests/nanoclaw/console.py "$fixture" "$domain" first

@@ -1,6 +1,7 @@
 """Exercise the actual guest through the same authenticated WebSocket as the browser."""
 import base64
 import json
+import re
 from pathlib import Path
 import ssl
 import sys
@@ -19,12 +20,18 @@ def wait_for_text(ws, target, timeout):
     tail = ""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        frame = ws.recv(timeout=max(1, deadline - time.monotonic()))
+        try:
+            frame = ws.recv(timeout=max(1, deadline - time.monotonic()))
+        except TimeoutError:
+            break
         if frame[:1] == b"0":
             tail = (tail + frame[1:].decode(errors="replace"))[-16000:]
+            if "UMBREL_FAILED" in tail:
+                break
             if target in tail:
                 return
-    raise AssertionError(f"Console did not reach {target!r}")
+    tail = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", tail)
+    raise AssertionError(f"Console did not reach {target!r}. Last output: {tail[-850:]}")
 
 
 with connect(f"wss://{domain}:4191/console/ws", host="127.0.0.1", port=4191,
@@ -48,6 +55,7 @@ with connect(f"wss://{domain}:4191/console/ws", host="127.0.0.1", port=4191,
                    "test \"$(docker logs nanoclaw-ci-test)\" = runtime-ready")
     program = base64.b64encode(Path(__file__).with_name("groups.mjs").read_bytes()).decode()
     command += f" && printf %s '{program}' | base64 -d > .umbrel-check.mjs && node .umbrel-check.mjs {phase}"
-    ws.send(("0" + command + " && printf '\\n%s%s\\n' UMBREL_ VERIFIED\r").encode())
+    result = " && printf '\\n%s%s\\n' UMBREL_ VERIFIED || printf '\\n%s%s\\n' UMBREL_ FAILED"
+    ws.send(("0" + command + result + "\r").encode())
     wait_for_text(ws, "UMBREL_VERIFIED", 480)
     print(f"Verified the NanoClaw guest through the browser console ({phase}).")

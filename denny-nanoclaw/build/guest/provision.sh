@@ -64,6 +64,14 @@ install -m 0640 -o root -g www-data /run/nanoclaw-seed/credentials /etc/nginx/na
 nginx -t
 systemctl daemon-reload
 systemctl start nanoclaw-console.service nanoclaw-dashboard.service
+# On an emulated CPU systemd can start both processes well before they listen.
+for url in http://127.0.0.1:7681/console/token http://127.0.0.1:4690/; do
+  if ! curl --noproxy '*' --fail --silent --show-error --retry 40 --retry-connrefused \
+      --retry-delay 2 --connect-timeout 2 --max-time 5 "$url" -o /dev/null; then
+    journalctl --no-pager -n 25 -u nanoclaw-console -u nanoclaw-dashboard
+    exit 1
+  fi
+done
 systemctl start nginx.service
 systemctl reload nginx.service
 echo "NanoClaw console and dashboard are ready."

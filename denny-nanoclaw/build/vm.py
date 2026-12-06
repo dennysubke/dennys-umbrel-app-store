@@ -1,4 +1,5 @@
 """Run NanoClaw's guest with its own disk and container engine."""
+import base64
 import fcntl
 import http.client
 import json
@@ -118,7 +119,13 @@ def main():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["health"]:
-        http = http.client.HTTPConnection("127.0.0.1", 8080, timeout=3)
-        http.request("GET", "/")
-        sys.exit(0 if http.getresponse().status == 401 else 1)
+        auth = base64.b64encode(("nanoclaw:" + os.environ["APP_PASSWORD"]).encode()).decode()
+        for path in ("/console/token", "/dashboard/"):
+            http = http.client.HTTPConnection("127.0.0.1", 8080, timeout=2)
+            http.request("GET", path, headers={"Authorization": "Basic " + auth})
+            status = http.getresponse().status
+            http.close()
+            if status != 200:
+                sys.exit(1)
+        sys.exit(0)
     sys.exit(main())
