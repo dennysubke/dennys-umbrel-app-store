@@ -39,6 +39,10 @@ request() { curl --noproxy '*' --cacert "$fixture/ca.crt" --max-time 12 -fsS "$@
 ready() {
   for attempt in {1..150}; do
     if [[ $(request "$origin/healthcheck" 2>/dev/null) == true ]]; then return 0; fi
+    if (( $(host docker inspect -f '{{.RestartCount}}' "${app}_server_1") >= 3 )); then
+      echo "The Document Server restarted three times before becoming ready." >&2
+      return 1
+    fi
     sleep 3
   done
   return 1

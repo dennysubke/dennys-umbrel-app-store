@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The bind mount initially hides the log directories installed by the upstream
+# package. Supervisord validates every configured log path, even for disabled programs.
+log_dir="${APP_DATA_ROOT:-${APP_DATA_DIR:?}/data}/logs"
+mkdir -p "$log_dir"/{adminpanel,converter,docservice,metrics}

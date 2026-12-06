@@ -37,3 +37,10 @@ jobs:
         run: |
           docker exec euro-office-host docker ps -a --format '{{.Names}} {{.Status}}'
           docker exec euro-office-host docker inspect --format '{{json .State.Health}}' denny-euro-office_server_1 || true
+          server=denny-euro-office_server_1
+          docker exec euro-office-host docker inspect --format 'Restarts={{.RestartCount}} OOM={{.State.OOMKilled}} Exit={{.State.ExitCode}}' "$server" || true
+          {
+            docker exec euro-office-host docker logs --tail 180 "$server" 2>&1 || true
+            docker exec euro-office-host docker exec "$server" sh -c 'tail -20 /var/log/euro-office/documentserver/docservice/err.log /var/log/euro-office/documentserver/converter/err.log' 2>/dev/null || true
+          } | grep -Ei 'error|warn|supervisor|failed|denied|does not exist|refused|not found|fatal|cannot|mismatch' \
+            | grep -Eiv 'token|secret|password|authorization|cookie|https?://|amqp://' | tail -40 || true
