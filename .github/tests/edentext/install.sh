@@ -48,7 +48,8 @@ certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n edentext-umbrel-ci -i "$ca"
 
 wait_ready() {
   for attempt in $(seq 1 90); do
-    if host docker exec denny-edentext_web_1 wget -qO /dev/null http://127.0.0.1:8080/manifest.webmanifest &&
+    status=$(curl --noproxy '*' --silent --max-time 4 --cacert "$ca" -o /dev/null -w '%{http_code}' "$EDENTEXT_ORIGIN/" || true)
+    if [[ $status =~ ^(302|303|307|308|401|403)$ ]] &&
        host docker exec denny-edentext_web_1 wget -qO- http://127.0.0.1:8080/relay/health | grep -qx ok; then
       return 0
     fi
