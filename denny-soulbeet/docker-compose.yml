@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-soulbeet_web_1
+      APP_PORT: 9765
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: docker.io/docccccc/soulbeet:v0.10.0@sha256:c08a98c3f67c48c853251d556238e70188aa04a36cb62d1190eac96702a7f6e5
+    user: "1000:1000"
+    entrypoint: ["/tini", "-g", "--", "/usr/bin/python3", "/umbrel/start.py"]
+    restart: on-failure
+    stop_grace_period: 30s
+    depends_on:
+      - slskd
+    environment:
+      DATABASE_URL: sqlite:/data/soulbeet.db
+      DOWNLOAD_PATH: /downloads
+      NAVIDROME_URL: http://navidrome_server_1:4533
+      NAVIDROME_MUSIC_PATH: /music
+      UMBREL_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      UMBREL_SLSKD_API_KEY: ${APP_DENNY_SOULBEET_SLSKD_KEY:?Missing slskd API key}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/start.py:/umbrel/start.py:ro
+      - ${APP_DATA_DIR}/data/soulbeet:/data
+      - ${APP_DATA_DIR}/data/downloads:/downloads
+      - ${UMBREL_ROOT}/data/storage/downloads/music:/music
+    networks: [default, soulseek]
+    healthcheck:
+      test: ["CMD", "/usr/bin/python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9765/healthz', timeout=5).close()"]
+      interval: 30s
+      timeout: 8s
+      start_period: 90s
+      retries: 3
+
+  slskd:
+    image: docker.io/slskd/slskd:0.26.2@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      SLSKD_API_KEY: role=ReadWrite;${APP_DENNY_SOULBEET_SLSKD_KEY:?Missing slskd API key}
+      SLSKD_USERNAME: soulbeet
+      SLSKD_PASSWORD: ${APP_DENNY_SOULBEET_SLSKD_PASSWORD:?Missing slskd password}
+      SLSKD_NO_HTTPS: "true"
+      SLSKD_SLSK_LISTEN_PORT: "50371"
+    volumes:
+      - ${APP_DATA_DIR}/data/slskd:/app
+      - ${APP_DATA_DIR}/data/downloads:/app/downloads
+    ports:
+      - "50371:50371/tcp"
+    networks: [soulseek]
+
+networks:
+  soulseek: {}

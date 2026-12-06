@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-soulbeet
+name: Soulbeet
+tagline: A music discovery and library manager for Navidrome
+category: media
+version: "0.10.0"
+port: 9765
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulbeet/logo.png
+description: |-
+  Search for an album or track, follow its transfer from Soulseek and let beets tag and organize the files for Navidrome. As you play and rate music in Navidrome, Soulbeet can build discovery playlists around your listening habits. Choose how closely the recommendations should follow your collection.
+
+  Install Navidrome from the official Umbrel store and create your first listener there. Open Soulbeet as admin with the password shown by Umbrel. To enable downloads, enter your Soulseek username and password in Soulbeet’s Umbrel app settings. The download client is included and already connected.
+
+  New music goes into Files → Downloads → music → Soulbeet. You can play it in Navidrome alongside your existing collection. Each Navidrome listener can sign in to Soulbeet with their own account and choose a personal music folder.
+releaseNotes: |-
+  First community store release, based on Soulbeet 0.10.0. Includes slskd 0.26.2, an automatically configured admin account and a music folder shared with the official Navidrome app.
+developer: terry90 and contributors
+website: https://github.com/terry90/soulbeet
+repo: https://github.com/terry90/soulbeet
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-soulbeet
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulbeet/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulbeet/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulbeet/3.webp
+dependencies:
+  - navidrome
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:music
+    name: Navidrome music library
+    note: Select the same library used by Navidrome. The official app uses Downloads/music. Soulbeet creates its own folders inside Soulbeet/.
+    mounts:
+      - service: web
+        targetPath: /music
+        readOnly: false
+environment:
+  - name: SLSKD_SLSK_USERNAME
+    services: [slskd]
+    note: Your Soulseek username. Set both Soulseek fields to enable downloads.
+  - name: SLSKD_SLSK_PASSWORD
+    services: [slskd]
+    note: Password for the Soulseek account entered above.
