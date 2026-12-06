@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-opentodo
+name: OpenTodo
+tagline: A task planner with shared projects and offline sync
+category: files
+version: "1.16.0"
+port: 9481
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opentodo/logo.png
+description: |-
+  Capture a task in your inbox, decide what comes next in Today and move work across a project board. Add due dates, recurring reminders, checklists and comments, or share a project with family and teammates. Your phone and computer keep a local copy of your tasks and sync changes when you reconnect.
+
+  At first launch, copy the password from OpenTodo’s default credentials in Umbrel and paste it into the Setup token field. Choose your own email and password for the owner account. After setup, invite people from Settings → People → Users and invitations.
+
+  The web and mobile apps connect to your Umbrel over HTTPS. You can also sync a calendar app through CalDAV or connect a script with an API token.
+releaseNotes: |-
+  First community store release. OpenTodo 1.16.0 adds billable tasks, project-level billing and reusable invoice wording.
+developer: OpenTodo
+website: https://open-todo.app
+repo: https://github.com/OpenTodoApp/OpenTodo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/202
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opentodo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opentodo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opentodo/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: OPENTODO_BASE_URL
+    services: [web]
+    note: The HTTPS address used for sign-in, passkeys and invitation links. Set this to your public origin if you use your own domain. The default is the app address from the Umbrel dashboard.
+  - name: OPENTODO_ALLOW_SIGNUP
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true to let anyone who can reach the app register. By default the owner invites each person.
