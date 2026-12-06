@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+user_data="${APP_DATA_ROOT:-${APP_DATA_DIR:?}/data}/user-data"
+[ ! -L "$user_data" ]
+install -d -m 0700 -o 1000 -g 1000 -- "$user_data"
