@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-edentext
+name: EdenText
+tagline: Write, review and share Word and OpenDocument files
+category: files
+version: "0.16.0"
+port: 8867
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-edentext/logo.png
+description: |-
+  Open a Word (.docx) or OpenDocument (.odt) file and edit it in your browser. Lay out a newsletter in columns, give a book facing pages, or add footnotes and a table of contents to a report. Review drafts with tracked changes and comments. Save your work as DOCX, ODT or PDF.
+
+  For a shared editing session, open File → Collaborate and send an edit or read-only link to someone who can sign in to your Umbrel. Your Umbrel relays the session with end-to-end encryption. The relay keeps no document history.
+
+  EdenText saves recent documents in the browser you use to open them. Download a copy before clearing browser data or moving to another device. The interface includes English and German.
+releaseNotes: |-
+  First community store release. EdenText 0.16.0 adds real-time collaboration, right-to-left layouts and a vertical ruler. The collaboration relay is included and uses the same address as the editor.
+developer: Steffen Becker
+website: https://edentext.app
+repo: https://github.com/stffnb/edentext
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-edentext/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-edentext/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-edentext/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
