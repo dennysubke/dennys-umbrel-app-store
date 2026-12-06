@@ -1,0 +1,21 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-scrob_web_1
+      APP_PORT: 7330
+      # Media servers call Scrob's authenticated webhooks without an Umbrel session.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: ghcr.io/ellite/scrob:2.42.0-omnibus@sha256:8b33b848f4bd1d6594ce7ce1ded48d395c321123eeaaa0104ae772ef97706c32
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      SECRET_KEY: ${APP_SEED:?Missing Scrob signing key}
+      SETUP_TOKEN: ${APP_PASSWORD:?Missing Scrob setup token}
+      SERVER_URL: https://${APP_DENNY_SCROB_HOST}:${APP_PROXY_PORT}
+      ENABLE_REGISTRATIONS: "false"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/scrob:/app/backend/data
+      - ${APP_DATA_DIR}/data/postgres:/app/postgres/data
