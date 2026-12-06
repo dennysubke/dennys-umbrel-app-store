@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-scrob
+name: Scrob
+tagline: A personal watch diary for movies and TV shows
+category: media
+version: "2.42.0"
+port: 7330
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrob/logo.png
+description: |-
+  Pick up a series where you left off, see when you last watched a film and keep a list for your next movie night. Scrob brings your viewing history from Jellyfin, Plex and Emby into one diary. Rate titles, build personal lists and let playback events update your history as you watch.
+
+  To create the first administrator, paste the password from Umbrel’s default credentials into Scrob’s Setup token field. Choose your own username and sign-in password. Further registrations are closed by default.
+
+  Add your TMDB Read Access Token in Settings → General for movie search, posters and metadata. Then open Connections → Media Players to select the server and libraries you want to sync.
+releaseNotes: |-
+  First community store release. Scrob 2.42.0 can remove newly watched titles from selected lists and restore those entries for up to seven days.
+developer: ellite and the Scrob contributors
+website: https://scrob.app
+repo: https://github.com/ellite/scrob
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/200
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrob/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrob/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrob/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: ENABLE_REGISTRATIONS
+    services: [web]
+    options: ["false", "true"]
+    default: "false"
+    note: Allow additional people to create their own Scrob accounts.
+  - name: SERVER_URL
+    services: [web]
+    note: Optional public HTTPS origin for device links and account emails when using your own domain. Defaults to the Umbrel LAN address.
