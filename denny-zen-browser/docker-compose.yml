@@ -1,0 +1,30 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-zen-browser_browser_1
+      APP_PORT: 3000
+    networks: [default, zen]
+
+  browser:
+    image: ghcr.io/linuxserver/zen:1.25.1b-ls94@sha256:1a877bcde44fc23676e08617e73e3102bb6ab253c0d82bc22d7a177b0678ce95
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+      HARDEN_DESKTOP: "true"
+      SELKIES_ENABLE_SHARING: "false|locked"
+    networks: [zen]
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/home/Downloads/Zen Browser:/config/Downloads
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, --max-time, "4", http://127.0.0.1:3000/]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+networks:
+  zen: {}

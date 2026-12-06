@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-zen-browser
+name: Zen Browser
+tagline: A Firefox-based browser with workspaces and split views
+category: networking
+version: "1.25.1b"
+port: 8491
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen-browser/logo.png
+description: |-
+  Run Zen Browser on your Umbrel and open the same browser profile from your laptop or tablet. Group vertical tabs into workspaces, keep favorites within reach, or open two pages side by side to compare them.
+
+  Launch Zen Browser from the Umbrel dashboard over HTTPS. Your bookmarks, history and settings stay on your Umbrel. Files you download in Zen appear in Files → Downloads → Zen Browser.
+releaseNotes: |-
+  First community store release of Zen Browser 1.25.1b, packaged with LinuxServer.io's ls94 image. Includes a persistent browser profile and a download folder you can change in Umbrel's app settings.
+developer: Zen Browser
+website: https://zen-browser.app
+repo: https://github.com/linuxserver/docker-zen
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/198
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen-browser/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen-browser/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zen-browser/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: downloads
+    name: Download folder
+    note: Files downloaded in Zen appear here. The default is Downloads/Zen Browser.
+    mounts:
+      - service: browser
+        targetPath: /config/Downloads
+        readOnly: false
