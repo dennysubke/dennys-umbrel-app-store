@@ -30,7 +30,7 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/5.jpg
 releaseNotes: |-
-  Upgrading from 3.x? Back up your dashboard before clicking Update or stopping Dashy. Open Configuration Options → View / Export Config and download your YAML. For custom icons, additional pages and other files, copy the running container's /app/user-data directory first. The backup and restore steps are here:
+  Upgrading from 3.x? Back up your dashboard before clicking Update or stopping Dashy. Open Configuration Options → View / Export Config and download your YAML. For custom icons, additional pages and other files, copy the running container's /app/user-data directory first. Follow the backup and restore steps at
   https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-dashy#upgrading-from-3x
 
   Dashy 4.10.4 adds custom colors for sub-item groups and includes fixes for workspace search, the Nextcloud widget and OIDC sign-in. From this version on, dashboard configurations saved to disk, custom assets and config backups persist in Umbrel's app data.

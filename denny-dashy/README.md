@@ -12,8 +12,8 @@ For a complete copy of the server-side dashboard, including extra pages, icons a
 
 ```sh
 backup=$(mktemp -d "$HOME/dashy-3x.XXXXXXXX")
-sudo docker cp denny-dashy_web_1:/app/user-data/. "$backup/"
-sudo test -s "$backup/conf.yml" && echo "Dashy backup ready in $backup"
+sudo docker cp denny-dashy_web_1:/app/user-data/. "$backup/" &&
+  sudo test -s "$backup/conf.yml" && echo "Dashy backup ready in $backup"
 ```
 
 Once you see the backup confirmation, update Dashy in Umbrel. To restore the saved files, run the following in the same SSH session after Dashy starts. The files are written as Dashy's runtime user.
