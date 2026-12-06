@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
+trap 'echo "OpenTodo $mode check failed at line $LINENO" >&2' ERR
 mode=$1
 origin=$2
 state=$3
@@ -19,10 +20,13 @@ token_request() {
 }
 
 if [[ $mode == install ]]; then
-  request "$origin/" | grep -qi 'OpenTodo'
+  request "$origin/" -o "$state/index.html"
+  grep -qi 'OpenTodo' "$state/index.html"
   request "$api/auth/status" | jq -e '.setupRequired and .setupTokenRequired' >/dev/null
   status=$(curl --noproxy '*' -sS -o "$state/denied.json" -w '%{http_code}' \
     -H "Origin: $origin" --json "$owner" "$api/auth/register")
+  echo "Owner registration without a setup token returned HTTP $status"
+  jq -r '.error.code // "No error code"' "$state/denied.json"
   [[ $status == 403 ]]
   jq -e '.error.code == "setup_token_invalid"' "$state/denied.json" >/dev/null
 

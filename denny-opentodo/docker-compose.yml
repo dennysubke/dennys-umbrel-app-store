@@ -14,7 +14,7 @@ services:
     stop_grace_period: 1m
     networks: [opentodo]
     environment:
-      OPENTODO_BASE_URL: https://${APP_DENNY_OPENTODO_HOST}:${APP_PROXY_PORT}
+      OPENTODO_BASE_URL: https://${APP_DENNY_OPENTODO_HOST:?Missing Umbrel mDNS hostname}:${APP_PROXY_PORT}
       # Required only when the first visitor creates the owner account.
       OPENTODO_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel app password}
     volumes:

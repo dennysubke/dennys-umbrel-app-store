@@ -19,3 +19,5 @@ To connect a calendar or reminders app, enable **Settings → Integrations → C
 Umbrel stores the SQLite database, attachments and local OpenTodo backups together in the app’s `data` folder. Include the whole folder in a filesystem backup and stop OpenTodo before making a manual copy. You can also create a backup from **Settings → Server → Backups** while the app is running.
 
 [OpenTodo documentation](https://open-todo.app/docs/) · [OpenTodo 1.16.0 release](https://github.com/OpenTodoApp/OpenTodo/releases/tag/v1.16.0)
+
+The store icon and app screenshots are from the [OpenTodo 1.16.0 brand kit](https://github.com/OpenTodoApp/OpenTodo/tree/v1.16.0/brand) and [screenshot collection](https://github.com/OpenTodoApp/OpenTodo/tree/v1.16.0/docs/screenshots/site).

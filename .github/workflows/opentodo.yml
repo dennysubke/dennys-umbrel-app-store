@@ -28,4 +28,6 @@ jobs:
         run: bash .github/tests/opentodo/install.sh
       - name: Show app service status on failure
         if: failure()
-        run: docker exec opentodo-host docker ps -a --filter label=com.docker.compose.project=denny-opentodo
+        run: |
+          docker exec opentodo-host docker ps -a --filter label=com.docker.compose.project=denny-opentodo
+          docker exec opentodo-host docker logs --tail 15 denny-opentodo_web_1 2>&1 | sed -E '/setup[_ ]code/I d'
