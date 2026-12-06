@@ -2,12 +2,13 @@ FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec
 ARG TARGETARCH
 ARG NANOCLAW_COMMIT=3307c3e033ef3489705dfa5075553b5452baa7d9
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl genisoimage && rm -rf /var/lib/apt/lists/*
-RUN git clone --depth 1 --branch v2026.11.0 https://github.com/nanocoai/nanoclaw.git /src \
-    && cd /src && test "$(git rev-parse HEAD)" = "$NANOCLAW_COMMIT" \
+RUN git clone --depth 1 --branch v2026.11.0 https://github.com/nanocoai/nanoclaw.git /home/nanoclaw/nanoclaw \
+    && cd /home/nanoclaw/nanoclaw && test "$(git rev-parse HEAD)" = "$NANOCLAW_COMMIT" \
     && git switch -c main \
     && git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*' \
+    && printf '\n/tools/clidash/\n' >> .git/info/exclude \
     && npm install -g pnpm@10.34.9 \
-    && HUSKY=0 pnpm install --frozen-lockfile \
+    && HUSKY=0 pnpm install --frozen-lockfile --store-dir /home/nanoclaw/.local/share/pnpm/store \
     && pnpm run build \
     && node -e "const db = new (require('better-sqlite3'))(':memory:'); db.close()"
 WORKDIR /payload
@@ -18,9 +19,9 @@ RUN case "$TARGETARCH" in \
       *) exit 1 ;; esac \
     && curl --fail --location --retry 4 "https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.$arch" -o ttyd \
     && echo "$digest  ttyd" | sha256sum -c - \
-    && tar -C /src -czf nanoclaw.tgz . \
+    && tar -C /home/nanoclaw/nanoclaw -czf nanoclaw.tgz . \
     && tar -C /usr/local -czf node.tgz bin/node bin/npm bin/npx bin/pnpm lib/node_modules/npm lib/node_modules/pnpm \
-    && cp /src/assets/nanoclaw-icon.png icon.png \
+    && cp /home/nanoclaw/nanoclaw/assets/nanoclaw-icon.png icon.png \
     && printf '%s\n' "$NANOCLAW_COMMIT" > revision \
     && genisoimage -quiet -R -J -V NCRELEASE -o /release.iso .
 

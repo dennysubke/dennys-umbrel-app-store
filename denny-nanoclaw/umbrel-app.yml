@@ -20,7 +20,7 @@ website: https://nanoclaw.dev
 repo: https://github.com/nanocoai/nanoclaw
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/203
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nanoclaw/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nanoclaw/2.webp

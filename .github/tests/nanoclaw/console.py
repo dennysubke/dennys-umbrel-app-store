@@ -40,11 +40,14 @@ with connect(f"wss://{domain}:4191/console/ws", host="127.0.0.1", port=4191,
               "node -e \"new (require('better-sqlite3'))(':memory:').close()\" && "
               "docker compose version >/dev/null && systemctl --user show-environment >/dev/null && ")
     if phase == "first":
-        command = (common + "docker run --name nanoclaw-ci-test busybox:1.37.0 echo runtime-ready && "
+        command = (common + "NANOCLAW_NO_DIAGNOSTICS=1 bash setup.sh > /tmp/umbrel-bootstrap && "
+                   "grep -qx 'STATUS: success' /tmp/umbrel-bootstrap && docker run --name nanoclaw-ci-test busybox:1.37.0 echo runtime-ready && "
                    "printf 'persisted' > ~/nanoclaw-persistence && bin/ncl --help >/dev/null")
     else:
         command = (common + "test \"$(cat ~/nanoclaw-persistence)\" = persisted && "
                    "test \"$(docker logs nanoclaw-ci-test)\" = runtime-ready")
+    program = base64.b64encode(Path(__file__).with_name("groups.mjs").read_bytes()).decode()
+    command += f" && printf %s '{program}' | base64 -d > .umbrel-check.mjs && node .umbrel-check.mjs {phase}"
     ws.send(("0" + command + " && printf '\\n%s%s\\n' UMBREL_ VERIFIED\r").encode())
-    wait_for_text(ws, "UMBREL_VERIFIED", 240)
+    wait_for_text(ws, "UMBREL_VERIFIED", 480)
     print(f"Verified the NanoClaw guest through the browser console ({phase}).")

@@ -12,4 +12,6 @@ Only the HTTPS app entry point is published. The console and dashboard require t
 
 Stop the app before copying or restoring its virtual disk. Keep the entire app data directory together. Reopening the console after a browser disconnect resumes the existing tmux session. Stopping the app shuts the guest down and ends its interactive terminal session. Registered agents and their saved conversations persist.
 
-The machine image is the checksummed Debian 13 generic cloud release. The application checkout starts at upstream v2026.11.0. Local skill modifications live in that checkout. If they conflict with a future release, use the upstream update assistant in the console to merge them.
+The console disables optional upstream setup diagnostics. The dashboard loads its interface from the app.
+
+The machine image is the checksummed Debian 13 generic cloud release. The application checkout starts at upstream v2026.11.0. Local skill modifications live in that checkout. When the console reports a new upstream revision, use the upstream update assistant so it can migrate the database and reconcile installed skills.

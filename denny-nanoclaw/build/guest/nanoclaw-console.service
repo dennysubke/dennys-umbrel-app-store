@@ -4,11 +4,11 @@ Description=NanoClaw browser console
 [Service]
 User=nanoclaw
 Group=nanoclaw
-Environment=XDG_RUNTIME_DIR=/run/user/1000
-Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+EnvironmentFile=/run/nanoclaw-user.env
+Environment=NANOCLAW_NO_DIAGNOSTICS=1
 Environment=TERM=xterm-256color
 WorkingDirectory=/home/nanoclaw/nanoclaw
-ExecStart=/usr/local/bin/ttyd -i lo -p 7681 -b /console -W -t titleFixed=NanoClaw -t fontSize=17 /usr/bin/tmux new-session -A -s nanoclaw /usr/local/bin/nanoclaw-console
+ExecStart=/usr/local/bin/ttyd -i 127.0.0.1 -p 7681 -O -b /console -W -t titleFixed=NanoClaw -t fontSize=17 /usr/bin/tmux new-session -A -s nanoclaw /usr/local/bin/nanoclaw-console
 Restart=on-failure
 
 [Install]
