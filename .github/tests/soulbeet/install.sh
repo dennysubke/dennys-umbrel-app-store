@@ -46,7 +46,7 @@ check() {
 ready
 request / > "$fixture/index.html"
 grep -qi 'soulbeet' "$fixture/index.html"
-host docker inspect "${app}_slskd_1" | jq -e '.[0].HostConfig.PortBindings | keys == ["50371/tcp"]' >/dev/null
+host docker inspect "${app}_slskd_1" | jq -e '.[0].HostConfig.PortBindings | keys == ["50379/tcp"]' >/dev/null
 check first
 host test -d /home/umbrel/umbrel/home/Downloads/music/Soulbeet/admin
 umbrel apps.stop.mutate --appId "$app"

@@ -16,7 +16,7 @@ A music discovery and library manager for Navidrome
 | Music library | **Files → Downloads → music**. Both apps see this directory as `/music`. |
 | Admin imports | **Files → Downloads → music → Soulbeet → admin**. Other listeners can create their own folders alongside `admin`. |
 | Downloads in progress | Soulbeet’s private app data. The bundled slskd client and Soulbeet share the completed-download directory. |
-| Incoming Soulseek connections | TCP **50371**. You can forward this port to your Umbrel if you want to receive incoming peer connections. |
+| Incoming Soulseek connections | TCP **50379**. You can forward this port to your Umbrel if you want to receive incoming peer connections. |
 
 Soulbeet connects to Navidrome and slskd inside Docker. The Soulbeet web app uses HTTPS on port **9765**. The slskd web interface and API are available only on the app’s Docker network. If you change **Folder access**, select the directory Navidrome scans so new imports appear in the player.
 

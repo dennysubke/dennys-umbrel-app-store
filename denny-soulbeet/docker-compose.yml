@@ -43,12 +43,12 @@ services:
       SLSKD_USERNAME: soulbeet
       SLSKD_PASSWORD: ${APP_DENNY_SOULBEET_SLSKD_PASSWORD:?Missing slskd password}
       SLSKD_NO_HTTPS: "true"
-      SLSKD_SLSK_LISTEN_PORT: "50371"
+      SLSKD_SLSK_LISTEN_PORT: "50379"
     volumes:
       - ${APP_DATA_DIR}/data/slskd:/app
       - ${APP_DATA_DIR}/data/downloads:/app/downloads
     ports:
-      - "50371:50371/tcp"
+      - "50379:50379/tcp"
     networks: [soulseek]
 
 networks:
