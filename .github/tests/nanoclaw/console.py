@@ -3,6 +3,7 @@ import base64
 import json
 import re
 from pathlib import Path
+import socket
 import ssl
 import sys
 import time
@@ -34,7 +35,7 @@ def wait_for_text(ws, target, timeout):
     raise AssertionError(f"Console did not reach {target!r}. Last output: {tail[-850:]}")
 
 
-with connect(f"wss://{domain}:4191/console/ws", host="127.0.0.1", port=4191,
+with connect(f"wss://{domain}:4191/console/ws", sock=socket.create_connection(("127.0.0.1", 4191), timeout=12),
              ssl=context, server_hostname=domain, proxy=None,
              additional_headers={"Authorization": f"Basic {auth}"},
              origin=f"https://{domain}:4191", subprotocols=["tty"], open_timeout=20,

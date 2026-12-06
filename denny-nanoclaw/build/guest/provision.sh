@@ -20,6 +20,7 @@ fi
 if ! test -f "$state/runtime-$revision"; then
   tar -xzf "$release/node.tgz" -C /usr/local
   install -m 0755 "$release/ttyd" /usr/local/bin/ttyd
+  install -Dm0644 "$release/ttyd.LICENSE" /usr/local/share/doc/ttyd/LICENSE
   if ! test -d "$project"; then
     install -d -o nanoclaw -g nanoclaw "$user_home/.nanoclaw-install"
     runuser -u nanoclaw -- tar -xzf "$release/nanoclaw.tgz" --no-same-owner -C "$user_home/.nanoclaw-install"

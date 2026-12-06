@@ -20,7 +20,7 @@ RUN case "$TARGETARCH" in \
     && curl --fail --location --retry 4 "https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.$arch" -o ttyd \
     && echo "$digest  ttyd" | sha256sum -c - \
     && tar -C /home/nanoclaw/nanoclaw -czf nanoclaw.tgz . \
-    && tar -C /usr/local -czf node.tgz bin/node bin/npm bin/npx bin/pnpm lib/node_modules/npm lib/node_modules/pnpm \
+    && tar -C /usr/local -czf node.tgz bin/node bin/npm bin/npx bin/pnpm lib/node_modules/npm lib/node_modules/pnpm LICENSE \
     && cp /home/nanoclaw/nanoclaw/assets/nanoclaw-icon.png icon.png \
     && printf '%s\n' "$NANOCLAW_COMMIT" > revision \
     && genisoimage -quiet -R -J -V NCRELEASE -o /release.iso .

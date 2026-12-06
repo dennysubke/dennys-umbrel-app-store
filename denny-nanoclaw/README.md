@@ -15,3 +15,5 @@ Stop the app before copying or restoring its virtual disk. Keep the entire app d
 The console disables optional upstream setup diagnostics. The dashboard loads its interface from the app.
 
 The machine image is the checksummed Debian 13 generic cloud release. The application checkout starts at upstream v2026.11.0. Local skill modifications live in that checkout. When the console reports a new upstream revision, use the upstream update assistant so it can migrate the database and reconcile installed skills.
+
+The mascot and NanoClaw source come from the upstream project under its [MIT license](https://github.com/nanocoai/nanoclaw/blob/v2026.11.0/LICENSE). The screenshots show the packaged interface with sample agent groups.
