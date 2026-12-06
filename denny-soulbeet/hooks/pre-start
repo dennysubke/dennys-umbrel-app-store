@@ -5,4 +5,16 @@ for directory in soulbeet slskd downloads; do
     [ ! -L "$root/$directory" ]
     install -d -m 0700 -o 1000 -g 1000 -- "$root/$directory"
 done
-setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/music"
+# Docker can create Navidrome's library as root. Prepare only our own folder.
+library="$(realpath -- "$UMBREL_ROOT")/home/Downloads/music"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$library"
+cd -P -- "$library"
+[ "$(pwd -P)" = "$library" ]
+if [ ! -e Soulbeet ] && [ ! -L Soulbeet ]; then
+    mkdir -m 0755 -- Soulbeet
+fi
+cd -P -- Soulbeet
+[ "$(pwd -P)" = "$library/Soulbeet" ]
+if [ "$(stat -c '%u' .)" = 0 ]; then
+    chown 1000:1000 .
+fi

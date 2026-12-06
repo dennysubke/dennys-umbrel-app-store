@@ -23,7 +23,16 @@ trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 umbrel apps.install.mutate --appId navidrome
+# Keep an existing library file with different permissions across installation.
+library=/home/umbrel/umbrel/home/Downloads/music
+host touch "$library/existing-library-file.txt"
+host chmod 0640 "$library/existing-library-file.txt"
+ownership=$(host stat -c '%u:%g:%a' "$library/existing-library-file.txt")
 umbrel apps.install.mutate --appId "$app"
+[[ $(host stat -c '%u:%g:%a' "$library/existing-library-file.txt") == "$ownership" ]]
+for service in navidrome_server_1 "${app}_web_1"; do
+  host docker inspect "$service" | jq -e --arg lib "$library" '.[0].Mounts | any(.Destination == "/music" and .Source == $lib)' >/dev/null
+done
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
 jq -e '.requiresHttps and .port == 9765 and .credentials.username == "admin"' "$fixture/details.json" >/dev/null
 password=$(jq -er '.credentials.password | select(length > 8)' "$fixture/details.json")

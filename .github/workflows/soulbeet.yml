@@ -30,4 +30,6 @@ jobs:
         if: failure()
         run: |
           docker exec soulbeet-host docker ps -a
+          docker exec soulbeet-host docker inspect --format '{{range .Mounts}}{{println .Source .Destination}}{{end}}' denny-soulbeet_web_1 || true
+          docker exec soulbeet-host stat -c '%U:%G %a %n' /home/umbrel/umbrel/home/Downloads/music{,/Soulbeet} || true
           docker exec soulbeet-host docker logs --tail 25 denny-soulbeet_web_1 || true
