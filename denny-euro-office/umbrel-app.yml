@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-euro-office
 name: Euro-Office
-tagline: Edit documents, spreadsheets and slides together in Nextcloud
+tagline: A collaborative office suite for Nextcloud
 category: files
 version: "9.3.8"
 port: 9981
