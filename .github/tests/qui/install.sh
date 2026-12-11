@@ -63,6 +63,11 @@ for attempt in {1..60}; do
 done
 api --json '{}' "$instance/test" | jq -e .connected >/dev/null
 api --json '{"name":"Field maps","savePath":"/downloads/maps"}' "$instance/categories" >/dev/null
+# The category list is refreshed asynchronously after qBittorrent accepts the write.
+for attempt in {1..30}; do
+  if api "$instance/categories" | jq -e 'has("Field maps")' >/dev/null; then break; fi
+  sleep 2
+done
 api "$instance/categories" | jq -e 'has("Field maps")' >/dev/null
 
 # A password changed in qui and the saved instance must survive the next start.
