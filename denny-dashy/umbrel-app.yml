@@ -4,7 +4,7 @@ name: Dashy
 tagline: A personal dashboard for your apps and bookmarks
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/logo.png
 category: files
-version: "3.1.1"
+version: "4.10.4"
 port: 4444
 description: >-
   Dashy is a modern, highly customizable dashboard application designed to serve as a central hub for managing and accessing all of your self-hosted services, tools, and web links. It is commonly used in homelab environments, where users run multiple services on personal servers, and need a visually appealing and efficient way to monitor and launch them from a single interface.
@@ -20,7 +20,7 @@ description: >-
 developer: Alicia Sykes
 website: https://dashy.to/
 submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/pull/
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-dashy
 repo: https://github.com/Lissy93/dashy
 support: https://github.com/Lissy93/dashy/issues
 gallery:
@@ -29,8 +29,11 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashy/5.jpg
-releaseNotes: >-
-  This release improves both user experience and security by organizing backup configs into their own folder, hardening authentication, and allowing protection of the config via HTTP auth. It also includes various bug fixes, UI tweaks, and documentation updates.
+releaseNotes: |-
+  Upgrading from 3.x? Back up your dashboard before clicking Update or stopping Dashy. Open Configuration Options → View / Export Config and download your YAML. For custom icons, additional pages and other files, copy the running container's /app/user-data directory first. Follow the backup and restore steps at
+  https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-dashy#upgrading-from-3x
+
+  Dashy 4.10.4 adds custom colors for sub-item groups and includes fixes for workspace search, the Nextcloud widget and OIDC sign-in. From this version on, dashboard configurations saved to disk, custom assets and config backups persist in Umbrel's app data.
 dependencies:
 path: ""
 defaultUsername: ""

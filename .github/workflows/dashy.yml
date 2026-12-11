@@ -1,0 +1,58 @@
+name: Verify Dashy on Umbrel
+
+on:
+  pull_request:
+    paths:
+      - denny-dashy/**
+      - .github/tests/dashy/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/dashy.yml
+  workflow_dispatch:
+  schedule:
+    - cron: '21 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compare the store version with the newest stable upstream tag
+        run: |
+          set -euo pipefail
+          packaged=$(yq -r '.version' denny-dashy/umbrel-app.yml)
+          latest=$(git ls-remote --tags --refs https://github.com/lissy93/dashy.git |
+            sed -nE 's|^.*refs/tags/([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' | sort -V | tail -1)
+          test -n "$latest"
+          echo "Store version $packaged, upstream version $latest"
+          if [[ "$latest" != "$packaged" ]]; then
+            echo "::error::Review Dashy $latest for the Umbrel store."
+            exit 1
+          fi
+
+  upgrade:
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name dashy-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Upgrade from 3.x, restore a dashboard and save through the Umbrel gateway
+        run: bash .github/tests/dashy/upgrade.sh
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          docker exec dashy-host docker ps -a --filter label=com.docker.compose.project=denny-dashy
+          docker exec dashy-host docker logs --tail 50 denny-dashy_web_1 || true
