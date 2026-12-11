@@ -1,0 +1,48 @@
+manifestVersion: "2.0"
+id: denny-qui
+name: qui
+tagline: A single dashboard for your qBittorrent servers
+category: networking
+version: "1.37.0"
+port: 7476
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qui/logo.png
+description: |-
+  See torrents from all your qBittorrent servers in one list. Filter by tracker, category or tag, inspect individual files and change priorities across your collection. Build rules that tag finished downloads or adjust their speed limits. Schedule snapshots of torrent metadata, categories and tags, then preview what a restore would change.
+
+  Open qui from your Umbrel dashboard and sign in as admin with the password in the app’s default credentials. Under Settings → Instances, choose Add Instance. For the official qBittorrent app on the same Umbrel, use http://qbittorrent_server_1:8080 and your qBittorrent credentials. You can also enter the Web UI address of a remote qBittorrent server.
+
+  For local file operations, select the same download folder as qBittorrent in Umbrel’s Folder access settings, then enable Local Filesystem Access for that instance in qui. The folder appears at /downloads. Ordinary torrent management works through the qBittorrent API alone.
+releaseNotes: |-
+  First community store release of qui 1.37.0. Includes the unified torrent list, rule-based automations and scheduled metadata backups, plus a preconfigured admin account and optional access to local downloads.
+developer: The autobrr contributors
+website: https://getqui.com
+repo: https://github.com/autobrr/qui
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/208
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qui/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qui/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qui/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: downloads
+    name: qBittorrent downloads
+    note: Optional. Select the folder qBittorrent uses as /downloads for local file access, hardlinks and orphan scans. File actions can modify this folder.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: false
+environment:
+  - name: QUI__LOG_LEVEL
+    services: [web]
+    default: INFO
+    options: [ERROR, WARN, INFO, DEBUG, TRACE]
+    note: Choose how much detail qui writes to its app logs.

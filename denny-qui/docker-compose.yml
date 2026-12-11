@@ -1,0 +1,53 @@
+x-qui-image: &qui-image ghcr.io/autobrr/qui:v1.37.0@sha256:73e662791712a01dd1f7565b21792a406e3478f7257937e9e0bb110614cc4075
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-qui_web_1
+      APP_PORT: 7476
+      # Native qui sessions and API keys also work for clients outside the dashboard.
+      PROXY_AUTH_ADD: "false"
+
+  setup:
+    image: *qui-image
+    user: "1000:1000"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      disable: true
+    environment:
+      QUI_INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        printf '%s\n' "$${QUI_INITIAL_PASSWORD}" | qui create-user --config-dir /config --username admin
+
+  web:
+    image: *qui-image
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    command: [serve, --config-dir, /config]
+    environment:
+      QUI__HOST: 0.0.0.0
+      QUI__PORT: "7476"
+      QUI__SESSION_COOKIE_SECURE: "true"
+      QUI__DISABLE_SELF_UPDATE: "true"
+      QUI__CHECK_FOR_UPDATES: "false"
+      QUI__LOG_LEVEL: INFO
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    tmpfs:
+      - /tmp:mode=1777
