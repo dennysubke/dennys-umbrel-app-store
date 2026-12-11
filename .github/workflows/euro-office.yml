@@ -1,0 +1,46 @@
+name: Verify Euro-Office on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-euro-office/**
+      - .github/tests/euro-office/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/euro-office.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nextcloud:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot umbrelOS
+        run: |
+          docker run -d --name euro-office-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Nextcloud and Euro-Office and verify their connection
+        run: bash .github/tests/euro-office/install.sh
+      - name: Edit a DOCX and read its saved contents from Nextcloud
+        run: |
+          python3 -m pip install --quiet playwright==1.56.0 requests python-docx
+          python3 -m playwright install --with-deps chromium
+          python3 .github/tests/euro-office/edit.py
+      - name: Show service state on failure
+        if: failure()
+        run: |
+          docker exec euro-office-host docker ps -a --format '{{.Names}} {{.Status}}'
+          docker exec euro-office-host docker inspect --format '{{json .State.Health}}' denny-euro-office_server_1 || true
+          server=denny-euro-office_server_1
+          docker exec euro-office-host docker inspect --format 'Restarts={{.RestartCount}} OOM={{.State.OOMKilled}} Exit={{.State.ExitCode}}' "$server" || true
+          {
+            docker exec euro-office-host docker logs --tail 180 "$server" 2>&1 || true
+            docker exec euro-office-host docker exec "$server" sh -c 'tail -20 /var/log/euro-office/documentserver/docservice/err.log /var/log/euro-office/documentserver/converter/err.log' 2>/dev/null || true
+          } | grep -Ei 'error|warn|supervisor|failed|denied|does not exist|refused|not found|fatal|cannot|mismatch' \
+            | grep -Eiv 'token|secret|password|authorization|cookie|https?://|amqp://' | tail -40 || true

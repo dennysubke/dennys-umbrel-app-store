@@ -1,0 +1,69 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-euro-office_server_1
+      APP_PORT: 80
+      # Editors in Nextcloud and their WebSockets authenticate with signed tokens.
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: ghcr.io/euro-office/documentserver:v9.3.8@sha256:0f19cb676d48f85b826e199ac9e773ea12130f7d32bfc9a45e86aea320441b8a
+    hostname: denny-euro-office
+    restart: unless-stopped
+    stop_grace_period: 2m
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      default:
+        aliases: [denny-euro-office-docs]
+      backend: {}
+    environment:
+      DB_HOST: denny-euro-office-db
+      DB_NAME: eurooffice
+      DB_USER: eurooffice
+      DB_PWD: ${APP_SEED:?Missing Euro-Office database password}
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${APP_PASSWORD:?Missing Euro-Office signing key}
+      JWT_HEADER: AuthorizationJwt
+      # The signed file URLs point to the official Nextcloud container on the LAN bridge.
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+      ALLOW_META_IP_ADDRESS: "false"
+      EXAMPLE_ENABLED: "false"
+      ADMINPANEL_ENABLED: "false"
+      AMQP_START_TIMEOUT: "150"
+    volumes:
+      - ${APP_DATA_DIR}/data/private:/var/www/euro-office/Data
+      - ${APP_DATA_DIR}/data/cache:/var/lib/euro-office/documentserver
+      - ${APP_DATA_DIR}/data/logs:/var/log/euro-office/documentserver
+      - ${APP_DATA_DIR}/data/queue:/var/lib/rabbitmq
+      - ${APP_DATA_DIR}/launch.html:/var/www/euro-office/documentserver-example/welcome/umbrel.html:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 8 http://127.0.0.1/healthcheck | grep -qx true"]
+      interval: 20s
+      timeout: 10s
+      start_period: 3m
+      retries: 5
+
+  database:
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks:
+      backend:
+        aliases: [denny-euro-office-db]
+    environment:
+      POSTGRES_DB: eurooffice
+      POSTGRES_USER: eurooffice
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Euro-Office database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "eurooffice", "-d", "eurooffice"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+networks:
+  backend:
+    internal: true
