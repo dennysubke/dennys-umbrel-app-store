@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-kellerlog
+name: KellerLog
+tagline: A wine cellar manager for inventory and tasting notes
+category: files
+version: "1.5.0"
+port: 8939
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kellerlog/logo.png
+description: |-
+  Find the right bottle for dinner and see which shelf it’s on. KellerLog keeps your wine collection on Umbrel, with label photos, vintages, ratings, food pairings and tasting notes. Set drinking windows by grape or wine type and adjust bottle counts as you take stock.
+
+  Open KellerLog from your Umbrel dashboard and sign in as admin with the password under Default credentials. Add a bottle with the + button. Once you have saved its barcode, scan it with your phone to find it again in your own library.
+
+  Kiosk mode is on by default. It shows a read-only wine list at /kiosk to anyone signed in to Umbrel, even without a KellerLog account. You can turn it off in Kiosk Settings. The optional map loads tiles from OpenStreetMap and can send region names to Nominatim.
+releaseNotes: |-
+  First community store release of KellerLog 1.5.0 for AMD64 and ARM64. Includes HTTPS for camera access, an individual admin password and a fix for editing several wines at once.
+developer: KrapfalAT
+website: https://github.com/KrapfalAT/kellerlog
+repo: https://github.com/KrapfalAT/kellerlog
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/212
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kellerlog/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kellerlog/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kellerlog/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
