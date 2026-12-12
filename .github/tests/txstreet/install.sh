@@ -32,10 +32,18 @@ host sh -ec '
   printf "%s\n" "{\"chain\":\"regtest\",\"txindex\":false,\"prune\":1}" > "$dir/settings.json"
   chown -R 1000:1000 /home/umbrel/umbrel/app-data/bitcoin
 '
+# The Umbrel CLI exits immediately after writing JSON. Writing to a regular
+# file inside the host avoids truncated registry output on a Docker pipe.
+registry_ready() {
+  host sh -ec 'umbreld client appStore.registry.query > /tmp/txstreet-registry.json && cat /tmp/txstreet-registry.json' |
+    jq -e '[.[].apps[].id] | contains(["bitcoin", "denny-txstreet"])' >/dev/null
+}
 for attempt in {1..80}; do
-  if umbrel appStore.registry.query 2>/dev/null | jq -e '[.. | objects | select(.id? == "bitcoin")] | length > 0' >/dev/null; then break; fi
+  if registry_ready; then break; fi
   sleep 2
 done
+registry_ready
+echo 'Both apps are visible. Installing Bitcoin Node on a disposable chain.'
 umbrel apps.install.mutate --appId bitcoin
 btc() { host docker exec bitcoin_app_1 bitcoin-cli -datadir=/data/bitcoin -regtest -rpcconnect=127.0.0.1 -rpcport=8332 "$@"; }
 for attempt in {1..90}; do
@@ -43,6 +51,7 @@ for attempt in {1..90}; do
   sleep 2
 done
 btc getblockchaininfo | jq -e '.chain == "regtest" and .pruned' >/dev/null
+echo 'Bitcoin Core is running in pruned regtest mode.'
 btc createwallet street-test >/dev/null
 btc generatetoaddress 105 "$(btc getnewaddress)" >/dev/null
 umbrel apps.install.mutate --appId "$app"
@@ -66,6 +75,9 @@ check() {
       jq -e '.chain == "regtest" and .status == "live" and .zmq' >/dev/null; then break; fi
     sleep 2
   done
+  echo "HTTPS status before login after $1 is $code"
+  host docker exec denny-txstreet_web_1 wget -qO- http://127.0.0.1:8080/api/street |
+    jq -e '{status, chain, zmq, height} | select(.chain == "regtest" and .status == "live" and .zmq)'
   host docker inspect denny-txstreet_web_1 | jq -e '.[0] | .State.Running and
     .Config.User == "1000:1000" and .HostConfig.ReadonlyRootfs and
     (.HostConfig.Privileged == false) and (.HostConfig.PortBindings // {} | length == 0) and

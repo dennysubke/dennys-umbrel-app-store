@@ -25,7 +25,7 @@ dependencies:
 repo: https://github.com/txstreet/txstreet
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-txstreet
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/222
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-txstreet/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-txstreet/2.webp

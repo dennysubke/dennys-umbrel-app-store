@@ -114,6 +114,7 @@ export class Street {
         Number(env.BITCOIN_ZMQ_SEQUENCE_PORT),
         (action, id) => this.event(action, id),
         (online) => {
+          if (this.zmq === online) return
           this.zmq = online
           this.lastScan = 0
         },
@@ -250,6 +251,8 @@ export class Street {
       } else ids.push(id)
     }
     const large = info.size > MAX_TRACKED
+    // A disconnected feed retries every five seconds. Never force a large
+    // snapshot just because another connection attempt failed.
     const period = this.zmq ? 90000 : large ? 20000 : 4000
     const scan =
       changed ||
