@@ -1,0 +1,41 @@
+name: Verify Postal on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-postal/**
+      - .github/tests/postal/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/postal.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name postal-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Test installation, HTTPS, API, STARTTLS, development delivery and restart
+        run: |
+          python3 -m pip install requests
+          bash .github/tests/postal/install.sh
+      - name: Inspect Postal services on failure
+        if: failure()
+        run: |
+          docker exec postal-host docker ps -a --filter label=com.docker.compose.project=denny-postal
+          for part in db initialize web smtp worker; do
+            docker exec postal-host docker logs --tail 35 "denny-postal_${part}_1" 2>&1 |
+              sed -E 's/[[:alnum:]]{24,}/[redacted]/g' || true
+          done
