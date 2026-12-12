@@ -35,4 +35,4 @@ jobs:
         if: failure()
         run: |
           docker exec teamspeak-host docker ps -a --filter label=com.docker.compose.project=denny-teamspeak
-          docker exec teamspeak-host docker logs --tail 20 denny-teamspeak_web_1
+          docker exec teamspeak-host docker logs --tail 20 denny-teamspeak_web_1 || true

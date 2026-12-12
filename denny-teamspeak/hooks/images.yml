@@ -1,0 +1,6 @@
+# Compose selects one service after Umbrel has loaded exports.sh.
+services:
+  amd64:
+    image: teamspeak:3.13.9@sha256:88335936d0969ffb7182c292f72319167db3722770a8db0c175b4e6fb8bc03ad
+  arm64:
+    image: ramius86/ts3server-arm64:3.13.9@sha256:3bb3ae0209e332d9124b030e3f7d810122fd8584b81b2ae26342794a7ffc8110

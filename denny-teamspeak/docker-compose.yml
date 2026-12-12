@@ -36,7 +36,11 @@ services:
       retries: 3
 
   server:
-    image: ${APP_DENNY_TEAMSPEAK_IMAGE:?Missing TeamSpeak image}
+    # Umbrel pre-pulls literal image fields before loading app exports.
+    # Let Compose resolve the architecture when the app actually starts.
+    extends:
+      file: ${APP_DATA_DIR}/hooks/images.yml
+      service: ${APP_DENNY_TEAMSPEAK_ARCH:?Missing TeamSpeak architecture}
     user: "1000:1000"
     init: true
     restart: unless-stopped
