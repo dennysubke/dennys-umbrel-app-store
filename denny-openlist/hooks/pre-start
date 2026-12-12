@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in config files; do
+  [ ! -L "$root/$dir" ]
+  install -d -m 0700 -o 1000 -g 1000 -- "$root/$dir"
+done
