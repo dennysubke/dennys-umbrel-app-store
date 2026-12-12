@@ -1,0 +1,92 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-deft_web_1
+      APP_PORT: 8080
+      # Protect first ownership. Invited users sign in directly at /login.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/,/signup,/api/auth/signup"
+    networks: [default, frontend]
+
+  web:
+    image: caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    # Caddy ships with this file capability. Keep it in the bounding set.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, workspace]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      deft: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/api/auth/has-workspace]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  deft:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [workspace, database]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      DATABASE_URL: postgres://postgres:${APP_DENNY_DEFT_DATABASE:?Missing database password}@db:5432/deft
+      JWT_SECRET: ${APP_DENNY_DEFT_ACCESS:?Missing access secret}
+      JWT_REFRESH_SECRET: ${APP_DENNY_DEFT_REFRESH:?Missing refresh secret}
+      ENCRYPTION_KEY: ${APP_DENNY_DEFT_ENCRYPTION:?Missing encryption key}
+      NEXT_PUBLIC_APP_URL: &origin https://${APP_DENNY_DEFT_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      NEXT_PUBLIC_API_URL: *origin
+      NEXT_PUBLIC_WS_URL: *origin
+      DEFT_PUBLIC_URL: *origin
+      DEFT_TELEMETRY: "off"
+      DEFT_SOURCE_CODE_URL: https://github.com/dennysubke/dennys-umbrel-app-store/tree/45d549780e891cc12cd2797907be8567f9d57609/denny-deft
+      OLLAMA_URL: ""
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+      - ${APP_DATA_DIR}/data/uploads:/app/apps/api/uploads
+    healthcheck:
+      test: [CMD-SHELL, "wget -qO- http://127.0.0.1:3001/health/ready && wget -qO /dev/null http://127.0.0.1:3000/login"]
+      interval: 15s
+      timeout: 10s
+      start_period: 3m
+      retries: 10
+
+  db:
+    # Deft checks the catalogue created by this exact PostgreSQL + pgvector release.
+    image: pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    environment:
+      POSTGRES_DB: deft
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_DEFT_DATABASE:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, deft]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  frontend:
+    internal: true
+  workspace: {}
+  database:
+    internal: true
