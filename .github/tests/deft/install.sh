@@ -48,11 +48,19 @@ fi
 certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n deft-umbrel-ci -i "$ca"
 
 check_stack() {
-  local part expected
+  local part expected ready=false
   for attempt in {1..100}; do
-    if curl --noproxy '*' -fs --max-time 5 --cacert "$ca" -o /dev/null "$DEFT_ORIGIN/api/auth/has-workspace"; then break; fi
+    if curl --noproxy '*' -fs --max-time 5 --cacert "$ca" -o /dev/null "$DEFT_ORIGIN/api/auth/has-workspace"; then
+      ready=true
+      break
+    fi
+    if host docker inspect denny-deft_web_1 2>/dev/null | jq -e '.[0].RestartCount > 2' >/dev/null; then
+      echo "Web server is restarting" >&2
+      return 1
+    fi
     sleep 3
   done
+  [[ $ready == true ]] || { echo "HTTPS readiness timed out" >&2; return 1; }
   for part in db deft web; do
     host docker inspect "denny-deft_${part}_1" | jq -e '.[0] |
       .State.Running and (.HostConfig.Privileged == false) and
