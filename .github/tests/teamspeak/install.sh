@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-trap 'printf "TeamSpeak check failed at line %s\n" "$LINENO" >&2' ERR
+trap 'printf "TeamSpeak check failed at %s (caller %s)\n" "$LINENO" "${BASH_LINENO[0]:-main}" >&2' ERR
 umask 077
 
 app=denny-teamspeak
@@ -64,15 +64,19 @@ check() {
   host docker inspect "$web" | jq -e '.[0] |
     (.NetworkSettings.Networks | keys == ["denny-teamspeak_teamspeak"]) and
     (.HostConfig.PortBindings | keys == ["30034/tcp","9990/udp"])' >/dev/null
+  echo "Checking isolation and mount permissions"
   host docker inspect "$server" | jq -e '.[0] |
     (.HostConfig.NetworkMode | startswith("container:")) and
+    (.Mounts | any(.Destination == "/setup" and .RW == false)) and
+    (.Mounts | any(.Destination == "/var/ts3server" and .RW == true)) and
     (.HostConfig.PortBindings // {} | length == 0)' >/dev/null
-  host docker exec "$server" sh -ec '
+  host docker exec "$web" sh -ec 'touch /setup/write-test && rm /setup/write-test'
+  host docker exec "$server" sh -exc '
     test ! -f /setup/accepted-3.13.9
     test ! -f ts3server.sqlitedb
     test -z "$TS3SERVER_LICENSE"
-    test -w /var/ts3server
-    test ! -w /setup
+    touch /var/ts3server/write-test && rm /var/ts3server/write-test
+    if touch /setup/blocked 2>/dev/null; then exit 1; fi
     test ! -e /tmp/server.ini
   '
 }
@@ -93,6 +97,7 @@ case "$(uname -m)" in
     exe=/teamspeak/ts3server ;;
   *) exit 1 ;;
 esac
+echo "Checking $exe and the TeamSpeak license prompt"
 host docker exec "$server" sha256sum "$exe" | grep -q "^$expected "
 host docker exec "$server" sh -ec '
   unset TS3SERVER_LICENSE
@@ -102,7 +107,9 @@ host docker exec "$server" sh -ec '
   else
     set -- /opt/ts3server/ts3server
   fi
-  "$@" 2>&1 | grep -i license
+  output=$("$@" 2>&1) || true
+  printf "%s\n" "$output"
+  printf "%s\n" "$output" | grep -qi license
 '
 host docker exec "$server" sh -ec 'echo data > /var/ts3server/check'
 umbrel apps.stop.mutate --appId "$app"
