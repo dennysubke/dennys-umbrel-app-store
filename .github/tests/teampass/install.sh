@@ -4,8 +4,16 @@ umask 077
 
 app=denny-teampass
 host() { docker exec teampass-host "$@"; }
-umbrel() { host umbreld client "$@"; }
+umbrel() {
+  local limit=180
+  case "$1" in
+    user.exists.query) limit=10 ;;
+    apps.install.mutate) limit=720 ;;
+  esac
+  timeout --verbose "$limit" docker exec teampass-host umbreld client "$@"
+}
 
+echo "Waiting for the local Umbrel API"
 for attempt in $(seq 1 90); do
   if umbrel user.exists.query >/dev/null 2>&1; then break; fi
   sleep 2
@@ -27,7 +35,9 @@ for attempt in $(seq 1 30); do
   [[ -s "$fixture/url" ]] && break
   sleep 1
 done
+echo "Registering the local community store"
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+echo "Installing TeamPass through Umbrel"
 umbrel apps.install.mutate --appId "$app"
 umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .port == 8961 and .requiresHttps)' >/dev/null
 
@@ -49,6 +59,7 @@ certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n teampass-umbrel-ci -i "$ca"
 
 check_stack() {
   local part attempt
+  echo "Waiting for HTTPS and container health checks"
   for attempt in {1..100}; do
     if curl --noproxy '*' -fs --max-time 5 --cacert "$ca" -o /dev/null "$TEAMPASS_ORIGIN/health" &&
       host docker inspect denny-teampass_web_1 | jq -e '.[0].State.Health.Status == "healthy"' >/dev/null; then
@@ -86,6 +97,7 @@ host docker exec -u nginx -w /var/www/html denny-teampass_web_1 sh -ec '
   test -r storage/config/settings.php
   test -r storage/config/csrfp.config.php
 '
+echo "Restarting TeamPass through Umbrel"
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 check_stack

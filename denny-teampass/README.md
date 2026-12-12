@@ -25,6 +25,10 @@ Umbrel protects the installer and recovery pages. Anyone who can reach the app o
 
 Under **Operations → Backups → On the fly**, select **Include documents** for a backup that includes attachments. Download the encrypted archive, record its key securely and test recovery. A Recovery Package contains key material and settings. You also need a matching backup of the data. Keep these in separate protected locations away from the server.
 
+To restore a backup on the same instance, first make a separate copy of the current data. Restoring replaces the vault. Choose **Prepare restore** in TeamPass and follow the prompts to sign out. The import requires shell access. Run the generated PHP command inside `denny-teampass_web_1` as `nginx` from `/var/www/html`. Keep the temporary authorization token private. Check the restored entries, attachments and permissions before switching off maintenance mode and enabling backup schedules again.
+
+If you lost the original master key or are rebuilding on a fresh instance, follow the [Docker disaster recovery procedure](https://github.com/nilsteampassnet/TeamPass/blob/3.2.4.8/docs/install/disaster-recovery.md#official-docker-image) before running the normal setup wizard. The Compose service in this package is called `web`.
+
 Before an update, stop TeamPass and make a protected backup of the entire Umbrel app data directory. Retain the original Umbrel recovery material. Restoring to a different Umbrel seed changes the derived database credentials. Restore data and configuration from the same point in time.
 
 | App data directory | Contents |
