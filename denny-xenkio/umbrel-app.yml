@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-xenkio
+name: Xenkio
+tagline: A browser toolbox for PDFs, images, video, text and code
+category: files
+version: "1.1.0"
+port: 8938
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xenkio/logo.png
+description: |-
+  Merge receipts into one PDF, shrink a batch of photos or compare two versions of a text. Search for a task or browse all 130 tools, including a Markdown editor, a JSON formatter and a color palette generator.
+
+  Open Xenkio from the Umbrel dashboard over HTTPS. Your browser processes files on the device you are using. Download the results there before closing the tab. You only need your Umbrel login.
+
+  Some tools download extra software or AI models on first use. Online tools such as DNS lookup and link shortening send the domain or URL you enter to an external service.
+releaseNotes: |-
+  First community store release of Xenkio 1.1.0. The official image serves the toolbox on AMD64 and ARM64, including 64-bit Raspberry Pi systems.
+developer: Irham Tri and Xenkio contributors
+website: https://xenkio.com
+repo: https://github.com/irham3/xenkio
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/210
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xenkio/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xenkio/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xenkio/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
