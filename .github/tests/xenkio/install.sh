@@ -48,8 +48,11 @@ fi
 certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n xenkio-umbrel-ci -i "$ca"
 
 wait_ready() {
+  # After restart nginx can be up before the authenticated HTTPS route is ready.
+  local status
   for attempt in {1..60}; do
-    if host docker exec denny-xenkio_web_1 wget -qO- http://127.0.0.1/manifest.webmanifest 2>/dev/null |
+    status=$(curl --noproxy "*" -s --max-time 5 --cacert "$ca" -o /dev/null -w "%{http_code}" "$XENKIO_ORIGIN/" || true)
+    if [[ $status == 302 ]] && host docker exec denny-xenkio_web_1 wget -qO- http://127.0.0.1/manifest.webmanifest 2>/dev/null |
       jq -e '.short_name == "Xenkio"' >/dev/null; then
       return 0
     fi
