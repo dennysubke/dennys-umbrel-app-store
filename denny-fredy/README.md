@@ -23,6 +23,6 @@ The SQLite database in `data/db` holds accounts, searches, results, attachments 
 
 The [upstream image](https://github.com/orangecoding/fredy/pkgs/container/fredy) runs on AMD64 and ARM64. A setup container with networking disabled uses Fredy’s migrations and password hashing before the web server starts. Only a new database receives the initial account and settings. The web service runs as UID 1000 on its own Docker network. Umbrel serves port 9997 and forwards to internal port 9998. Browser searches share the upstream 1 GiB memory limit.
 
-Both image variants correspond to the [32.0.1 release](https://github.com/orangecoding/fredy/releases/tag/32.0.1). Its [package metadata](https://github.com/orangecoding/fredy/blob/32.0.1/package.json) still says 32.0.0, so Fredy may show that number and offer an update.
+Both image variants correspond to the [32.0.1 release](https://github.com/orangecoding/fredy/releases/tag/32.0.1). Its [package metadata](https://github.com/orangecoding/fredy/blob/32.0.1/package.json) still says 32.0.0, so Fredy may show that number and offer an update. This version can also show placeholders for the guided tour’s example pictures. The gallery uses those illustrations as saved previews in a sample database.
 
 [Fredy](https://fredy.living/) by Christian Kellner · [Source and license](https://github.com/orangecoding/fredy/blob/32.0.1/LICENSE) · [Report a packaging issue](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

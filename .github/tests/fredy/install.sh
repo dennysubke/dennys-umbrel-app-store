@@ -70,6 +70,27 @@ host docker inspect "$web" | jq -e '.[0] |
   (.HostConfig.PortBindings // {} | length == 0) and
   (.Config.Env | all(startswith("FREDY_INITIAL_PASSWORD=") | not)) and
   (.NetworkSettings.Networks | keys == ["denny-fredy_fredy"])' >/dev/null
+
+# Fredy uses its own bundled browser for some searches. Verify it runs with the
+# app's memory and privilege limits, independently of the test runner's Chromium.
+host docker exec "$web" node --input-type=module --eval '
+  import { launchBrowser, closeBrowser } from "./lib/services/extractor/puppeteerExtractor.js"
+  const origin = "http://127.0.0.1:9998"
+  const browser = await launchBrowser(origin)
+  try {
+    const page = await browser.newPage()
+    await page.setRequestInterception(true)
+    page.on("request", r => {
+      if (new URL(r.url()).origin === origin) void r.continue()
+      else void r.abort()
+    })
+    await page.goto(origin, {waitUntil: "domcontentloaded"})
+    await page.waitForSelector("input[type=password]", {visible: true, timeout: 30000})
+    console.log("Bundled Fredy browser rendered the local login form on", process.arch)
+  } finally {
+    await closeBrowser(browser)
+  }'
+
 python3 .github/tests/fredy/browser.py install
 host docker logs "$web" >"$fixture/web.log" 2>&1
 grep -q 'Fredy sign-in failed' "$fixture/web.log"
