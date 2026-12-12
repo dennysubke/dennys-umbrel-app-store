@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "OpenTubeX check failed at line %s\n" "$LINENO" >&2' ERR
+umask 077
+
+app=denny-opentubex
+web=${app}_web_1
+fixture="$RUNNER_TEMP/opentubex"
+repo="$fixture/repositories/umbrel-apps.git"
+mkdir -p "$repo"
+host() { docker exec opentubex-host "$@"; }
+umbrel() { host umbreld client "$@"; }
+
+for attempt in {1..100}; do
+  if umbrel user.exists.query >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+umbrel user.register.mutate --name OpenTubeX --password disposable-opentubex-host >/dev/null
+cp -r "$app" umbrel-app-store.yml "$repo/"
+git -C "$repo" init -q --initial-branch=main
+git -C "$repo" add .
+git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install OpenTubeX'
+npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
+node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+for attempt in {1..30}; do [[ -s "$fixture/url" ]] && break; sleep 1; done
+umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+umbrel apps.install.mutate --appId "$app"
+umbrel apps.details.query --appId "$app" | jq -e '.requiresHttps and .port == 8937' >/dev/null
+
+domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
+[[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
+origin="https://$domain:8937"
+umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$fixture/ca.crt"
+request() {
+  curl --noproxy '*' --cacert "$fixture/ca.crt" \
+    --resolve "$domain:443:127.0.0.1" --resolve "$domain:8937:127.0.0.1" \
+    --max-time 20 -sS "$@"
+}
+client() { request -f -b "$fixture/cookies" -H "Origin: $origin" "$@"; }
+ready() {
+  for attempt in {1..90}; do
+    if client "$origin/api/v1/stats" 2>/dev/null | jq -e '.software.name == "invidious"' >/dev/null &&
+       [[ $(host docker exec "$web" wget -qO- http://companion:8282/healthz 2>/dev/null) == OK ]]; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+cluster_id() {
+  host docker exec "${app}_db_1" psql -U invidious -d invidious -AtXc 'SELECT system_identifier FROM pg_control_system()'
+}
+
+echo 'Opening OpenTubeX through Umbrel HTTPS'
+request -f -c "$fixture/cookies" -H "Origin: https://$domain" -H 'Content-Type: application/json' \
+  --data '{"password":"disposable-opentubex-host"}' "https://$domain/trpc/user.login" -o /dev/null
+ready
+for path in / /self-hosted.js /api/v1/stats /companion/latest_version; do
+  [[ $(request -o /dev/null -w '%{http_code}' "$origin$path") == 302 ]]
+done
+
+client "$origin/" -o "$fixture/index.html"
+grep -q 'src="self-hosted.js"' "$fixture/index.html"
+bundle=$(grep -oE 'web\.[0-9a-f]+\.js' "$fixture/index.html")
+client "$origin/$bundle" -o "$fixture/bundle.js"
+[[ -s $fixture/bundle.js ]]
+client "$origin/static/manifest.json" | jq -e '.name == "OpenTubeX"' >/dev/null
+client "$origin/self-hosted.js" | grep -q "invidious: 'true'"
+# Companion must be reachable through the frontend and enforce its own internal API key.
+[[ $(request -b "$fixture/cookies" -H "Origin: $origin" --json '{}' -o /dev/null -w '%{http_code}' "$origin/companion/youtubei/v1/player") == 401 ]]
+
+echo 'Checking service isolation and application data'
+for service in web invidious companion db; do
+  host docker inspect "${app}_${service}_1" | jq -e '.[0] |
+    (.HostConfig.PortBindings // {} | length == 0) and
+    (.NetworkSettings.Networks | keys | all(startswith("denny-opentubex_")))' >/dev/null
+done
+host docker inspect "${app}_companion_1" | jq -e '.[0] |
+  .HostConfig.ReadonlyRootfs and
+  (.Mounts | any(.Destination == "/var/tmp/youtubei.js" and .RW))' >/dev/null
+host docker inspect "${app}_db_1" | jq -e '.[0] |
+  (.NetworkSettings.Networks | keys == ["denny-opentubex_database"]) and
+  (.Mounts | any(.Destination == "/var/lib/postgresql" and .RW))' >/dev/null
+host docker exec "${app}_db_1" psql -U invidious -d invidious -v ON_ERROR_STOP=1 -c 'SELECT id FROM public.channels LIMIT 0'
+before=$(cluster_id)
+[[ $before =~ ^[0-9]+$ ]]
+
+echo 'Restarting the complete app and checking the PostgreSQL cluster'
+umbrel apps.stop.mutate --appId "$app"
+umbrel apps.start.mutate --appId "$app"
+ready
+[[ $(cluster_id) == "$before" ]]
+client "$origin/static/manifest.json" | jq -e '.name == "OpenTubeX"' >/dev/null
+
+# Check the project's public trailer when YouTube allows requests from the runner.
+# External availability is independent of the local routing and persistence tests.
+if client --max-time 40 "$origin/api/v1/videos/cKilnnScH9U" -o "$fixture/trailer.json" 2>/dev/null &&
+   jq -e '.videoId == "cKilnnScH9U" and ((.formatStreams // []) + (.adaptiveFormats // []) | length > 0)' "$fixture/trailer.json" >/dev/null; then
+  echo 'The video API returned stream metadata for the OpenTubeX trailer.'
+else
+  echo '::notice::YouTube stream metadata unavailable from this runner.'
+fi

@@ -20,7 +20,7 @@ website: https://opentubex.org
 repo: https://github.com/OpenTubeX/OpenTubeX
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-opentubex
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/209
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opentubex/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opentubex/2.webp
