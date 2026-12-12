@@ -1,0 +1,78 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-librehold_web_1
+      APP_PORT: 8080
+      # Players need their own sessions, including guests who follow an invite.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/librehold-game/librehold:0.11.0@sha256:662f072b031235921136a43e2b7a4ef39b805d8a622e464d18ef9ca4e8ebd285
+    user: "65532:65532"
+    restart: unless-stopped
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, storage]
+    environment:
+      LH_DATABASE_URL: postgres://librehold:${APP_DENNY_LIBREHOLD_DB_PASSWORD:?Missing PostgreSQL password}@db:5432/librehold?sslmode=disable
+      LH_VALKEY_URL: redis://:${APP_DENNY_LIBREHOLD_VALKEY_PASSWORD:?Missing Valkey password}@valkey:6379/0
+      LH_ADMIN_USERNAME: admin
+      LH_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      LH_COOKIE_SECURE: "true"
+      # Only the Umbrel gateway can reach the frontend. It replaces X-Forwarded-For.
+      LH_TRUSTED_PROXIES: "172.16.0.0/12,192.168.0.0/16,10.0.0.0/8"
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /app/server, healthcheck]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  db:
+    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [storage]
+    environment:
+      POSTGRES_DB: librehold
+      POSTGRES_USER: librehold
+      POSTGRES_PASSWORD: ${APP_DENNY_LIBREHOLD_DB_PASSWORD:?Missing PostgreSQL password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, librehold, -d, librehold]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.1.3@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    user: "1000:1000"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [storage]
+    # Rate counters are disposable. All accounts and worlds live in PostgreSQL.
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--requirepass", "${APP_DENNY_LIBREHOLD_VALKEY_PASSWORD:?Missing Valkey password}"]
+    environment:
+      VALKEYCLI_AUTH: ${APP_DENNY_LIBREHOLD_VALKEY_PASSWORD:?Missing Valkey password}
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=16m
+    healthcheck:
+      test: [CMD-SHELL, "valkey-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+networks:
+  frontend:
+    internal: true
+  storage:
+    internal: true
