@@ -1,0 +1,103 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-opentubex_web_1
+      APP_PORT: 80
+    networks: [default, opentubex]
+
+  web:
+    image: ghcr.io/opentubex/opentubex-web:0.38.6-beta@sha256:799b0d8203ce7cf008a6301c060db9125ee9db37842e16cc571a2f7f3aafcc96
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    networks: [opentubex]
+    environment:
+      # Umbrel terminates HTTPS. Caddy's private CA is never exposed.
+      XDG_DATA_HOME: /tmp/data
+      XDG_CONFIG_HOME: /tmp/config
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+    depends_on:
+      invidious:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/static/manifest.json]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  invidious:
+    # Only the combined index carries both architectures for 2.20261114.0.
+    image: quay.io/invidious/invidious:latest@sha256:90115ee1781332e988d357249fd2b2460244a8ef380a0c0772ad7fbe1318427f
+    restart: unless-stopped
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [opentubex, database]
+    depends_on:
+      db:
+        condition: service_healthy
+      companion:
+        condition: service_started
+    environment:
+      # Keep URLs relative so the web client and its API share the Umbrel origin.
+      INVIDIOUS_CONFIG: |
+        db:
+          dbname: invidious
+          user: invidious
+          password: "${APP_DENNY_OPENTUBEX_DB_PASSWORD:?Missing database password}"
+          host: db
+          port: 5432
+        check_tables: true
+        invidious_companion:
+          - private_url: "http://companion:8282/companion"
+        invidious_companion_key: "${APP_DENNY_OPENTUBEX_COMPANION_KEY:?Missing companion key}"
+        hmac_key: "${APP_DENNY_OPENTUBEX_HMAC_KEY:?Missing HMAC key}"
+        login_enabled: false
+        registration_enabled: false
+        statistics_enabled: true
+        log_level: Warn
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:3000/api/v1/stats]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+  companion:
+    image: quay.io/invidious/invidious-companion:2026.11.27-2476628@sha256:1af9181595a226338ee3133cce04b34af4fd6491de12928496ec4df3067a181a
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [opentubex]
+    environment:
+      SERVER_SECRET_KEY: ${APP_DENNY_OPENTUBEX_COMPANION_KEY:?Missing companion key}
+    volumes:
+      - ${APP_DATA_DIR}/data/companion-cache:/var/tmp/youtubei.js
+
+  db:
+    image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    restart: unless-stopped
+    stop_grace_period: 1m
+    user: "70:70"
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    environment:
+      POSTGRES_DB: invidious
+      POSTGRES_USER: invidious
+      POSTGRES_PASSWORD: ${APP_DENNY_OPENTUBEX_DB_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, invidious, -d, invidious]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  opentubex: {}
+  database:
+    internal: true
