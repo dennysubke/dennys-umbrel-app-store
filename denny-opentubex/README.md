@@ -20,7 +20,15 @@ Umbrel backs up server data separately. The app’s movable data folder contains
 
 ## If videos do not play
 
-Give the video service a minute after startup. If all videos fail, restart OpenTubeX in Umbrel and try again later. YouTube can temporarily limit an Invidious server. Some features of the desktop app require the optional Local API extension in a browser. See the [web app guide](https://opentubex.org/docs/self-hosting/) for limitations and the [data guide](https://opentubex.org/docs/importing/) for backup formats.
+If you see “Companion is starting”, give the service a minute to initialize. If the message persists, restart OpenTubeX in Umbrel. The [Invidious Companion project](https://github.com/iv-org/invidious-companion/issues/413) has reports of intermittent startup failures that can prevent video playback even when the interface opens.
+
+For direct playback in a supported browser, OpenTubeX offers an optional [Local API extension](https://github.com/OpenTubeX/OpenTubeX/tree/v0.38.6-beta/browser-extension#install). Read the permission notes before installing it. Its YouTube request rules apply to the hostname you add, including its other ports and subdomains. YouTube receives requests from your browser’s IP address.
+
+1. Follow the project’s installation instructions and open the extension options.
+2. Add the HTTPS address you use for OpenTubeX and reload the app.
+3. Under **Settings → Advanced → Providers**, set **Preferred API backend** to **Local API** if you previously selected another provider.
+
+See the [web app guide](https://opentubex.org/docs/self-hosting/) for browser limitations and the [data guide](https://opentubex.org/docs/importing/) for backup formats.
 
 The app uses the upstream web release for AMD64 and ARM64. Only the authenticated Umbrel proxy serves the app on port 8937. Umbrel derives three separate secrets for PostgreSQL, Invidious and its companion.
 

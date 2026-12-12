@@ -94,6 +94,14 @@ ready
 [[ $(cluster_id) == "$before" ]]
 client "$origin/static/manifest.json" | jq -e '.name == "OpenTubeX"' >/dev/null
 
+# Test search separately so a playback outage is distinguishable from a missing backend.
+if client --max-time 25 "$origin/api/v1/search?q=OpenTubeX&type=video" -o "$fixture/search.json" 2>/dev/null &&
+   jq -e 'any(.[]; .type == "video" and (.videoId | length > 0))' "$fixture/search.json" >/dev/null; then
+  echo 'Invidious returned YouTube search results.'
+else
+  echo '::notice::YouTube search unavailable from this runner.'
+fi
+
 # The companion's HTTP listener starts before its background initialization finishes.
 # Wait for the public trailer to become available. Some CI network addresses are
 # rate-limited by YouTube, so report external availability separately from routing.
@@ -124,4 +132,14 @@ for attempt in {1..5}; do
   fi
   if (( attempt < 5 )); then sleep 16; fi
 done
-echo '::notice::YouTube stream metadata unavailable from this runner.'
+# Check for local configuration errors without printing upstream URLs or session data.
+host docker logs --tail 350 "${app}_companion_1" >"$fixture/companion.log" 2>&1
+if grep -Eqi 'read-only file system|permission denied|EACCES|invalid secret key' "$fixture/companion.log"; then
+  echo '::error::Check the companion cache permissions and service configuration.'
+  exit 1
+fi
+if grep -Eqi 'failed to validate|no valid format|failed to get valid PO token|status 403|no URLs found' "$fixture/companion.log"; then
+  echo '::notice::Companion could not validate the YouTube stream during startup. See iv-org/invidious-companion#413.'
+else
+  echo '::notice::YouTube stream metadata unavailable from this runner.'
+fi

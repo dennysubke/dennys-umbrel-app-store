@@ -10,7 +10,9 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Follow YouTube channels, build playlists and watch videos without signing in to Google. Group channels into profiles, hide distracting recommendations and choose how the player looks and behaves.
 
-  Launch OpenTubeX from the Umbrel dashboard over HTTPS. Choose Start fresh or Import data to bring in an existing library. Your Umbrel runs its own Invidious server and video companion. Allow about a minute for playback to become available on first launch. YouTube may occasionally limit requests from your network.
+  Launch OpenTubeX from the Umbrel dashboard over HTTPS. Choose Start fresh or Import data to bring in an existing library. Your Umbrel runs its own Invidious server and video companion. Allow about a minute for playback to become available on first launch.
+
+  If playback gets stuck on “Companion is starting”, restart the app. You can also use the optional OpenTubeX Local API extension to connect your browser directly to YouTube. See https://opentubex.org/docs/self-hosting/ for instructions.
 
   Each browser keeps its own subscriptions, playlists, history and settings. Before clearing site data or changing the address you use, export a backup under Settings → Data & storage → Data. An Umbrel backup alone does not include your browser library.
 releaseNotes: |-
