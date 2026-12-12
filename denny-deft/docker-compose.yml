@@ -52,7 +52,7 @@ services:
       NEXT_PUBLIC_WS_URL: *origin
       DEFT_PUBLIC_URL: *origin
       DEFT_TELEMETRY: "off"
-      DEFT_SOURCE_CODE_URL: https://github.com/Maneek21/Deft/tree/053ac57303f65251d71f1856b514dcf811f53e0c
+      DEFT_SOURCE_CODE_URL: https://github.com/dennysubke/dennys-umbrel-app-store/tree/45d549780e891cc12cd2797907be8567f9d57609/denny-deft
       OLLAMA_URL: ""
     volumes:
       - ${APP_DATA_DIR}/data/uploads:/app/uploads
