@@ -434,6 +434,7 @@ This repository contains my custom Umbrel App Store. Unlike the official store, 
 | 397 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zennotes/logo.png" /> | [ZenNotes](https://github.com/ZenNotes/zennotes) | A keyboard-first Markdown workspace for notes | 7878 | Files & Productivity |
 | 398 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zipline/logo.png" /> | [Zipline](https://github.com/diced/zipline) | A self-hosted file and screenshot server with ShareX support | 3472 | Files & Productivity |
 | 399 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 | Networking |
+| 400 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/logo.png" /> | [Zulip](https://github.com/zulip/zulip) | A team chat app that organizes conversations by topic | 8958 | Social |
 
 🔄 All Apps are continually updated and new Apps are added over time.
 

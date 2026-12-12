@@ -1,0 +1,41 @@
+name: Verify Zulip on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-zulip/**
+      - .github/tests/zulip/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/zulip.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name zulip-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install, sign in, exchange messages, upload a file and restart
+        run: |
+          python3 -m pip install requests
+          bash .github/tests/zulip/install.sh
+      - name: Inspect the disposable test stack on failure
+        if: failure()
+        run: |
+          docker exec zulip-host docker ps -a --filter label=com.docker.compose.project=denny-zulip
+          for part in database rabbitmq redis memcached web; do
+            docker exec zulip-host docker logs --tail 65 "denny-zulip_${part}_1" 2>&1 |
+              sed -E 's/[[:alnum:]_-]{24,}/[redacted]/g' || true
+          done

@@ -1,0 +1,73 @@
+manifestVersion: "2.0"
+id: denny-zulip
+name: Zulip
+tagline: A team chat app that organizes conversations by topic
+category: social
+version: "13.5"
+port: 8958
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/logo.png
+description: |-
+  Keep several conversations going in one channel without losing track of replies. Give each discussion a topic, follow the ones that matter and pick up where you left off. Search past decisions, send direct messages and share files, polls or code with your team.
+
+  Allow a few minutes for the first start. Open Zulip over Umbrel’s local HTTPS address and sign in as admin@zulip.local with the password under Default credentials. Change the password and rename your organization in Zulip. New members need an invitation. For setup without a mail server, see the local account instructions in the package README.
+
+  Zulip handles its own login. Use the same hostname on every device and trust Umbrel’s local certificate. Configure outgoing SMTP in the app settings for email invitations, notifications and password recovery. Mobile push requires separate registration with Zulip.
+
+  Allow at least 2 GB of available RAM and 10 GB of free storage. On devices with less than 5 GB of RAM, Zulip recommends 2 GB of swap.
+releaseNotes: |-
+  First community release of Zulip 13.5 for AMD64 and ARM64. Includes local HTTPS, an invitation-only organization, automatic owner setup and persistent storage for messages and uploads.
+developer: Kandra Labs and the Zulip contributors
+website: https://zulip.com/
+repo: https://github.com/zulip/zulip
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/220
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@zulip.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: SETTING_EXTERNAL_HOST
+    services: [web]
+    note: Canonical hostname with optional port, without scheme or path. Leave empty for Umbrel LAN HTTPS. Only override after setting up a trusted HTTPS reverse proxy.
+  - name: SETTING_ZULIP_ADMINISTRATOR
+    services: [web]
+    note: Public server contact email address. This does not change your sign-in address.
+  - name: SETTING_EMAIL_HOST
+    services: [web]
+    note: Outgoing SMTP hostname for invitations, notifications and password recovery.
+  - name: SETTING_EMAIL_PORT
+    services: [web]
+    note: Set the SMTP port explicitly. Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SETTING_EMAIL_USE_TLS
+    services: [web]
+    options: ["True", "False"]
+    note: Set True for STARTTLS. Leave False when using implicit TLS.
+  - name: SETTING_EMAIL_USE_SSL
+    services: [web]
+    options: ["True", "False"]
+    note: Set True for implicit TLS. Leave False when using STARTTLS.
+  - name: SETTING_EMAIL_HOST_USER
+    services: [web]
+    note: SMTP username, usually the full sending address.
+  - name: ZULIP_SMTP_PASSWORD
+    services: [web]
+    note: SMTP password or app-specific password for the sending account.
+  - name: SETTING_NOREPLY_EMAIL_ADDRESS
+    services: [web]
+    note: Sender address authorized by your email provider.
+  - name: SETTING_TOKENIZED_NOREPLY_EMAIL_ADDRESS
+    services: [web]
+    note: Sender pattern for confirmation messages, such as noreply-{token}@example.org. Use a domain that you control.
+  - name: SETTING_ADD_TOKENS_TO_NOREPLY_ADDRESS
+    services: [web]
+    options: ["True", "False"]
+    note: Zulip defaults to True. If the provider only allows one sender, read the email security notes in the package README before choosing False.

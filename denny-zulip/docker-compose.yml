@@ -1,0 +1,120 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-zulip_web_1
+      APP_PORT: 80
+      # Zulip owns the login, client API and long-lived event queues.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/zulip/zulip-server:13.5-0@sha256:1c928100b3e7744ab34da01418dbf8529a2403188ad4d7e1c5bc20792cf95fa6
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [frontend, private]
+    depends_on:
+      database: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      memcached: {condition: service_healthy}
+    command: ["/bin/bash", "/opt/umbrel/start.sh"]
+    environment:
+      SETTING_EXTERNAL_HOST: ${APP_DENNY_ZULIP_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing web port}
+      SETTING_ZULIP_ADMINISTRATOR: admin@zulip.local
+      INITIAL_OWNER_PASSWORD: ${APP_PASSWORD:?Missing owner password}
+      TRUST_GATEWAY_IP: "true"
+      SETTING_REMOTE_POSTGRES_HOST: database
+      SETTING_MEMCACHED_LOCATION: memcached:11211
+      SETTING_RABBITMQ_HOST: rabbitmq
+      SETTING_REDIS_HOST: redis
+      SECRETS_postgres_password: ${APP_DENNY_ZULIP_PG:?Missing database password}
+      SECRETS_memcached_password: ${APP_DENNY_ZULIP_CACHE:?Missing cache password}
+      SECRETS_rabbitmq_password: ${APP_DENNY_ZULIP_QUEUE:?Missing queue password}
+      SECRETS_redis_password: ${APP_DENNY_ZULIP_REDIS:?Missing Redis password}
+      ZULIP_RUN_POST_SETUP_SCRIPTS: "false"
+      AUTO_BACKUP_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/zulip:/data
+      - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1048576
+
+  database:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [private]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_ZULIP_PG_ADMIN:?Missing PostgreSQL administrator password}
+      ZULIP_DB_PASSWORD: ${APP_DENNY_ZULIP_PG:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-zulip.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$ZULIP_DB_PASSWORD" psql -h 127.0.0.1 -U zulip -d zulip -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  memcached:
+    image: memcached:1.6.46-alpine@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673
+    restart: unless-stopped
+    networks: [private]
+    environment:
+      SASL_CONF_PATH: /home/memcache/memcached.conf
+      MEMCACHED_SASL_PWDB: /home/memcache/memcached-sasl-db
+      CACHE_PASSWORD: ${APP_DENNY_ZULIP_CACHE:?Missing cache password}
+    command:
+      - sh
+      - -euc
+      - |
+        umask 077
+        echo 'mech_list: plain' > "$$SASL_CONF_PATH"
+        echo "zulip@$$HOSTNAME:$$CACHE_PASSWORD" > "$$MEMCACHED_SASL_PWDB"
+        echo "zulip@localhost:$$CACHE_PASSWORD" >> "$$MEMCACHED_SASL_PWDB"
+        exec memcached -S
+    healthcheck:
+      test: [CMD-SHELL, 'nc -w 1 127.0.0.1 11211 </dev/null']
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.2.9@sha256:0b7d3c89232873db9efac8827086e3a886be3a44e5fd44ad6576988458e1925f
+    hostname: rabbitmq
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [private]
+    environment:
+      RABBITMQ_DEFAULT_USER: zulip
+      RABBITMQ_DEFAULT_PASS: ${APP_DENNY_ZULIP_QUEUE:?Missing queue password}
+    volumes:
+      - ${APP_DATA_DIR}/data/rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_port_connectivity]
+      interval: 15s
+      timeout: 12s
+      start_period: 30s
+      retries: 12
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    networks: [private]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_ZULIP_REDIS:?Missing Redis password}
+    command: [sh, -euc, 'exec /usr/local/bin/docker-entrypoint.sh redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -qx PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+networks:
+  frontend: {}
+  private:
+    internal: true
