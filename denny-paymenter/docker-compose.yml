@@ -1,0 +1,95 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-paymenter_web_1
+      APP_PORT: 80
+      # Customers use their own Paymenter accounts. Signups start disabled.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/paymenter/paymenter:v1.6.1@sha256:5a18dd5a1384fcf63dfe8880ace152a4fcf15fa3df012ac100e18fb223c85a29
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    entrypoint: ["/bin/ash", "/opt/umbrel/start.sh"]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${APP_DENNY_PAYMENTER_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      UMBREL_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      TELEMETRY_ENABLED: "false"
+      LOG_CHANNEL: daily
+      LOG_LEVEL: info
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: paymenter
+      DB_USERNAME: paymenter
+      DB_PASSWORD: ${APP_DENNY_PAYMENTER_DB_PASSWORD:?Missing database password}
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      SESSION_SECURE_COOKIE: "true"
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${APP_DENNY_PAYMENTER_REDIS_PASSWORD:?Missing Redis password}
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/opt/umbrel/start.sh:ro
+      - ${APP_DATA_DIR}/setup.php:/opt/umbrel/setup.php:ro
+      - ${APP_DATA_DIR}/data/var:/app/var
+      - ${APP_DATA_DIR}/data/storage:/app/storage
+      - ${APP_DATA_DIR}/data/themes:/app/themes
+      - ${APP_DATA_DIR}/data/extensions:/app/extensions
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, "8", -o, /dev/null, http://127.0.0.1/login]
+      interval: 30s
+      timeout: 10s
+      start_period: 2m
+      retries: 5
+
+  db:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      MARIADB_DATABASE: paymenter
+      MARIADB_USER: paymenter
+      MARIADB_PASSWORD: ${APP_DENNY_PAYMENTER_DB_PASSWORD:?Missing database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_PAYMENTER_DB_ROOT_PASSWORD:?Missing database root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      start_period: 1m
+      retries: 30
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_PAYMENTER_REDIS_PASSWORD:?Missing Redis password}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${APP_DENNY_PAYMENTER_REDIS_PASSWORD:?Missing Redis password}"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
