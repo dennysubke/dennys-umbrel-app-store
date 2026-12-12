@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L "$root/postgres" ] && [ ! -L "$root/companion-cache" ] || exit 1
+# Match the postgres user in Alpine and appuser in Invidious Companion.
+install -d -m 0700 -o 70 -g 70 -- "$root/postgres"
+install -d -m 0700 -o 10001 -g 10001 -- "$root/companion-cache"
