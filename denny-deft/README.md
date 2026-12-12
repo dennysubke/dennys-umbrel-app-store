@@ -35,4 +35,12 @@ New installations run Deft’s empty-database check, initialize the schema and i
 
 The supported address is the Umbrel LAN HTTPS hostname. The web client and invitation links use that address. The app does not set up a public domain or tunnel.
 
+## Corresponding source
+
+Deft is copyright © 2026 Maneek Mohan and Deft contributors, licensed under AGPL-3.0-only. Download the [complete upstream source archive](https://github.com/Maneek21/Deft/archive/053ac57303f65251d71f1856b514dcf811f53e0c.tar.gz) and use the files in this directory for the Umbrel build.
+
+On 12 December 2026 the Umbrel package added [one change to the worker schedule](hooks/build/fix-schedule.mjs) under the same license. Running `node /path/to/denny-deft/hooks/build/fix-schedule.mjs` from the extracted upstream root reproduces the modified source. The repair job for App Runs is scheduled only when the feature is enabled. Upstream otherwise retries the job every minute on a default installation. The script checks the original file hash so a new release requires review.
+
+The [Dockerfile](hooks/build/Dockerfile) applies this change automatically. Build from this directory with `docker build -t deft-umbrel ./hooks/build`. For a full installation, add [Denny’s Community Store](https://github.com/dennysubke/dennys-umbrel-app-store) through Umbrel and install Deft. The [Compose file](docker-compose.yml), [environment setup](exports.sh), [storage hook](hooks/pre-start), [startup script](hooks/build/start.sh) and [proxy configuration](hooks/Caddyfile) are included here.
+
 [Exact upstream source](https://github.com/Maneek21/Deft/tree/053ac57303f65251d71f1856b514dcf811f53e0c) · [AGPL-3.0-only](https://github.com/Maneek21/Deft/blob/053ac57303f65251d71f1856b514dcf811f53e0c/LICENSE) · [Self-hosting guide](https://github.com/Maneek21/Deft/blob/v0.3.0-preview.168/docs/self-hosting.md) · [Report a package issue](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

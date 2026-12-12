@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     context = browser.new_context(locale="en-US", base_url=origin)
     client = context.request
-    for path in ("/signup", "/api/auth/signup"):
+    for path in ("/", "/signup", "/api/auth/signup"):
         response = client.fetch(path, method="POST" if path.startswith("/api") else "GET",
                                 max_redirects=0)
         assert response.status in (302, 303, 307, 308, 401, 403), (path, response.status)
@@ -52,8 +52,7 @@ with sync_playwright() as pw:
         assert client.post("/api/auth/signup", headers={"Origin": origin}, data={
             "email": "second@example.com", "name": "Second", "org_name": "Other", "password": password
         }).status == 403
-    else:
-        page.wait_for_url("**/dashboard")
+    page.wait_for_url("**/dashboard")
 
     def call(method, route, **kwargs):
         response = client.fetch(route, method=method, headers=headers, **kwargs)
@@ -85,4 +84,21 @@ with sync_playwright() as pw:
     assert call("GET", "/api/tasks/" + task_id).json()["title"] == "Review launch notes"
     assert call("GET", url).body() == attachment
     print("Verified HTTPS, owner login, Socket.IO, project task and file on", sys.argv[1])
+    if install:
+        # A teammate has no Umbrel cookie and joins with a private invite link.
+        invite = call("POST", "/api/members/invite", data={"email": "sam@example.com"}).json()
+        assert invite["invite_url"].startswith(origin + "/invite#token=")
+        member = browser.new_context(locale="en-US", base_url=origin)
+        guest_page = member.new_page()
+        guest_page.goto(invite["invite_url"])
+        guest_page.get_by_placeholder("Full name").fill("Sam Example")
+        guest_page.locator('input[type=password]').fill("Disposable-Teammate-Only-8960!")
+        with guest_page.expect_response(lambda r: r.url == origin + "/api/invites/accept"
+                                        and r.request.method == "POST") as accepted:
+            guest_page.locator('form button[type=submit]').click()
+        assert accepted.value.ok, accepted.value.status
+        joined = accepted.value.json()
+        assert joined["user"]["id"] == invite["user_id"] and joined["org_id"] == me["org"]["id"]
+        member.close()
+        print("Verified private invitation in a second browser context without an Umbrel session")
     browser.close()

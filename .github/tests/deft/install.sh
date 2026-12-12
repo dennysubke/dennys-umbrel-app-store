@@ -88,6 +88,8 @@ check_stack() {
   ' "$expected" "$DEFT_ORIGIN"
   host docker exec denny-deft_db_1 psql -U postgres -d deft -Atc \
     "SELECT extname FROM pg_extension WHERE extname='vector'" | grep -qx vector
+  host docker exec denny-deft_db_1 psql -U postgres -d deft -Atc \
+    "SELECT count(*) FROM job_queue WHERE name='app-integration-knowledge-repair'" | grep -qx 0
 }
 check_stack
 python3 .github/tests/deft/browser.py install

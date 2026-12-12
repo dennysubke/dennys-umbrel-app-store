@@ -33,6 +33,8 @@ ENV COREPACK_HOME=/opt/corepack COREPACK_ENABLE_NETWORK=0 HOME=/tmp \
 RUN mv /root/.cache/node/corepack /opt/corepack && chmod -R a+rX /opt/corepack && \
     rm -rf apps/web/.next/cache && chown -R node:node apps/web/.next && \
     mkdir -p uploads apps/api/uploads
+COPY fix-schedule.mjs /opt/fix-schedule.mjs
+RUN node /opt/fix-schedule.mjs
 COPY start.sh /opt/deft-start.sh
 USER 1000:1000
 RUN test "$(pnpm --version)" = 11.10.0 && \
