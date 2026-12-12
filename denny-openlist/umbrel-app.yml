@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-openlist
+name: OpenList
+tagline: A file manager for local folders and cloud drives
+category: files
+version: "4.2.10"
+port: 5244
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlist/logo.png
+description: |-
+  Browse files on your Umbrel alongside Google Drive, OneDrive, Dropbox and S3 storage. Preview photos, play music and videos, or share a folder with a password and an expiration date.
+
+  Sign in as admin with the password under Default credentials in Umbrel. Open Local to upload your first files. To connect a cloud drive, go to Manage → Storages → Add. You can also grant access to a specific Umbrel folder in the app settings. Add it in OpenList using the Local driver and /umbrel as the root folder path.
+
+  OpenList handles sign-in. Guest access is disabled. To connect a WebDAV client, append /dav/ to the app’s HTTPS address. Anyone opening a local share link needs access to your network and must trust your Umbrel certificate.
+releaseNotes: |-
+  First community release of OpenList 4.2.10 for AMD64 and ARM64. Includes a private Local folder, automatic administrator setup, optional access to an Umbrel folder and WebDAV over local HTTPS.
+developer: OpenList Team
+website: https://doc.oplist.org/
+repo: https://github.com/OpenListTeam/OpenList
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/221
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlist/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlist/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlist/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: files
+    name: Umbrel files
+    note: Optional. OpenList can read, change and delete files in this folder. In Manage → Storages, add a Local storage with root folder path /umbrel and mount path /Umbrel.
+    mounts:
+      - service: web
+        targetPath: /umbrel
+        readOnly: false
