@@ -1,0 +1,30 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-xenkio_web_1
+      APP_PORT: 80
+    networks: [default, xenkio]
+
+  web:
+    image: ghcr.io/irham3/xenkio:1.1.0@sha256:20f43cc4328839e04e116ed1961ac6e7aec3d585c504bde37ab5763f7f5be72e
+    restart: on-failure
+    # The release bundles the static site and its nginx configuration.
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [xenkio]
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101,mode=0750,size=16m
+      - /run:uid=101,gid=101,mode=0750,size=1m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/manifest.webmanifest"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+networks:
+  xenkio:
+    internal: true
