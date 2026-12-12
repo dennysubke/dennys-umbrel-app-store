@@ -36,6 +36,8 @@ services:
       - ${APP_DATA_DIR}/data/files:/var/www/html/storage/files
       - ${APP_DATA_DIR}/data/upload:/var/www/html/storage/upload
       - ${APP_DATA_DIR}/data/backups:/var/www/html/storage/backups
+      - ${APP_DATA_DIR}/data/onthefly:/var/www/html/storage/onthefly
+      - ${APP_DATA_DIR}/data/recovery:/var/www/html/storage/recovery
       - ${APP_DATA_DIR}/data/logs:/var/www/html/storage/logs
       - ${APP_DATA_DIR}/data/avatars:/var/www/html/public/assets/avatars
     healthcheck:

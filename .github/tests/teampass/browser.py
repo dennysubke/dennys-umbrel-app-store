@@ -46,7 +46,11 @@ with sync_playwright() as pw:
             page.locator("#button_next").click()
         # The official image uses nginx-owned code and linked config. Only
         # acknowledge that specific container layout in this disposable test.
-        expect(page.locator("#setup-permissions-ack")).to_be_visible(timeout=45000)
+        expect(page.locator("#setup-permissions-refresh")).to_be_enabled(timeout=45000)
+        if not page.locator("#setup-permissions-ack").is_visible():
+            print(page.locator("#setup-permissions-status").inner_text())
+            print(page.locator("#setup-permissions-findings-text").text_content())
+        expect(page.locator("#setup-permissions-ack")).to_be_visible(timeout=15000)
         expect(page.locator("#setup-permissions-identity")).to_contain_text("nginx")
         page.locator("#setup-permissions-ack").check()
         page.locator("#setup-permissions-finalize").click()

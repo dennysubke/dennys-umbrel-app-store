@@ -2,12 +2,15 @@
 set -eu
 cd /var/www/html
 
-# These additional bind mounts start out root-owned on a fresh install.
-chown -R nginx:nginx storage/logs public/assets/avatars
-chmod 0750 storage/logs public/assets/avatars
-# Restrict image-supplied runtime directories and their placeholder files
-# before the wizard checks permissions. Keep large user uploads untouched.
-for dir in storage/recovery storage/onthefly app/websocket/logs app/includes/libraries/csrfp/log; do
+# The PHP base image can leave /var/www/html writable by every account.
+# Keep the project root under root control and restrict the additional mounts.
+chown root:root .
+chmod 0755 .
+chown -R nginx:nginx storage/logs storage/onthefly storage/recovery public/assets/avatars
+chmod 0750 storage/logs storage/onthefly public/assets/avatars
+chmod 0700 storage/recovery
+# Restrict image-supplied runtime directories and any placeholder files.
+for dir in app/websocket/logs app/includes/libraries/csrfp/log; do
     if [ -d "$dir" ]; then chmod -R o-rwx "$dir"; fi
 done
 
@@ -35,10 +38,14 @@ if [ -f storage/config/settings.php ]; then
 else
     # Never present a fresh wizard over an existing vault with lost settings.
     php /opt/umbrel/check-empty.php
+    chmod -R o-rwx storage secrets
     cat >> "$ini" <<'INI'
 [PATH=/var/www/html/public/install]
 auto_prepend_file = /opt/umbrel/installer.php
 INI
 fi
 
-exec /usr/bin/supervisord -m 027 -c /etc/supervisor/supervisord.conf
+# Supervisor starts each child with its own umask.
+supervisor=/etc/supervisor/supervisord.conf
+sed -i '/^umask=/d; /^\[program:php-fpm\]$/a umask=027' "$supervisor"
+exec /usr/bin/supervisord -m 027 -c "$supervisor"

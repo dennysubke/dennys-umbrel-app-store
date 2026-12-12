@@ -42,3 +42,12 @@ jobs:
             docker exec teampass-host docker logs --tail 35 "denny-teampass_${part}_1" 2>&1 |
               sed -E 's/[a-fA-F0-9]{64}/[redacted]/g' || true
           done
+          docker exec teampass-host docker exec -u nginx -w /var/www/html denny-teampass_web_1 \
+            php -r '
+              require "app/sources/setup_permissions.php";
+              $report = tpSetupPermissionsAudit(getcwd());
+              echo $report["status"], " ", $report["manual_reason"], PHP_EOL;
+              foreach ($report["findings"] as $item) {
+                echo $item["scope"], " ", $item["reason"], " ", $item["actual_mode"], PHP_EOL;
+              }
+            ' || true

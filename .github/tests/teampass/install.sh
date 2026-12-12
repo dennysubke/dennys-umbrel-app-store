@@ -80,14 +80,19 @@ python3 .github/tests/teampass/browser.py install
 web sh -ec 'test -s storage/config/settings.php && test -s storage/config/csrfp.config.php &&
   test -s storage/logs/setup-permissions.jsonl && test "$(stat -c %a secrets/*)" = 600'
 key_hash=$(web sh -ec 'sha256sum secrets/*')
-web su -s /bin/sh nginx -c "echo test > /var/www/html/storage/upload/ci.txt"
+host docker exec -u nginx -w /var/www/html denny-teampass_web_1 sh -ec '
+  for dir in upload onthefly backups; do echo test > "storage/$dir/ci.txt"; done
+  test ! -w .
+  test -r storage/config/settings.php
+  test -r storage/config/csrfp.config.php
+'
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 check_stack
 web test ! -d public/install
 [[ "$(web sh -ec 'sha256sum secrets/*')" == "$key_hash" ]]
 [[ "$(web php app/scripts/read-db-version.php --full)" == 3.2.4.8 ]]
-web grep -qx test storage/upload/ci.txt
+for dir in upload onthefly backups; do web grep -qx test "storage/$dir/ci.txt"; done
 if web php /opt/umbrel/check-empty.php 2>/dev/null; then
   echo "Fresh install guard accepted a populated vault" >&2
   exit 1
