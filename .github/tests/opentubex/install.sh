@@ -94,11 +94,34 @@ ready
 [[ $(cluster_id) == "$before" ]]
 client "$origin/static/manifest.json" | jq -e '.name == "OpenTubeX"' >/dev/null
 
-# Check the project's public trailer when YouTube allows requests from the runner.
-# External availability is independent of the local routing and persistence tests.
-if client --max-time 40 "$origin/api/v1/videos/cKilnnScH9U" -o "$fixture/trailer.json" 2>/dev/null &&
-   jq -e '.videoId == "cKilnnScH9U" and ((.formatStreams // []) + (.adaptiveFormats // []) | length > 0)' "$fixture/trailer.json" >/dev/null; then
-  echo 'The video API returned stream metadata for the OpenTubeX trailer.'
-else
-  echo '::notice::YouTube stream metadata unavailable from this runner.'
-fi
+# The companion's HTTP listener starts before its background initialization finishes.
+# Wait for the public trailer to become available. Some CI network addresses are
+# rate-limited by YouTube, so report external availability separately from routing.
+trailer="$fixture/trailer.json"
+for attempt in {1..5}; do
+  status=$(request -b "$fixture/cookies" -H "Origin: $origin" --max-time 35 -o "$trailer" \
+    -w '%{http_code}' "$origin/api/v1/videos/cKilnnScH9U?local=true" || true)
+  if [[ $status == 200 ]] && jq -e '.videoId == "cKilnnScH9U" and ((.formatStreams // []) + (.adaptiveFormats // []) | length > 0)' "$trailer" >/dev/null; then
+    echo 'The video API returned stream metadata for the OpenTubeX trailer.'
+    stream=$(jq -r '[(.formatStreams[], .adaptiveFormats[]) | .url | select(startswith("/videoplayback?") or startswith("/companion/videoplayback?"))][0] // empty' "$trailer")
+    if [[ -n $stream ]] && client --range 0-4095 --max-filesize 1048576 --max-time 20 \
+      -o "$fixture/sample" -D "$fixture/headers" "$origin$stream" 2>/dev/null &&
+      grep -qiE '^content-type: (video|audio)/' "$fixture/headers" && [[ -s $fixture/sample ]]; then
+      echo 'Received media bytes over the authenticated HTTPS proxy.'
+    else
+      echo '::notice::Stream metadata received, but a media range could not be verified.'
+    fi
+    exit 0
+  fi
+  echo "Trailer lookup $attempt returned HTTP $status"
+  if [[ $status == 401 || $status == 403 || $status == 302 ]]; then exit 1; fi
+  if grep -qiE 'sign in to confirm|blocking requests|not a bot|too many requests' "$trailer"; then
+    echo '::notice::YouTube limited access from this runner.'
+    exit 0
+  fi
+  if grep -qiE 'companion is starting|please wait until' "$trailer"; then
+    echo 'Companion is still initializing.'
+  fi
+  if (( attempt < 5 )); then sleep 16; fi
+done
+echo '::notice::YouTube stream metadata unavailable from this runner.'
