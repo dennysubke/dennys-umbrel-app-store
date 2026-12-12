@@ -41,3 +41,8 @@ environment:
     services: [montscan, web]
     default: English
     note: Language for new filenames, for example German, English or French.
+  - name: OLLAMA_IMAGE_MAX_SIZE
+    services: [montscan]
+    default: "1024"
+    options: ["768", "1024", "1280", "1536"]
+    note: Longest edge of the first page in pixels. Higher values help with small print and take longer. The PDF stays unchanged.

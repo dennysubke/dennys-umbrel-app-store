@@ -99,6 +99,8 @@ with sync_playwright() as pw:
     sftp()
     docs = named(2)
     assert "Reviewed.pdf" in [f["name"] for f in docs]
+    if install:
+        print("Scanner PDF was named", next(f["name"] for f in docs if f["name"] != "Reviewed.pdf"))
     print("Verified two intact PDFs and SFTP on", sys.argv[1])
     page.set_viewport_size({"width": 375, "height": 760})
     page.get_by_role("link", name="Documents", exact=True).first.click()
