@@ -77,13 +77,23 @@ token=$(login "$new_password")
 api "$origin/api/admin/storage/list" | jq -e '.data.total == 1' >/dev/null
 [[ "$(request -u "admin:$new_password" "$origin/dav/Local/example.txt")" == 'Uploaded from Umbrel' ]]
 
-umbrel apps.setSettings.mutate --appId "$app" --folderAccess '[{"id":"files","sourcePath":"/Home/Downloads"}]' >/dev/null
+umbrel files.createDirectory.mutate --path /Home/OpenList-test >/dev/null
+umbrel files.createDirectory.mutate --path /Home/OpenList-test/from-umbrel >/dev/null
+umbrel apps.setSettings.mutate --appId "$app" --folderAccess '[{"id":"files","sourcePath":"/Home/OpenList-test"}]' >/dev/null
+# Umbrel schedules a container replacement. The previous container can still answer /ping.
+for attempt in {1..60}; do
+  if host docker exec "$web" test -d /umbrel/from-umbrel 2>/dev/null; then break; fi
+  sleep 2
+done
+host docker exec "$web" test -d /umbrel/from-umbrel
 ready
 token=$(login "$new_password")
 host docker inspect "$web" | jq -e '.[0].Mounts | any(.Destination == "/umbrel" and .RW)' >/dev/null
 jq -nc '{driver:"Local",mount_path:"/Umbrel",addition:({root_folder_path:"/umbrel"}|tojson)}' |
   api --json @- "$origin/api/admin/storage/create" | jq -e '.code == 200' >/dev/null
+api --json '{"path":"/Umbrel"}' "$origin/api/fs/list" | jq -e 'any(.data.content[]; .name == "from-umbrel")' >/dev/null
 api -X PUT -H 'File-Path: /Umbrel/selected.txt' --data-binary 'Selected folder' "$origin/api/fs/put" |
   jq -e '.code == 200' >/dev/null
 [[ "$(host docker exec "$web" cat /umbrel/selected.txt)" == 'Selected folder' ]]
+umbrel files.list.query --path /Home/OpenList-test | jq -e 'any(.. | objects; .name? == "selected.txt")' >/dev/null
 echo "OpenList verified on $(uname -m)"
