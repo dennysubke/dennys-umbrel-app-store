@@ -33,10 +33,18 @@ function node(tag, value, style) {
   if (style) item.className = style
   return item
 }
+function clearSelection() {
+  lookupId++
+  watching = null
+  street?.highlight(null)
+}
 function show(heading) {
   el('heading').textContent = heading
   content.replaceChildren()
-  if (!modal.open) modal.showModal()
+  if (!modal.open) {
+    clearSelection()
+    modal.showModal()
+  }
 }
 function fields(entries) {
   const list = node('dl')
@@ -62,9 +70,9 @@ function hashBox(hash, label) {
   content.append(node('small', label), code, copy)
 }
 function transaction(tx) {
+  show('Transaction')
   watching = tx.id
   street.highlight(tx.id)
-  show('Transaction')
   if (tx.confirmed !== undefined) {
     content.append(node('p', 'Confirmed in block #' + num(tx.confirmed), 'badge'))
     fields([['Block time', when(tx.time)]])
@@ -82,11 +90,11 @@ function transaction(tx) {
   hashBox(tx.id, 'Transaction ID')
 }
 async function lookup(id, refresh = false) {
-  const token = ++lookupId
   if (!refresh) {
     show('Find a transaction')
     content.append(node('p', 'Checking your node…'))
   }
+  const token = ++lookupId
   try {
     if (!/^[a-f0-9]{64}$/.test(id)) {
       content.replaceChildren(node('p', 'Enter the full 64-character hexadecimal transaction ID.'))
@@ -184,9 +192,8 @@ modal.addEventListener('click', (e) => {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close()
 })
 modal.addEventListener('close', () => {
-  lookupId++
-  watching = null
-  street?.highlight(null)
+  // Browsers queue the close event. A newer search can already be open.
+  if (!modal.open) clearSelection()
 })
 el('search').onsubmit = (e) => {
   e.preventDefault()

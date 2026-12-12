@@ -56,6 +56,13 @@ with sync_playwright() as pw:
         page.locator("#query").fill(txid)
         page.locator("#query").press("Enter")
         expect(page.locator("#content code")).to_have_text(txid)
+        # A dialog's queued close event must not cancel the next search.
+        # Close and reopen within the same turn, before the next animation frame.
+        page.evaluate("""() => {
+            document.querySelector('#close').click()
+            document.querySelector('#search').requestSubmit()
+        }""")
+        expect(page.locator("#content code")).to_have_text(txid)
         btc("generatetoaddress", "1", btc("getnewaddress"))
         height = int(btc("getblockcount"))
         expect(page.locator("#message")).to_contain_text("departed")
