@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-paymenter
+name: Paymenter
+tagline: A billing and support portal for hosting providers
+category: finance
+version: "1.6.1"
+port: 8956
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-paymenter/logo.png
+description: |-
+  Sell hosting plans, bill customers on a schedule and answer support tickets from one dashboard. Set prices and billing cycles for each product, then track orders, outstanding invoices and revenue. Customers can sign in to view their services, pay invoices and follow ticket replies.
+
+  Open Paymenter from Umbrel and sign in as admin@paymenter.local with the app password under Default credentials. Replace the placeholder address and set your company details, currency and mail settings before inviting customers.
+
+  Paymenter handles its own sign-in. Anyone who can reach the app can view the storefront, but new registrations are disabled by default. Customers can access the portal at the same address without /admin. For online payments, configure your gateway and a public HTTPS address that can receive its webhooks.
+releaseNotes: |-
+  First Umbrel community release of Paymenter 1.6.1 for AMD64 and ARM64. Includes automatic setup, scheduled billing and a background worker. This version fixes compatibility with Pterodactyl v1.
+developer: Paymenter
+website: https://paymenter.org
+repo: https://github.com/Paymenter/Paymenter
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/218
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-paymenter/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-paymenter/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-paymenter/3.webp
+dependencies: []
+path: "/admin"
+defaultUsername: admin@paymenter.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
