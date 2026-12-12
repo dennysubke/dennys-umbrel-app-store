@@ -1,0 +1,80 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-teampass_web_1
+      APP_PORT: 80
+      # Team members use their own accounts. Only Umbrel users with access
+      # to this app may reach the setup, upgrade and recovery assistants.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/install,/install/*"
+    networks: [default, frontend]
+
+  web:
+    image: teampass/teampass:3.2.4.8@sha256:f240ddf5944af39ab6ed318bf7042e15ce830400546bdc882341773db831452d
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    # Keep upstream's entrypoint for volume permissions, config links,
+    # migrations, installer removal and the scheduler.
+    command: ["/bin/sh", "/opt/umbrel/start.sh"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: teampass
+      DB_USER: teampass
+      DB_PASSWORD: ${APP_DENNY_TEAMPASS_DB_PASSWORD:?Missing TeamPass database password}
+      TEAMPASS_URL: https://${APP_DENNY_TEAMPASS_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+    volumes:
+      - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
+      - ${APP_DATA_DIR}/data/secrets:/var/www/html/secrets
+      - ${APP_DATA_DIR}/data/config:/var/www/html/storage/config
+      - ${APP_DATA_DIR}/data/sk:/var/www/html/storage/sk
+      - ${APP_DATA_DIR}/data/files:/var/www/html/storage/files
+      - ${APP_DATA_DIR}/data/upload:/var/www/html/storage/upload
+      - ${APP_DATA_DIR}/data/backups:/var/www/html/storage/backups
+      - ${APP_DATA_DIR}/data/onthefly:/var/www/html/storage/onthefly
+      - ${APP_DATA_DIR}/data/recovery:/var/www/html/storage/recovery
+      - ${APP_DATA_DIR}/data/logs:/var/www/html/storage/logs
+      - ${APP_DATA_DIR}/data/avatars:/var/www/html/public/assets/avatars
+    healthcheck:
+      test: [CMD-SHELL, "wget -qO- http://127.0.0.1/health && nc -z 127.0.0.1 9000 && pidof crond"]
+      interval: 20s
+      timeout: 5s
+      start_period: 1m
+      retries: 5
+
+  db:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    environment:
+      MARIADB_DATABASE: teampass
+      MARIADB_USER: teampass
+      MARIADB_PASSWORD: ${APP_DENNY_TEAMPASS_DB_PASSWORD:?Missing TeamPass database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_TEAMPASS_DB_ROOT_PASSWORD:?Missing database root password}
+      MARIADB_AUTO_UPGRADE: "1"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+      - --max-allowed-packet=64M
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      start_period: 1m
+      retries: 30
+
+networks:
+  frontend: {}
+  database:
+    internal: true
