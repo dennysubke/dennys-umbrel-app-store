@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-librehold
+name: LibreHold
+tagline: A multiplayer strategy game where villages grow into castles
+category: media
+version: "0.11.0"
+port: 8954
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librehold/logo.png
+description: |-
+  Start with a village, gather wood, clay and iron, and build a castle. Trade with neighbours or compete for territory. Your world keeps running on Umbrel while you are away.
+
+  Choose Play now for a one-hour match as a guest. To host a private game, create a player account and choose Host a game in the lobby. Set the pace, pick your opponents and share the invite link or QR code. The host watches the match and controls when it starts. You can also create longer worlds from the admin panel.
+
+  Sign in as admin with the app password shown by Umbrel. Players use LibreHold’s own accounts. Anyone who can reach the app can register or join as a guest. Keep it on a trusted network and use the HTTPS address from Umbrel.
+
+  LibreHold is in alpha. Back up the app before updating, as future releases may reset worlds or accounts. The game artwork is for non-commercial, ad-free play.
+releaseNotes: |-
+  First community release of LibreHold 0.11.0 for AMD64 and ARM64. Hosts can turn off build plans and automatic farming for each world.
+developer: Szymon Kocur and contributors
+website: https://librehold.org
+repo: https://github.com/librehold-game/librehold
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/217
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librehold/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librehold/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librehold/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
