@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" fill="none">
+  <defs>
+    <linearGradient id="ridge" x1="0" x2="0.8" y1="0" y2="1">
+      <stop stop-color="#298fea"/><stop offset="1" stop-color="#0744a0"/>
+    </linearGradient>
+    <linearGradient id="haze"><stop stop-color="#eaf5ff"/><stop offset=".5" stop-color="#eaf5ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <circle cx="523" cy="112" r="77" fill="#fff" opacity=".8"/>
+  <g fill="#fff" opacity=".8">
+    <path d="M156 93q4-11 20-10c3-18 25-22 35-5q25-7 32 15zM557 71q4-10 15-9c2-13 22-17 30-3q17-2 22 12z"/>
+    <path d="M318 54q9-18 26-11 10-19 27 0 17-3 24 11z"/>
+  </g>
+  <path fill="#b9dfff" d="M0 213l113-71 41 10 92-50 72 26 88-38 83 63 91-50 54 29 46-36v144H0z"/>
+  <path fill="#7abaf7" d="M8 239l98-60 39 2 116-62 41 8 64-46 61 46 58 13 61 17 74-44 60 15v112z"/>
+  <path fill="#eefaff" d="M303 127l63-46 61 46-34-12-7 8-21-19-14 16-9-6z"/>
+  <path fill="#418deb" d="M106 240l132-53 34-32 31 1 36-26 20 9 36-23 27-32 24-9 24-34 60 73 19-4 69 70 62 8v52z"/>
+  <path fill="url(#ridge)" d="M465 80l6-37 60 71 18-4 73 70 58 8v52H254l148-67-11-18z"/>
+  <path fill="#fff" d="M385 123l37-39 24-9 24-34 60 73 19-4 38 40-45-24-9 11-27-26-13 4-23-33-10 15-2-10-20 21-7-7z"/>
+  <path fill="#d0edff" d="M470 41l60 73 19-4 38 40-45-24-9 11-27-26-13 4-23-33 10 4z"/>
+  <path fill="#196ac5" d="M40 240l198-65 41-20 57 19 63 16 68 34 71-45 142-40v101z"/>
+  <path fill="#0e4b9b" d="M70 240l76-22 90-14 76 8 140 21 112-46 116-30v83z"/>
+  <path fill="#0a357a" d="M253 240l33-6 79-6 53-10 114-11 88-23 60-7v63z"/>
+  <g fill="#0a357a"><path id="pine" d="M600 201l-11-1 6-15-4-1 6-15h-3l6-19 6 19h-3l6 15-4 1 6 15z"/>
+    <use href="#pine" x="30" y="-25"/><use href="#pine" x="16" y="-4"/><use href="#pine" x="49" y="-15"/>
+    <use href="#pine" x="66" y="-39"/><use href="#pine" x="-35" y="13"/><use href="#pine" x="-18" y="6"/>
+    <use href="#pine" x="-252" y="39"/><use href="#pine" x="-227" y="27"/>
+  </g>
+  <path fill="url(#haze)" d="M0 0h680v240H0z"/>
+  <path d="M113 145Q164 96 233 125C306 155 333 67 276 68C226 69 278 142 349 72" stroke="#2475c8" stroke-dasharray="4 7" stroke-width="2" stroke-linecap="round"/>
+  <path fill="#196ac5" d="M323 51l69-31-31 63-14-23z"/><path fill="#fff" d="M323 51l69-31-45 40z"/><path fill="#0d46a0" d="M347 60l45-40-39 48-10 8z"/>
+</svg>

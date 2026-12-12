@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in papers papers/inbox papers/scanner papers/documents keys ollama; do
+  [ ! -L "$root/$dir" ]
+  install -d -m 0700 -o 1000 -g 1000 -- "$root/$dir"
+done

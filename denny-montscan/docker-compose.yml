@@ -1,0 +1,111 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-montscan_web_1
+      APP_PORT: 8080
+    networks: [default, montscan]
+
+  web:
+    image: python:3.13.18-alpine3.25@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
+    restart: on-failure
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [montscan]
+    environment:
+      LANGUAGE: English
+      SCANNER_HOST: ${DEVICE_DOMAIN_NAME:-umbrel.local}
+      OLLAMA_MODEL: &model qwen3-vl:2b
+    volumes:
+      - ${APP_DATA_DIR}/server.py:/opt/inbox/server.py:ro
+      - ${APP_DATA_DIR}/index.html:/opt/inbox/index.html:ro
+      - ${APP_DATA_DIR}/app.js:/opt/inbox/app.js:ro
+      - ${APP_DATA_DIR}/style.css:/opt/inbox/style.css:ro
+      - ${APP_DATA_DIR}/mountains.svg:/opt/inbox/mountains.svg:ro
+      - ${APP_DATA_DIR}/mark.svg:/opt/inbox/mark.svg:ro
+      - ${APP_DATA_DIR}/data/papers:/papers
+    command: ["python", "-IBu", "/opt/inbox/server.py"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  montscan:
+    image: ghcr.io/sh4den/montscan:2.1.0@sha256:e5e94d5157128e3c5b16fa45dd568f76b8e119c2d322fdfb76150bac0cd8de32
+    restart: on-failure
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [montscan]
+    ports:
+      - "22240:2222/tcp"
+    environment:
+      FTP_ENABLED: "false"
+      SFTP_ENABLED: "true"
+      SFTP_USERNAME: scanner
+      SFTP_PASSWORD: ${APP_PASSWORD:?Missing Umbrel scanner password}
+      SFTP_UPLOAD_DIR: /papers/scanner
+      SFTP_HOST_KEY: /keys/ssh_host_ed25519_key
+      FOLDER_ENABLED: "true"
+      FOLDER_INPUT_DIR: /papers/inbox
+      FOLDER_OUTPUT_DIR: /papers/documents
+      FOLDER_POLL_INTERVAL_SEC: "4"
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: *model
+      OLLAMA_TIMEOUT: "600"
+      OLLAMA_NUM_CTX: "4096"
+      OLLAMA_IMAGE_MAX_SIZE: "1024"
+      OLLAMA_KEEP_ALIVE: 3m
+      OLLAMA_THINK: "false"
+      MAX_CONCURRENT_DOCUMENTS: "1"
+      LANGUAGE: English
+      RUST_LOG: "warn"
+    volumes:
+      - ${APP_DATA_DIR}/data/papers:/papers
+      - ${APP_DATA_DIR}/data/keys:/keys
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        # The upstream fallback creates timestamped filenames if no model is installed.
+        until wget -T 5 -qO- http://web:8080/health/model | grep -qx ready; do sleep 3; done
+
+        # SFTP dispatches on close only. Recover outstanding scans before listening.
+        for file in /papers/scanner/*.[Pp][Dd][Ff]; do
+          [ -f "$$file" ] && [ ! -L "$$file" ] || continue
+          target="/papers/inbox/$${file##*/}"
+          if [ -e "$$target" ]; then target="/papers/inbox/$$(cat /proc/sys/kernel/random/uuid).pdf"; fi
+          mv -n "$$file" "$$target"
+        done
+        exec /app/montscan
+
+  ollama:
+    image: ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+    user: "1000:1000"
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [montscan]
+    environment:
+      HOME: /home/ollama
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/ollama:/home/ollama/.ollama
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=512m
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 4
+
+networks:
+  montscan: {}

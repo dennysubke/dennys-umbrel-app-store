@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Montscan</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
+  <symbol id="tray" viewBox="0 0 24 24"><path d="M3 13 6 5h12l3 8v6H3zM3 13h5l2 3h4l2-3h5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 8V5h7l3 3h8v11H3V8h18"/></symbol>
+  <symbol id="scanner" viewBox="0 0 24 24"><path d="M3 15h18v5H3zM3 15 18 4l2 2M17 17.5h1"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+  <symbol id="rename" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4zM14 6l4 4M13 21h8"/></symbol>
+  <symbol id="delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v12h1"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <a class="brand" href="#inbox"><img src="/mark.svg" width="35" height="35" alt="">Montscan</a>
+  <nav>
+    <a href="#inbox"><svg><use href="#tray"/></svg>Inbox</a>
+    <a href="#documents"><svg><use href="#folder"/></svg>Documents</a>
+    <a href="#setup"><svg><use href="#scanner"/></svg>Scanner</a>
+  </nav>
+  <span class="badge" id="status" role="status">Connecting</span>
+</div></header>
+<main class="wrap">
+  <div id="notice" role="status" hidden></div>
+  <section id="home">
+    <div id="drop">
+      <img class="landscape" src="/mountains.svg" alt="">
+      <div>
+        <h1>Scan inbox</h1>
+        <p>Drop PDFs here to name them with local AI.</p>
+        <div class="line"><button class="primary" id="browse"><svg><use href="#upload"/></svg>Choose PDFs</button>
+        <small>Up to 64 MB each</small></div>
+        <input type="file" id="picker" hidden multiple accept=".pdf,application/pdf">
+      </div>
+    </div>
+    <section id="processing" hidden><h2>In progress</h2><div class="panel" id="queue"></div></section>
+    <div class="line heading"><h2>Recent documents</h2><a class="link" href="#documents">View all <svg><use href="#arrow"/></svg></a></div>
+    <div class="panel" id="recent"></div>
+  </section>
+  <section id="library" hidden>
+    <div class="line heading"><h1>Documents <span id="count"></span></h1>
+    <button id="add" class="primary"><svg><use href="#upload"/></svg>Add PDFs</button></div>
+    <div class="line controls">
+      <label><svg><use href="#search"/></svg><input id="query" type="search" placeholder="Search filenames" aria-label="Search filenames"></label>
+      <select aria-label="Sort documents" id="sort"><option>Newest first</option><option>Oldest first</option><option>Name A–Z</option><option>Largest first</option></select>
+    </div>
+    <div class="panel" id="all"></div>
+  </section>
+  <section id="connect" hidden>
+    <h1>Connect a scanner</h1>
+    <p>Send PDFs directly to your inbox from a scanner on your network.</p>
+    <div class="grid">
+      <article class="panel">
+        <div class="line heading"><h2>SFTP settings</h2><span class="badge" id="receiver">Checking</span></div>
+        <dl>
+          <div><dt>Server</dt><dd><span id="host"></span><button id="copyHost" class="icon" aria-label="Copy server"><svg><use href="#copy"/></svg></button></dd></div>
+          <div><dt>Port</dt><dd>22240</dd></div>
+          <div><dt>Username</dt><dd>scanner</dd></div>
+          <div><dt>Password</dt><dd>See Umbrel’s default credentials</dd></div>
+          <div><dt>Remote folder</dt><dd>/</dd></div>
+          <div><dt>File type</dt><dd>PDF</dd></div>
+        </dl>
+      </article>
+      <article class="panel guide">
+        <div class="scenic"><img src="/mountains.svg" alt=""></div>
+        <h2>Send your first scan</h2>
+        <ol>
+          <li>Choose <b>SFTP</b> on your scanner and enter the connection details. Use your Umbrel’s LAN IP if the hostname doesn’t work.</li>
+          <li>Include a timestamp in each filename so scans have unique names.</li>
+          <li>Scan a page, then check <a class="link" href="#documents">Documents</a> for the renamed PDF.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+  <footer><span>Qwen3-VL 2B · <span id="language"></span> filenames</span><span id="usage"></span></footer>
+</main>
+<dialog id="modal">
+  <form id="edit">
+    <h2 id="action"></h2>
+    <input id="newName" aria-label="Filename" required>
+    <p id="warning"></p>
+    <div class="line"><button id="cancel" type="button">Cancel</button><button id="confirm" class="primary">Save</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

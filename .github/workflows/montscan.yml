@@ -1,0 +1,44 @@
+name: Verify Montscan on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-montscan/**
+      - .github/tests/montscan/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/montscan.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name montscan-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Verify real PDF naming, SFTP, HTTPS and restart
+        run: bash .github/tests/montscan/install.sh
+      - name: Show app state on failure
+        if: failure()
+        run: |
+          df -h /
+          docker exec montscan-host docker ps -a --filter label=com.docker.compose.project=denny-montscan
+          for unit in web montscan ollama; do
+            docker exec montscan-host docker logs --tail 40 "denny-montscan_${unit}_1" || true
+          done
