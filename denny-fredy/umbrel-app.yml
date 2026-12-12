@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-fredy
+name: Fredy
+tagline: A home search assistant that alerts you to new listings
+category: automation
+version: "32.0.1"
+port: 9997
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fredy/logo.png
+description: |-
+  Looking for a flat in Bremen or a house near work? Fredy checks your saved searches on European property sites such as ImmoScout24, Immowelt and Kleinanzeigen. It groups duplicate ads and can notify you of new listings and price changes by email, Telegram, Discord, Slack or ntfy.
+
+  Open Fredy from your Umbrel dashboard and sign in as admin with the password shown in the app’s default credentials. Copy a search results URL from a supported site into a new job. Set your budget, draw an area on the map or filter by commute time. Save promising homes to your watchlist and keep notes for viewings.
+
+  Fredy stores your searches and documents on Umbrel. It contacts the sites you choose. Map and travel features can share addresses or coordinates with external services. Alerts require a configured notification channel.
+releaseNotes: |-
+  First community store release of Fredy 32.0.1 for AMD64 and ARM64. Umbrel sets the initial admin password. Usage analytics start disabled.
+developer: Christian Kellner
+website: https://fredy.living
+repo: https://github.com/orangecoding/fredy
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/211
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fredy/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fredy/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fredy/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

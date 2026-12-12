@@ -1,0 +1,85 @@
+x-fredy-image: &fredy-image ghcr.io/orangecoding/fredy:32.0.1@sha256:5d24c614d6645a0dfff9817fc37bb433ca7df2c764ed0de367e6759a21d3bdda
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-fredy_web_1
+      APP_PORT: 9998
+    networks: [default, fredy]
+
+  # Use Fredy's own migrations and password hashing before the HTTP server starts.
+  setup:
+    image: *fredy-image
+    user: "1000:1000"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/conf:/conf
+      - ${APP_DATA_DIR}/data/db:/db
+    environment:
+      FREDY_INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      FREDY_INITIAL_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    command:
+      - node
+      - --input-type=module
+      - --eval
+      - |
+        import { refreshConfig } from './lib/utils.js'
+        import db from './lib/services/storage/SqliteConnection.js'
+        import { runMigrations } from './lib/services/storage/migrations/migrate.js'
+        import { getUsers, upsertUser } from './lib/services/storage/userStorage.js'
+        import { upsertSettings } from './lib/services/storage/settingsStorage.js'
+
+        await refreshConfig()
+        await db.init()
+        await runMigrations()
+        if (getUsers().length === 0) {
+          const password = process.env.FREDY_INITIAL_PASSWORD
+          if (!password) throw new Error('Missing Umbrel app password')
+          upsertSettings({ analyticsEnabled: false, baseUrl: process.env.FREDY_INITIAL_URL })
+          await upsertUser({ username: 'admin', password, isAdmin: true })
+        }
+
+  web:
+    image: *fredy-image
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [fredy]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/conf:/conf
+      - ${APP_DATA_DIR}/data/db:/db
+    # Match the upstream memory limit for browser-based searches.
+    mem_limit: 1g
+    shm_size: 256m
+    # Keep form values out of the console and the optional debug log.
+    command:
+      - node
+      - --input-type=module
+      - --eval
+      - |
+        import logger from './lib/services/logger.js'
+        const logError = logger.error
+        logger.error = (message, ...args) => {
+          if (typeof message === 'string' && message.includes('tried to login with password')) {
+            return logError('Fredy sign-in failed')
+          }
+          return logError(message, ...args)
+        }
+        await import('./index.js')
+
+networks:
+  fredy: {}
