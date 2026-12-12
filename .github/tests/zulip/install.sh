@@ -35,10 +35,15 @@ request() { curl --noproxy "*" --cacert "$ca" --max-time 30 -sS "$@"; }
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
 export ZULIP_TEST_DIR="$fixture" ZULIP_TEST_ORIGIN="$origin"
 web() { host docker exec denny-zulip_web_1 "$@"; }
+# Pass the script through both the Umbrel host and the app container.
+zulip_shell() {
+  docker exec -i zulip-host docker exec -i denny-zulip_web_1 \
+    su zulip -c '/home/zulip/deployments/current/manage.py shell'
+}
 ready() {
   local name attempt
   for attempt in {1..120}; do
-    if [[ "$(web curl -s -o /dev/null -w '%{http_code}' http://localhost/health || true)" == 200 ]] &&
+    if [[ "$(web curl --max-time 8 -s -o /dev/null -w '%{http_code}' http://localhost/health || true)" == 200 ]] &&
         request -f "$origin/login/" -o "$fixture/login.html" 2>/dev/null; then break; fi
     sleep 4
   done
@@ -51,22 +56,34 @@ ready() {
       (.HostConfig.PortBindings // {} | length == 0)' >/dev/null
   done
   [[ "$(web uname -m)" == "$(uname -m)" ]]
-  host docker exec -i denny-zulip_web_1 su zulip -c '/home/zulip/deployments/current/manage.py shell' <<'PYTHON'
+  zulip_shell <<'PYTHON'
 from zerver.models import Realm, UserProfile
 realm = Realm.objects.get(string_id="")
 assert realm.invite_required
 assert UserProfile.objects.get(realm=realm, is_bot=False).is_realm_owner
+print("Verified invitation-only organization with one owner")
 PYTHON
 }
 ready
 python3 .github/tests/zulip/chat.py install
-host docker exec -i denny-zulip_web_1 su zulip -c '/home/zulip/deployments/current/manage.py shell' <<'PYTHON'
+zulip_shell <<'PYTHON'
+from zerver.actions.user_settings import do_change_password
 from zerver.models import UserProfile
 owner = UserProfile.objects.get(realm__string_id="", is_bot=False)
-owner.set_password("Changed-Only-In-Zulip-8958")
-owner.save()
+do_change_password(owner, "Changed-Only-In-Zulip-8958")
+owner.refresh_from_db()
+assert owner.check_password("Changed-Only-In-Zulip-8958")
+print("Confirmed password change before restart")
 PYTHON
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 ready
 python3 .github/tests/zulip/chat.py restart
+# Verify the documented path for adding a local member without SMTP.
+web /sbin/entrypoint.sh app:managepy create_user -r '' member@example.org "Local Member"
+zulip_shell <<'PYTHON'
+from zerver.models import UserProfile
+member = UserProfile.objects.get(realm__string_id="", delivery_email="member@example.org")
+assert not member.is_realm_admin and not member.has_usable_password()
+print("Created a non-admin member without outgoing email")
+PYTHON
