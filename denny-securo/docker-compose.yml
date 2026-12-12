@@ -1,0 +1,127 @@
+x-securo: &securo
+  image: ghcr.io/securo-finance/securo-backend:0.26.0@sha256:7e7026fcad20e18deefb5a33f47af3e38b7bf470862284aa78f0c56dcd153a39
+  user: "1000:1000"
+  working_dir: /app
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 1m
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [securo, storage]
+  environment:
+    HOME: /tmp
+    PYTHONDONTWRITEBYTECODE: "1"
+    TZ: ${TZ:-Etc/UTC}
+    DATABASE_URL: postgresql+asyncpg://postgres:${APP_DENNY_SECURO_DB_PASSWORD:?Missing PostgreSQL password}@db:5432/securo
+    REDIS_URL: redis://:${APP_DENNY_SECURO_REDIS_PASSWORD:?Missing Redis password}@redis:6379/0
+    SECRET_KEY: ${APP_DENNY_SECURO_KEY:?Missing Securo key}
+    REQUIRE_SECRET_KEY: "true"
+    FRONTEND_URL: https://${APP_DENNY_SECURO_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+    REGISTRATION_ENABLED: "false"
+    TRUSTED_PROXY_HOPS: "2"
+    STORAGE_LOCAL_PATH: /app/data/attachments
+  volumes:
+    - ${APP_DATA_DIR}/data/securo:/app/data
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    migrate: {condition: service_completed_successfully}
+  entrypoint: ["sh", "-ec", 'alembic current --check-heads && exec "$$@"', "sh"]
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-securo_web_1
+      APP_PORT: 8080
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/securo-finance/securo-frontend:0.26.0@sha256:63a44fad655c4d9913708ae24bb5beeb925bbfff65fab90531e5dda65d5f82d6
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, securo]
+    depends_on:
+      backend: {condition: service_healthy}
+    environment:
+      BACKEND_URL: http://backend:8000
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/api/health]
+      interval: 20s
+      timeout: 8s
+      start_period: 30s
+      retries: 5
+
+  db:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [storage]
+    command: [postgres, -c, jit=off]
+    environment:
+      POSTGRES_DB: securo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_SECURO_DB_PASSWORD:?Missing PostgreSQL password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, securo]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [storage]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_SECURO_REDIS_PASSWORD:?Missing Redis password}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${APP_DENNY_SECURO_REDIS_PASSWORD:?Missing Redis password}"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Only this job may change the schema. Other processes also check it on a restart.
+  migrate:
+    <<: *securo
+    restart: "no"
+    entrypoint: [alembic]
+    command: [upgrade, head]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  backend:
+    <<: *securo
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --no-proxy-headers]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).close()"]
+      interval: 10s
+      timeout: 8s
+      start_period: 90s
+      retries: 12
+
+  worker:
+    <<: *securo
+    command: [celery, -A, app.worker, worker, --loglevel=info, --concurrency=1]
+
+  beat:
+    <<: *securo
+    command: [celery, -A, app.worker, beat, --loglevel=info, --schedule=/app/data/celerybeat-schedule]
+
+networks:
+  frontend:
+    internal: true
+  securo: {}
+  storage:
+    internal: true
