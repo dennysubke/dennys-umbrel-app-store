@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-teampass
+name: TeamPass
+tagline: A shared password manager with folder permissions for teams
+category: files
+version: "3.2.4.8"
+port: 8961
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teampass/logo.png
+description: |-
+  Keep team logins in shared folders and decide who can view or edit each folder. Assign access by role, attach files to an entry and check its history to see who changed it. TeamPass also flags weak and reused passwords.
+
+  Open TeamPass over Umbrel’s local HTTPS address. Complete the setup wizard before sharing the app. Leave the paths and database fields as shown. Select Start and Continue at each step and set your own administrator password. At the end, review the container permissions, finalize setup and restart TeamPass once from Umbrel to remove the installer.
+
+  Sign in as admin with the password you chose. Save a Recovery Package offline and turn off maintenance mode under Configuration → Options → System settings & maintenance when your users are ready. Team members sign in with their own TeamPass accounts. Use a trusted network and install Umbrel’s local certificate on each device.
+releaseNotes: |-
+  First community release of TeamPass 3.2.4.8 for AMD64 and ARM64. Includes local HTTPS, an Umbrel-protected installer, MariaDB and scheduled background tasks. The encryption key, configuration, attachments and database persist across restarts.
+developer: Nils Laumaillé and TeamPass contributors
+website: https://teampass.net
+repo: https://github.com/nilsteampassnet/TeamPass
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-teampass
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teampass/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teampass/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teampass/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+storage:
+  dataRoot: data
