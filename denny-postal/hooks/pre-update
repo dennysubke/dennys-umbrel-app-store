@@ -1,0 +1,8 @@
+#!/bin/sh
+# umbrelOS updates the Compose file and hooks, but skips the build context.
+set -eu
+source_dir="${SCRIPT_APP_REPO_DIR:?Missing app template directory}/build"
+for name in Dockerfile admin.rb prepare.rb start.sh grants.sql; do
+  install -m 0644 "$source_dir/$name" "$APP_DATA_DIR/build/$name.new"
+  mv -f "$APP_DATA_DIR/build/$name.new" "$APP_DATA_DIR/build/$name"
+done

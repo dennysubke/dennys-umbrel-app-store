@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-postal
+name: Postal
+tagline: A mail delivery platform for your apps and websites
+category: networking
+version: "3.5.0"
+port: 8957
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postal/logo.png
+description: |-
+  Send order confirmations, password resets and notifications from your apps over SMTP or the HTTP API. Follow a message from the queue to its delivery attempts, review bounces and route incoming mail to a webhook, another address or an SMTP server. Give each project its own domains, credentials and message history.
+
+  Sign in as admin@postal.local with the password shown in Umbrel. Create an organization and start with a Development server to inspect test messages locally. Postal handles its own login and API keys. This is a delivery service for applications. It does not provide IMAP mailboxes or webmail.
+
+  Allow at least 2 CPU cores, 4 GB of RAM and 25 GB of disk. The first ARM64 installation builds Postal from source and may take several minutes. SMTP listens on TCP 12525 with a self-signed STARTTLS certificate. For public mail, configure a hostname, DNS, reverse DNS and a trusted certificate. Direct delivery needs outgoing TCP 25. Receiving internet mail requires forwarding incoming TCP 25 to 12525. See the package README before enabling live delivery.
+releaseNotes: |-
+  First community release of Postal 3.5.0 for AMD64 and ARM64. Includes per-server message priorities, automatic database setup, persistent signing keys and STARTTLS.
+developer: Postal
+website: https://docs.postalserver.io
+repo: https://github.com/postalserver/postal
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/219
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postal/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postal/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-postal/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@postal.local
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: POSTAL_SMTP_HOSTNAME
+    services: [initialize, web, smtp, worker]
+    note: Fully qualified mail host, such as postal.example.org. Omit the scheme, path and port. Defaults to the Umbrel LAN hostname. The web address stays local.
+storage:
+  dataRoot: data

@@ -1,0 +1,107 @@
+x-postal: &postal
+  build:
+    context: ${APP_DATA_DIR}/build
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 1m
+  security_opt: [no-new-privileges:true]
+  networks: [frontend, database]
+  depends_on:
+    initialize: {condition: service_completed_successfully}
+  volumes:
+    - ${APP_DATA_DIR}/data/config:/config:ro
+  environment: &postal-env
+    POSTAL_WEB_HOSTNAME: ${APP_DENNY_POSTAL_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing web port}
+    POSTAL_WEB_PROTOCOL: https
+    POSTAL_SMTP_HOSTNAME: ${APP_DENNY_POSTAL_HOST:?Missing LAN host}
+    WEB_SERVER_DEFAULT_BIND_ADDRESS: 0.0.0.0
+    SMTP_SERVER_DEFAULT_BIND_ADDRESS: 0.0.0.0
+    SMTP_SERVER_DEFAULT_PORT: "12525"
+    SMTP_SERVER_TLS_ENABLED: "true"
+    MAIN_DB_HOST: db
+    MAIN_DB_PASSWORD: ${APP_DENNY_POSTAL_DATABASE:?Missing database password}
+    MESSAGE_DB_HOST: db
+    MESSAGE_DB_PASSWORD: ${APP_DENNY_POSTAL_DATABASE:?Missing database password}
+    RAILS_SECRET_KEY: ${APP_DENNY_POSTAL_RAILS:?Missing Rails secret}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-postal_web_1
+      APP_PORT: 5000
+      # Postal manages user accounts and authenticates HTTP clients with API keys.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  db:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    command: ["--innodb-log-file-size=256M", "--max-allowed-packet=64M"]
+    environment:
+      MARIADB_DATABASE: postal
+      MARIADB_USER: postal
+      MARIADB_PASSWORD: ${APP_DENNY_POSTAL_DATABASE:?Missing database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_POSTAL_ROOT:?Missing database root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+      - ${APP_DATA_DIR}/build/grants.sql:/docker-entrypoint-initdb.d/grants.sql:ro
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      start_period: 1m
+      retries: 30
+
+  initialize:
+    <<: *postal
+    restart: "no"
+    command: [initialize]
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    environment:
+      <<: *postal-env
+      INITIAL_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+
+  web:
+    <<: *postal
+    command: [web]
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS --max-time 6 -H "Host: $$POSTAL_WEB_HOSTNAME" http://127.0.0.1:5000/login -o /dev/null']
+      interval: 20s
+      timeout: 8s
+      start_period: 45s
+      retries: 5
+
+  smtp:
+    <<: *postal
+    command: [smtp]
+    ports:
+      - "12525:12525/tcp"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9091/health]
+      interval: 20s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+
+  worker:
+    <<: *postal
+    command: [worker]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9090/health]
+      interval: 20s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+
+networks:
+  frontend: {}
+  database:
+    internal: true
