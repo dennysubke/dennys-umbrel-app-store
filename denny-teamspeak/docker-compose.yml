@@ -1,0 +1,77 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-teamspeak_web_1
+      APP_PORT: 8080
+    networks: [default, teamspeak]
+
+  web:
+    image: python:3.14-alpine3.25@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [teamspeak]
+    # The server shares this network namespace. Only the two client ports
+    # leave it. Umbrel handles HTTPS and authentication for the dashboard.
+    ports:
+      - "9990:9990/udp"
+      - "30034:30034/tcp"
+    environment:
+      TS_HOST: ${APP_DENNY_TEAMSPEAK_HOST:?Missing Umbrel hostname}
+      TS_QUERY_PASSWORD: ${APP_DENNY_TEAMSPEAK_QUERY:?Missing ServerQuery secret}
+    volumes:
+      - ${APP_DATA_DIR}/server.py:/app/server.py:ro
+      - ${APP_DATA_DIR}/index.html:/app/index.html:ro
+      - ${APP_DATA_DIR}/app.js:/app/app.js:ro
+      - ${APP_DATA_DIR}/style.css:/app/style.css:ro
+      - ${APP_DATA_DIR}/mark.svg:/app/mark.svg:ro
+      - ${APP_DATA_DIR}/data/setup:/setup
+    command: ["python", "-IBu", "/app/server.py"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  server:
+    # Umbrel pre-pulls literal image fields before loading app exports.
+    # Let Compose resolve the architecture when the app actually starts.
+    extends:
+      file: ${APP_DATA_DIR}/hooks/images.yml
+      service: ${APP_DENNY_TEAMSPEAK_ARCH:?Missing TeamSpeak architecture}
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    network_mode: service:web
+    depends_on:
+      web:
+        condition: service_started
+        restart: true
+    working_dir: /var/ts3server
+    environment:
+      HOME: /tmp
+      TS_QUERY_PASSWORD: ${APP_DENNY_TEAMSPEAK_QUERY:?Missing ServerQuery secret}
+      # Override any image default. The launcher waits for the owner's decision.
+      TS3SERVER_LICENSE: ""
+    entrypoint: ["/bin/sh", "/opt/umbrel/start-server.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/start-server.sh:/opt/umbrel/start-server.sh:ro
+      - ${APP_DATA_DIR}/data/setup:/setup:ro
+      - ${APP_DATA_DIR}/data/server:/var/ts3server
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD-SHELL", "test ! -f /setup/accepted-3.13.9 || grep -q '0100007F:271B 00000000:0000 0A' /proc/net/tcp"]
+      interval: 30s
+      timeout: 5s
+      start_period: 1m
+      retries: 5
+
+networks:
+  teamspeak: {}

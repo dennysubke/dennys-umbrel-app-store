@@ -1,0 +1,191 @@
+"use strict";
+const byId = id => document.getElementById(id);
+let stage, noticeTimer, nextPoll, waitingSince, keyTimer;
+const sections = ["overview", "channels", "access"];
+
+function inform(message) {
+  byId("notice").textContent = message;
+  byId("notice").hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => byId("notice").hidden = true, 5000);
+}
+
+async function call(action, data) {
+  const options = data ? {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-TeamSpeak-Console": "1"},
+    body: JSON.stringify(data)
+  } : {};
+  const response = await fetch("/api/" + action, options);
+  if (response.redirected) {
+    location.reload();
+    throw new Error("Please sign in again.");
+  }
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Request failed. Please try again.");
+  return result;
+}
+
+function hideKey() {
+  clearTimeout(keyTimer);
+  byId("token").textContent = "";
+  byId("token").parentElement.hidden = true;
+  byId("used").hidden = true;
+  byId("reveal").textContent = "Show privilege key";
+}
+
+function showPage() {
+  const selected = location.hash.slice(1);
+  const page = stage === "online" ? (sections.includes(selected) ? selected : "overview") : stage;
+  for (const section of document.querySelectorAll("main section")) section.hidden = section.id !== page;
+  document.querySelector("nav").hidden = stage !== "online";
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === "#" + page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (page !== "access") hideKey();
+}
+
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#" + id);
+  svg.append(use);
+  return svg;
+}
+
+function channelRow(channel) {
+  const row = element("div", "", "room");
+  const details = element("div");
+  const title = element("strong", channel.name);
+  if (channel.locked) title.append(icon("lock"));
+  details.append(title);
+  if (channel.topic) details.append(element("small", channel.topic));
+  if (channel.members.length) details.append(element("small", channel.members.join(" · ")));
+  const count = element("span", "", "badge");
+  count.append(icon("people"), String(channel.members.length));
+  row.append(icon("speaker"), details, count);
+  return row;
+}
+
+function render(data) {
+  if (stage !== data.stage) {
+    stage = data.stage;
+    waitingSince = Date.now();
+    showPage();
+  }
+  const online = stage === "online";
+  byId("status").classList.toggle("online", online);
+  byId("status").textContent = online ? "Online" : stage === "starting" ? "Starting" : "Setup";
+  byId("waiting").hidden = Date.now() - waitingSince < 60000;
+  if (!online) return;
+  byId("protected").textContent = data.protected ? "Password protected" : "No server password";
+  byId("protected").previousElementSibling.style.display = data.protected ? "" : "none";
+  byId("server-name").textContent = data.name;
+  byId("address").textContent = byId("invite").textContent = data.address;
+  byId("join").href = "ts3server://" + data.address;
+  byId("online").textContent = data.channels.reduce((sum, channel) => sum + channel.members.length, 0);
+  byId("slots").textContent = " / " + data.slots;
+  byId("count").textContent = data.channels.length;
+  const minutes = Math.floor(data.uptime / 60);
+  const hours = Math.floor(minutes / 60);
+  byId("uptime").textContent = hours >= 24 ? Math.floor(hours / 24) + "d " + hours % 24 + "h"
+    : hours ? hours + "h " + minutes % 60 + "m" : minutes ? minutes + "m" : "< 1m";
+  byId("roomlist").replaceChildren(...data.channels.map(channelRow));
+  const active = [...data.channels].sort((a, b) => b.members.length - a.members.length);
+  byId("activity").replaceChildren(...active.slice(0, 5).map(channelRow));
+}
+
+let request = 0;
+async function refresh() {
+  clearTimeout(nextPoll);
+  const current = ++request;
+  try {
+    const data = await call("status");
+    if (current === request) render(data);
+  } catch (error) {
+    if (current !== request) return;
+    byId("status").classList.remove("online");
+    byId("status").textContent = "Unavailable";
+    hideKey();
+    inform(error.message);
+  } finally {
+    if (current === request && stage !== "license") {
+      nextPoll = setTimeout(refresh, stage === "starting" ? 2000 : 15000);
+    }
+  }
+}
+
+for (const form of document.forms) {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    const action = form.dataset.action;
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      if (action === "accept") data.accepted = form.elements.accepted.checked;
+      const result = await call(action, data);
+      form.reset();
+      if (result.stage) render(result);
+      if (action === "channel") inform("Channel created.");
+      if (action === "password") inform("Server password updated.");
+      if (action === "create") location.hash = "access";
+      await refresh();
+    } catch (error) {
+      inform(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+byId("reveal").onclick = async function () {
+  if (byId("token").textContent) return hideKey();
+  this.disabled = true;
+  try {
+    const {key} = await call("key", {});
+    if (byId("access").hidden || document.hidden) return;
+    byId("used").hidden = Boolean(key);
+    if (key) {
+      byId("token").textContent = key;
+      byId("token").parentElement.hidden = false;
+      this.textContent = "Hide privilege key";
+      keyTimer = setTimeout(hideKey, 30000);
+    }
+  } catch (error) {
+    inform(error.message);
+  } finally {
+    this.disabled = false;
+  }
+};
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(byId(button.dataset.copy).textContent);
+      inform(button.dataset.copy === "token" ? "Privilege key copied." : "Server address copied.");
+    } catch {
+      inform("Select the text and copy it manually.");
+    }
+  };
+}
+
+for (let i = 0; i < 56; i++) {
+  const bar = element("b");
+  const amplitude = Math.sin(i / 5.2) ** 2 * 56 + 26;
+  bar.style.height = (4 + amplitude * (.23 + .77 * Math.cos(i * 1.07) ** 2)) + "%";
+  document.querySelector(".waves").append(bar);
+}
+
+window.addEventListener("hashchange", showPage);
+window.addEventListener("pagehide", hideKey);
+document.addEventListener("visibilitychange", () => document.hidden ? hideKey() : refresh());
+refresh();
