@@ -9,7 +9,7 @@
 3. Drop PDFs into **Inbox** or choose one or more files, up to 64 MiB per file in the browser. The inbox accepts uploads during setup. Montscan starts processing when the model is installed.
 4. Open **Documents** to search filenames, sort by date, size or name, correct a suggestion and download the unchanged PDF. Check names before filing. A name starting with `scan_` and a timestamp can mean the model failed or timed out. Delete removes a PDF permanently.
 5. To request filenames in another language, set **LANGUAGE** in Montscan’s Umbrel app settings, for example to `German`. It applies to new scans.
-6. If small print is hard to read, increase **OLLAMA_IMAGE_MAX_SIZE** from the default 1024 to 1280 or 1536 pixels. For slower devices you can choose 768. This changes only the image that the model sees. Always check names and dates, even on a clear scan.
+6. **OLLAMA_IMAGE_MAX_SIZE** defaults to **auto**. The longest edge is 768 pixels on ARM64 and 1024 on AMD64. If small print is hard to read, try 1280 or 1536. Choose 768 for faster processing. This changes only the image that the model sees. Always check names and dates, even on a clear scan.
 
 ## Network scanner
 

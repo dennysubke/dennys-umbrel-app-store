@@ -73,6 +73,12 @@ for service in web montscan ollama; do
 done
 
 python3 .github/tests/montscan/browser.py install
+case "$(uname -m)" in
+  aarch64|arm64) pixels=768 ;;
+  x86_64) pixels=1024 ;;
+  *) exit 1 ;;
+esac
+host docker logs denny-montscan_montscan_1 2>&1 | grep -F "Image size: ${pixels}px max"
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 wait_ready

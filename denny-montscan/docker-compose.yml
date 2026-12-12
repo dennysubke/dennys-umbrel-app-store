@@ -58,7 +58,7 @@ services:
       OLLAMA_MODEL: *model
       OLLAMA_TIMEOUT: "600"
       OLLAMA_NUM_CTX: "4096"
-      OLLAMA_IMAGE_MAX_SIZE: "1024"
+      OLLAMA_IMAGE_MAX_SIZE: "auto"
       OLLAMA_KEEP_ALIVE: 3m
       OLLAMA_THINK: "auto"
       MAX_CONCURRENT_DOCUMENTS: "1"
@@ -72,6 +72,13 @@ services:
       - -ec
       - |
         umask 077
+        # Keep CPU rendering manageable on smaller ARM devices.
+        if [ "$$OLLAMA_IMAGE_MAX_SIZE" = "auto" ]; then
+          case "$$(uname -m)" in
+            aarch64|arm64) export OLLAMA_IMAGE_MAX_SIZE=768 ;;
+            *) export OLLAMA_IMAGE_MAX_SIZE=1024 ;;
+          esac
+        fi
         # The upstream fallback creates timestamped filenames if no model is installed.
         until wget -T 5 -qO- http://web:8080/health/model | grep -qx ready; do sleep 3; done
 
