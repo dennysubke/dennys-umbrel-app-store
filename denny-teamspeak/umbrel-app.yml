@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-teamspeak
+name: TeamSpeak 3 Server
+tagline: A private voice chat server for friends and gaming groups
+category: social
+version: "3.13.9"
+port: 8949
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teamspeak/logo.png
+description: |-
+  Host a voice server for your group on Umbrel. Create separate channels for each team, see who’s online and share your server address with friends. Everyone joins from a compatible TeamSpeak client.
+
+  Open the app on Umbrel, review the TeamSpeak server license and set a server name and password. The free option is for non-commercial use with one virtual server and up to 32 slots. To become an administrator, connect in the client and redeem the one-time privilege key under Access. Keep this key private.
+
+  The dashboard uses Umbrel login. Voice and file transfers use UDP 9990 and TCP 30034 directly. For remote access, use a VPN that supports UDP or forward only those two ports. A local .local address works on your home network.
+
+  AMD64 uses the Docker Official Image. ARM64 uses the community image by ramius86 with Box64 emulation, which can increase CPU usage.
+releaseNotes: |-
+  First community release of TeamSpeak 3 Server 3.13.9 with password-protected setup, channel management and a private ServerQuery connection.
+developer: TeamSpeak Systems GmbH
+website: https://www.teamspeak.com
+repo: https://github.com/TeamSpeak-Systems/teamspeak-linux-docker-images
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/216
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teamspeak/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teamspeak/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teamspeak/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data

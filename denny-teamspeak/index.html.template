@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeamSpeak 3 Server</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9a5 5 0 0 1 0 6 M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M16 4a4 4 0 0 1 0 8 M18 15a5 5 0 0 1 4 5"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><path d="M14 13a6 6 0 1 0-3-3L3 18v3h4v-3h3v-2z"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6 M6 6h12v12"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="#overview"><img src="/mark.svg" alt="">TeamSpeak <small>3</small></a>
+    <nav hidden>
+      <a href="#overview"><svg><use href="#grid"/></svg>Overview</a>
+      <a href="#channels"><svg><use href="#speaker"/></svg>Channels</a>
+      <a href="#access"><svg><use href="#key"/></svg>Access</a>
+    </nav>
+    <span id="status" role="status">Connecting</span>
+  </div></header>
+  <main class="wrap">
+    <section id="license" class="box wizard" hidden>
+      <img src="/mark.svg" alt="">
+      <h1>Set up TeamSpeak</h1>
+      <p>Run a TeamSpeak 3 server on your Umbrel. The free option allows one virtual server with up to 32 slots for personal, non-commercial use.</p>
+      <p>Review the <a href="https://www.teamspeak.com/en/terms-and-conditions/" target="_blank" rel="noopener">TeamSpeak terms</a> and the LICENSE file in the <a href="https://files.teamspeak-services.com/releases/server/3.13.9/teamspeak3-server_linux_amd64-3.13.9.tar.bz2">3.13.9 server archive</a>. Accepting starts the server process. Nobody can join until you set a password.</p>
+      <form data-action="accept">
+        <label class="check"><input name="accepted" type="checkbox" required> I accept the TeamSpeak server license.</label>
+        <button>Accept and continue</button>
+      </form>
+    </section>
+    <section id="starting" class="box wizard" hidden>
+      <h1>Starting TeamSpeak</h1>
+      <p>Waiting for the server to respond. This page will refresh automatically.</p>
+      <p id="waiting" hidden>Still waiting? Check the app’s server logs in Umbrel and restart the app if necessary.</p>
+    </section>
+    <section id="create" class="box wizard" hidden>
+      <h1>Create your server</h1>
+      <p>Pick a name and a password to share with your group. Your server stays off the public server list.</p>
+      <form data-action="create">
+        <label>Server name<input name="name" required minlength="3" maxlength="30" placeholder="Friday Night Crew"></label>
+        <label>Server password<input name="password" type="password" required minlength="8" maxlength="32" autocomplete="new-password" placeholder="8 to 32 characters"></label>
+        <button>Create server</button>
+      </form>
+    </section>
+    <section id="overview" hidden>
+      <div class="hero">
+        <div class="waves" aria-hidden="true"></div>
+        <div class="eyebrow"><svg><use href="#lock"/></svg><span id="protected"></span></div>
+        <h1 id="server-name"></h1>
+        <div class="actions">
+          <a class="button" id="join">Open TeamSpeak <svg><use href="#out"/></svg></a>
+          <button class="copy" data-copy="address" title="Copy server address"><span id="address"></span> <svg><use href="#copy"/></svg></button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="box"><i><svg><use href="#people"/></svg></i><div>Connected users<strong><span id="online"></span><small id="slots"></small></strong></div></div>
+        <div class="box"><i><svg><use href="#speaker"/></svg></i><div>Voice channels<strong id="count"></strong></div></div>
+        <div class="box"><i><svg><use href="#time"/></svg></i><div>Server uptime<strong id="uptime"></strong></div></div>
+      </div>
+      <div class="row"><h2>Channel activity</h2><a href="#channels">Manage channels →</a></div>
+      <div id="activity" class="box rooms"></div>
+    </section>
+    <section id="channels" hidden>
+      <h1>Voice channels</h1>
+      <p>See who’s in each channel and make room for a new conversation.</p>
+      <div class="split">
+        <div class="box rooms" id="roomlist"></div>
+        <form class="box" data-action="channel">
+          <h2>New channel</h2>
+          <label>Channel name<input required name="name" maxlength="40" placeholder="Game night"></label>
+          <label>Topic <em>Optional</em><input name="topic" maxlength="120" placeholder="What’s happening here?"></label>
+          <label>Password <em>Optional</em><input name="password" type="password" minlength="8" maxlength="32" autocomplete="new-password" placeholder="8 to 32 characters"></label>
+          <button><svg><use href="#plus"/></svg>Create channel</button>
+        </form>
+      </div>
+    </section>
+    <section id="access" hidden>
+      <h1>Server access</h1>
+      <p>Share your address and password with friends. Keep the privilege key to yourself.</p>
+      <div class="split">
+        <div class="stack">
+          <div class="box">
+            <h2><svg><use href="#people"/></svg>Invite friends</h2>
+            <p>On your home network, enter this address in the <a href="https://www.teamspeak.com/en/downloads/" target="_blank" rel="noopener">TeamSpeak client</a>.</p>
+            <button class="copy" data-copy="invite"><span id="invite"></span> <svg><use href="#copy"/></svg></button>
+          </div>
+          <div class="box">
+            <h2><svg><use href="#key"/></svg>Server Admin privilege key</h2>
+            <p>Connect first, then choose Permissions → Use Privilege Key in TeamSpeak 3. The key works once.</p>
+            <button class="secondary" id="reveal">Show privilege key</button>
+            <button class="copy" data-copy="token" hidden><span id="token"></span> <svg><use href="#copy"/></svg></button>
+            <p id="used" hidden>No unused Server Admin key found. Manage permissions in your TeamSpeak client.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <form class="box" data-action="password">
+            <h2>Change server password</h2>
+            <label>New password<input required name="password" type="password" minlength="8" maxlength="32" autocomplete="new-password" placeholder="8 to 32 characters"></label>
+            <button>Update password</button>
+          </form>
+          <div class="box"><h2>Connection ports</h2><div class="row">Voice <code>9990 UDP</code></div><div class="row">File transfers <code>30034 TCP</code></div></div>
+        </div>
+      </div>
+    </section>
+    <footer>TeamSpeak 3 Server · 3.13.9</footer>
+  </main>
+  <div id="notice" role="alert" hidden></div>
+</body>
+</html>
