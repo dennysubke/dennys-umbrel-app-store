@@ -1,0 +1,49 @@
+manifestVersion: 1.1
+id: denny-txstreet
+storage:
+  dataRoot: data
+category: bitcoin
+name: TxStreet
+version: "1.0.0"
+tagline: A live street view of your Bitcoin mempool
+port: 8959
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-txstreet/logo.png
+description: |-
+  Watch your Bitcoin Node turn a busy mempool into a street full of passengers. Each person represents a transaction. Larger transactions make larger characters, and higher fee rates help them board sooner. When your node accepts a new block, a bus leaves.
+
+  Select a passenger to see the fee and virtual size. Paste a transaction ID to check your own mempool and the six latest blocks. Open the Blocks tab to see recent departures or expand the street to fill the window.
+
+  Install Bitcoin Node and let it finish syncing. TxStreet connects automatically, including on a pruned node. No wallet, second blockchain download or external data service is required.
+
+  This community edition focuses on Bitcoin. Boarding order is an estimate. Very large mempools use a sample of passengers while the totals still come from your node.
+releaseNotes: |-
+  First Bitcoin-only community release with local graphics, live node updates, transaction lookup, recent blocks, an expandable street and an Umbrel dashboard widget.
+developer: TxStreet.com and dennysubke
+website: https://txstreet.com/
+dependencies:
+  - bitcoin
+repo: https://github.com/txstreet/txstreet
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/222
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-txstreet/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-txstreet/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-txstreet/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: street
+    type: four-stats
+    refresh: 10s
+    endpoint: web:8080/api/widget
+    link: ""
+    example:
+      type: four-stats
+      link: ""
+      items:
+        - {title: In line, text: "2317", subtext: txs}
+        - {title: Mempool, text: "1.05", subtext: MvB}
+        - {title: Latest block, text: "932159", subtext: ""}
+        - {title: Last block, text: "2460", subtext: txs}
