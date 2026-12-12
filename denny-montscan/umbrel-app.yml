@@ -1,0 +1,48 @@
+manifestVersion: "2.0"
+id: denny-montscan
+name: Montscan
+tagline: A local AI inbox that names scanned PDFs for you
+category: files
+version: "2.1.0"
+port: 8940
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-montscan/logo.png
+description: |-
+  Drop a PDF into Montscan or send it straight from your scanner. A local vision model reads the first page and suggests a filename based on the content and date. Find the result in Documents, correct the name if needed and download the original PDF.
+
+  Open Montscan from Umbrel and wait for the first model download (about 1.9 GB). Ollama is included. We recommend a device with at least 8 GB of RAM. You can change the language for new filenames in the app settings on Umbrel.
+
+  For a network scanner, select SFTP, use your Umbrel’s local address on port 22240 and enter the scanner credentials shown by Umbrel. Choose the root folder / and a unique filename for each scan. Keep this port on your trusted network.
+
+  Montscan is under active development. Check the names and keep a separate backup of important documents.
+releaseNotes: |-
+  First community release of Montscan 2.1.0 for AMD64 and ARM64. Includes an Umbrel web inbox, SFTP uploads and local naming with Qwen3-VL.
+developer: sh4den
+website: https://github.com/sh4den/Montscan
+repo: https://github.com/sh4den/Montscan
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/213
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-montscan/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-montscan/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-montscan/3.webp
+dependencies: []
+path: ""
+defaultUsername: scanner
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/ollama/models/*
+environment:
+  - name: LANGUAGE
+    services: [montscan, web]
+    default: English
+    note: Language for new filenames, for example German, English or French.
+  - name: OLLAMA_IMAGE_MAX_SIZE
+    services: [montscan]
+    default: "auto"
+    options: ["auto", "768", "1024", "1280", "1536"]
+    note: Auto renders the first page at up to 768 pixels on ARM64 and 1024 on AMD64. Higher values may help with small print and take longer. The PDF stays unchanged.

@@ -1,0 +1,191 @@
+"use strict";
+const byId = id => document.getElementById(id);
+const modal = byId("modal");
+let documents = [], selected, toastTimer, lastState;
+
+function say(message) {
+  const toast = byId("toast");
+  clearTimeout(toastTimer);
+  toast.hidden = false;
+  toast.textContent = message;
+  toastTimer = setTimeout(() => toast.hidden = true, 5000);
+}
+
+function showPage() {
+  const section = {"#documents": "library", "#setup": "connect"}[location.hash] || "home";
+  for (const id of ["home", "library", "connect"]) byId(id).hidden = id !== section;
+  for (const tab of document.querySelectorAll("nav a")) {
+    if (tab.hash === (section === "home" ? "#inbox" : location.hash)) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+}
+
+function size(n) {
+  if (n < 1048576) return Math.ceil(n / 1024) + " KB";
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + " MB";
+  return (n / 1073741824).toFixed(1) + " GB";
+}
+
+function element(tag, style, text) {
+  const node = document.createElement(tag);
+  node.className = style;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function control(action, file, style) {
+  const c = element(action === "download" ? "a" : "button", "icon " + style);
+  const title = action[0].toUpperCase() + action.slice(1);
+  c.setAttribute("aria-label", title + " " + file.name);
+  c.title = title;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#" + action);
+  svg.append(use);
+  c.append(svg);
+  if (action === "download") {
+    c.href = "/download/" + file.id;
+    c.download = file.name;
+  } else c.onclick = () => openDialog(file, action);
+  return c;
+}
+
+function render(id, files, empty) {
+  const panel = byId(id);
+  const rows = document.createDocumentFragment();
+  for (const file of files) {
+    const row = element("div", "row");
+    const queued = id === "queue";
+    const meta = element("div", "meta");
+    const date = new Date(file.modified * 1000).toLocaleDateString("en-US",
+      {month: "short", day: "numeric", year: "numeric"});
+    const old = Date.now() / 1000 - file.modified > 660;
+    meta.append(element("span", "", size(file.size)),
+      element("time", "", queued ? (old ? "Check PDF" : "Pending") : date));
+    const actions = element("div", "actions");
+    if (id === "all") actions.append(control("rename", file, "edit"));
+    if (id === "all" || (queued && old)) actions.append(control("delete", file, "trash"));
+    actions.append(control("download", file, "save"));
+    const name = file.folder === "inbox" ? file.name.replace(/^[a-z0-9_]{8}_/, "") : file.name;
+    row.append(element("div", "pdf", "PDF"), element("div", "title", name), meta, actions);
+    rows.append(row);
+  }
+  if (!files.length) rows.append(element("div", "empty", empty));
+  panel.replaceChildren(rows);
+}
+
+function filter() {
+  const q = byId("query").value.toLowerCase().trim();
+  const files = documents.filter(file => file.name.toLowerCase().includes(q));
+  const order = byId("sort").selectedIndex;
+  if (order === 1) files.reverse();
+  if (order === 2) files.sort((a, b) => a.name.localeCompare(b.name));
+  if (order === 3) files.sort((a, b) => b.size - a.size);
+  render("all", files, q ? "No matching documents." : "Your named PDFs will appear here.");
+}
+
+function badge(id, ok, yes, no) {
+  byId(id).classList.toggle("ok", ok);
+  byId(id).textContent = ok ? yes : no;
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/api/status");
+    if (!res.ok) throw new Error();
+    const status = await res.json();
+    const ready = status.model === "ready";
+    badge("status", ready, "Local AI ready", "Setting up");
+    badge("receiver", status.scanner, "Listening", "Starting");
+    byId("notice").hidden = ready && status.scanner;
+    byId("notice").textContent = ready ? "Starting the scanner connection…" :
+      status.model + ". PDFs will wait in the inbox until the model is ready.";
+    byId("host").textContent = status.host;
+    byId("language").textContent = status.language;
+    const state = JSON.stringify(status.files.map(f => f.id)) + Math.floor(Date.now() / 60000);
+    if (lastState === state) return;
+    lastState = state;
+    status.files.sort((a, b) => b.modified - a.modified);
+    documents = status.files.filter(f => f.folder === "documents");
+    const queue = status.files.filter(f => f.folder !== "documents");
+    byId("processing").hidden = !queue.length;
+    render("queue", queue, "");
+    render("recent", documents.slice(0, 5), "Drop your first PDF above or set up a scanner.");
+    byId("count").textContent = documents.length;
+    byId("usage").textContent = size(documents.reduce((n, file) => n + file.size, 0)) + " stored locally";
+    filter();
+  } catch {
+    badge("status", false, "", "Disconnected");
+    byId("notice").hidden = false;
+    byId("notice").textContent = "Could not reach Montscan. Check your Umbrel session or reload this page.";
+  }
+}
+
+async function post(path, body, headers = {}) {
+  const res = await fetch("/api/" + path, {method: "POST", body,
+    headers: {"X-Montscan": "1", ...headers}, redirect: "error"});
+  if (!res.ok) throw new Error((await res.text()).slice(0, 120) || "Please refresh and try again.");
+}
+
+async function upload(files) {
+  if (!files.length) return;
+  let sent = 0, error;
+  byId("browse").disabled = true;
+  location.hash = "inbox";
+  for (const file of files) {
+    try {
+      if (file.size > 64 * 1024 * 1024) throw new Error("Maximum size is 64 MB per PDF.");
+      await post("upload", file, {"X-Filename": encodeURIComponent(file.name)});
+      sent++;
+    } catch (e) { error = e.message; }
+  }
+  byId("browse").disabled = false;
+  say(sent + " of " + files.length + " added to the inbox." + (error ? " " + error : ""));
+  refresh();
+}
+
+function openDialog(file, action) {
+  selected = {file, action};
+  const remove = action === "delete";
+  byId("action").textContent = remove ? "Delete PDF?" : "Rename PDF";
+  byId("newName").disabled = byId("newName").hidden = remove;
+  byId("newName").value = file.name;
+  byId("warning").textContent = remove ? file.name + " will be permanently deleted." : "";
+  byId("confirm").textContent = remove ? "Delete" : "Save";
+  byId("confirm").classList.toggle("danger", remove);
+  modal.showModal();
+  if (!remove) byId("newName").setSelectionRange(0, file.name.length - 4);
+}
+
+byId("edit").onsubmit = async event => {
+  event.preventDefault();
+  byId("confirm").disabled = true;
+  try {
+    await post(selected.action, JSON.stringify({id: selected.file.id, name: byId("newName").value}));
+    modal.close();
+    refresh();
+  } catch (e) { byId("warning").textContent = e.message; }
+  finally { byId("confirm").disabled = false; }
+};
+byId("cancel").onclick = () => modal.close();
+byId("copyHost").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(byId("host").textContent);
+    say("Server address copied.");
+  } catch { say("Copy the server address manually."); }
+};
+byId("browse").onclick = byId("add").onclick = () => byId("picker").click();
+byId("picker").onchange = e => { upload([...e.target.files]); e.target.value = ""; };
+byId("drop").ondragover = e => { e.preventDefault(); byId("drop").classList.add("over"); };
+byId("drop").ondragleave = () => byId("drop").classList.remove("over");
+byId("drop").ondrop = e => {
+  e.preventDefault();
+  byId("drop").classList.remove("over");
+  upload([...e.dataTransfer.files]);
+};
+byId("query").oninput = byId("sort").onchange = filter;
+window.onhashchange = showPage;
+showPage();
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 4000);

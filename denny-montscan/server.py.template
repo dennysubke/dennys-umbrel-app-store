@@ -1,0 +1,207 @@
+"""Umbrel-authenticated PDF inbox for the Montscan folder and SFTP receivers."""
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import stat
+import tempfile
+import threading
+import time
+from http.client import HTTPException
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote, unquote
+from urllib.request import Request, urlopen
+
+WEB = Path(__file__).parent
+ROOT = Path(os.getenv("PAPERS", "/papers"))
+MODEL = os.getenv("OLLAMA_MODEL", "qwen3-vl:2b-instruct")
+OLLAMA = os.getenv("OLLAMA_HOST", "http://ollama:11434")
+LIMIT = 64 * 1024**2
+FILES = ("documents", "inbox", "scanner")
+lock = threading.Lock()
+model_status = "Starting Ollama"
+scanner_online = False
+
+
+def prepare_model():
+    """Only request a download when the model is absent. Never block the UI."""
+    global model_status, scanner_online
+    while True:
+        try:
+            with urlopen(OLLAMA + "/api/tags", timeout=10) as response:
+                models = json.load(response)["models"]
+            if not any(item["name"] == MODEL for item in models):
+                model_status = "Downloading model"
+                req = Request(OLLAMA + "/api/pull", json.dumps({"model": MODEL}).encode(),
+                              {"Content-Type": "application/json"})
+                with urlopen(req, timeout=300) as response:
+                    for line in response:
+                        part = json.loads(line)
+                        if "error" in part:
+                            raise ValueError("Pull failed")
+                        if part.get("total", 0) > 100_000_000:
+                            percent = 100 * part.get("completed", 0) // part["total"]
+                            model_status = f"Downloading model · {percent}%"
+                time.sleep(2)
+                continue
+            model_status = "ready"
+        except (OSError, HTTPException, ValueError, KeyError):
+            model_status = "Waiting for model · retrying automatically"
+        try:
+            with socket.create_connection((os.getenv("RECEIVER", "montscan"), 2222), 2) as sock:
+                scanner_online = sock.recv(32).startswith(b"SSH-")
+        except OSError:
+            scanner_online = False
+        time.sleep(10)
+
+
+def entries():
+    for folder in FILES:
+        for path in (ROOT / folder).iterdir():
+            if path.suffix.lower() != ".pdf":
+                continue
+            try:
+                meta = path.lstat()
+            except FileNotFoundError:
+                continue  # Montscan just moved the PDF.
+            if not stat.S_ISREG(meta.st_mode):
+                continue
+            key = f"{path}:{meta.st_ino}:{meta.st_mtime_ns}:{meta.st_size}"
+            yield path, dict(id=hashlib.sha256(os.fsencode(key)).hexdigest(),
+                             name=path.name, folder=folder, size=meta.st_size,
+                             modified=int(meta.st_mtime))
+
+
+def filename(raw):
+    name = raw.strip()
+    if name.lower().endswith(".pdf"):
+        name = name[:-4].strip()
+    if (not name or name.startswith(".") or len(name.encode()) > 220
+            or re.search(r'[\x00-\x1f\x7f/\\:*?"<>|]', name)):
+        raise ValueError
+    return name + ".pdf"
+
+
+class Inbox(BaseHTTPRequestHandler):
+    timeout = 60
+
+    def log_message(self, *_):
+        pass  # Do not log filenames or request paths.
+
+    def headers_for(self, code, mime, size, attachment=None):
+        self.send_response(code)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'")
+        if attachment:
+            self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(attachment))
+        self.end_headers()
+
+    def reply(self, code, body=b"", mime="text/plain"):
+        self.headers_for(code, mime, len(body))
+        self.wfile.write(body)
+
+    def do_GET(self):
+        static = {"/": ("index.html", "text/html; charset=utf-8"),
+                  "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                  "/style.css": ("style.css", "text/css"),
+                  "/mountains.svg": ("mountains.svg", "image/svg+xml"),
+                  "/mark.svg": ("mark.svg", "image/svg+xml")}
+        if self.path in static:
+            file, mime = static[self.path]
+            return self.reply(200, (WEB / file).read_bytes(), mime)
+        if self.path == "/health":
+            return self.reply(200, b"ok")
+        if self.path == "/health/model":
+            return self.reply(200, model_status.encode())
+        if self.path == "/api/status":
+            data = dict(files=[row for _, row in entries()], model=model_status,
+                        language=os.getenv("LANGUAGE", "English"), scanner=scanner_online,
+                        host=os.getenv("SCANNER_HOST", "umbrel.local"))
+            return self.reply(200, json.dumps(data).encode(), "application/json")
+        if self.path.startswith("/download/"):
+            for path, row in entries():
+                if self.path != "/download/" + row["id"]:
+                    continue
+                try:
+                    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as src:
+                        self.headers_for(200, "application/pdf", os.fstat(src.fileno()).st_size, path.name)
+                        shutil.copyfileobj(src, self.wfile)
+                        return
+                except FileNotFoundError:
+                    break
+        self.reply(404)
+
+    def do_POST(self):
+        # A foreign page cannot set this header without a successful CORS preflight.
+        if self.headers.get("X-Montscan") != "1" or self.headers.get("Sec-Fetch-Site") == "cross-site":
+            return self.reply(403)
+        try:
+            size = int(self.headers.get("Content-Length", "-1"))
+            if size < 0 or self.headers.get("Transfer-Encoding"):
+                return self.reply(400)
+            if self.path == "/api/upload":
+                if size > LIMIT:
+                    return self.reply(413, b"Choose a PDF smaller than 64 MB.")
+                return self.upload(size)
+            if self.path not in ("/api/rename", "/api/delete") or size > 2048:
+                return self.reply(400)
+            info = json.loads(self.rfile.read(size))
+            with lock:
+                for path, row in entries():
+                    if row["id"] != info["id"]:
+                        continue
+                    if self.path == "/api/rename":
+                        if row["folder"] != "documents":
+                            return self.reply(409)
+                        new = path.with_name(filename(info["name"]))
+                        if new == path:
+                            return self.reply(204)
+                        os.link(path, new, follow_symlinks=False)  # Atomic no-clobber.
+                    path.unlink()
+                    return self.reply(204)
+            self.reply(404, b"File has moved. Refresh and retry.")
+        except FileExistsError:
+            self.reply(409, b"This name is already in use.")
+        except (ValueError, KeyError, TypeError, AttributeError):
+            self.reply(400, b"Check the filename or PDF format.")
+        except OSError:
+            self.reply(500, b"Could not save your change. Check disk space and try again.")
+
+    def upload(self, size):
+        label = unquote(self.headers.get("X-Filename", "scan.pdf"))
+        if not label.lower().endswith(".pdf") or size < 5:
+            raise ValueError
+        name = filename(label)
+        # Keep partial uploads out of the watched folder and use a unique input name.
+        with tempfile.NamedTemporaryFile(dir=ROOT, delete=False) as out:
+            temp = Path(out.name)
+            try:
+                while size:
+                    chunk = self.rfile.read(min(131072, size))
+                    if not chunk or (out.tell() == 0 and not chunk.startswith(b"%PDF-")):
+                        raise ValueError
+                    out.write(chunk)
+                    size -= len(chunk)
+                out.flush()
+                os.fsync(out.fileno())
+                os.link(temp, ROOT / "inbox" / (temp.name[3:] + "_" + name))
+            finally:
+                temp.unlink(missing_ok=True)
+        self.reply(201)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    for folder in FILES:
+        (ROOT / folder).mkdir(exist_ok=True)
+    threading.Thread(target=prepare_model, daemon=True).start()
+    ThreadingHTTPServer(("0.0.0.0", 8080), Inbox).serve_forever()
