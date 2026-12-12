@@ -1,6 +1,7 @@
 """Use the HTTPS gateway and the credentials from Umbrel on both starts."""
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -26,8 +27,23 @@ def api(method, endpoint, **kwargs):
 
 
 server = api("GET", "server_settings")
-assert server["zulip_version"] == "13.5"
-assert server["realm_url"] == origin
+assert re.fullmatch(r"13[.]5(?:[+-].*)?", server["zulip_version"]), server["zulip_version"]
+assert server["realm_url"] == origin, server["realm_url"]
+# Test the regular login form and CSRF cookie separately from API authentication.
+with requests.Session() as browser:
+    browser.trust_env = False
+    browser.verify = session.verify
+    url = origin + "/login/"
+    page = browser.get(url, timeout=30)
+    page.raise_for_status()
+    fields = dict(re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)"', page.text))
+    assert "csrfmiddlewaretoken" in fields
+    fields.update(username=credentials["username"], password=password)
+    response = browser.post(url, data=fields, headers={"Origin": origin, "Referer": url},
+                            allow_redirects=False, timeout=30)
+    assert response.status_code == 302, response.status_code
+    assert any(c.secure and c.name.endswith("sessionid") for c in browser.cookies)
+print("Verified HTTPS form login and session cookie")
 login = api("POST", "fetch_api_key", data={"username": credentials["username"], "password": password})
 session.auth = (login["email"], login["api_key"])
 assert api("GET", "users/me")["is_owner"]

@@ -51,15 +51,18 @@ ready() {
       (.HostConfig.PortBindings // {} | length == 0)' >/dev/null
   done
   [[ "$(web uname -m)" == "$(uname -m)" ]]
-  host docker exec denny-zulip_database_1 psql -U postgres -d zulip -Atc \
-    "SELECT count(*) FROM zerver_realm WHERE string_id='' AND invite_required" | grep -qx 1
+  host docker exec -i denny-zulip_web_1 su zulip -c '/home/zulip/deployments/current/manage.py shell' <<'PYTHON'
+from zerver.models import Realm, UserProfile
+realm = Realm.objects.get(string_id="")
+assert realm.invite_required
+assert UserProfile.objects.get(realm=realm, is_bot=False).is_realm_owner
+PYTHON
 }
 ready
 python3 .github/tests/zulip/chat.py install
 host docker exec -i denny-zulip_web_1 su zulip -c '/home/zulip/deployments/current/manage.py shell' <<'PYTHON'
 from zerver.models import UserProfile
-owner = UserProfile.objects.get(is_bot=False)
-assert owner.is_realm_owner
+owner = UserProfile.objects.get(realm__string_id="", is_bot=False)
 owner.set_password("Changed-Only-In-Zulip-8958")
 owner.save()
 PYTHON
