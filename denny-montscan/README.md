@@ -5,7 +5,7 @@
 ## First use
 
 1. Open Montscan from your Umbrel dashboard. Keep **Require Umbrel login** enabled. This login protects every document and action in the web inbox.
-2. Wait for **Local AI ready**. The first launch needs internet access to download [Qwen3-VL 2B](https://ollama.com/library/qwen3-vl:2b) (about 1.9 GB in addition to the container images). An existing model is reused on subsequent starts. Allow at least 8 GB of system RAM for comfortable use. CPU processing can take several minutes per scan, especially on a Raspberry Pi.
+2. Wait for **Local AI ready**. The first launch needs internet access to download [Qwen3-VL 2B Instruct](https://ollama.com/library/qwen3-vl:2b-instruct) (about 1.9 GB in addition to the container images). An existing model is reused on subsequent starts. Allow at least 8 GB of system RAM for comfortable use. CPU processing can take several minutes per scan, especially on a Raspberry Pi.
 3. Drop PDFs into **Inbox** or choose one or more files, up to 64 MiB per file in the browser. The inbox accepts uploads during setup. Montscan starts processing when the model is installed.
 4. Open **Documents** to search filenames, sort by date, size or name, correct a suggestion and download the unchanged PDF. Check names before filing. A name starting with `scan_` and a timestamp can mean the model failed or timed out. Delete removes a PDF permanently.
 5. To request filenames in another language, set **LANGUAGE** in Montscan’s Umbrel app settings, for example to `German`. It applies to new scans.

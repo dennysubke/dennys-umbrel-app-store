@@ -16,7 +16,8 @@ services:
     environment:
       LANGUAGE: English
       SCANNER_HOST: ${DEVICE_DOMAIN_NAME:-umbrel.local}
-      OLLAMA_MODEL: &model qwen3-vl:2b
+      # The plain 2b tag currently selects the thinking model.
+      OLLAMA_MODEL: &model qwen3-vl:2b-instruct
     volumes:
       - ${APP_DATA_DIR}/server.py:/opt/inbox/server.py:ro
       - ${APP_DATA_DIR}/index.html:/opt/inbox/index.html:ro
@@ -57,9 +58,9 @@ services:
       OLLAMA_MODEL: *model
       OLLAMA_TIMEOUT: "600"
       OLLAMA_NUM_CTX: "4096"
-      OLLAMA_IMAGE_MAX_SIZE: "1024"
+      OLLAMA_IMAGE_MAX_SIZE: "768"
       OLLAMA_KEEP_ALIVE: 3m
-      OLLAMA_THINK: "false"
+      OLLAMA_THINK: "auto"
       MAX_CONCURRENT_DOCUMENTS: "1"
       LANGUAGE: English
       RUST_LOG: "warn"

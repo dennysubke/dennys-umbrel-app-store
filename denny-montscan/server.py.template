@@ -9,6 +9,7 @@ import stat
 import tempfile
 import threading
 import time
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -16,7 +17,7 @@ from urllib.request import Request, urlopen
 
 WEB = Path(__file__).parent
 ROOT = Path(os.getenv("PAPERS", "/papers"))
-MODEL = os.getenv("OLLAMA_MODEL", "qwen3-vl:2b")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen3-vl:2b-instruct")
 OLLAMA = os.getenv("OLLAMA_HOST", "http://ollama:11434")
 LIMIT = 64 * 1024**2
 FILES = ("documents", "inbox", "scanner")
@@ -47,7 +48,7 @@ def prepare_model():
                 time.sleep(2)
                 continue
             model_status = "ready"
-        except (OSError, ValueError, KeyError):
+        except (OSError, HTTPException, ValueError, KeyError):
             model_status = "Waiting for model · retrying automatically"
         try:
             with socket.create_connection((os.getenv("RECEIVER", "montscan"), 2222), 2) as sock:
