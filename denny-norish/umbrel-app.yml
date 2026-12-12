@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-norish
+name: Norish
+tagline: A shared cookbook, meal planner and grocery list
+category: files
+version: "0.28.0-beta"
+port: 8947
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-norish/logo.png
+description: |-
+  Save a recipe from a website, adjust the servings and put it on the family calendar. Norish turns the ingredients into a shared grocery list and skips the food you already have in your pantry. Everyone in your household can see what’s left to buy as you shop.
+
+  Open Norish from the Umbrel dashboard and sign up with your email and a new password. The first account owns the server. Registration then closes automatically. You can reopen it in Settings under Admin and create a household join code under Household.
+
+  You can cook, plan meals and shop without an AI account. Some import options need a provider you configure yourself. This is a beta release. Back up the entire app, including the encryption key stored with your uploads.
+releaseNotes: |-
+  First community release of Norish 0.28.0-beta on Umbrel for AMD64 and ARM64. Includes PostgreSQL, Valkey and the Obscura browser for importing recipes from websites.
+developer: Norish
+website: https://norish.dev
+repo: https://github.com/norish-recipes/norish
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/214
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-norish/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-norish/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-norish/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: TRUSTED_ORIGINS
+    services: [web]
+    note: Additional HTTPS origins you use to access Norish, separated by commas. Include the port if needed. Leave blank for the Umbrel dashboard.

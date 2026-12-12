@@ -1,0 +1,97 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-norish_web_1
+      APP_PORT: 3000
+    networks: [default, norish]
+
+  web:
+    image: norishapp/norish:v0.28.0-beta@sha256:ad4fe4dce32c028353563adcdf1933814bada0596d5cbde7c01bae1466497d8c
+    user: "1000:1000"
+    init: true
+    # Admin restarts and master key rotation exit cleanly and need a new process.
+    restart: unless-stopped
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [norish, storage]
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      obscura:
+        condition: service_started
+    environment:
+      AUTH_URL: https://${APP_DENNY_NORISH_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      DATABASE_URL: postgres://norish:${APP_DENNY_NORISH_DB_PASSWORD:?Missing PostgreSQL password}@db:5432/norish
+      VALKEY_URL: valkey://:${APP_DENNY_NORISH_VALKEY_PASSWORD:?Missing Valkey password}@valkey:6379
+      OBSCURA_ENDPOINT: ws://obscura:9222
+      OBSCURA_CDP_TOKEN: ${APP_DENNY_NORISH_OBSCURA_TOKEN:?Missing Obscura token}
+      UPLOADS_DIR: /app/uploads
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 3m
+      retries: 5
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    networks: [storage]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_DB: norish
+      POSTGRES_USER: norish
+      POSTGRES_PASSWORD: ${APP_DENNY_NORISH_DB_PASSWORD:?Missing PostgreSQL password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, norish, -d, norish]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    networks: [storage]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      VALKEYCLI_AUTH: ${APP_DENNY_NORISH_VALKEY_PASSWORD:?Missing Valkey password}
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${APP_DENNY_NORISH_VALKEY_PASSWORD:?Missing Valkey password}"]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  obscura:
+    image: norishapp/obscura:0.2.7-norish.1@sha256:0d4af74d4984688d071a4a2ccb12bf0292790707da1c10bdb51e85754e15b702
+    networks: [norish]
+    user: "65532:65532"
+    init: true
+    restart: on-failure
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      OBSCURA_CDP_TOKEN: ${APP_DENNY_NORISH_OBSCURA_TOKEN:?Missing Obscura token}
+
+networks:
+  norish: {}
+  storage:
+    internal: true
