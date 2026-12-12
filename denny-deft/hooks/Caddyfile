@@ -1,0 +1,20 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	# The consent screen at /oauth/authorize belongs to Next.js.
+	@api path /api/* /socket.io/* /mcp /mcp/* /.well-known/* /oauth/register /oauth/token /oauth/revoke
+	handle @api {
+		reverse_proxy deft:3001 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy deft:3000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
