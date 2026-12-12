@@ -1,6 +1,6 @@
 x-postal: &postal
   build:
-    context: ${APP_DATA_DIR}/hooks/build
+    context: ${APP_DATA_DIR}/build
   init: true
   restart: unless-stopped
   stop_grace_period: 1m
@@ -48,7 +48,7 @@ services:
       MARIADB_ROOT_PASSWORD: ${APP_DENNY_POSTAL_ROOT:?Missing database root password}
     volumes:
       - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
-      - ${APP_DATA_DIR}/hooks/grants.sql:/docker-entrypoint-initdb.d/grants.sql:ro
+      - ${APP_DATA_DIR}/build/grants.sql:/docker-entrypoint-initdb.d/grants.sql:ro
     healthcheck:
       test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
       interval: 5s
