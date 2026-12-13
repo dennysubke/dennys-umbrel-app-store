@@ -16,7 +16,8 @@ expect.set_options(timeout=20000)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    context = browser.new_context(base_url=origin, locale="en-US")
+    viewport = {"width": 390, "height": 844} if stage == "settings" else {"width": 1280, "height": 850}
+    context = browser.new_context(base_url=origin, locale="en-US", viewport=viewport)
     client = context.request
     for url in ("/", "/api/auth/status", "/api/diary", "/uploads/test.png"):
         assert client.get(url, max_redirects=0).status in (302, 303, 307, 308, 401, 403)
@@ -52,15 +53,19 @@ with sync_playwright() as pw:
             "file": {"name": "oats.png", "mimeType": "image/png", "buffer": photo}})
         assert upload.ok
         food = client.post("/api/foods", headers=csrf, data={
-            "name": "Rolled oats", "portion": 60, "unit": "g", "img_url": upload.json()["url"]})
+            "name": "Rolled oats", "portion": 60, "unit": "g", "nutrition": {"calories": 225},
+            "img_url": upload.json()["url"]})
         assert food.ok
         assert client.put(diary, headers=csrf, data={
-            "items": [{"uuid": "breakfast", "name": "Rolled oats", "foodId": food.json()["id"]}],
-            "water": [{"uuid": "glass", "ml": 250}], "notes": "Breakfast"}).ok
+            "items": [{"uuid": "breakfast", "name": "Rolled oats", "food_server_id": food.json()["id"],
+                       "meal": 0, "quantity": 1, "portion": 60, "unit": "g", "nutrition": {"calories": 225}}],
+            "water": [{"uuid": "glass", "amount": 250, "time": "08:00"}], "notes": "Breakfast"}).ok
         assert client.post("/api/full-backup", headers=csrf).ok
     entry = client.get(diary).json()
-    assert entry["items"][0]["name"] == "Rolled oats" and entry["water"][0]["ml"] == 250
+    assert entry["items"][0]["name"] == "Rolled oats" and entry["water"][0]["amount"] == 250
     image_path = client.get("/api/foods").json()[0]["img_url"]
+    assert entry["items"][0]["imgUrl"] == image_path
+    assert entry["items"][0]["nutrition"]["calories"] == 225
     assert client.get(image_path).body() == photo
     backup, = client.get("/api/full-backup").json()
     data = client.get(f"/api/full-backup/{backup['filename']}/download").body()
