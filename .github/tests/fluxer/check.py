@@ -5,11 +5,13 @@ from pathlib import Path
 import secrets
 import ssl
 import sys
+from time import monotonic
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
+from websockets.sync.client import connect
 
 domain, stage = sys.argv[1:]
 origin = f"https://{domain}:8984"
@@ -82,7 +84,25 @@ if stage == "install":
     guild = api("guilds", {"name": "Harbour photo club"})
     channel = api(f"guilds/{guild['id']}/channels", {"name": "photo-walks", "type": 0})
     path = f"channels/{channel['id']}/messages"
-    message = api(path, {"content": content})
+    # A user must start a real gateway session before sending the first message.
+    gateway = meta["endpoints"]["gateway"]
+    assert gateway.startswith("wss://")
+    gateway += ("&" if "?" in gateway else "?") + "v=1&encoding=json"
+    with connect(gateway, ssl=tls, origin=origin, proxy=None, max_size=8 * 1024**2) as ws:
+        assert json.loads(ws.recv(timeout=15))["op"] == 10
+        ws.send(json.dumps({"op": 2, "d": {
+            "token": session, "initial_guild_id": guild["id"],
+            "properties": {"os": "Linux", "browser": "Umbrel CI", "device": "desktop"},
+        }}))
+        deadline = monotonic() + 25
+        while True:
+            event = json.loads(ws.recv(timeout=max(0, deadline - monotonic())))
+            if event.get("t") == "READY":
+                assert event["d"]["session_id"]
+                break
+        print("Established an authenticated WebSocket session through Umbrel", flush=True)
+        message = api(path, {"content": content})
+        assert message["content"] == content
     state.write_text(json.dumps([session, path + "/" + message["id"]]))
 else:
     assert meta["app_public"]["setup"]["configured"]
