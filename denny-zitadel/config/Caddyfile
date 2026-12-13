@@ -1,0 +1,33 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	@other not host {$LAN_HOST}
+	respond @other "Open ZITADEL from your Umbrel dashboard using its local hostname." 421
+	@diagnostics path /debug /debug/*
+	respond @diagnostics 404
+	redir / /ui/console/ 302
+
+	# Keep the issuer fixed. Ignore client-supplied instance and proxy headers.
+	request_header -X-Zitadel-Instance-Host
+	request_header -X-Zitadel-Public-Host
+	request_header -Forwarded
+	request_header -X-Forwarded-Port
+	# HSTS would also upgrade requests to unrelated HTTP apps on this hostname.
+	header -Strict-Transport-Security
+
+	@login path /ui/v2/login /ui/v2/login/*
+	handle @login {
+		reverse_proxy login:3000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy h2c://api:8080 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
