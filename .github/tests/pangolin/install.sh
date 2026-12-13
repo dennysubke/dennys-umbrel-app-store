@@ -66,7 +66,8 @@ request -f -c "$fixture/cookies" -H "Origin: https://$domain" --json '{"password
 ready false
 [[ $(request -o /dev/null -w '%{http_code}' "$origin/") == 302 ]]
 client "$origin/auth/initial-setup" -o "$fixture/setup.html"
-grep -q 'pangolin_orange.svg' "$fixture/setup.html"
+grep -q '<title>Initial Setup - Pangolin' "$fixture/setup.html"
+grep -q 'setupToken' "$fixture/setup.html"
 host docker inspect "${app}_pangolin_1" | jq -e '.[0] | .Config.User == "1000:1000" and
   (.HostConfig.PortBindings // {} | length == 0) and
   (.NetworkSettings.Networks | keys == ["denny-pangolin_gateway"])' >/dev/null

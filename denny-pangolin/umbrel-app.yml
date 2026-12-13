@@ -20,7 +20,7 @@ website: https://pangolin.net/
 repo: https://github.com/fosrl/pangolin
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-pangolin
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/230
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pangolin/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pangolin/2.webp
