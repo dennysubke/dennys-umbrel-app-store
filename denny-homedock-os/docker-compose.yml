@@ -48,7 +48,14 @@ services:
       DOCKER_TLS_CERTDIR: ""
       DOCKER_HOST: unix:///engine/docker.sock
     # An explicit dockerd command prevents the image from adding a TCP API.
-    command: ["dockerd", "--host=unix:///engine/docker.sock", "--group=1000", "--log-driver=local"]
+    # Let the classic driver probe the backing filesystem on first use.
+    # A nested containerd overlay snapshot can fail only when creating an app.
+    command:
+      - dockerd
+      - --host=unix:///engine/docker.sock
+      - --group=1000
+      - --log-driver=local
+      - --feature=containerd-snapshotter=false
     networks:
       desktop:
         aliases: [host.docker.internal]

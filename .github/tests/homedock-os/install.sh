@@ -60,7 +60,9 @@ for phase in install restart; do
     ip=$(host docker inspect "$engine" | jq -er '.[0].HostConfig.PortBindings["18970/tcp"][0].HostIp')
     test "$(host docker exec "$web" uname -m)" = "$(uname -m)"
     host docker exec "$web" docker info --format '{{.DockerRootDir}}' | grep -qx /var/lib/docker
+    host docker exec "$web" docker info --format 'HomeDock Docker driver {{.Driver}}'
     if [[ $phase == install ]]; then
+        host docker exec "$engine" stat -f -c 'Backing filesystem %T' /var/lib/docker
         test -z "$(host docker exec "$web" docker ps -aq)"
     fi
     python3 .github/tests/homedock-os/desktop.py "$domain" "$phase"
@@ -69,8 +71,15 @@ for phase in install restart; do
     host docker exec "$web" grep -qx home-dock-test /DATA/HomeDock/AppData/it-tools/index.html
     if host docker inspect it-tools >/dev/null 2>&1; then exit 1; fi
     if [[ $phase == install ]]; then
+        child_id=$(host docker exec "$web" docker inspect -f '{{.Id}}' it-tools)
+        host docker exec "$web" sh -ec 'echo persistent >_user_packages/_storage/testowner/Documents/restart.txt'
+        host docker exec "$web" docker exec it-tools sh -ec 'echo persistent >/www/restart.txt'
         umbrel apps.stop.mutate --appId "$app"
         umbrel apps.start.mutate --appId "$app"
+    else
+        test "$(host docker exec "$web" docker inspect -f '{{.Id}}' it-tools)" = "$child_id"
+        host docker exec "$web" grep -qx persistent _user_packages/_storage/testowner/Documents/restart.txt
+        curl --noproxy '*' -fsS --max-time 10 "http://$ip:18970/restart.txt" | grep -qx persistent
     fi
 done
 echo "HomeDock OS, private Docker, HTTPS and restart verified on $(uname -m)"
