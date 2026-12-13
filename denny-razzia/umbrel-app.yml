@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-razzia
+name: Razzia
+tagline: A live quiz game for friends, families and teams
+category: media
+version: "4.1.2"
+port: 8974
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-razzia/logo.png
+description: |-
+  Put the questions on a big screen and let everyone answer on their phones. Watch the scores change after each question and find out who takes the podium.
+
+  Open Razzia from Umbrel and enter the app password under Default credentials. Pick Around the World for a six-question game or build your own quiz with pictures, sound and video. You can also run a survey without keeping score.
+
+  Select Start game to open the lobby. Players on your network can scan the QR code or open the address on screen and enter the six-digit PIN. They do not need an Umbrel account. Keep the manager password private and use Razzia on a trusted network.
+
+  Umbrel stores your quizzes, uploads and completed results. Restarting the app ends any game in progress.
+releaseNotes: |-
+  First community release of Razzia 4.1.2 for AMD64 and ARM64. Includes an editable geography quiz with single choice, multiple choice and estimation questions.
+developer: Ralex91
+website: https://razzia.app/
+repo: https://github.com/Ralex91/Razzia
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/231
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-razzia/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-razzia/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-razzia/3.webp
+dependencies: []
+path: /manager
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

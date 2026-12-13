@@ -1,0 +1,109 @@
+{
+  "id": "around-the-world",
+  "gameMode": "quiz",
+  "subject": "Around the World",
+  "questions": [
+    {
+      "type": "single",
+      "question": "Which country is home to Machu Picchu?",
+      "answers": [
+        "Mexico",
+        "Peru",
+        "Brazil",
+        "Chile"
+      ],
+      "solutions": [
+        1
+      ],
+      "note": "Machu Picchu sits high in the Andes, above the Urubamba River.",
+      "cooldown": 3,
+      "time": 20
+    },
+    {
+      "type": "single",
+      "question": "Which city stands on two continents?",
+      "answers": [
+        "Istanbul",
+        "Athens",
+        "Tokyo",
+        "Cairo"
+      ],
+      "solutions": [
+        0
+      ],
+      "note": "The Bosphorus separates the European and Asian sides of Istanbul.",
+      "cooldown": 3,
+      "time": 20
+    },
+    {
+      "type": "multi",
+      "question": "Which two countries border Germany?",
+      "answers": [
+        "Italy",
+        "Denmark",
+        "Spain",
+        "France"
+      ],
+      "solutions": [
+        1,
+        3
+      ],
+      "note": "Denmark borders Germany to the north and France to the southwest.",
+      "cooldown": 3,
+      "time": 20,
+      "options": {
+        "scoringMode": "balanced"
+      }
+    },
+    {
+      "type": "single",
+      "question": "Which ocean lies between Africa and Australia?",
+      "answers": [
+        "Arctic",
+        "Pacific",
+        "Indian",
+        "Atlantic"
+      ],
+      "solutions": [
+        2
+      ],
+      "note": "The island of Madagascar lies in the western Indian Ocean.",
+      "cooldown": 3,
+      "time": 20
+    },
+    {
+      "type": "single",
+      "question": "What is the capital of Australia?",
+      "answers": [
+        "Sydney",
+        "Melbourne",
+        "Perth",
+        "Canberra"
+      ],
+      "solutions": [
+        3
+      ],
+      "note": "Canberra sits between Sydney and Melbourne.",
+      "cooldown": 3,
+      "time": 20
+    },
+    {
+      "type": "estimation",
+      "question": "How many stars are on the flag of the United States?",
+      "answers": [],
+      "solutions": [
+        50
+      ],
+      "note": "Each star represents one state. The stripes stand for the original thirteen colonies.",
+      "cooldown": 3,
+      "time": 20,
+      "options": {
+        "inputMode": "slider",
+        "min": 0,
+        "max": 90,
+        "step": 1,
+        "margin": 10
+      }
+    }
+  ]
+}
