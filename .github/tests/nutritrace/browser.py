@@ -73,6 +73,14 @@ with sync_playwright() as pw:
         assert b"Rolled oats" in archive.read("database.json")
         assert archive.read("images/" + image_path.split("/")[-1]) == photo
     assert client.get("/uploads/backups/" + backup["filename"]).status == 404
+    if stage == "settings":
+        # Restore the downloaded archive after changing the disposable test diary.
+        assert client.put(diary, headers=csrf, data={"notes": "Changed after backup"}).ok
+        assert client.get(diary).json()["notes"] == "Changed after backup"
+        restored = client.post("/api/full-backup/upload-restore", headers=csrf, multipart={
+            "backup": {"name": "restore.zip", "mimeType": "application/zip", "buffer": data}})
+        assert restored.ok and client.get(diary).json()["notes"] == "Breakfast"
+        assert client.get(image_path).body() == photo
     page.wait_for_function("() => !!navigator.serviceWorker.controller")
     if stage == "restart":
         page.wait_for_load_state("networkidle")
