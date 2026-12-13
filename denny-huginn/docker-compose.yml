@@ -1,0 +1,120 @@
+x-huginn: &huginn
+  image: ghcr.io/huginn/huginn-single-process:v2026.11.30@sha256:3b338d30276d5a35f9ac94fe0ee3f65d24f045bf8b74a96ac1f4d5a06c55cd8d
+  user: "1001:0"
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  entrypoint: ["/bin/sh", "/opt/umbrel/start.sh"]
+  volumes:
+    - ${APP_DATA_DIR}/config:/opt/umbrel:ro
+    - ${APP_DATA_DIR}/config/session_store.rb:/app/config/initializers/session_store.rb:ro
+
+x-environment: &environment
+  RAILS_ENV: production
+  RAILS_LOG_TO_STDOUT: "true"
+  RAILS_SERVE_STATIC_FILES: "true"
+  APP_SECRET_TOKEN: ${APP_DENNY_HUGINN_SECRET:?Missing session key}
+  INVITATION_CODE: ${APP_DENNY_HUGINN_INVITE:?Missing invitation code}
+  SKIP_INVITATION_CODE: "false"
+  IMPORT_DEFAULT_SCENARIO_FOR_ALL_USERS: "false"
+  ENABLE_INSECURE_AGENTS: "false"
+  DATABASE_ADAPTER: mysql2
+  DATABASE_ENCODING: utf8mb4
+  DATABASE_NAME: huginn
+  DATABASE_USERNAME: huginn
+  DATABASE_PASSWORD: ${APP_DENNY_HUGINN_DB:?Missing database password}
+  DATABASE_HOST: db
+  DATABASE_PORT: "3306"
+  DOMAIN: ${APP_DENNY_HUGINN_HOST:?Missing LAN name}:${APP_PROXY_PORT:?Missing app port}
+  TIMEZONE: ${TZ:-Etc/UTC}
+  FORCE_SSL: "true"
+
+x-runtime: &runtime
+  <<: *environment
+  ENABLE_SMOKESCREEN: "true"
+  SMTP_SERVER: 127.0.0.1
+  SMTP_DOMAIN: ${APP_DENNY_HUGINN_HOST}
+  SMTP_PORT: "587"
+  SMTP_SSL: "false"
+  EMAIL_FROM_ADDRESS: huginn@example.invalid
+  UNLOCK_STRATEGY: time
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-huginn_web_1
+      APP_PORT: 3000
+      # Webhook URLs use per-agent secrets. Huginn protects the dashboard.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  db:
+    image: mysql:8.4.13.1@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: [no-new-privileges:true]
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_HUGINN_ROOT:?Missing database root password}
+      MYSQL_DATABASE: huginn
+      MYSQL_USER: huginn
+      MYSQL_PASSWORD: ${APP_DENNY_HUGINN_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -uhuginn -D huginn -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      start_period: 40s
+      retries: 30
+
+  setup:
+    <<: *huginn
+    command: ["setup"]
+    restart: "no"
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *environment
+      SEED_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      DEFAULT_SCENARIO_FILE: /opt/umbrel/starter.json
+
+  web:
+    <<: *huginn
+    command: ["web"]
+    restart: unless-stopped
+    stop_grace_period: 45s
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    environment:
+      <<: *runtime
+      IP: 0.0.0.0
+      PORT: "3000"
+      WEB_CONCURRENCY: "1"
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, "6", -o, /dev/null, http://127.0.0.1:3000/users/sign_in]
+      interval: 15s
+      timeout: 8s
+      start_period: 1m
+      retries: 6
+
+  worker:
+    <<: *huginn
+    command: ["worker"]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [outbound, database]
+    depends_on:
+      db: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    environment: *runtime
+
+networks:
+  frontend: {}
+  outbound: {}
+  database:
+    internal: true
