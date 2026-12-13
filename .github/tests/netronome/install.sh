@@ -59,8 +59,9 @@ host docker inspect "$container" | jq -e '.[0] |
 [[ $(web uname -m) == "$(uname -m)" ]]
 web netronome version
 web librespeed-cli --version
+echo "Checking ICMP on loopback and private app storage"
 web mtr -4 -j -c 2 --no-dns 127.0.0.1 | jq -e '.report.hubs | length > 0' >/dev/null
-web sh -ec 'test "$(stat -c %a /data)" = 700 && test -s /data/config.toml && test -s /data/netronome.db'
+web sh -ec 'stat -c "%a %n" /data /data/config.toml /data/db/netronome.db; test "$(stat -c %a /data)" = 700 && test -s /data/config.toml && test -s /data/db/netronome.db'
 config=$(web sha256sum /data/config.toml)
 # Both ends of the throughput test stay in this temporary container.
 host docker exec -d "$container" iperf3 -s -B 127.0.0.1
@@ -75,5 +76,5 @@ ready 60
 printf '%s' "$updated" | python3 .github/tests/netronome/browser.py "$domain" restart
 umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"NETRONOME__SPEEDTEST_TIMEOUT","value":"90"}]' >/dev/null
 ready 90
-[[ $(web sqlite3 -readonly /data/netronome.db 'SELECT count(*) FROM users') == 1 ]]
+[[ $(web sqlite3 -readonly /data/db/netronome.db 'SELECT count(*) FROM users') == 1 ]]
 echo "Netronome verified on $(uname -m)"

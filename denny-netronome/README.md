@@ -23,7 +23,7 @@ Leave **Require Umbrel login** on. Netronome’s built-in `/public` page and its
 
 The package uses the [official Netronome 0.17.0 image](https://github.com/autobrr/netronome/releases/tag/v0.17.0) on AMD64 and ARM64. The server runs as an unprivileged user on a dedicated Docker network. The image’s `mtr-packet` helper uses `NET_RAW` for ICMP measurements. The app has no host network, Docker socket or directly published ports. In Umbrel’s app settings you can adjust the speed test timeout, initially 60 seconds.
 
-For a manual backup, stop Netronome in Umbrel and copy the entire `data/netronome` folder. Keep the configuration and its private session secret together with the SQLite database. Restore them together while the app is stopped. A results export omits accounts, schedules and settings.
+For a manual backup, stop Netronome in Umbrel and copy the entire `data/netronome` folder. Keep the configuration and its private session secret together with the SQLite database (`db/netronome.db`). Restore them together while the app is stopped. A results export omits accounts, schedules and settings.
 
 The [gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-netronome) shows Netronome with example measurements. A new installation starts with an empty history. The [speedometer icon](https://github.com/autobrr/netronome/blob/v0.17.0/web/public/pwa-512x512.png) comes from Netronome.
 
