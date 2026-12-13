@@ -63,4 +63,12 @@ for phase in install restart; do
         umbrel apps.start.mutate --appId "$app"
     fi
 done
+if [[ ${RUNNER_ARCH:-} == X64 ]]; then
+    mkdir -p "$HOME/.pki/nssdb"
+    if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
+        certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
+    fi
+    certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n tinystrike-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
+    python3 .github/tests/tinystrike/browser.py "$origin"
+fi
 echo "Tiny Strike verified on $(uname -m)"

@@ -23,4 +23,6 @@ The [1.0.0 source](https://github.com/guyz/tinystrike/commit/04db555c4fc9f43fef3
 
 The game runs as UID and GID 1000 on an internal network with a read-only root filesystem. Only the Umbrel proxy exposes a port. AMD64 and ARM64 use the same build instructions.
 
+The icon and gallery use the game's Quaternius character models. The gameplay view comes from the [upstream recording](https://github.com/guyz/tinystrike/blob/04db555c4fc9f43fef3325c37930ad97a0c27aa3/trailer-graphics-2026-07-27.mp4). The menus show the packaged game with sample players and rooms.
+
 [Source license](https://github.com/guyz/tinystrike/blob/04db555c4fc9f43fef3325c37930ad97a0c27aa3/LICENSE) · [Asset credits](https://github.com/guyz/tinystrike/blob/04db555c4fc9f43fef3325c37930ad97a0c27aa3/ASSETS.md) · [Gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-tinystrike) · [Packaging support](https://github.com/dennysubke/dennys-umbrel-app-store/issues)
