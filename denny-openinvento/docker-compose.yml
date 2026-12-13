@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openinvento_web_1
+      APP_PORT: 8080
+      # OpenInvento authenticates members, API clients and scanned links.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/openinvento/openinvento:v1.7.0@sha256:2614a52c408958aceb159e5db441ec980da06ba232500866a77d3d4ddaf8d4d9
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    # The upstream nginx executable carries this file capability.
+    cap_add: [NET_BIND_SERVICE]
+    networks: [frontend]
+    environment:
+      APP_URL: https://${APP_DENNY_OPENINVENTO_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      DATA_DIRECTORY: /data
+      DJANGO_SETTINGS_MODULE: umbrel_settings
+      SECRET_KEY: ${APP_DENNY_OPENINVENTO_SECRET:?Missing Django key}
+      CREATE_INIT_ADMIN: "true"
+      INIT_ADMIN_USERNAME: admin
+      INIT_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      ENABLE_SIGNUP: "false"
+      GUNICORN_WORKERS: "2"
+      DRF_NUM_PROXIES: "1"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/openinvento:/data
+      - ${APP_DATA_DIR}/config/umbrel_settings.py:/app/umbrel_settings.py:ro
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, sys, urllib.request as u; r = u.urlopen('http://127.0.0.1:8080/api/health', timeout=4); sys.exit(json.load(r).get('status') != 'healthy')"
+      interval: 20s
+      timeout: 8s
+      start_period: 45s
+      retries: 5
+
+networks:
+  frontend: {}
