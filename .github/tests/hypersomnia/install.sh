@@ -228,6 +228,7 @@ jq -er '.[0].server_public_key' "$list_file" > "$fixture/server-public-key-befor
 python_bin=$(command -v python3)
 browser_check() {
   sudo ip netns exec "$namespace" sudo -u "$runner_user" \
+    env NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" \
     "$python_bin" .github/tests/hypersomnia/browser.py "$origin" \
     --output "$fixture/browser/$1" --expected-server-ip "$expected_ip"
 }

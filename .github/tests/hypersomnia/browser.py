@@ -8,6 +8,7 @@ an explicitly limited rendering diagnostic; it does not pass the integration.
 
 import argparse
 import base64
+from collections import deque
 import hashlib
 import json
 import os
@@ -17,6 +18,10 @@ import time
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
+
+
+CI_VIEWPORT = {"width": 960, "height": 600}
+SIGNALLING_DELAY_SECONDS = 8.0
 
 
 OBSERVER = r"""(() => {
@@ -159,18 +164,84 @@ def wait_for_game_connection(page, timeout):
     }""", timeout=timeout)
 
 
-def exercise_game_input(page):
+class SignallingDelay:
+    """Delay real server messages without changing their contents or order."""
+
+    def __init__(self, evidence):
+        self.evidence = evidence
+        self.pending = deque()
+        self.page_route = None
+        self.first_message_at = None
+        self.holding = True
+
+    def route(self, websocket):
+        assert self.page_route is None, "The delayed client unexpectedly opened another signalling connection"
+        self.page_route = websocket
+        self.evidence["url"] = websocket.url
+        server = websocket.connect_to_server()
+        # Only server -> page messages are intercepted. Client -> server traffic
+        # and socket closure keep Playwright's default real-server forwarding.
+        server.on_message(self.receive)
+
+    def receive(self, message):
+        if self.holding:
+            if self.first_message_at is None:
+                self.first_message_at = time.monotonic()
+            self.pending.append(message)
+            self.evidence["buffered_messages"] += 1
+        else:
+            self.page_route.send(message)
+
+    def release(self, page, timeout_seconds):
+        deadline = time.monotonic() + timeout_seconds
+        while self.first_message_at is None:
+            assert time.monotonic() < deadline, "No real server signalling message reached the delayed client"
+            page.wait_for_timeout(100)
+        release_at = self.first_message_at + SIGNALLING_DELAY_SECONDS
+        while time.monotonic() < release_at:
+            # Pump browser events while real time passes; do not mock game time
+            # or wait for RTC readiness, which needs the buffered messages.
+            page.wait_for_timeout(100)
+        self.evidence["measured_delay_seconds"] = time.monotonic() - self.first_message_at
+        assert self.evidence["measured_delay_seconds"] >= SIGNALLING_DELAY_SECONDS
+        assert self.evidence["buffered_messages"] > 0
+        # Keep holding during the drain so any newly received messages append
+        # behind earlier messages instead of overtaking them.
+        while self.pending:
+            self.page_route.send(self.pending.popleft())
+            self.evidence["released_messages"] += 1
+        self.holding = False
+        assert self.evidence["released_messages"] == self.evidence["buffered_messages"]
+
+
+def focus_game_canvas(page):
     page.bring_to_front()
-    page.locator("#canvas").click(position={"x": 720, "y": 450})
+    canvas = page.locator("#canvas")
+    bounds = canvas.bounding_box()
+    assert bounds and bounds["width"] > 0 and bounds["height"] > 0, "The game canvas is not visible"
+    canvas.click(position={"x": bounds["width"] * 0.5, "y": bounds["height"] * 0.5})
+    return bounds
+
+
+def exercise_game_input(page):
+    bounds = focus_game_canvas(page)
     page.keyboard.down("w")
     page.wait_for_timeout(700)
     page.keyboard.up("w")
     page.keyboard.down("d")
-    page.mouse.move(900, 400)
+    page.mouse.move(bounds["x"] + bounds["width"] * 0.625,
+                    bounds["y"] + bounds["height"] * 0.445)
     page.mouse.down()
     page.wait_for_timeout(700)
     page.mouse.up()
     page.keyboard.up("d")
+
+
+def choose_faction(page, server, nickname, timeout_seconds):
+    focus_game_canvas(page)
+    # Pinned upstream 6388105: arena_choose_team_gui::control maps A to Auto-assign.
+    page.keyboard.press("a", delay=150)
+    return wait_for_server_players(page, server, [nickname], timeout_seconds, require_playing=True)
 
 
 def assert_live_transport(before, after, args, label):
@@ -186,16 +257,20 @@ def assert_live_transport(before, after, args, label):
         assert any((s.get("address") or s.get("ip")) == args.expected_server_ip and s.get("port") == args.expected_udp_port and s.get("protocol") == "udp" for s in selected), label + ": wrong selected LAN UDP endpoint: " + repr(selected)
 
 
-def wait_for_server_players(page, server, names, timeout_seconds):
+def wait_for_server_players(page, server, names, timeout_seconds, require_playing=False):
     deadline = time.monotonic() + min(timeout_seconds, 60)
     while True:
         current = page.evaluate("async () => (await fetch('/server_list_json', {cache:'no-store'})).json()")
         updated = next((s for s in current if s.get("browser_connect_string") == server["browser_connect_string"]), None)
-        players = [player for key in ("players_resistance", "players_metropolis", "players_spectating") for player in (updated or {}).get(key, [])]
+        roster_keys = ("players_resistance", "players_metropolis") if require_playing else ("players_resistance", "players_metropolis", "players_spectating")
+        players = [player for key in roster_keys for player in (updated or {}).get(key, [])]
         if set(names).issubset({player.get("nickname") for player in players}):
             assert updated.get("num_online_humans", 0) >= len(names), "The server omitted a test player from its human count"
+            if require_playing:
+                spectators = {player.get("nickname") for player in updated.get("players_spectating", [])}
+                assert not set(names) & spectators, "A test player is still listed as a spectator"
             return updated
-        assert time.monotonic() < deadline, "The native server never advertised all connected test players: " + repr(names)
+        assert time.monotonic() < deadline, "The native server never advertised all test players " + ("in a playing faction: " if require_playing else "as connected: ") + repr(names)
         page.wait_for_timeout(1000)
 
 
@@ -238,7 +313,7 @@ def main():
     pw = sync_playwright().start()
     try:
         browser = pw.chromium.launch(headless=True, executable_path=args.chromium, args=launch_args)
-        context = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        context = browser.new_context(viewport=CI_VIEWPORT, device_scale_factor=1)
         context.add_init_script(OBSERVER)
         page = context.new_page()
         page.on("console", log_console)
@@ -258,15 +333,17 @@ def main():
             page.wait_for_url("**/game/**", timeout=timeout)
             assert page.evaluate("localStorage.getItem('hypersomnia-local-nickname')") == args.nickname
             assert urlsplit(page.url).path == "/game/" + server["browser_connect_string"]
+            page.bring_to_front()
             wait_for_game_connection(page, timeout)
+            choose_faction(page, server, args.nickname, args.timeout)
             before_input = read_state(page)
             exercise_game_input(page)
             page.wait_for_timeout(2500)
             after_input = read_state(page)
             assert_live_transport(before_input, after_input, args, args.nickname)
             report["gameplay"] = after_input
+            report["server_with_test_player"] = wait_for_server_players(page, server, [args.nickname], args.timeout, require_playing=True)
             page.screenshot(path=str(args.output / "gameplay.png"))
-            report["server_with_test_player"] = wait_for_server_players(page, server, [args.nickname], args.timeout)
             print("PASS: native server received the player; WebRTC data channel carried live game traffic.", flush=True)
 
             # A second storage partition creates an independent account and ICE
@@ -276,9 +353,15 @@ def main():
                 second_name = args.nickname[:19] + "3"
             report["second_client"] = {"nickname": second_name}
             second_console_stream = (args.output / "second-console.jsonl").open("w")
-            second_context = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            second_context = browser.new_context(viewport=CI_VIEWPORT, device_scale_factor=1)
             second_context.add_init_script(OBSERVER)
             second_page = second_context.new_page()
+            delay_evidence = {"requested_delay_seconds": SIGNALLING_DELAY_SECONDS,
+                              "buffered_messages": 0, "released_messages": 0}
+            report["second_client"]["signalling_delay"] = delay_evidence
+            signalling_delay = SignallingDelay(delay_evidence)
+            signalling_origin = ("wss" if origin.scheme == "https" else "ws") + "://" + origin.netloc
+            second_page.route_web_socket(signalling_origin + "/signal/**", signalling_delay.route)
             second_page.on("console", log_second_console)
             second_page.on("pageerror", lambda error: second_errors.append(str(error)))
             second_page.on("request", lambda request: second_requests.append(request.url))
@@ -292,12 +375,15 @@ def main():
             second_page.wait_for_url("**/game/**", timeout=timeout)
             assert second_page.evaluate("localStorage.getItem('hypersomnia-local-nickname')") == second_name
             assert urlsplit(second_page.url).path == "/game/" + server["browser_connect_string"]
+            second_page.bring_to_front()
+            signalling_delay.release(second_page, args.timeout)
             wait_for_game_connection(second_page, timeout)
+            choose_faction(second_page, server, second_name, args.timeout)
             overlap_started = time.monotonic()
             first_before_pair, second_before_pair = read_state(page), read_state(second_page)
             exercise_game_input(page)
             exercise_game_input(second_page)
-            concurrent_server = wait_for_server_players(page, server, [args.nickname, second_name], args.timeout)
+            concurrent_server = wait_for_server_players(page, server, [args.nickname, second_name], args.timeout, require_playing=True)
             page.wait_for_timeout(1000)
             first_with_peer, second_with_peer = read_state(page), read_state(second_page)
             assert_live_transport(first_before_pair, first_with_peer, args, args.nickname + " with second peer")
