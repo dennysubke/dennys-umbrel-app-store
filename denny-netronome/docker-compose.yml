@@ -1,0 +1,74 @@
+x-netronome-image: &netronome-image ghcr.io/autobrr/netronome:v0.17.0@sha256:6fca12258fd3290e532c49d6853f8078db4af8fd9602fe085168b812fffb14f5
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-netronome_web_1
+      APP_PORT: 7575
+    networks: [default, netronome]
+
+  setup:
+    image: *netronome-image
+    user: "1000:1000"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      NETRONOME__DB_PATH: /data/db/netronome.db
+    volumes:
+      - ${APP_DATA_DIR}/data/netronome:/data
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        # Netronome changes the SQLite parent to 0755, so keep it below this private directory.
+        chmod 0700 /data
+        # The CLI generates a random session secret and closes registration.
+        if [ ! -e /data/config.toml ] && [ ! -e /data/db/netronome.db ]; then
+          printf '%s\n' "$${INITIAL_PASSWORD}" | netronome create-user admin --config /data/config.toml
+        fi
+        # Never reopen the registration screen on an incomplete restore.
+        if [ ! -s /data/config.toml ] || [ ! -s /data/db/netronome.db ] ||
+           [ "$$(sqlite3 -readonly /data/db/netronome.db 'SELECT count(*) FROM users')" != 1 ]; then
+          echo "Incomplete Netronome data. Restore the configuration and database together." >&2
+          exit 1
+        fi
+
+  web:
+    image: *netronome-image
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    # The image grants this capability to mtr-packet for ICMP measurements.
+    cap_add: [NET_RAW]
+    networks: [netronome]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    command: [serve, --config, /data/config.toml]
+    environment:
+      NETRONOME__HOST: 0.0.0.0
+      NETRONOME__PORT: "7575"
+      NETRONOME__DB_PATH: /data/db/netronome.db
+      NETRONOME__CHECK_FOR_UPDATES: "false"
+      NETRONOME__SPEEDTEST_TIMEOUT: "60"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/netronome:/data
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:7575/api/auth/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+# Keep the public history endpoint off the shared app network.
+networks:
+  netronome: {}
