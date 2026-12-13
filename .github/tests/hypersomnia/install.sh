@@ -95,7 +95,7 @@ request() {
     --cacert "$NODE_EXTRA_CA_CERTS" --connect-timeout 3 --max-time 10 "$@"
 }
 check_install() {
-  local slots=$1 attempt part container ready=false
+  local slots=$1 attempt part container ready=false runtime_ok=true actual_arch report
   for attempt in {1..90}; do
     : > "$list_file"
     : > "$fixture/diagnostics/list-validation-error.txt"
@@ -132,41 +132,93 @@ check_install() {
 
   for part in master server web; do
     container="${app}_${part}_1"
-    host docker inspect "$container" | jq -e --arg role "$part" '
-      .[0] | .State.Running and .HostConfig.ReadonlyRootfs and
-      (.HostConfig.Privileged | not) and .Config.User == "1000:1000" and
-      .HostConfig.CapDrop == ["ALL"] and
-      (any(.HostConfig.SecurityOpt[]; test("^no-new-privileges(:true)?$"))) and
-      (if $role == "web" then .HostConfig.CapAdd == ["NET_BIND_SERVICE"]
-       else ((.HostConfig.CapAdd // []) | length == 0) end) and
-      (all(.Mounts[]; ((.Source // "") | contains("docker.sock") | not))) and
-      (if $role == "server" then
-         (.HostConfig.PortBindings | keys | sort) == ["27016/udp", "8412/udp"] and
-         (all(.HostConfig.PortBindings["27016/udp"][]; .HostPort == "27016")) and
-         (all(.HostConfig.PortBindings["8412/udp"][]; .HostPort == "8412"))
-       else ((.HostConfig.PortBindings // {}) | length == 0) end)
-    ' >/dev/null
-    [[ $(host docker exec "$container" uname -m) == "$(uname -m)" ]]
+    # Keep only fields needed by these assertions; never dump arbitrary image
+    # environment variables or the server private key into CI artifacts.
+    host docker inspect "$container" | jq '
+      .[0] | {
+        Name,
+        State: (.State | {Running, Status}),
+        Config: {
+          User: .Config.User,
+          Env: ((.Config.Env // []) | map(select(
+            startswith("HYPERSOMNIA_ADVERTISE_ADDRESS=") or
+            startswith("HYPERSOMNIA_PRIVATE_MASTER=") or
+            startswith("HYPERSOMNIA_LOCAL_NETWORK=")
+          )))
+        },
+        HostConfig: (.HostConfig | {ReadonlyRootfs, Privileged, CapDrop, CapAdd, SecurityOpt, PortBindings}),
+        Mounts: [.Mounts[] | {Type, Source, Destination, RW}],
+        NetworkSettings: {Networks: .NetworkSettings.Networks}
+      }
+    ' > "$fixture/diagnostics/$part-inspect.json"
+    if ! actual_arch=$(host docker exec "$container" uname -m); then actual_arch=exec-failed; fi
+    report="$fixture/diagnostics/$part-checks.json"
+    jq --arg role "$part" --arg ip "$expected_ip" --arg actual_arch "$actual_arch" \
+      --arg expected_arch "$(uname -m)" '
+      def caps: (. // []) | map(ascii_upcase | sub("^CAP_"; "")) | unique | sort;
+      def check($actual; $expected): {actual: $actual, expected: $expected, passed: ($actual == $expected)};
+      (if $role == "master" then ["denny-hypersomnia_control"]
+       elif $role == "server" then ["denny-hypersomnia_control", "denny-hypersomnia_transport"]
+       else ["denny-hypersomnia_control", "denny-hypersomnia_entrance"] end) as $networks |
+      (.HostConfig.PortBindings // {}) as $ports |
+      {
+        running: check(.State.Running; true),
+        readonly_root: check(.HostConfig.ReadonlyRootfs; true),
+        unprivileged: check(.HostConfig.Privileged; false),
+        user: check(.Config.User; "1000:1000"),
+        capabilities_dropped: (check((.HostConfig.CapDrop | caps); ["ALL"]) + {raw: .HostConfig.CapDrop}),
+        capabilities_added: (check((.HostConfig.CapAdd | caps);
+          (if $role == "web" then ["NET_BIND_SERVICE"] else [] end)) + {raw: .HostConfig.CapAdd}),
+        no_new_privileges: (check(
+          any((.HostConfig.SecurityOpt // [])[]; test("^no-new-privileges([:=]true)?$")); true
+        ) + {raw: .HostConfig.SecurityOpt}),
+        docker_socket_mounts: check([.Mounts[] | select((.Source // "") | contains("docker.sock"))]; []),
+        published_ports: (if $role == "server" then
+          check(($ports | keys | sort); ["27016/udp", "8412/udp"])
+        else check($ports; {}) end),
+        networks: check((.NetworkSettings.Networks | keys | sort); $networks),
+        native_architecture: check($actual_arch; $expected_arch)
+      } + (if $role == "server" then {
+        browser_udp_mapping: check([($ports["27016/udp"] // [])[] | .HostPort] | unique; ["27016"]),
+        desktop_udp_mapping: check([($ports["8412/udp"] // [])[] | .HostPort] | unique; ["8412"])
+      } else {} end)
+    ' "$fixture/diagnostics/$part-inspect.json" > "$report"
+    if [[ $part == server ]]; then
+      jq --arg ip "$expected_ip" '
+        {actual: (.Config.Env | map(split("=") | {key: .[0], value: (.[1:] | join("="))}) | from_entries),
+         expected: {HYPERSOMNIA_ADVERTISE_ADDRESS: $ip,
+                    HYPERSOMNIA_PRIVATE_MASTER: "master:8430", HYPERSOMNIA_LOCAL_NETWORK: "on"}} |
+        . + {passed: (.actual == .expected)}
+      ' "$fixture/diagnostics/$part-inspect.json" > "$fixture/diagnostics/server-environment-check.json"
+      if ! jq -e '.passed == true' "$fixture/diagnostics/server-environment-check.json" >/dev/null; then
+        runtime_ok=false
+        cat "$fixture/diagnostics/server-environment-check.json" >&2
+      fi
+    fi
+    if ! jq -e 'all(.[]; .passed == true)' "$report" >/dev/null; then
+      runtime_ok=false
+      jq --arg container "$container" '{container: $container, failed_checks: with_entries(select(.value.passed != true))}' "$report" >&2
+    fi
   done
-  host docker inspect "${app}_server_1" | jq -e --arg ip "$expected_ip" '
-    .[0] | (.Config.Env | index("HYPERSOMNIA_ADVERTISE_ADDRESS=" + $ip)) != null and
-    (.Config.Env | index("HYPERSOMNIA_PRIVATE_MASTER=master:8430")) != null and
-    (.Config.Env | index("HYPERSOMNIA_LOCAL_NETWORK=on")) != null and
-    (.NetworkSettings.Networks | keys | sort) == ["denny-hypersomnia_control", "denny-hypersomnia_transport"]
-  ' >/dev/null
-  host docker inspect "${app}_master_1" | jq -e '
-    .[0].NetworkSettings.Networks | keys == ["denny-hypersomnia_control"]
-  ' >/dev/null
-  host docker inspect "${app}_web_1" | jq -e '
-    .[0].NetworkSettings.Networks | keys | sort == ["denny-hypersomnia_control", "denny-hypersomnia_entrance"]
-  ' >/dev/null
-  host docker network inspect "${app}_entrance" "${app}_control" | jq -e 'all(.[].Internal; .)' >/dev/null
-  host docker network inspect "${app}_transport" | jq -e '.[0].Internal | not' >/dev/null
+  host docker network inspect "${app}_entrance" "${app}_control" "${app}_transport" |
+    jq 'map({Name, Internal, Driver})' > "$fixture/diagnostics/networks.json"
+  jq '
+    map({key: .Name, value: .Internal}) | from_entries |
+    {actual: ., expected: {"denny-hypersomnia_entrance": true,
+                          "denny-hypersomnia_control": true, "denny-hypersomnia_transport": false}} |
+    . + {passed: (.actual == .expected)}
+  ' "$fixture/diagnostics/networks.json" > "$fixture/diagnostics/network-checks.json"
+  if ! jq -e '.passed == true' "$fixture/diagnostics/network-checks.json" >/dev/null; then
+    runtime_ok=false
+    cat "$fixture/diagnostics/network-checks.json" >&2
+  fi
+  [[ $runtime_ok == true ]]
   for part in server master; do
     host docker exec "${app}_${part}_1" python3 -c '
 import os, stat
 s = os.stat("/data")
-assert (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) == (1000, 1000, 0o700)
+actual = (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode))
+assert actual == (1000, 1000, 0o700), {"expected": (1000, 1000, 0o700), "actual": actual}
 '
   done
 }
