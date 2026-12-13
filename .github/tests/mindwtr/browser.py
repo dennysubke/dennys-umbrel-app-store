@@ -36,6 +36,7 @@ with sync_playwright() as pw:
     assert native.get(file_path).body() == contents
     if stage == "settings":
         assert native.put("/v1/attachments/over-limit.txt", data=b"x" * 5000001).status == 413
+        assert native.get("/v1/attachments/over-limit.txt").status == 404
 
     page = context.new_page()
     page.goto("/")

@@ -20,7 +20,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
     tmpfs:
-      - /tmp:mode=1777,size=64m
+      - /tmp:mode=1777,size=128m
     depends_on:
       cloud: {condition: service_healthy}
     healthcheck:
