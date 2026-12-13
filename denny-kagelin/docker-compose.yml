@@ -1,0 +1,37 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-kagelin_web_1
+      APP_PORT: 3000
+      # Protect the first-run owner form as well as the API.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, planner]
+
+  web:
+    # The upstream stable index contains Kagelin 1.57.0 for x86-64 and ARM64.
+    image: ghcr.io/achyuth072/kagelin:stable@sha256:0c49be37b78010e8178374ede484f5224a3cc616680a0e305b787ff59e46f836
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [planner]
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      KAGELIN_TRUST_PROXY: "true"
+      KAGELIN_WEBDAV_ALLOW_PRIVATE_IPS: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/kagelin:/data
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  planner: {}
