@@ -1,0 +1,80 @@
+[Global]
+RunMode = "release"
+
+[Log]
+Dir = "@STATE@/logs"
+Level = "INFO"
+Output = "stdout"
+
+[HTTP]
+Host = "@BIND@"
+Port = 17000
+PrintAccessLog = false
+PProf = false
+ExposeMetrics = true
+ShutdownTimeout = 30
+MaxContentLength = 67108864
+ReadTimeout = 20
+WriteTimeout = 40
+IdleTimeout = 120
+
+[HTTP.APIForAgent]
+Enable = false
+
+[HTTP.APIForService]
+Enable = false
+# The upstream target-update endpoint reads this map even when the API is off.
+[HTTP.APIForService.BasicAuth]
+internal = "@TOKEN@"
+
+[HTTP.JWTAuth]
+AccessExpired = 1500
+RefreshExpired = 10080
+RedisKeyPrefix = "/jwt/"
+
+[HTTP.TokenAuth]
+Enable = true
+
+[DB]
+DBType = "sqlite"
+DSN = "@STATE@/n9e.db"
+
+[Redis]
+RedisType = "miniredis"
+
+[Alert.Heartbeat]
+IP = "127.0.0.1"
+Interval = 1000
+EngineName = "default"
+
+[Alert.EvalLog]
+RetentionHours = 192
+MaxDiskGB = 1
+
+[Center]
+I18NHeaderKey = "X-Language"
+CleanAlertHisEventDay = 365
+
+[Center.AnonymousAccess]
+PromQuerier = false
+AlertDetail = false
+
+[Center.AIAgent]
+SkillsPath = "@STATE@/skill"
+
+[Center.Sandbox]
+RequireIsolation = true
+DataDir = "@STATE@/sandbox"
+
+[EmbeddedTSDB]
+Enable = true
+Dir = "@STATE@/tsdb"
+RetentionDuration = "@RETENTION@"
+MaxBytes = "10GiB"
+
+[Pushgw]
+LabelRewrite = true
+ForceUseServerTS = true
+
+[Ibex]
+Enable = false

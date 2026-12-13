@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-nightingale
+name: Nightingale
+tagline: A monitoring dashboard with alerts for metrics and logs
+category: networking
+version: "9.4.0"
+port: 17000
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale/logo.png
+description: |-
+  Find out when a service stops responding, a disk starts filling up or error rates rise. Nightingale puts charts, alert rules and the history of each incident in one place. Set thresholds, mute alerts during maintenance and choose who gets notified by email, Slack, Telegram or a webhook.
+
+  Sign in as root with the password shown under Default credentials in Umbrel. Open Explorer → Dashboards → Nightingale overview. The included collector measures Nightingale itself every 15 seconds. Give the rate charts about a minute to fill in.
+
+  To monitor other services, open Integrations → Data sources and connect a server such as Prometheus, VictoriaMetrics, Loki or Elasticsearch. The collector uses no host mounts or Docker socket. External notifications and optional AI features send data to the services you configure.
+releaseNotes: |-
+  First community release of Nightingale 9.4.0 for AMD64 and ARM64. Includes local HTTPS, an individual administrator password, a live dashboard and adjustable retention for local metrics.
+developer: Nightingale contributors
+website: https://n9e.io
+repo: https://github.com/ccfos/nightingale
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/236
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale/3.webp
+dependencies: []
+path: ""
+defaultUsername: root
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: METRIC_RETENTION
+    services: [web]
+    default: 15d
+    options: [7d, 15d, 30d, 60d]
+    note: Keep local metrics for this long, subject to a 10 GiB limit on stored data blocks. Shortening this period can delete older samples.

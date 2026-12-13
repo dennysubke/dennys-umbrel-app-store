@@ -1,0 +1,438 @@
+{
+  "version": "3.0.0",
+  "panels": [
+    {
+      "name": "Uptime · minutes",
+      "id": "uptime",
+      "type": "stat",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "uptime",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 3,
+        "isResizable": true
+      },
+      "custom": {
+        "calc": "lastNotNull",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "textMode": "value",
+        "valueField": "Value",
+        "textSize": {}
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 0
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#23b393"
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "expr": "(time() - process_start_time_seconds) / 60",
+          "legend": "Uptime · minutes",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "Active series",
+      "id": "series",
+      "type": "stat",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "series",
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 3,
+        "isResizable": true
+      },
+      "custom": {
+        "calc": "lastNotNull",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "textMode": "value",
+        "valueField": "Value",
+        "textSize": {}
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 0
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#8371fe"
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "expr": "prometheus_tsdb_head_series",
+          "legend": "Active series",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "Goroutines",
+      "id": "goroutines",
+      "type": "stat",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "goroutines",
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 3,
+        "isResizable": true
+      },
+      "custom": {
+        "calc": "lastNotNull",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "textMode": "value",
+        "valueField": "Value",
+        "textSize": {}
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 0
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#328dff"
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "expr": "go_goroutines",
+          "legend": "Goroutines",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "Open file descriptors",
+      "id": "files",
+      "type": "stat",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "files",
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 3,
+        "isResizable": true
+      },
+      "custom": {
+        "calc": "lastNotNull",
+        "colorMode": "value",
+        "graphMode": "area",
+        "orientation": "auto",
+        "textMode": "value",
+        "valueField": "Value",
+        "textSize": {}
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 0
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#ec9345"
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "expr": "process_open_fds",
+          "legend": "Open file descriptors",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "Resident memory · MiB",
+      "id": "memory",
+      "type": "timeseries",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "memory",
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 5,
+        "isResizable": true
+      },
+      "custom": {
+        "drawStyle": "lines",
+        "fillOpacity": 0.26,
+        "gradientMode": "opacity",
+        "lineWidth": 2,
+        "lineInterpolation": "smooth",
+        "scaleDistribution": {
+          "type": "linear"
+        },
+        "showPoints": "none",
+        "spanNulls": false,
+        "stack": "off"
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7569ef"
+          }
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#7569ef"
+            }
+          ]
+        },
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes / 1048576",
+          "legend": "Resident memory · MiB",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "CPU usage · % of one core",
+      "id": "cpu",
+      "type": "timeseries",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "cpu",
+        "x": 12,
+        "y": 3,
+        "w": 12,
+        "h": 5,
+        "isResizable": true
+      },
+      "custom": {
+        "drawStyle": "lines",
+        "fillOpacity": 0.26,
+        "gradientMode": "opacity",
+        "lineWidth": 2,
+        "lineInterpolation": "smooth",
+        "scaleDistribution": {
+          "type": "linear"
+        },
+        "showPoints": "none",
+        "spanNulls": false,
+        "stack": "off"
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#14b599"
+          }
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#14b599"
+            }
+          ]
+        },
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(process_cpu_seconds_total[1m]) * 100",
+          "legend": "CPU usage · % of one core",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "Allocated heap · MiB",
+      "id": "heap",
+      "type": "timeseries",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "heap",
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 5,
+        "isResizable": true
+      },
+      "custom": {
+        "drawStyle": "lines",
+        "fillOpacity": 0.26,
+        "gradientMode": "opacity",
+        "lineWidth": 2,
+        "lineInterpolation": "smooth",
+        "scaleDistribution": {
+          "type": "linear"
+        },
+        "showPoints": "none",
+        "spanNulls": false,
+        "stack": "off"
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#278afa"
+          }
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#278afa"
+            }
+          ]
+        },
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "expr": "go_memstats_heap_alloc_bytes / 1048576",
+          "legend": "Allocated heap · MiB",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "name": "Database operations per second",
+      "id": "db",
+      "type": "timeseries",
+      "version": "3.4.0",
+      "datasourceCate": "prometheus",
+      "layout": {
+        "i": "db",
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 5,
+        "isResizable": true
+      },
+      "custom": {
+        "drawStyle": "lines",
+        "fillOpacity": 0.26,
+        "gradientMode": "opacity",
+        "lineWidth": 2,
+        "lineInterpolation": "smooth",
+        "scaleDistribution": {
+          "type": "linear"
+        },
+        "showPoints": "none",
+        "spanNulls": false,
+        "stack": "off"
+      },
+      "options": {
+        "standardOptions": {
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#ee913a"
+          }
+        },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "type": "base",
+              "value": null,
+              "color": "#ee913a"
+            }
+          ]
+        },
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(n9e_db_operation_total[1m]))",
+          "legend": "Database operations per second",
+          "refId": "A",
+          "step": 15
+        }
+      ]
+    }
+  ],
+  "var": []
+}
