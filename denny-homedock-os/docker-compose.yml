@@ -1,0 +1,110 @@
+x-homedock: &homedock
+  image: bansheetech/homedock-os:2.6.2.210@sha256:dcfb938b3eaf9ab9db2f74aa9e48f4d8c1664cdf4d95bc0aa96f96b9a80a74d3
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-homedock-os_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, desktop]
+
+  prepare:
+    <<: *homedock
+    network_mode: none
+    restart: "no"
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    entrypoint: ["python", "-B", "-c"]
+    command:
+      - |
+        import os
+        from pathlib import Path
+        for name in ("config", "compose", "packages", "dropzone", "logs", "DATA", "docker"):
+            path = Path("/state", name)
+            path.mkdir(mode=0o700, exist_ok=True)
+            if path.is_symlink() or not path.is_dir():
+                raise SystemExit(f"Expected a directory at {path}")
+            os.chown(path, 1000, 1000)
+            path.chmod(0o700)
+        os.chown("/engine", 1000, 1000)
+        os.chmod("/engine", 0o700)
+    volumes:
+      - ${APP_DATA_DIR}/data:/state
+      - socket:/engine
+
+  engine:
+    image: docker:29.10.2-dind-rootless@sha256:050be9f76fef6484506bdafa3ff56fe4632d37dbc0c6ae961cf85be06a89da1a
+    # RootlessKit needs namespace setup. Keep it off the host network.
+    privileged: true
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+      DOCKER_HOST: unix:///engine/docker.sock
+    # An explicit dockerd command prevents the image from adding a TCP API.
+    command: ["dockerd", "--host=unix:///engine/docker.sock", "--log-driver=local"]
+    networks:
+      desktop:
+        aliases: [host.docker.internal]
+    ports:
+      - "${APP_DENNY_HOMEDOCK_OS_IP:?Private LAN IPv4 required}:18970-18979:18970-18979/tcp"
+    volumes:
+      - socket:/engine
+      - ${APP_DATA_DIR}/data/docker:/home/rootless/.local/share/docker
+      - ${APP_DATA_DIR}/data/DATA:/DATA
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      start_period: 30s
+      interval: 10s
+      timeout: 6s
+      retries: 8
+
+  web:
+    <<: *homedock
+    user: "1000:1000"
+    hostname: ${APP_DENNY_HOMEDOCK_OS_HOST:?Missing Umbrel LAN name}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      engine:
+        condition: service_healthy
+    networks: [desktop]
+    environment:
+      DOCKER_HOST: unix:///engine/docker.sock
+      DATA_ROOT: /DATA
+      HOME: /tmp/home
+      TZ: ${TZ:-Etc/UTC}
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    # Both services see /DATA at the same path. There is no host to inspect.
+    command: ["/bin/sh", "/opt/umbrel/start.sh"]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,size=256m
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/opt/umbrel/start.sh:ro
+      - socket:/engine:ro
+      - ${APP_DATA_DIR}/data/DATA:/DATA
+      - ${APP_DATA_DIR}/data/config:/homedock/config
+      - ${APP_DATA_DIR}/data/compose:/homedock/compose-link
+      - ${APP_DATA_DIR}/data/packages:/homedock/_user_packages
+      - ${APP_DATA_DIR}/data/dropzone:/homedock/dropzone
+      - ${APP_DATA_DIR}/data/logs:/homedock/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 6s
+      retries: 6
+      start_period: 45s
+
+networks:
+  desktop: {}
+volumes:
+  socket: {}
