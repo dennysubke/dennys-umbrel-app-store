@@ -39,6 +39,8 @@ services:
       PGID: "1000"
       TZ: ${TZ:-Etc/UTC}
       TITLE: SimpleX Chat
+      SELKIES_UI_ICON: /runtime/client/lib/simplex.png
+      SELKIES_WM_DECORATIONS: "false"
       START_DOCKER: "false"
       HARDEN_DESKTOP: "true"
       HARDEN_OPENBOX: "true"

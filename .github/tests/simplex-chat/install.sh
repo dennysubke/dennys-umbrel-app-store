@@ -60,7 +60,7 @@ chat pgrep -u 1000 -x simplex
 chat grep -q '^java-options=-Djpackage.app-version=7.1.7$' /runtime/client/lib/app/simplex.cfg
 [[ $(chat uname -m) == "$(uname -m)" ]]
 [[ $(curl --noproxy '*' --cacert "$NODE_EXTRA_CA_CERTS" --max-time 10 -sS -o /dev/null -w '%{http_code}' "https://$domain:8964/") == 302 ]]
-python3 .github/tests/simplex-chat/browser.py "$domain"
+python3 .github/tests/simplex-chat/browser.py "$domain" install
 
 host docker exec --user 1000:1000 "$container" sh -ec '
   test ! -w /runtime/client/bin/simplex
@@ -78,5 +78,5 @@ ready
 [[ $(chat cat /config/Downloads/example.txt) == attachment ]]
 [[ $(chat stat -c '%i' /config/.local/share/simplex/simplex_v1_chat.db) == "$identity" ]]
 [[ $(chat stat -c '%i' /runtime/client/bin/simplex) == "$client" ]]
-python3 .github/tests/simplex-chat/browser.py "$domain"
+python3 .github/tests/simplex-chat/browser.py "$domain" restart
 echo "Verified SimpleX Chat on $(uname -m)"

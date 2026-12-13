@@ -29,7 +29,7 @@ jobs:
             ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
       - name: Install browser test tools
         run: |
-          python3 -m pip install playwright==1.62.0
+          python3 -m pip install playwright==1.62.0 pillow==12.2.0
           # Both hosted runners have the Chromium libraries. Avoid updating unrelated APT repositories.
           python3 -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
