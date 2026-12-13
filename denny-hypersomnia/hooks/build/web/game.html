@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07141b">
+  <title>Hypersomnia</title>
+  <base href="/">
+  <link rel="icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="assets/common.css">
+  <style>body,html{background-image:radial-gradient(ellipse at center,#073b3e,#061016);font-family:system-ui,sans-serif}.progress-bar{width:min(700px,80vw)}.game-links{position:fixed;bottom:8px;right:12px;z-index:10;font:11px system-ui;display:flex;gap:14px}.game-links a{color:#abc8cd;text-decoration:none;background:#07141bcc;padding:5px 8px;border-radius:5px}.game-links a:focus-visible{outline:2px solid #65dfd7!important}</style>
+</head>
+<body>
+  <div class="center-container" id="progress-container" oncontextmenu="return false">
+    <div class="spinner" id="spinner"></div>
+    <div class="downloading-text" id="downloading-text">Loading your game…</div>
+    <div class="progress-bar" id="progress-bar"><div class="progress-bar-inner" id="progress-bar-inner"></div></div>
+    <div class="progress-mb" id="progress-mb"></div>
+  </div>
+  <canvas id="canvas" oncontextmenu="return false" tabindex="-1"></canvas>
+  <div class="game-links"><a href="/">Your server</a><a href="/source" target="_blank" rel="noopener">Source code</a></div>
+  <script src="assets/common.js"></script>
+  <script src="local-game.js"></script>
+  <script async src="Hypersomnia.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+# syntax=docker/dockerfile:1
+# Upstream 4.5.0 documents the Web build commands but does not pin an SDK.
+# This reviewed SDK is pinned by version and its official Linux AMD64 digest.
+# WebAssembly output is shared by the AMD64 and ARM64 Umbrel installations.
+FROM emscripten/emsdk:3.1.64@sha256:8847dad4171ebc8a53d9ae5cda86a2546ef5b2e68834c14dc1ba2b2962e125cc AS sdk
+
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS build
+ARG DEBIAN_FRONTEND=noninteractive
+ARG BUILD_JOBS=2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates git curl build-essential cmake ninja-build pkg-config \
+      python3 clang-18 lld-18 libc++-18-dev libc++abi-18-dev autoconf automake libtool \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=sdk /emsdk /emsdk
+ENV EMSDK=/emsdk \
+    EM_CONFIG=/emsdk/.emscripten \
+    EMSDK_NODE=/emsdk/node/18.20.3_64bit/bin/node \
+    PATH="/emsdk:/emsdk/upstream/emscripten:/emsdk/node/18.20.3_64bit/bin:${PATH}"
+RUN test -r "${EM_CONFIG}" && test -x "${EMSDK_NODE}" \
+    && "${EMSDK_NODE}" --version | grep -Fx 'v18.20.3' \
+    && emcc --version | tee /tmp/emcc-version.txt \
+    && grep -F '3.1.64' /tmp/emcc-version.txt
+WORKDIR /src
+RUN git clone --depth 1 --branch 4.5.0 --recurse-submodules --shallow-submodules \
+      https://github.com/TeamHypersomnia/Hypersomnia.git hypersomnia \
+    && test "$(git -C hypersomnia rev-parse HEAD)" = '6388105856a7d93d1b322f137c3a8a65bea76277' \
+    && test "$(git -C hypersomnia describe --exact-match --tags HEAD)" = '4.5.0'
+
+# Only the native regression harness uses this native library. The browser
+# compiles the portable libsodium 1.0.22 sources already pinned in upstream.
+RUN mkdir -p /src/vendor /tmp/sodium \
+    && curl --fail --location --proto '=https' --tlsv1.2 --retry 3 \
+      --connect-timeout 30 --max-time 600 \
+      https://github.com/jedisct1/libsodium/releases/download/1.0.22-RELEASE/libsodium-1.0.22.tar.gz \
+      --output /src/vendor/libsodium-1.0.22.tar.gz \
+    && echo 'adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349  /src/vendor/libsodium-1.0.22.tar.gz' | sha256sum --check \
+    && tar -xzf /src/vendor/libsodium-1.0.22.tar.gz -C /tmp/sodium --strip-components=1 \
+    && cd /tmp/sodium && ./configure --disable-shared \
+    && make -j"${BUILD_JOBS}" && make install \
+    && rm -rf /tmp/sodium
+
+# These are the exact game assets reviewed against the 4.5.0 browser package.
+# Pin the complete source tree so rebuilding needs no earlier game archive.
+RUN test "$(git -C /src/hypersomnia rev-parse HEAD:hypersomnia)" = 'b234831028e6d2d5e92055575977ceec5b38b1c4' \
+    && git -C /src/hypersomnia diff --exit-code HEAD -- hypersomnia
+COPY patch-web.py web-clock-regression.cpp /tmp/integration/
+RUN python3 /tmp/integration/patch-web.py /src/hypersomnia \
+    && g++ -std=c++17 -O0 \
+      -I /src/hypersomnia/src/3rdparty/yojimbo/netcode \
+      -I /src/hypersomnia/src/3rdparty/libsodium/include \
+      /tmp/integration/web-clock-regression.cpp /usr/local/lib/libsodium.a -lm \
+      -o /tmp/web-clock-regression \
+    && /tmp/web-clock-regression
+
+# Follow upstream .claude/skills/local-testing/scripts/build_web.sh: first build
+# native generators, then use their absolute paths from the Emscripten build.
+WORKDIR /src/hypersomnia
+RUN cmake -S cmake/version_file_generator -B /build/prebuilt-version -G Ninja \
+      -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 \
+      -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    && cmake --build /build/prebuilt-version --parallel "${BUILD_JOBS}" \
+    && cmake -S cmake/Introspector-generator -B /build/prebuilt-introspector -G Ninja \
+      -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 \
+      -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    && cmake --build /build/prebuilt-introspector --parallel "${BUILD_JOBS}"
+RUN emcmake cmake -S . -B /build/web -G Ninja \
+      -DARCHITECTURE=Web -DCMAKE_BUILD_TYPE=Release \
+      -DVERSION_FILE_GENERATOR_PATH=/build/prebuilt-version/version_file_generator \
+      -DINTROSPECTOR_GENERATOR_PATH=/build/prebuilt-introspector/Introspector-generator \
+      -D_CMAKE_TOOLCHAIN_PREFIX=llvm- -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+      -DUSE_O3=ON -DGENERATE_DEBUG_INFORMATION=OFF -DLINK_TIME_OPTIMIZATION=OFF \
+    && cmake --build /build/web --parallel "${BUILD_JOBS}" \
+    && grep -F 'commit_tag("4.5.0")' /build/web/generators_output/generated/hypersomnia_version.cpp \
+    && grep -F 'commit_hash("6388105856a7d93d1b322f137c3a8a65bea76277")' /build/web/generators_output/generated/hypersomnia_version.cpp \
+    && node --check /build/web/Hypersomnia.js \
+    && node -e 'new WebAssembly.Module(require("fs").readFileSync("/build/web/Hypersomnia.wasm")); console.log("WebAssembly module validates");' \
+    && mkdir -p /out/web/assets /out/source-info \
+    && cp /build/web/Hypersomnia.data /build/web/Hypersomnia.js /build/web/Hypersomnia.wasm /out/web/ \
+    && cp cmake/web/assets/common.js cmake/web/assets/common.css \
+      cmake/web/assets/coi-serviceworker.js cmake/web/assets/favicon.ico /out/web/assets/ \
+    && cp /tmp/emcc-version.txt /out/source-info/ \
+    && cp /build/web/generators_output/generated/hypersomnia_version.cpp /out/source-info/ \
+    && git submodule status --recursive > /out/source-info/SUBMODULES.txt \
+    && git diff --binary > /out/source-info/upstream.patch \
+    && tar --sort=name --mtime="@$(git show -s --format=%ct HEAD)" \
+      --owner=0 --group=0 --numeric-owner --exclude-vcs \
+      -czf /out/source-info/upstream-source.tar.gz . \
+    && cp /src/vendor/libsodium-1.0.22.tar.gz /out/source-info/
+
+FROM scratch AS artifacts
+COPY --from=build /out/ /
+CMD ["/artifacts-only"]

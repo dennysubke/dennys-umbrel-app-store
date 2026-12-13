@@ -1,0 +1,86 @@
+x-runtime: &runtime
+  build:
+    context: ${APP_DATA_DIR}/hooks/build
+    target: runtime
+  user: "1000:1000"
+  init: true
+  restart: unless-stopped
+  read_only: true
+  stop_grace_period: 30s
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:uid=1000,gid=1000,mode=1777,size=64m
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-hypersomnia_web_1
+      APP_PORT: 8080
+      # Friends on the same LAN can join from the shared app address.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, entrance]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: web
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    environment:
+      XDG_DATA_HOME: /tmp
+      XDG_CONFIG_HOME: /tmp
+    tmpfs: [/tmp]
+    networks: [entrance, control]
+    depends_on:
+      master: {condition: service_healthy}
+      server: {condition: service_started}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  master:
+    <<: *runtime
+    command: [master]
+    volumes:
+      - ${APP_DATA_DIR}/data/master:/data
+    networks: [control]
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8420/server_list_json', timeout=3).read()"]
+      interval: 15s
+      start_period: 20s
+      timeout: 5s
+      retries: 5
+
+  server:
+    <<: *runtime
+    command: [server]
+    environment:
+      HYPERSOMNIA_ADVERTISE_ADDRESS: ${APP_DENNY_HYPERSOMNIA_ADDRESS:?Missing local IPv4 address}
+      HYPERSOMNIA_ADVERTISE_PORT: "27016"
+      HYPERSOMNIA_PRIVATE_MASTER: master:8430
+      HYPERSOMNIA_LOCAL_NETWORK: "on"
+      HYPERSOMNIA_DAILY_UPDATE: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/server:/data
+    ports:
+      - "8412:8412/udp"
+      - "27016:27016/udp"
+    # Published UDP replies need a route to LAN clients; only the game process
+    # joins transport. The master and HTTP gateway have no external route.
+    networks: [control, transport]
+    depends_on:
+      master: {condition: service_healthy}
+
+networks:
+  entrance:
+    internal: true
+  control:
+    internal: true
+  transport:

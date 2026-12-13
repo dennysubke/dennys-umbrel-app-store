@@ -1,0 +1,70 @@
+# syntax=docker/dockerfile:1
+FROM ubuntu:24.04 AS build
+ARG DEBIAN_FRONTEND=noninteractive
+ARG HYPERSOMNIA_VERSION=4.5.0
+ARG HYPERSOMNIA_COMMIT=6388105856a7d93d1b322f137c3a8a65bea76277
+ARG BUILD_JOBS=2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates git curl build-essential cmake ninja-build pkg-config \
+      python3 clang-18 lld-18 libc++-18-dev libc++abi-18-dev libssl-dev \
+      autoconf automake libtool \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+RUN git clone --depth 1 --branch "${HYPERSOMNIA_VERSION}" \
+      --recurse-submodules --shallow-submodules \
+      https://github.com/TeamHypersomnia/Hypersomnia.git hypersomnia \
+    && test "$(git -C hypersomnia rev-parse HEAD)" = "${HYPERSOMNIA_COMMIT}"
+# Use the same crypto implementation/version as the official build.
+RUN curl --fail --location --retry 3 \
+      https://github.com/jedisct1/libsodium/releases/download/1.0.22-RELEASE/libsodium-1.0.22.tar.gz \
+      --output /tmp/libsodium.tar.gz \
+    && echo 'adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349  /tmp/libsodium.tar.gz' | sha256sum --check \
+    && mkdir /tmp/sodium && tar -xzf /tmp/libsodium.tar.gz -C /tmp/sodium --strip-components=1 \
+    && cd /tmp/sodium && ./configure --disable-shared \
+    && make -j"${BUILD_JOBS}" && make install \
+    && rm -rf /tmp/sodium /tmp/libsodium.tar.gz
+COPY patch-native.py umbrel_ice_candidate.h /tmp/integration/
+RUN python3 /tmp/integration/patch-native.py /src/hypersomnia
+WORKDIR /src/hypersomnia
+# Disable expensive LTO, but retain the upstream strict floating point settings.
+# Native AMD64/ARM64 builders each compile their own executable; there is no emulation.
+RUN cmake -S . -B /build -G Ninja \
+      -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 \
+      -DCMAKE_BUILD_TYPE=Release -DHEADLESS=ON \
+      -DGENERATE_DEBUG_INFORMATION=OFF -DLINK_TIME_OPTIMIZATION=OFF \
+      -DBUILD_UNIT_TESTS=ON -DSET_CWD_TO_EXE_PATH=ON \
+    && cmake --build /build --parallel "${BUILD_JOBS}" \
+    && mkdir -p /out \
+    && cp -a hypersomnia/. /out/ \
+    && cp /build/Hypersomnia /out/Hypersomnia \
+    && strip /out/Hypersomnia \
+    && cd /out \
+    && ./Hypersomnia --version \
+    && ./Hypersomnia --unit-tests-only --no-update-on-launch --no-open-logs --appdata-dir /tmp/unit-test-data \
+    && rm -rf /tmp/unit-test-data
+# The modified source and exact submodules accompany every distributed image.
+# Excluding .git removes credentials/config and avoids shipping irrelevant history.
+RUN mkdir -p /source-archive \
+    && tar --exclude-vcs -czf /source-archive/Hypersomnia-4.5.0-container-source.tar.gz . \
+    && cp LICENSE.md /source-archive/LICENSE.md
+
+FROM ubuntu:24.04 AS runtime
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates libc++1-18 libc++abi1-18 libssl3t64 python3 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out /opt/hypersomnia
+COPY --from=build /source-archive /usr/share/hypersomnia-source
+COPY launch.py /opt/hypersomnia/launch.py
+RUN chmod 0755 /opt/hypersomnia/launch.py \
+    && ln -s /opt/hypersomnia/launch.py /usr/local/bin/hypersomnia-launch \
+    && mkdir -p /data \
+    && chown 1000:1000 /data
+WORKDIR /opt/hypersomnia
+USER 1000:1000
+ENV HOME=/data HYPERSOMNIA_DAILY_UPDATE=off \
+    HYPERSOMNIA_ADVERTISE_PORT=27016 \
+    HYPERSOMNIA_LOCAL_NETWORK=on
+EXPOSE 8412/udp 27016/udp 8430/udp 8420/tcp 8000/tcp
+ENTRYPOINT ["/usr/local/bin/hypersomnia-launch"]
+CMD ["server"]
