@@ -1,0 +1,38 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-tinystrike_web_1
+      APP_PORT: 8020
+      # Friends can join rooms without an Umbrel account.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, game]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [game]
+    environment:
+      TINY_STRIKE_DATA_DIR: /data
+      TINY_STRIKE_ALLOWED_ORIGINS: https://${APP_DENNY_TINYSTRIKE_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+    volumes:
+      - ${APP_DATA_DIR}/data/game:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8020/health').then(r=>r.json()).then(h=>process.exit(h.ok && h.leaderboard==='ready' ? 0 : 1)).catch(()=>process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+networks:
+  game:
+    internal: true
