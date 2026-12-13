@@ -32,6 +32,13 @@ domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server G
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
 origin="https://$domain:8972"
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$fixture/ca.crt"
+printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
+export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
+mkdir -p "$HOME/.pki/nssdb"
+if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
+  certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
+fi
+certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n pangolin-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
 request() {
   curl --noproxy '*' --cacert "$fixture/ca.crt" --max-time 15 -sS \
     --resolve "$domain:443:127.0.0.1" --resolve "$domain:8972:127.0.0.1" "$@"
@@ -96,8 +103,7 @@ echo 'Creating a disposable administrator and checking one-time setup'
 token=$(host docker logs "${app}_pangolin_1" 2>&1 | awk '/^Token: /{t=$2} END{print t}')
 [[ $token =~ ^[a-z0-9]{32}$ ]]
 creds='{"email":"owner@example.org","password":"Fixture-Only!391-Pangolin"}'
-client -X PUT --json "$(jq -c --arg token "$token" '.+{setupToken:$token}' <<< "$creds")" \
-  "$origin/api/v1/auth/set-server-admin" | jq -e '.success' >/dev/null
+jq -c --arg token "$token" '.+{setupToken:$token}' <<< "$creds" | python3 .github/tests/pangolin/browser.py "$domain"
 client --json "{\"token\":\"$token\"}" "$origin/api/v1/auth/validate-setup-token" | jq -e '.data.valid == false' >/dev/null
 login() {
   client --json "$creds" "$origin/api/v1/auth/login" | jq -e '.success' >/dev/null

@@ -32,6 +32,11 @@ jobs:
           node-version: "24"
       - name: Test configuration boundaries
         run: node .github/tests/pangolin/config.cjs
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify installation, setup, restart, WireGuard and ingress
         run: bash .github/tests/pangolin/install.sh
       - name: Show container state on failure

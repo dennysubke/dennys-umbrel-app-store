@@ -53,6 +53,8 @@ The package supports the web proxy and WireGuard tunnels. It does not publish ar
 
 The package pins multi-architecture images for [Pangolin 1.28.3](https://github.com/fosrl/pangolin/releases/tag/1.28.3), [Gerbil 1.6.1](https://github.com/fosrl/gerbil/releases/tag/1.6.1) and [Traefik 3.7.22](https://github.com/traefik/traefik/releases/tag/v3.7.22). The [Badger 1.8.0](https://github.com/fosrl/badger/tree/v1.8.0) middleware is bundled under its [MIT license](hooks/badger/LICENSE) so Traefik can start without downloading plugins. Only Gerbil receives NET_ADMIN and NET_RAW in the shared gateway namespace. No host networking, Docker socket or kernel module loading is required by the containers. The host kernel must support WireGuard.
 
+Both dashboard routes require HTTPS. The [HTTPS hook](hooks/https.cjs) restores the original scheme on loopback authentication requests from Pangolin’s web interface to its own API. This keeps the session cookie marked `Secure` for browser logins. The installation tests check the cookie in Chromium and through the API.
+
 The [gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-pangolin) shows the Community Edition with sample data. The [Pangolin mark](https://github.com/fosrl/pangolin/blob/1.28.3/public/logo/pangolin_orange.svg) belongs to Fossorial.
 
 [Self-hosting guide](https://docs.pangolin.net/self-host/quick-install) · [DNS and networking](https://docs.pangolin.net/self-host/dns-and-networking) · [Report a packaging issue](https://github.com/dennysubke/dennys-umbrel-app-store/issues)
