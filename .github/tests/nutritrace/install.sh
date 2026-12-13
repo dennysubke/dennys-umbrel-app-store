@@ -24,8 +24,7 @@ done
 umbrel user.register.mutate --name Owner --password disposable-nutritrace-host >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 umbrel apps.install.mutate --appId "$app"
-umbrel apps.details.query --appId "$app" > "$fixture/details.json"
-jq -e '.requiresHttps and .port == 8981 and .appProxyAuth.enabled' "$fixture/details.json" >/dev/null
+umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .requiresHttps and .port == 8981 and .appProxyAuth.enabled)' >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
