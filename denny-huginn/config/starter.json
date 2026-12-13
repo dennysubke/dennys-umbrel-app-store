@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "Price alert",
+  "description": "Open Sample price and click Submit. Check Events for the alert. Try a price of 50 or more and compare the results. This example only runs on your device.",
+  "guid": "8c7c059f34f34888818570365b5a8b8b",
+  "tag_fg_color": "#ffffff",
+  "tag_bg_color": "#96521b",
+  "agents": [
+    {
+      "type": "Agents::ManualEventAgent",
+      "name": "Sample price",
+      "guid": "29685ba49c5a4ec1a06458b13f791910",
+      "disabled": false,
+      "options": { "payload": { "item": "Coffee grinder", "price": 39 } },
+      "keep_events_for": 604800,
+      "propagate_immediately": false
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Under 50",
+      "guid": "386f8fcd05a44713a94e78d5648875c4",
+      "disabled": false,
+      "options": {
+        "expected_receive_period_in_days": "7",
+        "rules": [{ "type": "field<value", "value": "50", "path": "$.price" }],
+        "message": "{{item}} is on sale for {{price}}."
+      },
+      "keep_events_for": 604800,
+      "propagate_immediately": true
+    }
+  ],
+  "links": [{ "source": 0, "receiver": 1 }]
+}

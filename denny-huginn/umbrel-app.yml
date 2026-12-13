@@ -1,0 +1,63 @@
+manifestVersion: "2.0"
+id: denny-huginn
+name: Huginn
+tagline: A toolkit for monitoring websites and automating online tasks
+category: automation
+version: "2026.11.30"
+port: 8988
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-huginn/logo.png
+description: |-
+  Want to know when a price drops or a project publishes a new release? Give one Huginn agent a web page or RSS feed to watch. Connect it to another agent that checks your rules, then send the matches to a webhook or collect them in a daily email.
+
+  Follow each event through the diagram and inspect the data at every step. Your agents, rules and event history live on your Umbrel.
+
+  Sign in as admin with the password under Default credentials in Umbrel. Change your password and email under Account → Account. To try the local example, open Sample price in Agents, click Submit and look for the price alert in Events. No API key or mail account is needed for this example.
+
+  Huginn handles sign-in so webhook clients can reach it. Keep webhook URLs private. By default, the outbound proxy blocks agent HTTP requests to private networks. Configure SMTP in the app settings before using email delivery or password resets.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. Includes HTTPS, a background worker, a private MySQL database and a local price alert example. The example runs only when you submit a price.
+developer: Andrew Cantino and the Huginn contributors
+website: https://github.com/huginn/huginn/wiki
+repo: https://github.com/huginn/huginn
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/248
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-huginn/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-huginn/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-huginn/3.webp
+dependencies: []
+path: "/agents"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: ENABLE_SMOKESCREEN
+    services: [web, worker]
+    default: "true"
+    options: ["true", "false"]
+    note: Keep enabled to block private network destinations for Huginn HTTP clients. Disable only for trusted agents that need to contact local services.
+  - name: SMTP_SERVER
+    services: [web, worker]
+    note: Optional SMTP server hostname for email agents and account recovery.
+  - name: SMTP_PORT
+    services: [web, worker]
+    default: "587"
+    note: Use your provider’s submission port, usually 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_SSL
+    services: [web, worker]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true for implicit TLS or false for STARTTLS.
+  - name: SMTP_USER_NAME
+    services: [web, worker]
+    note: SMTP login, often the full email address.
+  - name: SMTP_PASSWORD
+    services: [web, worker]
+    note: SMTP password or app password from your email provider.
+  - name: EMAIL_FROM_ADDRESS
+    services: [web, worker]
+    note: Sender address authorized by your email provider.
