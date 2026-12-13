@@ -20,7 +20,9 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 
+# Keep normal CSS layout but render fewer WebGL pixels with CPU-only SwiftShader.
 CI_VIEWPORT = {"width": 960, "height": 600}
+CI_PIXEL_RATIO = 0.5
 SIGNALLING_DELAY_SECONDS = 8.0
 
 
@@ -238,10 +240,13 @@ def exercise_game_input(page):
 
 
 def choose_faction(page, server, nickname, timeout_seconds):
+    # A slow renderer can resync after the local team prediction and leave
+    # the real server roster unchanged. Only the server can confirm a join.
+    wait_for_server_players(page, server, [nickname], timeout_seconds)
     focus_game_canvas(page)
-    # Pinned upstream 6388105: arena_choose_team_gui::control maps A to Auto-assign.
-    page.keyboard.press("a", delay=150)
-    return wait_for_server_players(page, server, [nickname], timeout_seconds, require_playing=True)
+    page.keyboard.press("a", delay=200)
+    return wait_for_server_players(page, server, [nickname], timeout_seconds,
+                                   require_playing=True, team_page=page)
 
 
 def assert_live_transport(before, after, args, label):
@@ -257,8 +262,10 @@ def assert_live_transport(before, after, args, label):
         assert any((s.get("address") or s.get("ip")) == args.expected_server_ip and s.get("port") == args.expected_udp_port and s.get("protocol") == "udp" for s in selected), label + ": wrong selected LAN UDP endpoint: " + repr(selected)
 
 
-def wait_for_server_players(page, server, names, timeout_seconds, require_playing=False):
+def wait_for_server_players(page, server, names, timeout_seconds, require_playing=False, team_page=None):
     deadline = time.monotonic() + min(timeout_seconds, 60)
+    next_choice = time.monotonic() + 8
+    retries = 0
     while True:
         current = page.evaluate("async () => (await fetch('/server_list_json', {cache:'no-store'})).json()")
         updated = next((s for s in current if s.get("browser_connect_string") == server["browser_connect_string"]), None)
@@ -270,6 +277,19 @@ def wait_for_server_players(page, server, names, timeout_seconds, require_playin
                 spectators = {player.get("nickname") for player in updated.get("players_spectating", [])}
                 assert not set(names) & spectators, "A test player is still listed as a spectator"
             return updated
+        if team_page is not None and time.monotonic() >= next_choice and retries < 4:
+            spectators = {p.get("nickname") for p in (updated or {}).get("players_spectating", [])}
+            if names[0] in spectators:
+                # Use normal menu input. M opens team selection when spectating.
+                # If it was already open, A alone is sufficient on the next try.
+                retries += 1
+                print(f"{names[0]} still spectating on the server, selecting a team again ({retries}).", flush=True)
+                team_page.bring_to_front()
+                if retries % 2:
+                    team_page.keyboard.press("m", delay=200)
+                    team_page.wait_for_timeout(650)
+                team_page.keyboard.press("a", delay=200)
+                next_choice = time.monotonic() + 8
         assert time.monotonic() < deadline, "The native server never advertised all test players " + ("in a playing faction: " if require_playing else "as connected: ") + repr(names)
         page.wait_for_timeout(1000)
 
@@ -313,7 +333,7 @@ def main():
     pw = sync_playwright().start()
     try:
         browser = pw.chromium.launch(headless=True, executable_path=args.chromium, args=launch_args)
-        context = browser.new_context(viewport=CI_VIEWPORT, device_scale_factor=1)
+        context = browser.new_context(viewport=CI_VIEWPORT, device_scale_factor=CI_PIXEL_RATIO)
         context.add_init_script(OBSERVER)
         page = context.new_page()
         page.on("console", log_console)
@@ -353,7 +373,7 @@ def main():
                 second_name = args.nickname[:19] + "3"
             report["second_client"] = {"nickname": second_name}
             second_console_stream = (args.output / "second-console.jsonl").open("w")
-            second_context = browser.new_context(viewport=CI_VIEWPORT, device_scale_factor=1)
+            second_context = browser.new_context(viewport=CI_VIEWPORT, device_scale_factor=CI_PIXEL_RATIO)
             second_context.add_init_script(OBSERVER)
             second_page = second_context.new_page()
             delay_evidence = {"requested_delay_seconds": SIGNALLING_DELAY_SECONDS,
@@ -379,6 +399,12 @@ def main():
             signalling_delay.release(second_page, args.timeout)
             wait_for_game_connection(second_page, timeout)
             choose_faction(second_page, server, second_name, args.timeout)
+            # The first client may be idle while the second initializes on
+            # software rendering. Bring it back and check the authoritative roster.
+            page.bring_to_front()
+            first_roster = wait_for_server_players(page, server, [args.nickname, second_name], args.timeout)
+            if args.nickname in {p["nickname"] for p in first_roster.get("players_spectating", [])}:
+                choose_faction(page, server, args.nickname, args.timeout)
             overlap_started = time.monotonic()
             first_before_pair, second_before_pair = read_state(page), read_state(second_page)
             exercise_game_input(page)
