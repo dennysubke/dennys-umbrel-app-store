@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-razzia_web_1
+      APP_PORT: 3000
+      # Players join with a PIN. Razzia authenticates the manager separately.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, quiz]
+
+  web:
+    image: ralex91/razzia:4.1.2@sha256:b0488748858b2048512e1c4c93a8eaeb2553a652a59908efb8ae011d4b5156af
+    restart: unless-stopped
+    networks: [quiz]
+    security_opt: [no-new-privileges:true]
+    # s6 prepares the bind mount, drops privileges and stops the two workers.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID, KILL]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      MANAGER_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      JWT_SECRET: ${APP_DENNY_RAZZIA_JWT:?Missing session signing key}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          const base = 'http://127.0.0.1:3000'
+          Promise.all([fetch(base + '/manager'), fetch(base + '/api/quizz')])
+            .then(([ui, api]) => process.exit(ui.ok && api.status === 401 ? 0 : 1))
+            .catch(() => process.exit(1))
+      start_period: 15s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  quiz:
+    internal: true
