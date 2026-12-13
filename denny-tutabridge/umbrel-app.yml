@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-tutabridge
+name: TutaBridge
+tagline: A self-hosted IMAP and SMTP bridge for Tuta Mail
+category: networking
+version: "0.2.0-rc.5.web.1"
+port: 8986
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutabridge/logo.png
+description: |-
+  Community beta. Start with a test account. Real Tuta delivery has not been verified.
+
+  Use one Tuta mailbox in Thunderbird or Apple Mail. Manage the bridge in your browser, see connected IMAP clients and download your messages as readable EML files.
+
+  Trust the Umbrel HTTPS certificate before opening the app. Use the administration password from Default credentials. Sign in to Tuta in Live and enter a TOTP code if requested. Security keys are not supported. In Connect, download and verify the separate mail CA and use the bridge password for both mail servers.
+
+  IMAP uses TCP 19993 and SMTP uses TCP 19465 with implicit SSL/TLS. Use a trusted private network. Do not forward these ports. This unofficial bridge decrypts mail on your server. Anyone with full access to the data volume can use the stored session and keys.
+releaseNotes: |-
+  First community beta based on TutaBridge 0.2.0-rc.5. Manage sign-in, connections, settings and exports from your browser. Verified on AMD64 and ARM64 with synthetic data. Real Tuta delivery, session recovery, Thunderbird and Apple Mail still need hands-on testing. Use a test account first.
+developer: spartanz51 and TutaBridge contributors
+website: https://github.com/spartanz51/tutabridge
+repo: https://github.com/dennysubke/tutabridge/tree/web-server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/245
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutabridge/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutabridge/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutabridge/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
