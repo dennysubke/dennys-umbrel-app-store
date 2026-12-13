@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-tinystrike
+name: Tiny Strike
+tagline: A tactical browser shooter with bots and multiplayer rooms
+category: media
+version: "1.0.0"
+port: 8993
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tinystrike/logo.png
+description: |-
+  Pick one of five maps, from the snowy outpost at Frostline to the docks at Harbor. Play a solo match against bots or bring up to ten players together in a browser. The first team to win eight rounds takes the match.
+
+  Choose Play Online and Create Room to host a game. Friends can open the same app address and join from Live Rooms or enter your six-character code. Choose Humans Only for two teams of friends or Humans + Bots to fill empty spots.
+
+  Your Umbrel keeps the rankings, levels and achievements. Save your private progress key under Profile → Career Recovery & Backup before clearing browser data or switching devices. Restarting the app ends active matches.
+
+  Use a WebGL 2 browser and trust the Umbrel HTTPS certificate on each device. Anyone who can reach the app can play without an Umbrel account. Keep it on a trusted network.
+releaseNotes: |-
+  First community release of Tiny Strike 1.0.0 for AMD64 and ARM64. Includes five maps, solo play, multiplayer rooms and persistent player careers.
+developer: Guy Zyskind
+website: https://guyzyskind.com/tinystrike/
+repo: https://github.com/guyz/tinystrike
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/251
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tinystrike/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tinystrike/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tinystrike/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
