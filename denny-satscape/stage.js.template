@@ -1,0 +1,874 @@
+import {
+  g,
+  use,
+  ink,
+  white,
+  lemon,
+  sun,
+  rect,
+  place,
+  line,
+  oval,
+  glow,
+  star,
+  palette,
+  coin,
+  fish,
+  sub,
+  jelly,
+  car,
+  person,
+  pie,
+  parcel,
+  bot,
+  flower,
+  pine,
+  round,
+  floor,
+  abs,
+  min,
+  max,
+  sin,
+  cos,
+  PI,
+  clamp,
+  mod,
+} from './sprites.js'
+import { road, conveyor, arm, press, scooter, cart, rocket, planet, tower, dragon, building } from './sets.js'
+import { seconds, seeded } from './feed.js'
+import { worlds, artUrl } from './worlds.js'
+
+const random = seeded(826596)
+const particles = Array.from({ length: 210 }, () => ({
+  x: random(),
+  y: random(),
+  z: random(),
+  n: floor(random() * 9),
+}))
+const numberOf = (id) => parseInt(id.slice(-7), 16)
+const rate = (tx) => clamp(Math.log2(1 + tx.rate) / 6, 0.04, 1)
+const progress = (t, start, dur) => clamp((t - start) / dur, 0, 1)
+const travel = (x, t, w, v = 0, pad = 30) => mod(x * w + t * v + pad, w + 2 * pad) - pad
+const imageCache = new Map()
+function load(key) {
+  if (!imageCache.has(key)) {
+    const img = new Image()
+    img.src = artUrl(key)
+    imageCache.set(key, img)
+  }
+  return imageCache.get(key)
+}
+export function activity(size) {
+  return 92 + min(52, round(Math.sqrt(size) * 0.4))
+}
+export class Stage {
+  constructor(canvas, world) {
+    this.canvas = canvas
+    this.ctx = canvas.getContext('2d', { alpha: false })
+    this.buffer = document.createElement('canvas')
+    this.world = world
+    this.t = 0
+    this.began = -100
+    this.roster = []
+    this.positions = new Map()
+    this.hits = []
+    this.state = {}
+    this.dragonAt = -100
+    this.treasure = -100
+    this.beat = 0
+    this.size()
+    new ResizeObserver(() => this.size()).observe(canvas)
+    this.setWorld(world)
+  }
+  size() {
+    this.positions.clear()
+    const { clientWidth: w, clientHeight: h } = this.canvas
+    this.w = clamp(round((w * 320) / max(1, h)), 168, 1600)
+    this.mobile = this.w < 470
+    this.scale = this.w < 300 ? 0.77 : this.mobile ? 0.91 : 1
+    this.canvas.width = this.buffer.width = this.w * 2
+    this.canvas.height = this.buffer.height = 640
+    this.bg = null
+    this.paint()
+  }
+  setWorld(w) {
+    this.positions.clear()
+    this.world = w
+    this.bg = null
+    this.began = -100
+    this.planet = null
+    this.treasure = -100
+    this.hover = null
+    load(w.id)
+      .decode()
+      .then(() => this.paint())
+      .catch(() => {})
+    this.paint()
+  }
+  hit(clientX, clientY) {
+    const r = this.canvas.getBoundingClientRect()
+    const x = ((clientX - r.x) * this.w) / r.width,
+      y = ((clientY - r.y) * 320) / r.height
+    const finger = (10 * this.w) / r.width
+    let best = null,
+      dist = 10000
+    for (const obj of this.hits) {
+      const dx = abs(obj.x - x),
+        dy = abs(obj.y - y)
+      if (dx > max(finger, obj.w / 2 + 3) || dy > max(finger, obj.h / 2 + 3)) continue
+      const d = (dx ** 2 + dy ** 2) / (obj.w * obj.h) ** 0.5
+      if (d < dist) {
+        best = obj
+        dist = d
+      }
+    }
+    return best
+  }
+  update(state) {
+    if (state.status !== 'live') {
+      this.state = state
+      this.roster = []
+      this.positions.clear()
+      this.paint()
+      return
+    }
+    const block = state.blocks[0]
+    const before = this.state.blocks?.[0]
+    if (before && block.hash !== before.hash) {
+      this.began = this.t
+      this.planet = null
+      if (block.height % 210000 === 0) this.dragonAt = this.t
+      this.onBlock?.(block)
+    }
+    this.state = state
+    const active = new Map(state.transactions.map((x) => [x.id, x]))
+    // Preserve each actor's slot while that observation is still valid.
+    const rows = this.roster.map((tx) => active.get(tx.id))
+    const known = new Set(rows.filter(Boolean).map((x) => x.id))
+    const arrivals = [...active.values()].filter((x) => !known.has(x.id))
+    if (!rows.length || !rows.some(Boolean)) {
+      const idx = arrivals.findIndex((x) => x.size >= 2350)
+      if (idx > 0) [arrivals[0], arrivals[idx]] = [arrivals[idx], arrivals[0]]
+    }
+    for (let i = 0; i < rows.length && arrivals.length; i++) if (!rows[i]) rows[i] = arrivals.shift()
+    this.roster = rows.filter(Boolean).concat(arrivals).slice(0, 100)
+    if (this.paused && (!before || before.hash !== block.hash || !this.hits.length)) this.paint()
+  }
+  background() {
+    const { world, w, buffer } = this
+    const img = load(world.id)
+    if (!img.complete || !img.naturalWidth) {
+      rect(0, 0, w, 320, '#07162b')
+      return
+    }
+    if (this.bg !== img) {
+      const ctx = buffer.getContext('2d')
+      const bottom = {
+        race: 221,
+        city: 246,
+        mill: 238,
+        pizza: 250,
+        field: 275,
+        space: 305,
+        club: 320,
+        forest: 320,
+        sea: 320,
+        castle: 320,
+      }[world.id]
+      const width = max(w, bottom * (world.id === 'sea' ? 1.76 : 2.22))
+      const shift = ((width - w) * world.pos) / 100
+      this.backdrop = { width, shift }
+      ctx.fillStyle = '#192137'
+      ctx.fillRect(0, 0, w * 2, 640)
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, -round(shift * 2), 0, round(width * 2), bottom * 2)
+      this.bg = img
+    }
+    g.drawImage(buffer, 0, 0, w, 320)
+  }
+  frame(elapsed) {
+    if (this.paused) return
+    this.t += elapsed
+    this.beat += (elapsed * activity(this.state.size || 0)) / 60
+    this.paint()
+  }
+  paint() {
+    use(this.ctx)
+    g.setTransform(2, 0, 0, 2, 0, 0)
+    this.hits = []
+    this.marker = null
+    this.background()
+    this.b = this.t - this.began
+    this.hash = numberOf((this.planet || this.state.blocks?.[0])?.hash || '000008a')
+    this[this.world.id]()
+    if (this.b < 4.2) this.party()
+    if (this.marker) this.outline(this.marker)
+  }
+  actors(limit) {
+    let list = this.roster.slice(0, max(1, round(limit)))
+    if (
+      this.focus &&
+      !this.focus.missing &&
+      this.focus.confirmed == null &&
+      !list.some((x) => x.id === this.focus.id)
+    ) {
+      list[list.length ? floor(list.length / 2) : 0] = this.focus
+    }
+    return list
+  }
+  // A circular lane has a common direction. Enforce headway behind the
+  // next vehicle. Velocities integrate over time, including on wraparound.
+  lane(key, list, velocity, pad, gap, offset = 0.5, dir = 1) {
+    const len = list.length
+    if (!len) return []
+    const w = this.w,
+      period = w + pad * 2
+    let pos = this.positions.get(key)
+    const dt = pos ? clamp(this.t - pos.time, 0, 0.1) : 0
+    if (!pos || pos.x.length !== len) {
+      pos = { x: list.map((_, i) => pad + w * mod((i + offset) / len, 1)) }
+      this.positions.set(key, pos)
+    }
+    pos.time = this.t
+    const safe = min(gap, (period / len) * 0.965)
+    const advance = list.map((tx, i) => dt * velocity(tx, i))
+    if (len > 1) {
+      for (let j = 2 * len - 1; j >= 0; j--) {
+        const i = j % len,
+          k = (i + 1) % len
+        const reach = mod(pos.x[k] - pos.x[i], period) + advance[k] - safe
+        advance[i] = min(advance[i], reach)
+      }
+    }
+    pos.x = pos.x.map((x, i) => mod(x + advance[i], period))
+    return pos.x.map((x) => (dir === 1 ? x - pad : w + pad - x))
+  }
+  sprite(tx, x, y, width, height, s, dir, draw, mid = false) {
+    const isFocus = this.focus?.id === tx.id
+    if (isFocus) x = clamp(x, (width * s) / 2 + 5, this.w - (width * s) / 2 - 5)
+    const center = mid ? y : y - height * s * 0.5
+    if (x < -width * s || x > this.w + width * s) return
+    const box = { x, y: center, w: width * s, h: height * s, tx }
+    this.hits.push(box)
+    if (isFocus || (!this.focus && tx.id === this.hover)) {
+      this.marker = box
+      glow(x, center, width * s * 0.95, '#ffd957', 0.42)
+    }
+    place(x, y, s, dir, draw)
+  }
+  outline(box) {
+    const { x, y, w, h, tx } = box
+    const highlight = this.focus?.id === tx.id
+    const color = highlight ? '#ffd359' : white
+    const r = highlight ? 6 : 4,
+      offset = 4 + sin(this.t * 5)
+    for (const a of [-1, 1])
+      for (const b of [-1, 1]) {
+        const dx = x + a * (w * 0.5 + offset),
+          dy = y + b * (h * 0.5 + offset)
+        rect(dx, dy, -a * r, 2, color)
+        rect(dx, dy, 2, -b * r, color)
+      }
+    if (highlight) {
+      for (let j = 0; j < 4; j++) rect(x - 4 + j, y - h * 0.5 - 17 + j + offset, 9 - 2 * j, 2, sun)
+    }
+  }
+  sparkles(y1, y2, count, light = white) {
+    const { w, t } = this
+    for (let i = 0; i < count; i++) {
+      const p = particles[i],
+        x = p.x * w,
+        y = y1 + (y2 - y1) * p.y
+      let f = sin(t * (1 + p.z) + p.x * 99)
+      if (f > 0.68) star(x, y, (f - 0.65) * 8, light)
+    }
+  }
+  party() {
+    const { w, t, b } = this
+    g.save()
+    g.globalAlpha = clamp(4.2 - b, 0, 1)
+    if (['field', 'castle', 'city', 'space', 'race'].includes(this.world.id)) {
+      for (let i = 0; i < 6; i++) {
+        const age = b - 0.43 * i
+        if (age < 0 || age > 1.3) continue
+        const x = w * (0.12 + mod(i * 0.38, 0.78)),
+          y = 58 + mod(29 * i, 88)
+        const [, , c, d] = palette(i + 1)
+        const r = (1 - (1 - age * 0.74) ** 3) * 57
+        glow(x, y, 60, c, 0.28 * (1 - age * 0.68))
+        for (let j = 0; j < 29; j++) {
+          const a = (j * 2 * PI) / 29
+          let radius = r * (j % 3 === 0 ? 0.73 : 1)
+          rect(x + cos(a) * radius, y + sin(a) * radius + age * age * 15, 2, 2, j % 2 ? d : c)
+          rect(x + cos(a) * radius * 0.9, y + sin(a) * radius * 0.9 + age * age * 15, 1, 1, d)
+        }
+      }
+    }
+    for (const p of particles.slice(0, this.mobile ? 56 : 118)) {
+      const flip = sin(10 * b + p.z * 23)
+      const up = ['sea', 'forest'].includes(this.world.id)
+      const y = up ? 334 + p.y * 240 - b * (90 + p.z * 110) : b * (96 + p.z * 106) - p.y * 310
+      const x = w * p.x + sin(4 * t + p.n * 12) * 10
+      if (y < -20 || y > 340) continue
+      if (up) star(x, y, 1 + 2 * abs(flip), p.n % 2 ? lemon : white)
+      else rect(x, y, 2, 3 * flip, palette(p.n)[3])
+    }
+    g.restore()
+  }
+  sea() {
+    const { w, t, b, mobile, scale } = this
+    // Schools far below the selectable reef, with gentle synchronized turns.
+    for (let i = 0; i < 3; i++) {
+      const x = travel(0.27 * i + 0.19, t, w, (-1) ** i * (5 + i), 70)
+      for (let j = 0; j < 16; j++) {
+        const p = particles[i * 16 + j]
+        const y = 87 + i * 47 + p.y * 30 + sin(t * 1.1 + j * 0.2) * 2
+        const dx = x + p.x * 68
+        const c = '#00356670'
+        oval(dx, y, 3, 1, c)
+        rect(dx + (-1) ** i * -4, y - 1, 1, 3, c)
+      }
+    }
+    for (let i = 0; i < (mobile ? 27 : 78); i++) {
+      const p = particles[i],
+        speed = 10 + p.z * 22
+      const y = 337 - mod(p.y * 345 + t * speed, 345),
+        x = w * p.x + sin(t * 1.3 + i + y * 0.015) * 4
+      if (p.z > 0.6) {
+        const r = p.z > 0.84 ? 2 : 1
+        g.strokeStyle = '#acffffa8'
+        g.lineWidth = 0.6
+        g.beginPath()
+        g.arc(x, y, r, 0, PI * 2)
+        g.stroke()
+        rect(x - 1, y - r, 1, 1, white)
+      } else rect(x, y, 1, 1, '#cfffff94')
+    }
+    if (!mobile) {
+      place(w * 0.848, 128 + 9 * sin(t * 0.71), 0.91, 1, () => jelly(5, t))
+      place(w * 0.887, 154 + 12 * cos(t * 0.62), 0.65, 1, () => jelly(3, t + 1))
+    }
+    if (mobile) place(w * 0.14, 175 + 8 * cos(t * 0.62), 0.65, 1, () => jelly(3, t + 1))
+    const sx = w * (mobile ? 0.69 : 0.72) + sin(t * 0.19) * w * 0.16,
+      sy = (mobile ? 232 : 220) + sin(t * 1.3) * 5
+    const dir = -1
+    place(sx, sy, scale * 1.1, dir, () => {
+      const grad = g.createLinearGradient(25, 0, 126, 0)
+      grad.addColorStop(0, '#fffa9666')
+      grad.addColorStop(1, '#fff79700')
+      g.fillStyle = grad
+      g.beginPath()
+      g.moveTo(28, 1)
+      g.lineTo(129, -12)
+      g.lineTo(129, 58)
+      g.lineTo(28, 6)
+      g.closePath()
+      g.fill()
+      sub(t)
+      for (let i = 0; i < 8; i++) {
+        const f = mod(t * 1.2 + i * 0.19, 1)
+        rect(-42 - f * 19, 3 - f * 7 + sin(t + i) * 4, 2, 2, '#cbfff5a9')
+      }
+    })
+    this.hits.push({ x: sx, y: sy, w: 59 * scale, h: 33 * scale, action: 'treasure' })
+    const chestX = this.backdrop ? this.backdrop.width * 0.19 - this.backdrop.shift : w * 0.18
+    const chest = chestX < 18 ? w * 0.28 : chestX
+    if (chestX > 18) {
+      this.hits.push({ x: chestX, y: 247, w: 50, h: 41, action: 'treasure' })
+      glow(chestX, 246, 29, '#ffc429', 0.37 + 0.18 * sin(t * 4))
+      star(chestX + 8, 236, 4 + sin(t * 3) * 2, lemon)
+    }
+    const list = this.actors(clamp(w / 33, 10, 34))
+    const swim = Array.from({ length: 5 }, (_, k) => {
+      const group = list.filter((_, i) => i % 5 === k)
+      const off = k === 0 ? group.length * 0.49 : 0.22 + mod(0.364 * k, 1)
+      return this.lane(
+        k,
+        group,
+        (tx) => (tx.size >= 950 ? 5 : 9) + rate(tx) * (tx.size >= 950 ? 11 : 21),
+        30,
+        53 * scale,
+        off,
+        k % 2 ? -1 : 1,
+      )
+    })
+    list.forEach((tx, i) => {
+      const n = numberOf(tx.id),
+        speed = rate(tx),
+        lane = i % 5
+      const dir = lane % 2 ? -1 : 1
+      const factor = 0.8 + (n % 10) * 0.042
+      const big = tx.size >= 950
+      const s = scale * (big ? 0.98 : factor * clamp(0.77 + tx.size / 1120, 0.85, 1.43))
+      let x = swim[lane][floor(i / 5)]
+      let y = [119, 69, 163, 204, 248][lane] + 8 * sin(i + t * 0.8) + ((n % 11) - 5)
+      if (lane === 1 && x < w * 0.4) y += 25 * clamp((0.4 * w - x) / (0.2 * w), 0, 1)
+      if (x > sx - 50 && x < sx + 50 && abs(y - sy) < 21) y += y > sy ? 18 : -22
+      if (this.focus?.id === tx.id) {
+        x = clamp(x, 39, w - 39)
+        y = clamp(y, 98, 206)
+      }
+      this.sprite(
+        tx,
+        x,
+        y,
+        big ? 88 : 32,
+        big ? 37 : 19,
+        s,
+        dir,
+        () => fish(n, t * (0.73 + speed) + i, tx.size),
+        true,
+      )
+    })
+    for (let i = 0; i < 6; i++) {
+      const n = numberOf(this.state.blocks?.[i]?.hash || '000008a')
+      const x = w * [0.082, 0.175, 0.332, 0.699, 0.901, 0.98][i]
+      const h = (10 + (n % 17)) * (i === 0 ? progress(b, 0, 2) : 1)
+      const [a, c, d, e] = palette([3, 5, 4, 0][n % 4])
+      for (let k = -2; k <= 2; k++) {
+        const dx = round(k * (3 + (n % 3)) + sin(t * 0.72 + k))
+        const y = 320 - round(h * (0.5 + 0.52 * abs(cos(k + n))))
+        line(x, 321, x + dx, y, 3, a)
+        line(x, 321, x + dx - 1, y, 1, c)
+        for (let l = 0; l < 3; l++) {
+          const x1 = x + dx * (1 - l * 0.18),
+            y1 = y + l * 3
+          const x2 = x1 + (-1) ** l * 4
+          line(x1, y1, x2, y1 - 4, 2, c)
+          rect(x2, y1 - 6, 2, 3, d)
+          rect(x2, y1 - 6, 1, 1, e)
+        }
+      }
+    }
+    const age = min(b, t - this.treasure)
+    if (age < 4)
+      for (let i = 0; i < 17; i++) {
+        const u = age - i * 0.086
+        if (u < 0 || u > 2.7) continue
+        const x = chest + u * (31 + sin(i * 42) * 54),
+          y = 242 - u * 167 + u * u * 60
+        glow(x, y, 14, '#ffc020', 0.36)
+        coin(x, y, 0.76 + sin(i * 3 + u * 5) * 0.24, t)
+      }
+  }
+
+  race() {
+    const { w, t, b, scale } = this
+    road(w, 190, 4, 32, t)
+    this.sparkles(104, 161, 22)
+    const list = this.actors(clamp(w / 47, 7, 30))
+    for (let lane = 0; lane < 4; lane++) {
+      const group = list.filter((tx, i) => i % 4 === lane)
+      const xs = this.lane(lane, group, (tx) => 34 + 57 * rate(tx), 33, 59 * scale, 0.4 + lane * 0.32)
+      group.forEach((tx, i) => {
+        const n = numberOf(tx.id),
+          speed = rate(tx)
+        const x = xs[i]
+        const y = 215 + lane * 32
+        if (speed > 0.3)
+          for (let k = 0; k < 3; k++)
+            rect(
+              x - 34 * scale - mod(25 * t + k * 12, 32),
+              y - 6 - 4 * k,
+              7 + speed * 18,
+              1,
+              k === 1 ? '#ffe78488' : '#fff0d55c',
+            )
+        this.sprite(tx, x, y, 48, 21, scale * (0.95 + lane * 0.07), 1, () => car(n, t))
+      })
+    }
+    if (b < 4)
+      place(w * 0.83, 127, 0.9, 1, () => {
+        for (let i = 0; i < 8; i++)
+          for (let j = 0; j < 5; j++)
+            rect(3 + i * 8, -37 + j * 8 + sin(i * 0.67 + t * 8) * 3, 8, 8, (i + j) % 2 ? white : ink)
+        rect(0, -39, 3, 44, ink)
+      })
+  }
+  pizza() {
+    const { t, w, b, scale } = this
+    rect(0, 246, w, 90, '#783329')
+    for (let i = 0; i < 6; i++) {
+      rect(0, 246 + i * 13, w, 2, '#43202b')
+      for (let j = 0; j < w / 85 + 1; j++) rect(j * 85 + (i % 2) * 41, 246 + 13 * i, 1, 14, '#48212b')
+    }
+    glow(w * 0.86, 114, 50, '#ff912a', 0.28 + sin(t * 12) * 0.08)
+    for (let i = 0; i < 4; i++) {
+      const x = w * (0.16 + 0.217 * i)
+      place(x, 212 + sin(t * 2 + i), 1.68 * scale, i % 2 ? -1 : 1, () => person(i + 1, t + i, 'chef', 2))
+      if (i % 2 === 0)
+        place(x + 2, 166 - abs(sin(t * 2 + i)) * 46, 0.83, 1, () => {
+          oval(0, 0, 13, max(1, round(abs(sin(t * 6)) * 4)), '#ffe5a0')
+          rect(-10, 1, 18, 1, '#ffae46')
+        })
+    }
+    const list = this.actors(clamp(w / 43, 6, 26))
+    for (let k = 0; k < 2; k++) {
+      const y = 213 + k * 48
+      conveyor(w, y, t, 15 + 15 * k, true)
+      const group = list.filter((tx, i) => i % 2 === k)
+      const xs = this.lane(k, group, (tx) => 8 + rate(tx) * 23, 28, 47 * scale, 0.4 + k * 0.45)
+      group.forEach((tx, i) => {
+        const x = xs[i]
+        const s = (1.04 + min(0.52, tx.size / 1060)) * scale
+        this.sprite(
+          tx,
+          x,
+          y - 3,
+          26,
+          17,
+          s,
+          1,
+          () => {
+            oval(0, 1, 15, 7, '#8e3b2a')
+            oval(0, 0, 15, 7, '#fff0c4')
+            pie(t + i, numberOf(tx.id))
+          },
+          true,
+        )
+      })
+    }
+    if (b < 5) place((w + 104) * (b / 4) - 54, 308, scale * 1.65, 1, () => scooter(t))
+  }
+  space() {
+    const { w, t, b, scale, hash } = this
+    this.sparkles(9, 173, 85, '#adfaff')
+    const orbitX = this.mobile ? w * 0.29 : w * 0.44
+    const orbitY = this.mobile ? 128 : 82
+    place(orbitX, orbitY + 4 * sin(t * 0.4), scale, 1, () => planet(hash, 18 + (hash % 14), t))
+    for (let i = 0; i < 4; i++) {
+      const u = mod(t * 0.28 + i * 0.39, 4)
+      if (u < 1) line(w * (0.84 - u * 0.39), u * 160, w * (0.84 - u * 0.39) + 19, u * 160 - 9, 1, '#fffedea8')
+    }
+    rect(0, 291, w, 35, '#221843')
+    const pad = w * 0.81
+    rect(pad - 57, 230, 114, 8, ink)
+    rect(pad - 42, 231, 84, 2, '#b499de')
+    for (let i = -3; i <= 3; i++) rect(pad + 12 * i, 235, 5, 2, sin(t * 6 + i) > 0 ? lemon : '#ff5d53')
+    const lift = b < 3.6 ? (b < 2.8 ? -min(340, b * b * 81) : -340 + 340 * progress(b, 2.8, 0.8)) : 0
+    if (b < 2.9) {
+      for (let i = 0; i < 24; i++) {
+        const f = particles[i],
+          a = mod(f.y + b * 0.94, 1)
+        oval(pad + (f.x - 0.5) * a * 133, 225 - a * f.z * 20, round(16 * a), round(10 * a), '#fbbafa7d')
+      }
+    }
+    place(pad, 229 + lift, scale * 1.65, 1, () => rocket(t, b < 2.5))
+    const list = this.actors(clamp(w / 53, 6, 20))
+    for (let k = 0; k < 2; k++) {
+      const y = 254 + k * 40
+      rect(0, y - 3, w, 7, '#181635')
+      rect(0, y - 2, w, 2, '#978eba')
+      for (let i = 0; i < w; i += 16) rect(i, y + 2, 9, 1, '#fca446')
+      const group = list.filter((tx, i) => i % 2 === k)
+      const xs = this.lane(k, group, (tx) => 9 + rate(tx) * 21, 22, 32 * scale, 0.3 + k * 0.5)
+      group.forEach((tx, i) => {
+        const n = numberOf(tx.id),
+          v = 9 + rate(tx) * 21
+        const x = xs[i]
+        this.sprite(tx, x, y, 26, 30, scale * (1 + k * 0.2), 1, () => bot(n, t * v * 0.06 + i))
+      })
+    }
+  }
+  field() {
+    const { w, t, b, hash, scale } = this
+    const courtW = min(w * 0.7, 349),
+      cx = w * 0.5,
+      cy = 217
+    const goals = (this.state.blocks || []).filter((bl) => numberOf(bl.hash) % 2).length
+    const total = this.state.blocks?.length || 0
+    const scoreY = this.mobile ? 131 : 103
+    place(cx, scoreY, 0.96 * scale, 1, () => {
+      rect(-48, -19, 96, 39, '#17152f')
+      rect(-46, -17, 92, 35, '#655892')
+      rect(-44, -15, 88, 31, '#151326')
+      rect(-43, -14, 86, 28, '#0e0e1e')
+      rect(-41, -13, 4, 26, '#ff4245')
+      rect(38, -13, 4, 26, '#338bff')
+      g.fillStyle = b < 3 ? '#ffe280' : white
+      g.font = '32px Arcade, monospace'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      g.fillText(goals + ' : ' + (total - goals), 0, 1, 69)
+      for (let i = 0; i < 18; i++) rect(-42 + i * 5, -17, 2, 1, b < 3 ? sun : '#b9c9de')
+    })
+    rect(0, 186, w, 95, '#1b753c')
+    for (let i = 0; i < 12; i++) rect(w * 0.1 * i, 188, w * 0.1 + 1, 92, i % 2 ? '#409e40' : '#328942')
+    const stripe = '#d1f6b6'
+    rect(cx - courtW * 0.5, 191, courtW, 1, stripe)
+    rect(cx - courtW * 0.5, 245, courtW, 1, stripe)
+    rect(cx, 191, 1, 54, stripe)
+    g.strokeStyle = stripe
+    g.lineWidth = 1
+    g.beginPath()
+    g.ellipse(cx, cy, 20, 10, 0, 0, 2 * PI)
+    g.stroke()
+    for (const s of [-1, 1]) {
+      const x = cx + courtW * 0.5 * s
+      rect(x, 191, 1, 54, stripe)
+      rect(x - 20 * s, 203, 1, 32, stripe)
+      for (let k of [-1, 1]) rect(x, cy + 16 * k, -20 * s, 1, stripe)
+      rect(x, 205, 13 * s, 2, white)
+      rect(x, 205, 2, 22, white)
+      rect(x + 12 * s, 205, 2, 21, white)
+      for (let j = 0; j < 5; j++) rect(x, 206 + 4 * j, s * 13, 1, '#fffcf39e')
+      for (let j = 0; j < 5; j++)
+        place(
+          cx + s * courtW * (j === 0 ? 0.465 : 0.11 + j * 0.049) + sin(t + j) * 3,
+          207 + j * 9,
+          0.52,
+          -s,
+          () => person(s < 0 ? 8 : 2, t + j, 'player'),
+        )
+    }
+    const side = hash % 2 ? 1 : -1
+    const bx =
+      b < 1
+        ? cx + side * courtW * 0.5 * progress(b, 0, 1)
+        : b < 3
+          ? cx + side * courtW * 0.5
+          : cx + sin(t * 1.8) * courtW * 0.16
+    oval(bx, cy + 4, 3, 3, ink)
+    oval(bx, cy + 3, 2, 2, white)
+    rect(bx, cy + 3, 1, 1, ink)
+    for (let i = 0; i < 70; i++) {
+      let row = particles[i]
+      rect(row.x * w, 140 + row.y * 39, 2, 2, (hash >> i) & 1 ? '#ffcd48' : white)
+    }
+    const list = this.actors(clamp(w / 18, 12, 56))
+    for (let k = 0; k < 2; k++) {
+      const y = 280 + k * 34
+      rect(0, y - 21, w, 33, '#171a35')
+      for (let j = 0; j < w; j += 30) rect(j, y - 18, 27, 23, '#26395e')
+      list.forEach((tx, i) => {
+        if (i % 2 !== k) return
+        const n = numberOf(tx.id),
+          x = (w * (floor(i / 2) + 0.5)) / ceilDiv(list.length, 2)
+        const lift = b < 4 ? 12 * abs(sin(t * 6 - x * 0.02)) : max(0, sin(t * 2.7 - x * 0.027)) ** 4 * 9
+        this.sprite(tx, x, y - lift, 18, 29, scale * (1.17 + 0.24 * k), n % 2 ? 1 : -1, () =>
+          person((hash >> (i % 24)) & 1 ? 1 : 2, t - x * 0.08, 'fan', 1),
+        )
+      })
+    }
+    this.sparkles(65, 172, 80)
+  }
+  mill() {
+    const { w, t, b, scale } = this
+    rect(0, 215, w, 105, '#122333')
+    for (let i = 0; i < 3; i++) arm(w * (0.15 + 0.32 * i), 180, t + i * 5, i % 2 ? -1 : 1)
+    press(w * 0.5, 184, t, b)
+    const list = this.actors(clamp(w / 39, 8, 36))
+    for (let k = 0; k < 3; k++) {
+      const y = 209 + k * 41
+      const group = list.filter((tx) => floor(rate(tx) * 2.999) === k)
+      const speed = 11 + 11 * k
+      conveyor(w, y, t, speed)
+      group.forEach((tx, i) => {
+        const x = mod(((i + 0.5) * (w + 40)) / group.length + t * speed, w + 40) - 20
+        const size = min((w + 40) / (group.length * 19), scale * (1 + min(0.85, tx.size / 930)))
+        this.sprite(tx, x, y, 18, 17, size, 1, () => parcel(numberOf(tx.id)))
+      })
+    }
+    for (let i = 0; i < 14; i++) {
+      const h = mod(t * 1.3 + i * 0.255, 1)
+      const x = w * 0.5 + sin(i * 4.2) * h * 49
+      rect(x, 170 - h * (1 - h) * 116, 2, 2, i % 2 ? sun : lemon)
+    }
+  }
+  forest() {
+    const { t, w, b, scale } = this
+    const season = floor(t / 50) % 4
+    if (season) rect(0, 0, w, 320, ['', '#f7a62826', '#f85d0a45', '#d9faff73'][season])
+    for (let i = 0; i < (this.state.blocks?.length || 0); i++) {
+      const bl = this.state.blocks[i]
+      const x = w * (0.14 + i * 0.139)
+      const tree = numberOf(bl.hash)
+      place(
+        x + ((tree % 11) - 5),
+        212 + (tree % 22),
+        scale * (0.78 + (tree % 8) * 0.08) * (i === 0 ? progress(b, 0, 2) : 1),
+        1,
+        () => pine(season === 2 ? 2 : i % 2),
+      )
+    }
+    const list = this.actors(clamp(w / 22, 12, 48))
+    for (let i = 0; i < 2; i++) {
+      const x = travel(0.31 + i * 0.39, t, w, 8 + 3 * i)
+      place(x, 224 + i * 12 - abs(sin(t * 4 + i)) * 6, scale, 1, () => {
+        oval(-1, -6, 9, 5, '#b47f57')
+        oval(6, -11, 5, 5, '#ebb177')
+        rect(3, -21, 3, 8, '#be905e')
+        rect(7, -20, 3, 9, '#feccb7')
+        rect(8, -13, 2, 2, ink)
+        oval(-10, -5, 3, 3, white)
+        rect(0, -3, 6, 3, '#ffddb2')
+      })
+    }
+    for (let row = 0; row < 3; row++) {
+      list.forEach((tx, i) => {
+        if (i % 3 !== row) return
+        let n = numberOf(tx.id),
+          x = (w * (floor(i / 3) + 0.3 + 0.045 * (n % 9))) / ceilDiv(list.length, 3)
+        const y = 248 + row * 26 + (n % 10)
+        const level = clamp(6 + floor((seconds() - tx.time) / 2), 6, 21)
+        const col = [4, 5, 3, 1, 0][floor(rate(tx) * 4.999)]
+        this.sprite(tx, x, y, 17, level + 7, scale * (1.05 + 0.19 * row), 1, () => flower(col, t + n, level))
+      })
+    }
+    const night = clamp(-cos(t * 0.105), 0, 1)
+    rect(0, 0, w, 320, 'rgba(9,13,71,' + night * 0.53 + ')')
+    for (let i = 0; i < 62; i++) {
+      const p = particles[i]
+      const x = p.x * w + sin(i + t) * 7,
+        y = 108 + p.y * 164 + sin(i + t * 0.8) * 11
+      if (i < 15) {
+        glow(x, y, 7, '#e1fa53', 0.64)
+        rect(x, y, 2, 2, lemon)
+      }
+      if (season === 3) rect(x, mod(t * 32 + p.y * 319, 320), 2, 2, white)
+      if (season === 2) rect(x, mod(t * 25 + p.y * 324, 320), 3, 2, '#ff8628')
+      if (mod(t, 46) > 33)
+        line(x, mod(t * 174 + p.y * 324, 320), x - 2, mod(t * 174 + p.y * 324, 320) + 5, 1, '#b0e8ffa6')
+      if (i < 8) {
+        const dx = round(sin(t * 11 + i) * 3)
+        oval(x - dx, y, 2, 2, palette(i)[3])
+        oval(x + dx, y - 1, 2, 2, palette(i)[2])
+        rect(x, y - 2, 1, 5, ink)
+      }
+    }
+  }
+
+  club() {
+    const { w, t, b, scale, beat } = this
+    const pulse = sin(beat * PI * 2)
+    for (let i = 0; i < 5; i++) {
+      const left = w * (0.5 + 0.64 * sin(t * 1.8 + i * 2))
+      g.fillStyle = ['#7bfff628', '#ff47cf3b', '#fff18023'][i % 3]
+      g.beginPath()
+      g.moveTo(w * 0.5, 33)
+      g.lineTo(left, 283)
+      g.lineTo(left + 35, 283)
+      g.fill()
+    }
+    glow(w * 0.5, 44, 72, '#e389ff', 0.27 + pulse * 0.26)
+    this.sparkles(0, 169, 68)
+    place(w * 0.5, 202, scale * 2, 1, () => person(5, beat, 'dance', 1))
+    rect(w * 0.5 - 50, 191, 100, 14, ink)
+    for (let i = 0; i < 32; i++)
+      rect(w * 0.5 - 48 + i * 3, 203, 2, -6 - 5 * sin(beat * 3 + i * 8), palette((i % 2) + 3)[2])
+    if (!this.mobile) place(w * 0.125, 236, 1.8, 1, () => person(7, t, 'guard', 2))
+    const list = this.actors(clamp(w / 23, 10, 46)).sort((a, b) => a.rate - b.rate)
+    const per = ceilDiv(list.length, 3)
+    list.forEach((tx, i) => {
+      const row = floor(i / per)
+      const n = numberOf(tx.id)
+      const x = w * (0.14 + (0.74 * ((i % per) + 0.5)) / per) + sin(beat * 2 + n) * 3
+      const y = 250 + row * 30 + sin(n + t * 0.4) * 4
+      const size = scale * (1.17 + 0.28 * row)
+      glow(x, y, 18, palette(n)[2], 0.33)
+      this.sprite(tx, x, y, 18, 29, size, n % 2 ? 1 : -1, () => person(n, beat * 1.24 + n, 'dance', 1))
+      if (i === list.length - 1)
+        place(x, y - 34 * size, 1, 1, () => {
+          rect(-5, -3, 11, 4, sun)
+          for (let i = -1; i < 2; i++) rect(i * 4 - 1, -6, 3, 4, lemon)
+        })
+    })
+    if (b < 3) glow(w * 0.51, 190, 126, '#ca65ff', 0.25)
+  }
+  castle() {
+    const { w, t, b, scale } = this
+    // A continuous curtain wall, foundations and an arched gate.
+    rect(0, 232, w, 90, '#547533')
+    for (let y = 233; y < 320; y += 6) rect(0, y, w, 1, '#24372338')
+    for (const p of particles) rect(p.x * w, 232 + p.y * 88, 3, 1, p.n % 2 ? '#8aab3f' : '#435022')
+    rect(w * 0.285, 205, w * 0.465, 34, '#7e4750')
+    rect(w * 0.285, 207, w * 0.465, 29, '#c48566')
+    for (let x = w * 0.285; x < w * 0.75; x += 8) rect(x, 201, 5, 7, '#ffd092')
+    for (let h = 209; h < 236; h += 5) {
+      rect(w * 0.285, h, w * 0.465, 1, '#ad705e')
+      for (let x = w * 0.29 + (h % 2) * 4; x < w * 0.74; x += 11) rect(x, h, 1, 5, '#ad705e')
+    }
+    for (let i = 0; i < min(6, this.state.blocks?.length || 0); i++) {
+      const x = w * (0.3 + i * 0.085)
+      const u = scale * (0.78 + (numberOf(this.state.blocks[i].hash) % 4) * 0.12)
+      place(x, 238, u * (i === 0 ? progress(b, 0, 1.7) : 1), 1, () => tower(t + i))
+    }
+    oval(w * 0.51, 222, 10, 10, '#4e2833')
+    rect(w * 0.51 - 10, 222, 21, 17, '#4e2833')
+    for (let k = 0; k < 2; k++) {
+      const y = 253 + 39 * k
+      rect(0, y - 4, w, 11, '#aa654588')
+      rect(0, y - 3, w, 7, '#ffc8769a')
+      for (let j = 0; j < w / 17; j++) rect(j * 17, y + (j % 3), 6, 2, '#9543296e')
+      const list = this.actors(clamp(w / 38, 7, 28))
+      const group = list.filter((tx, i) => i % 2 === k)
+      const xs = this.lane(k, group, (tx) => 8 + 18 * rate(tx), 30, 54 * scale, 0.4 + k * 0.47)
+      group.forEach((tx, i) => {
+        const n = numberOf(tx.id),
+          speed = 8 + 18 * rate(tx)
+        const x = xs[i]
+        const heavy = tx.size > 360
+        this.sprite(tx, x, y, heavy ? 42 : 25, 30, scale * (1.1 + k * 0.24), 1, () =>
+          heavy ? cart(n, t) : person(n, t * speed * 0.05, 'knight'),
+        )
+      })
+    }
+    const age = t - this.dragonAt
+    if (age < 9) place(((w + 146) * age) / 9 - 78, 99 + sin(t * 3) * 15, 1.51 * scale, 1, () => dragon(t))
+    this.sparkles(80, 169, 44, lemon)
+  }
+  city() {
+    const { w, t, b, scale } = this
+    const waterfront = 144
+    for (let i = 0; i < (this.state.blocks?.length || 0); i++) {
+      const n = numberOf(this.state.blocks[i].hash)
+      const x = w * (0.324 + 0.067 * i)
+      place(x, waterfront, scale * 0.82, 1, () =>
+        building(n, (27 + (n % 57)) * (i === 0 ? progress(b, 0, 1.8) : 1), t),
+      )
+    }
+    rect(w * 0.29, waterfront - 2, w * 0.4, 5, '#342241')
+    rect(w * 0.29, waterfront - 1, w * 0.4, 1, '#ffb36b')
+    for (let i = 0; i < 128; i++) {
+      const p = particles[i]
+      rect(
+        w * (0.29 + p.x * 0.39) + sin(t * 3 + i),
+        waterfront + 4 + p.y * 14,
+        2 + p.z * 6,
+        1,
+        i % 2 ? '#ffa77087' : '#54225d87',
+      )
+    }
+    road(w, 239, 2, 41, t, true)
+    const list = this.actors(clamp(w / 36, 7, 32))
+    for (let k = 0; k < 3; k++) {
+      const group = list.filter((tx) => (tx.size < 260 && tx.rate < 18 ? 0 : 1 + (numberOf(tx.id) % 2)) === k)
+      const y = [232, 270, 309][k]
+      const dir = k === 2 ? -1 : 1
+      const gap = (k === 2 ? 62 : k === 1 ? 53 : 22) * scale
+      group.splice(max(1, floor((w + 64) / gap)))
+      if (this.focus && !group.some((tx) => tx.id === this.focus.id)) {
+        const tx = list.find((tx) => tx.id === this.focus.id)
+        if (tx && (tx.size < 260 && tx.rate < 18 ? 0 : 1 + (numberOf(tx.id) % 2)) === k)
+          group[group.length - 1] = tx
+      }
+      const xs = this.lane(k, group, (tx) => (k ? 24 + rate(tx) * 37 : 7 + rate(tx) * 12), 35, gap, 0.5, dir)
+      group.forEach((tx, i) => {
+        const n = numberOf(tx.id),
+          x = xs[i]
+        this.sprite(tx, x, y, k ? 46 : 17, k ? 22 : 25, scale * (k === 2 ? 1.26 : 1), dir, () =>
+          k ? car(n, t, tx.rate >= 18 ? 'rescue' : n % 3 ? 'car' : 'taxi') : person(n, t + i),
+        )
+      })
+    }
+    this.sparkles(65, 178, 42, lemon)
+  }
+}
+function ceilDiv(n, d) {
+  return Math.ceil(n / d)
+}
+
+export function thumbnails() {
+  for (const world of worlds) load(world.id)
+}

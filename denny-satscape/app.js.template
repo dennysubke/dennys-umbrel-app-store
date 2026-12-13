@@ -1,0 +1,904 @@
+import { icon } from './icons.js'
+import { worlds, worldById, artUrl } from './worlds.js'
+import { Stage, thumbnails } from './stage.js'
+import { connect, hex, seconds } from './feed.js'
+import { Player } from './audio.js'
+
+const el = (id) => document.getElementById(id)
+const on = (id, fn) => el(id).addEventListener('click', fn)
+const txt = (id, value) => {
+  el(id).textContent = value
+}
+const html = (id, value) => {
+  el(id).innerHTML = value
+}
+const labels = (id, value) => {
+  el(id).ariaLabel = value
+  el(id).title = value
+}
+const prefKey = 'satscape.v1'
+let prefs = {}
+try {
+  prefs = JSON.parse(localStorage.getItem(prefKey)) || {}
+} catch {}
+function save() {
+  prefs = { locale, volume: player.volume, interval, world: current.id, speed }
+  try {
+    localStorage.setItem(prefKey, JSON.stringify(prefs))
+  } catch {}
+}
+const browserLocale = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en'
+let locale = ['de', 'en'].includes(prefs.locale) ? prefs.locale : browserLocale
+const tr = (de, en) => (locale === 'de' ? de : en)
+const num = (n, dec = 0) => Number(n).toLocaleString(locale, { maximumFractionDigits: dec })
+const rate = (n) => num(n, 2) + ' sat/vB'
+const short = (id, n = 8) => id.slice(0, n) + '…' + id.slice(-5)
+const age = (time) => {
+  const delta = Math.max(0, seconds() - time)
+  const amount =
+    delta >= 3600 ? Math.floor(delta / 3600) + ' h' : delta >= 60 ? Math.floor(delta / 60) + ' min' : delta + ' s'
+  return tr('vor ' + amount, amount + ' ago')
+}
+const code = (h) => String(h).padStart(2, '0')
+const player = new Player()
+if (typeof prefs.volume === 'number') player.volume = Math.max(0, Math.min(1, prefs.volume))
+let interval = [15, 30, 60, 120].includes(prefs.interval) ? prefs.interval : 30
+let speed = [0.5, 1, 1.5].includes(prefs.speed) ? prefs.speed : 1
+let current = worldById(location.hash.slice(1) || prefs.world)
+let source = window.SATSCAPE_NODE ? 'node' : 'demo'
+let state = { status: 'connecting' },
+  feed,
+  trip = false,
+  remaining = interval
+let pause = matchMedia('(prefers-reduced-motion: reduce)').matches
+let toastTimer,
+  bannerTimer,
+  idleTimer,
+  tracker = 0
+let dialog = el('modal'),
+  track = null
+const stage = new Stage(el('view'), current)
+stage.paused = pause
+const sourceName = (id) =>
+  id === 'demo' ? 'Simulation' : id === 'node' ? tr('Eigene Node', 'Local node') : tr('Öffentlich', 'Public')
+const sourced = () => (source === 'demo' ? 'Simulation' : source === 'node' ? 'Bitcoin Core' : 'Blockstream')
+function toast(msg) {
+  txt('toast', msg)
+  el('toast').hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (el('toast').hidden = true), 2400)
+}
+function button(id, name, label) {
+  html(id, icon(name))
+  labels(id, label)
+}
+function playback() {
+  button(
+    'pause',
+    pause ? 'play' : 'pause',
+    pause ? tr('Animation fortsetzen', 'Resume animation') : tr('Animation anhalten', 'Pause animation'),
+  )
+  button(
+    'sound',
+    player.enabled ? 'sound' : 'mute',
+    player.enabled ? tr('Ton ausschalten', 'Mute sound') : tr('Ton einschalten', 'Enable sound'),
+  )
+  const full = document.body.classList.contains('cinema')
+  button(
+    'full',
+    full ? 'shrink' : 'full',
+    full ? tr('Vollbild verlassen', 'Exit fullscreen') : tr('Vollbild', 'Fullscreen'),
+  )
+  el('cinemaSource').hidden = !full
+  el('tour').setAttribute('aria-checked', String(trip))
+}
+function caption() {
+  const index = worlds.indexOf(current)
+  document.body.classList.toggle('ground', current.id !== 'sea')
+  document.documentElement.style.setProperty('--tone', current.tint)
+  document.title = current.name + ' · Satscape'
+  txt('eyebrow', tr('Welt ', 'World ') + code(index + 1) + ' / 10')
+  txt('title', current.name)
+  txt('subtitle', tr(...current.title))
+  labels('info', tr('So funktioniert ', 'About ') + current.name)
+  el('view').ariaLabel =
+    current.name +
+    '. ' +
+    tr(...current.title) +
+    ' ' +
+    tr(
+      'Über die Suche kannst du einzelne Transaktionen verfolgen.',
+      'Use search to track individual transactions.',
+    )
+  el('dock')
+    .querySelectorAll('button')
+    .forEach((btn, i) => btn.setAttribute('aria-current', String(i === index)))
+  const target = el('dock').children[index]
+  el('dock').scrollTo({
+    left: target.offsetLeft - el('dock').offsetLeft - (el('dock').clientWidth - target.offsetWidth) / 2,
+    behavior: pause ? 'instant' : 'smooth',
+  })
+}
+function selectWorld(world) {
+  remaining = interval
+  current = world
+  stage.setWorld(world)
+  hideTip()
+  el('banner').hidden = true
+  el('transition').classList.remove('go')
+  if (!pause) {
+    void el('transition').offsetWidth
+    el('transition').classList.add('go')
+  }
+  caption()
+  player.cursor = 0
+  player.tone(72, 0, 0.13)
+  player.tone(79, 0.065, 0.19)
+  try {
+    history.replaceState(null, '', '#' + world.id)
+  } catch {}
+  save()
+}
+const moveWorld = (delta) => selectWorld(worlds[(worlds.indexOf(current) + delta + 10) % 10])
+function translate() {
+  document.documentElement.lang = locale
+  labels('search', tr('Transaktion suchen', 'Find transaction'))
+  labels('settings', tr('Einstellungen', 'Settings'))
+  labels('logo', tr('Über Satscape', 'About Satscape'))
+  labels('pool', tr('Mempool öffnen', 'Open mempool'))
+  labels('fees', tr('Mittlere Gebührenrate der Stichprobe', 'Median fee rate of the sample'))
+  labels('block', tr('Letzte Blöcke', 'Recent blocks'))
+  labels('source', tr('Datenquelle wechseln', 'Change data source'))
+  labels('left', tr('Vorherige Welt', 'Previous world'))
+  labels('right', tr('Nächste Welt', 'Next world'))
+  txt('feeLabel', tr('Median-Gebühr', 'Median fee'))
+  txt('blockLabel', tr('Letzter Block', 'Latest block'))
+  txt('worldLabel', tr('Welten', 'Worlds'))
+  txt('tourText', tr('Automatische Reise', 'Auto tour'))
+  txt('mineText', tr('Block simulieren', 'Simulate block'))
+  el('dock').ariaLabel = tr('Welt auswählen', 'Choose a world')
+  el('stats').ariaLabel = tr('Netzwerkdaten', 'Network data')
+  caption()
+  playback()
+  displayStats()
+  displayTracking()
+}
+function displayStats() {
+  const live = state.status === 'live'
+  const note = source === 'demo' ? 'Simulation' : live ? sourceName(source) : tr('Verbinden', 'Connecting')
+  txt('sourceText', state.status === 'offline' ? tr('Offline', 'Offline') : note)
+  txt('cinemaSource', live ? sourced() : el('sourceText').textContent)
+  el('source').style.setProperty('--signal', !live ? '#ff785f' : source === 'demo' ? '#ffb73a' : '#63ecaf')
+  el('mine').hidden = source !== 'demo'
+  const pool = live ? state.transactions : []
+  const rates = pool.map((tx) => tx.rate).sort((a, b) => a - b)
+  const median = (rates[Math.floor((rates.length - 1) / 2)] + rates[Math.floor(rates.length / 2)]) / 2
+  html('poolText', !live ? '—' : num(state.size) + ' <em>TX</em>')
+  html('feeText', !rates.length ? '—' : num(median, 2) + ' <em>sat/vB</em>')
+  txt('blockText', live ? '#' + state.height : '—')
+  const texts = {
+    connecting: tr('Verbindung wird aufgebaut …', 'Connecting …'),
+    auth: tr('Node-Anmeldung fehlgeschlagen', 'Node authentication failed'),
+    syncing: tr('Node synchronisiert', 'Node is syncing') + ' · ' + num((state.progress || 0) * 100, 1) + ' %',
+    offline: tr('Quelle nicht erreichbar. Neuer Versuch läuft …', 'Source unavailable. Retrying …'),
+    live: tr('Keine Transaktionen in der aktuellen Ansicht', 'No transactions in the current view'),
+  }
+  el('status').hidden = Boolean(live && pool.length)
+  txt('status', texts[state.status] || texts.offline)
+}
+function changeSource(id) {
+  feed?.close()
+  clearTracking()
+  source = id
+  el('banner').hidden = true
+  state = { status: 'connecting' }
+  stage.update(state)
+  stage.planet = null
+  stage.began = -100
+  stage.dragonAt = -100
+  displayStats()
+  feed = connect(id, (next) => {
+    state = next
+    stage.update(state)
+    displayStats()
+    if (track && state.status === 'live') refreshTracking()
+    else if (track) displayTracking()
+  })
+}
+stage.onBlock = (block) => {
+  player.event(current.id)
+  html(
+    'banner',
+    '<strong>' +
+      tr(...current.event) +
+      '</strong><span>Block #' +
+      block.height +
+      ' · ' +
+      num(block.count) +
+      ' TX</span>',
+  )
+  el('banner').hidden = false
+  clearTimeout(bannerTimer)
+  bannerTimer = setTimeout(() => (el('banner').hidden = true), 3600)
+}
+function displayTracking() {
+  const box = el('tracking')
+  box.hidden = !track
+  stage.focus = track && state.status === 'live' ? track : null
+  if (!track) return
+  let sub =
+    state.status !== 'live'
+      ? tr('Offline', 'Offline')
+      : track.confirmed != null
+        ? tr('Bestätigt', 'Confirmed') + ' · #' + track.confirmed
+        : track.missing
+          ? tr('Nicht mehr in der Auswahl', 'No longer in the sample')
+          : rate(track.rate) + ' · ' + num(track.size) + ' vB'
+  const signature = track.id + sub + locale
+  if (box.dataset.signature === signature) return
+  box.dataset.signature = signature
+  const active = document.activeElement?.id
+  box.innerHTML =
+    '<div class="row"><i class="key">' +
+    icon(track.confirmed != null ? 'check' : 'target') +
+    '</i><button class="summary" id="detail"><strong>' +
+    short(track.id, 7) +
+    '</strong><small>' +
+    sub +
+    '</small></button><button class="icon" id="copy">' +
+    icon('copy', 18) +
+    '</button><button class="icon" id="dismiss">' +
+    icon('close', 18) +
+    '</button></div>'
+  labels('dismiss', tr('Verfolgung beenden', 'Stop tracking'))
+  labels('copy', tr('TXID kopieren', 'Copy TXID'))
+  labels('detail', tr('Transaktionsdetails', 'Transaction details'))
+  on('detail', () => details(track))
+  on('copy', () => copy(track.id))
+  on('dismiss', clearTracking)
+  if (['detail', 'copy', 'dismiss'].includes(active)) el(active)?.focus({ preventScroll: true })
+}
+async function refreshTracking() {
+  const last = track,
+    seq = ++tracker
+  try {
+    const next = await feed.lookup(last.id)
+    if (seq !== tracker || !track) return
+    if (next) {
+      track = { ...last, ...next, missing: false, confirmed: next.confirmed, hash: next.hash }
+    } else {
+      track = { ...last, confirmed: undefined, hash: undefined, missing: true }
+    }
+    displayTracking()
+  } catch {
+    if (seq === tracker && track) {
+      track = { ...last, missing: true }
+      displayTracking()
+    }
+  }
+}
+function clearTracking() {
+  tracker++
+  track = null
+  displayTracking()
+  stage.paint()
+}
+function follow(tx) {
+  tracker++
+  track = { ...tx }
+  dialog.close()
+  displayTracking()
+  stage.paint()
+  hideTip()
+  player.tone(76, 0, 0.22)
+  remaining = interval
+}
+async function copy(value) {
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value)
+    else {
+      const field = document.createElement('textarea')
+      field.value = value
+      ;(dialog.open ? dialog : document.body).append(field)
+      field.select()
+      const ok = document.execCommand('copy')
+      field.remove()
+      if (!ok) throw Error('copy')
+    }
+    if (dialog.open && el('copyDetail')) txt('copyDetail', tr('Kopiert', 'Copied'))
+    else toast(tr('TXID kopiert', 'TXID copied'))
+  } catch {
+    if (!dialog.open && track) details(track)
+    const field = document.querySelector('.detail')
+    if (field) window.getSelection().selectAllChildren(field)
+  }
+}
+function modal(title, body) {
+  hideTip()
+  html(
+    'content',
+    '<div class="modal-head"><h2 id="modalHeading">' +
+      title +
+      '</h2><button class="icon" id="closeDialog">' +
+      icon('close', 18) +
+      '</button></div>' +
+      body,
+  )
+  labels('closeDialog', tr('Schließen', 'Close'))
+  on('closeDialog', () => dialog.close())
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = 0
+}
+function row(name, value) {
+  return '<div class="setline"><span>' + name + '</span><strong class="value">' + value + '</strong></div>'
+}
+function details(tx) {
+  const confirmed = tx.confirmed != null
+  const flag = confirmed
+    ? tr('Bestätigt in Block', 'Confirmed in block') + ' #' + tx.confirmed
+    : tx.missing
+      ? tr('Außerhalb der aktuellen Auswahl', 'Outside the current sample')
+      : tr('Im Mempool beobachtet', 'Observed in the mempool')
+  let extra = ''
+  if (tx.size) {
+    extra =
+      row(tr('Gebührenrate', 'Fee rate'), rate(tx.rate)) +
+      row(tr('Gebühr', 'Fee'), num(tx.fee) + ' sats') +
+      row(tr('Virtuelle Größe', 'Virtual size'), num(tx.size) + ' vB')
+    if (tx.parents != null) extra += row(tr('Unbestätigte Vorgänger', 'Unconfirmed parents'), num(tx.parents))
+  }
+  if (tx.time)
+    extra += row(confirmed ? tr('Blockzeit', 'Block time') : tr('Beobachtet', 'Observed'), age(tx.time))
+  modal(
+    tr('Transaktion', 'Transaction'),
+    '<p class="eyelabel">' +
+      sourced() +
+      '</p><p>' +
+      flag +
+      '</p><div class="detail">' +
+      tx.id +
+      '</div>' +
+      extra +
+      '<div class="row wrap"><button class="primary" id="follow">' +
+      icon('target', 18) +
+      tr('Verfolgen', 'Track') +
+      '</button><button class="secondary" id="copyDetail">' +
+      icon('copy', 18) +
+      tr('TXID kopieren', 'Copy TXID') +
+      '</button></div>',
+  )
+  on('follow', () => follow(tx))
+  on('copyDetail', () => copy(tx.id))
+}
+function showBlock(b) {
+  const day = new Date(b.time * 1000).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
+  modal(
+    'Block #' + b.height,
+    '<p class="eyelabel">' +
+      sourced() +
+      '</p><div class="detail">' +
+      b.hash +
+      '</div>' +
+      row(tr('Transaktionen', 'Transactions'), num(b.count)) +
+      row(tr('Blockgewicht', 'Block weight'), num(b.weight) + ' WU') +
+      row(tr('Zeit', 'Time'), day) +
+      '<button class="primary wide" id="visit">' +
+      icon('orbit') +
+      tr('Planeten in BlockSpace besuchen', 'Visit planet in BlockSpace') +
+      '</button><button class="secondary" id="backBlocks">' +
+      tr('Alle Blöcke', 'All blocks') +
+      '</button>',
+  )
+  on('backBlocks', () => explorer(true))
+  on('visit', () => {
+    dialog.close()
+    selectWorld(worldById('space'))
+    stage.planet = b
+    stage.paint()
+    toast(tr('Planet von Block #', 'Planet of block #') + b.height)
+  })
+}
+
+function explorer(blocks = false, fast = false) {
+  const snapshot = state
+  const samples = snapshot.transactions || []
+  const all = [
+    ...new Map([...stage.hits.filter((x) => x.tx).map((x) => x.tx), ...samples].map((x) => [x.id, x])).values(),
+  ]
+  if (fast) all.sort((a, b) => b.rate - a.rate)
+  const head = tr('Entdecken', 'Explore')
+  const description = tr(
+    'Die Gebührenrate ist der Median aus ' +
+      samples.length +
+      ' Transaktionen. Das Auge markiert Figuren in der Szene.',
+    'The median fee rate uses ' + samples.length + ' transactions. The eye marks characters in the scene.',
+  )
+  const network =
+    source === 'node'
+      ? ' · ' + String(state.chain || '').replace(/[^a-z0-9]/gi, '') + ' · ' + (state.zmq ? 'RPC + ZMQ' : 'RPC')
+      : ''
+  modal(
+    head,
+    '<div class="tabs"><button id="txTab" aria-pressed="' +
+      !blocks +
+      '">' +
+      tr('Transaktionen', 'Transactions') +
+      '</button><button id="blockTab" aria-pressed="' +
+      blocks +
+      '">' +
+      tr('Letzte Blöcke', 'Recent blocks') +
+      '</button></div>' +
+      (blocks
+        ? ''
+        : '<input type="search" id="query" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="64" placeholder="' +
+          tr('TXID oder Anfang der TXID', 'TXID or prefix') +
+          '" aria-label="TXID">' +
+          '<div class="row split"><span class="eyelabel">' +
+          sourced() +
+          network +
+          '</span><span class="note">' +
+          (snapshot.size != null ? num(snapshot.size) + ' TX · ' + num(snapshot.bytes / 1e6, 2) + ' MvB' : '—') +
+          '</span></div><p class="note">' +
+          description +
+          '</p>') +
+      '<div id="results"></div>',
+  )
+  on('txTab', () => explorer(false))
+  on('blockTab', () => explorer(true))
+  const results = el('results')
+  function item(left, right, sub, kind, click) {
+    const btn = document.createElement('button')
+    btn.className = 'result'
+    btn.innerHTML =
+      icon(kind, 19) +
+      '<span>' +
+      left +
+      '<small>' +
+      sub +
+      '</small></span><strong class="value">' +
+      right +
+      '</strong>'
+    btn.onclick = click
+    results.append(btn)
+  }
+  if (blocks) {
+    for (const b of snapshot.blocks || [])
+      item('#' + b.height, num(b.count) + ' TX', age(b.time), 'cube', () => showBlock(b))
+    if (!snapshot.blocks?.length) results.textContent = tr('Noch keine Blockdaten', 'No block data yet')
+    return
+  }
+  const query = el('query')
+  const localFeed = feed
+  async function fill() {
+    results.replaceChildren()
+    const value = query.value.trim().toLowerCase()
+    let found = all.filter((tx) => tx.id.startsWith(value))
+    if (hex.test(value) && !found.length) {
+      results.textContent = tr('Suche läuft …', 'Searching …')
+      try {
+        const one = await localFeed.lookup(value)
+        if (query.value.trim().toLowerCase() !== value) return
+        results.replaceChildren()
+        if (one) found = [one]
+      } catch {
+        results.textContent = tr('Quelle nicht erreichbar', 'Source unavailable')
+        return
+      }
+    }
+    for (const tx of found) {
+      const inView = stage.hits.some((z) => z.tx?.id === tx.id)
+      item(
+        short(tx.id),
+        tx.confirmed != null ? '#' + tx.confirmed : rate(tx.rate),
+        tx.confirmed != null ? tr('Bestätigt', 'Confirmed') : num(tx.size) + ' vB · ' + age(tx.time),
+        inView ? 'eye' : 'target',
+        () => follow(tx),
+      )
+    }
+    if (!found.length)
+      results.textContent =
+        source === 'node'
+          ? tr(
+              'Kein Treffer. Für die Node-Suche wird die vollständige TXID benötigt.',
+              'No match. Enter a full TXID to check the node.',
+            )
+          : tr('Keine passende TXID in dieser Auswahl.', 'No matching TXID in this sample.')
+  }
+  query.oninput = fill
+  query.onkeydown = (e) => {
+    if (e.key === 'Enter') results.querySelector('button')?.click()
+  }
+  fill()
+  if (!fast) query.focus()
+}
+function sources() {
+  const description = {
+    demo: tr(
+      'Lokal erzeugte Beispieldaten. Blöcke lassen sich jederzeit auslösen.',
+      'Local sample data. Trigger a block at any time.',
+    ),
+    node: window.SATSCAPE_NODE
+      ? tr('Die lokal konfigurierte Bitcoin-Core-Instanz.', 'Your configured Bitcoin Core node.')
+      : tr(
+          'Im eigenständigen Serverpaket über die Bitcoin-Core-Zugangsdaten aktivierbar.',
+          'Enabled by configuring Bitcoin Core in the standalone server package.',
+        ),
+    public: tr(
+      'Aktuelle Bitcoin-Daten von Blockstream. Dein Browser verbindet sich direkt mit blockstream.info.',
+      'Current Bitcoin data from Blockstream. Your browser connects directly to blockstream.info.',
+    ),
+  }
+  const choice = (name, ico) =>
+    '<button class="choice ' +
+    (source === name ? 'active' : '') +
+    '" id="source-' +
+    name +
+    '" ' +
+    (name === 'node' && !window.SATSCAPE_NODE ? 'disabled' : '') +
+    '><i>' +
+    icon(ico) +
+    '</i><span>' +
+    sourceName(name) +
+    '<small>' +
+    description[name] +
+    '</small></span>' +
+    (source === name ? icon('check') : '') +
+    '</button>'
+  modal(
+    tr('Datenquelle', 'Data source'),
+    choice('demo', 'game') +
+      choice('node', 'layers') +
+      choice('public', 'network') +
+      '<p class="note">' +
+      tr(
+        'Ein Wechsel beendet die Verfolgung. Im öffentlichen Modus werden nur kürzlich beobachtete Transaktionen und neue Blöcke geprüft. Suchanfragen bleiben im Browser.',
+        'Changing sources ends tracking. Public mode checks recent observations and new blocks only. Searches stay in the browser.',
+      ) +
+      '</p>',
+  )
+  for (const name of Object.keys(description))
+    on('source-' + name, () => {
+      dialog.close()
+      if (name !== source || state.status === 'offline') changeSource(name)
+    })
+}
+function info() {
+  const extra = current.id === 'castle' && source === 'demo'
+  modal(
+    current.name,
+    '<div class="hero"><img src="' +
+      artUrl(current.id) +
+      '" alt=""></div><p>' +
+      tr(...current.note) +
+      '</p><p class="note">' +
+      tr(
+        'Tippe eine Figur an, um ihre Transaktion in jeder Welt zu verfolgen. Die Szene zeigt eine Auswahl. Geschwindigkeit und Platzierung sagen keine Bestätigung voraus.',
+        'Tap a character to follow its transaction across worlds. Scenes show a sample. Speed and position do not predict confirmation.',
+      ) +
+      '</p>' +
+      (extra
+        ? '<button class="secondary wide" id="summon">' + tr('Drachen rufen', 'Summon dragon') + '</button>'
+        : '') +
+      '<button class="primary wide" id="launchSearch">' +
+      icon('search', 18) +
+      tr('Transaktion finden', 'Find a transaction') +
+      '</button>',
+  )
+  on('launchSearch', () => explorer())
+  if (extra)
+    on('summon', () => {
+      dialog.close()
+      if (pause) togglePause()
+      stage.dragonAt = stage.t
+    })
+}
+function about() {
+  modal(
+    'Satscape',
+    '<p class="eyelabel">One Mempool. Endless Worlds.</p><p>' +
+      tr(
+        'Der Mempool ist die Warteschlange für unbestätigte Bitcoin-Transaktionen. In Satscape erkundest du sie in zehn Welten. Die Gebührenrate in sat/vB gibt an, wie viele Satoshis pro virtuellem Byte gezahlt werden.',
+        'The mempool holds Bitcoin transactions waiting for confirmation. Satscape lets you explore them in ten worlds. The fee rate in sat/vB tells you how many satoshis are paid per virtual byte.',
+      ) +
+      '</p><p>' +
+      tr(
+        'Tippe eine Figur an. Wechsle dann die Welt, um derselben Transaktion in neuer Gestalt zu folgen. Wische seitwärts oder verwende die Tastatur.',
+        'Tap a character, then switch worlds to follow the same transaction in a new form. Swipe sideways or use the keyboard.',
+      ) +
+      '</p>' +
+      row(tr('Welten', 'Worlds'), '<kbd>1</kbd>–<kbd>0</kbd>') +
+      row(tr('Animation pausieren', 'Pause animation'), '<kbd>' + tr('Leertaste', 'Space') + '</kbd>') +
+      row(tr('Suchen · Ton · Vollbild', 'Search · Sound · Fullscreen'), '<kbd>/</kbd><kbd>M</kbd><kbd>F</kbd>') +
+      '<p class="note">Satscape 1.0.0 · Jersey 10 + Inter</p><button class="primary wide" id="choose">' +
+      tr('Datenquelle wählen', 'Choose a data source') +
+      '</button>',
+  )
+  on('choose', sources)
+}
+function settings() {
+  const list = (id, title, opts, selected) =>
+    '<div class="setline"><label for="' +
+    id +
+    '">' +
+    title +
+    '</label><select id="' +
+    id +
+    '">' +
+    opts
+      .map(
+        ([value, name]) =>
+          '<option value="' + value + '" ' + (selected === value ? 'selected' : '') + '>' + name + '</option>',
+      )
+      .join('') +
+    '</select></div>'
+  modal(
+    tr('Einstellungen', 'Settings'),
+    list(
+      'language',
+      tr('Sprache', 'Language'),
+      [
+        ['de', 'Deutsch'],
+        ['en', 'English'],
+      ],
+      locale,
+    ) +
+      list(
+        'duration',
+        tr('Weltwechsel', 'Tour interval'),
+        [
+          [15, '15 s'],
+          [30, '30 s'],
+          [60, '1 min'],
+          [120, '2 min'],
+        ],
+        interval,
+      ) +
+      list(
+        'speed',
+        tr('Animation', 'Animation'),
+        [
+          [0.5, '0.5×'],
+          [1, '1×'],
+          [1.5, '1.5×'],
+        ],
+        speed,
+      ) +
+      '<div class="setline"><label for="volume">' +
+      tr('Lautstärke', 'Volume') +
+      '</label><input id="volume" type="range" min="0" max="100" step="1" value="' +
+      Math.round(player.volume * 100) +
+      '"></div>' +
+      '<button id="goSource" class="choice"><i>' +
+      icon('network') +
+      '</i><span>' +
+      tr('Datenquelle', 'Data source') +
+      '<small>' +
+      sourced() +
+      '</small></span></button>' +
+      '<button id="about" class="choice"><i>' +
+      icon('info') +
+      '</i><span>' +
+      tr('Über Satscape und Bedienung', 'About Satscape and controls') +
+      '</span></button>',
+  )
+  el('language').onchange = (e) => {
+    locale = e.target.value
+    translate()
+    save()
+    settings()
+  }
+  el('duration').onchange = (e) => {
+    remaining = interval = +e.target.value
+    save()
+  }
+  el('speed').onchange = (e) => {
+    speed = +e.target.value
+    save()
+  }
+  el('volume').oninput = (e) => {
+    player.volume = +e.target.value / 100
+    player.gain()
+    save()
+  }
+  on('goSource', sources)
+  on('about', about)
+}
+function hideTip() {
+  el('tip').hidden = true
+  el('view').style.cursor = ''
+  stage.hover = null
+}
+function togglePause() {
+  pause = !pause
+  stage.paused = pause
+  player.beat(current.id, state.size || 0, pause)
+  playback()
+  stage.paint()
+}
+async function toggleSound() {
+  if (player.enabled) player.mute()
+  else
+    try {
+      await player.enable()
+      player.tone(72, 0, 0.2)
+    } catch {
+      toast(tr('Ton ist hier nicht verfügbar', 'Audio is unavailable'))
+    }
+  playback()
+}
+function cinema(on) {
+  document.body.classList.toggle('cinema', on)
+  playback()
+  wake()
+  setTimeout(caption, 100)
+}
+async function toggleFull() {
+  const full = document.body.classList.contains('cinema')
+  cinema(!full)
+  try {
+    if (!full) await document.documentElement.requestFullscreen?.()
+    else if (document.fullscreenElement) await document.exitFullscreen()
+  } catch {
+    /* The in-page cinema layout works without native fullscreen. */
+  }
+}
+function wake() {
+  document.body.classList.remove('idle')
+  clearTimeout(idleTimer)
+  if (document.body.classList.contains('cinema'))
+    idleTimer = setTimeout(() => document.body.classList.add('idle'), 4200)
+}
+document.addEventListener('fullscreenchange', () => cinema(Boolean(document.fullscreenElement)))
+addEventListener('pointermove', wake, { passive: true })
+addEventListener('pointerdown', wake, { passive: true })
+dialog.addEventListener('click', (e) => {
+  if (e.target === dialog) dialog.close()
+})
+let origin
+const view = el('view')
+view.addEventListener('pointerdown', (e) => {
+  origin = { x: e.clientX, y: e.clientY, id: e.pointerId, hit: stage.hit(e.clientX, e.clientY) }
+})
+view.addEventListener('pointercancel', () => (origin = null))
+view.addEventListener('pointerup', (e) => {
+  if (!origin || e.pointerId !== origin.id) return
+  const { x, y, hit } = origin
+  origin = null
+  const dx = e.clientX - x,
+    dy = e.clientY - y
+  if (Math.abs(dx) > 49 && Math.abs(dx) > 1.5 * Math.abs(dy)) return moveWorld(dx < 0 ? 1 : -1)
+  if (Math.hypot(dx, dy) > 16) return
+  if (hit?.tx) return follow(hit.tx)
+  if (hit?.action === 'treasure') {
+    if (pause) togglePause()
+    stage.treasure = stage.t
+    player.event('sea')
+  } else if (track) clearTracking()
+})
+view.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || origin) return
+  const obj = stage.hit(e.clientX, e.clientY)
+  if (!obj) {
+    hideTip()
+    return
+  }
+  view.style.cursor = 'pointer'
+  if (!obj.tx) {
+    el('tip').hidden = true
+    stage.hover = null
+    return
+  }
+  stage.hover = obj.tx.id
+  const tip = el('tip'),
+    box = view.getBoundingClientRect()
+  tip.hidden = false
+  tip.innerHTML = '<b>' + short(obj.tx.id, 5) + '</b>' + rate(obj.tx.rate)
+  let bound = tip.offsetWidth * 0.5 + 7
+  tip.style.left = Math.max(bound, Math.min(box.width - bound, e.clientX - box.x)) + 'px'
+  tip.style.top = Math.max(48, e.clientY - box.y - 18) + 'px'
+})
+view.addEventListener('pointerleave', () => {
+  origin = null
+  hideTip()
+})
+for (const i of document.querySelectorAll('[data-icon]')) i.innerHTML = icon(i.dataset.icon)
+html(
+  'dock',
+  worlds
+    .map(
+      (w) =>
+        '<button class="tile" data-key="' +
+        w.id +
+        '"><img alt="" draggable="false" src="' +
+        artUrl(w.id) +
+        '" style="object-position:' +
+        w.pos +
+        '% 50%"><span>' +
+        w.name +
+        '</span></button>',
+    )
+    .join(''),
+)
+el('dock')
+  .querySelectorAll('button')
+  .forEach((btn, i) => (btn.onclick = () => selectWorld(worlds[i])))
+el('dock').addEventListener(
+  'wheel',
+  (e) => {
+    const dock = el('dock')
+    if (dock.scrollWidth > dock.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault()
+      dock.scrollLeft += e.deltaY
+    }
+  },
+  { passive: false },
+)
+on('pause', togglePause)
+on('sound', toggleSound)
+on('full', toggleFull)
+on('tour', () => {
+  trip = !trip
+  remaining = interval
+  if (trip && pause) togglePause()
+  playback()
+  if (trip) toast(tr('Weltwechsel alle ', 'Changing worlds every ') + interval + ' s')
+})
+on('left', () => moveWorld(-1))
+on('right', () => moveWorld(1))
+on('mine', () => {
+  if (source !== 'demo') return
+  if (pause) togglePause()
+  feed.mine()
+  el('mine').disabled = true
+  setTimeout(() => (el('mine').disabled = false), 3600)
+})
+on('pool', () => explorer())
+on('search', () => explorer())
+on('block', () => explorer(true))
+on('fees', () => explorer(false, true))
+on('source', sources)
+on('status', sources)
+on('logo', about)
+on('info', info)
+on('settings', settings)
+document.addEventListener('keydown', (e) => {
+  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+  wake()
+  const key = e.key.toLowerCase()
+  if (key === 'escape') {
+    if (document.body.classList.contains('cinema')) toggleFull()
+    else clearTracking()
+  } else if (key === 'arrowleft' || key === 'arrowright') {
+    e.preventDefault()
+    moveWorld(key === 'arrowleft' ? -1 : 1)
+  } else if (/^\d$/.test(key)) selectWorld(worlds[(Number(key) + 9) % 10])
+  else if (key === 'm') toggleSound()
+  else if (key === 'f') toggleFull()
+  else if (key === ' ' && document.activeElement.tagName !== 'BUTTON') {
+    e.preventDefault()
+    togglePause()
+  } else if (key === '/') {
+    e.preventDefault()
+    explorer()
+  }
+})
+document.addEventListener('visibilitychange', () => {
+  player.beat(current.id, state.size || 0, pause)
+})
+let previous = performance.now()
+function frame(now) {
+  requestAnimationFrame(frame)
+  const delta = now - previous
+  if (delta < 1000 / 32 || document.hidden) return
+  const elapsed = Math.min(delta / 1000, 0.1)
+  previous = now
+  if (!pause) {
+    if (trip && !dialog.open && (remaining -= elapsed) < 0) moveWorld(1)
+    stage.frame(elapsed * speed)
+  }
+  player.beat(current.id, state.size || 0, pause)
+}
+translate()
+changeSource(source)
+thumbnails()
+requestAnimationFrame(frame)
