@@ -53,6 +53,22 @@ healthy() {
   inside gerbil wg show all listen-port | grep -qw 51980
   inside gerbil test -s /var/config/key
 }
+change_settings() {
+  # Saving the settings schedules a restart in the background. The old
+  # containers can still report healthy while the stack is shutting down.
+  local before current
+  before=$(host docker inspect -f '{{.State.StartedAt}}' "${app}_gerbil_1")
+  umbrel apps.setSettings.mutate --appId "$app" --environment "$1" | jq -e '. == true' >/dev/null
+  for attempt in {1..100}; do
+    current=$(host docker inspect -f '{{if .State.Running}}{{.State.StartedAt}}{{end}}' "${app}_gerbil_1" 2>/dev/null || true)
+    if [[ -n $current && $current != "$before" ]]; then
+      healthy
+      return
+    fi
+    sleep 2
+  done
+  return 1
+}
 ready() {
   for attempt in {1..50}; do
     if client "$origin/api/v1/auth/initial-setup-complete" 2>/dev/null | jq -e ".data.complete == $1" >/dev/null; then return; fi
@@ -98,8 +114,7 @@ login
 [[ $(inside gerbil sha256sum /var/config/key) == "$key" ]]
 
 echo 'Enabling the test domain. No real DNS, certificates or router changes.'
-umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"PANGOLIN_DOMAIN","value":"demo.test"},{"name":"PANGOLIN_ACME_EMAIL","value":"owner@example.org"}]' >/dev/null
-healthy
+change_settings '[{"name":"PANGOLIN_DOMAIN","value":"demo.test"},{"name":"PANGOLIN_ACME_EMAIL","value":"owner@example.org"}]'
 [[ $(client -o /dev/null -w '%{redirect_url}' "$origin/") == https://pangolin.demo.test/ ]]
 [[ $(curl --noproxy '*' -sS -o /dev/null -w '%{redirect_url}' -H 'Host: pangolin.demo.test' http://127.0.0.1:19080/) == https://pangolin.demo.test/ ]]
 public() {
@@ -121,8 +136,7 @@ for attempt in {1..30}; do
 done
 [[ $code == 401 || $code == 302 ]]
 echo 'Verified the protected resource, restoring LAN mode'
-umbrel apps.setSettings.mutate --appId "$app" --environment '[]' >/dev/null
-healthy
+change_settings '[]'
 ready true
 [[ $(inside gerbil sha256sum /var/config/key) == "$key" ]]
 echo "Pangolin verified on $(uname -m)"
