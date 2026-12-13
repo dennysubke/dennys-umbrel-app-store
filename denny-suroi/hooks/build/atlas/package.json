@@ -1,0 +1,8 @@
+{
+  "name": "suroi-atlas-build",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.88",
+    "maxrects-packer": "2.7.3"
+  }
+}
