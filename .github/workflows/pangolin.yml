@@ -1,0 +1,49 @@
+name: Verify Pangolin on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-pangolin/**
+      - .github/tests/pangolin/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/pangolin.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name pangolin-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Test configuration boundaries
+        run: node .github/tests/pangolin/config.cjs
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Verify installation, setup, restart, WireGuard and ingress
+        run: bash .github/tests/pangolin/install.sh
+      - name: Show container state on failure
+        if: failure()
+        run: |
+          docker exec pangolin-host docker ps -a --filter label=com.docker.compose.project=denny-pangolin
+          for part in prepare pangolin traefik gerbil; do
+            docker exec pangolin-host docker logs --tail 35 "denny-pangolin_${part}_1" 2>&1 |
+              sed -E 's/(Token:).*/\1 [redacted]/; s/[a-zA-Z0-9+\/_=-]{32,}/[redacted]/g' || true
+          done
