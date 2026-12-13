@@ -1,0 +1,21 @@
+{
+  "verified_official_files": {
+    "Hypersomnia.js": "44bc0c5773672ab5f03428a33bc3fd817c300dbe007285330e225f547b514543",
+    "Hypersomnia.data": "a6cc0dc790d0c9aede639a86a4c225e334215ea170386a7c92f3ff6ceb7bf91b"
+  },
+  "packaged_asset_count": 2430,
+  "missing_source_assets": [],
+  "tracked_neon_maps": [
+    "/content/gfx/flowerbed_cyan.neon_map.png",
+    "/content/gfx/flowerbed_roses.neon_map.png",
+    "/content/gfx/roboworker.neon_map.png",
+    "/content/menu/tutorial/space/planets/planet_blue.neon_map.png",
+    "/content/menu/tutorial/space/planets/planet_blue_ringed.neon_map.png",
+    "/content/menu/tutorial/space/planets/planet_gold_ringed.neon_map.png",
+    "/content/menu/tutorial/space/planets/planet_red.neon_map.png"
+  ],
+  "license_text_difference": [
+    "/detail/hrtf/LICENSE-SADIE-II.txt"
+  ],
+  "generated_cache_seed_required": false
+}

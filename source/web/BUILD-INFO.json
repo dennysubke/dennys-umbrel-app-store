@@ -1,0 +1,32 @@
+{
+  "version": "4.5.0",
+  "release": "hypersomnia-web-4.5.0-2",
+  "upstream_repository": "https://github.com/TeamHypersomnia/Hypersomnia",
+  "upstream_commit": "6388105856a7d93d1b322f137c3a8a65bea76277",
+  "integration_repository": "dennysubke/dennys-umbrel-app-store",
+  "integration_commit": "f3ab2bf0c7bee6bca6e97dab90786d1ceab82d6d",
+  "build_recipe": "integration/denny-hypersomnia/hooks/build/Dockerfile.web-source",
+  "sdk_image": "emscripten/emsdk:3.1.64@sha256:8847dad4171ebc8a53d9ae5cda86a2546ef5b2e68834c14dc1ba2b2962e125cc",
+  "sdk_source": "https://github.com/emscripten-core/emsdk/tree/3.1.64",
+  "emscripten_source": "https://github.com/emscripten-core/emscripten/tree/3.1.64",
+  "target": "WebAssembly, single-threaded WebGL2; architecture-independent browser files",
+  "patch": "Synchronize game and Yojimbo clocks immediately before connect; preserve the five-second timeout; fix version-generator working directory",
+  "content": "All runtime assets compiled/packaged from the pinned source; no official JS, WASM or data copied into output",
+  "verification": [
+    "Exact upstream source hashes and patch anchors",
+    "All 2430 official asset paths exist in source; seven neon maps match",
+    "Real netcode delayed-handshake regression and unchanged-timeout control",
+    "Generated version and commit",
+    "JavaScript syntax and WebAssembly module validation"
+  ],
+  "web_sha256": {
+    "Hypersomnia.data": "40309d0b5ce7b7771fc4b6ab02ce2045db2b0ee2a95188b3467c298b1e5659ec",
+    "Hypersomnia.js": "074417dc4c6afb5ea03548442be73cbcc899bc3bab94f4011c0f1c243de57618",
+    "Hypersomnia.wasm": "c267474bc3c858c8bd867885d9b890fea5abb9209609c9fb77c95229088dbf3c",
+    "assets/coi-serviceworker.js": "673f0292ebdeb0ac480867765b490a79b43d3f379fb6ad20872da68755465a69",
+    "assets/common.css": "58357656815ea87fddea1c5ee7778c18a7e225a44566dfd118338f56e7df2ac2",
+    "assets/common.js": "a4b419c664fc7be9cb1cc299afd09d128b9b7d2b973707a0f9034ec37428acf5",
+    "assets/favicon.ico": "4d6f841ddb45312cc114f20370627bf76e23d3a85f3bce709ede03d4e8fe90d4"
+  },
+  "license": "AGPL-3.0; see upstream/LICENSE.md for asset and dependency terms"
+}

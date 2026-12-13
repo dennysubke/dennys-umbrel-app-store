@@ -1,0 +1,17 @@
+{
+  "upstream_repository": "https://github.com/TeamHypersomnia/Hypersomnia",
+  "upstream_commit": "6388105856a7d93d1b322f137c3a8a65bea76277",
+  "version": "4.5.0",
+  "integration_repository": "dennysubke/dennys-umbrel-app-store",
+  "integration_commit": "fc4c5199ad880a2d4833baeb514a257822df1612",
+  "build_recipe": "integration/denny-hypersomnia/hooks/build/Dockerfile.source",
+  "runtime_base": "Ubuntu 24.04",
+  "runtime_packages": [
+    "ca-certificates",
+    "libc++1-18",
+    "libc++abi1-18",
+    "libssl3t64",
+    "python3"
+  ],
+  "license": "AGPL-3.0; see upstream/LICENSE.md for asset and dependency terms"
+}

@@ -1,0 +1,70 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0a993eb..549aeef 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1200,6 +1200,7 @@ if(BUILD_VERSION_FILE_GENERATOR)
+ 		OUTPUT ${HYPERSOMNIA_VERSION_FILE_CPP}
+ 		COMMAND ${VERSION_FILE_GENERATOR_PATH} ${GIT_EXECUTABLE} ${HYPERSOMNIA_VERSION_FILE_INPUT_PATH} ${HYPERSOMNIA_VERSION_FILE_CPP}
+ 		COMMENT "Generating version files..."
++		WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+ 	)
+ else()
+ 	message("Version file generator will not be built. Copying ${HYPERSOMNIA_VERSION_FILE_INPUT_PATH} into ${HYPERSOMNIA_VERSION_FILE_CPP}")
+diff --git a/src/application/network/client_adapter.h b/src/application/network/client_adapter.h
+index 2993e64..1de44b1 100644
+--- a/src/application/network/client_adapter.h
++++ b/src/application/network/client_adapter.h
+@@ -80,7 +80,8 @@ public:
+ 		return yojimbo_allocator;
+ 	}
+ 
+-	resolve_address_result connect(const client_connect_string&, const client_connect_identity&);
++	// Synchronize the caller's game clock when the actual handshake begins.
++	resolve_address_result connect(const client_connect_string&, const client_connect_identity&, net_time_t& connection_time);
+ 
+ 	/*
+ 		The key the server presented, once it got that far.
+diff --git a/src/application/network/network_adapters.cpp b/src/application/network/network_adapters.cpp
+index e0d51f8..040c81d 100644
+--- a/src/application/network/network_adapters.cpp
++++ b/src/application/network/network_adapters.cpp
+@@ -830,7 +830,7 @@ int client_receive_packet_override(void* context, netcode_address_t* from, uint8
+ 	return adapter->receive_packet_override(*from, reinterpret_cast<std::byte*>(packet), bytes);
+ }
+ 
+-resolve_address_result client_adapter::connect(const client_connect_string& str, const client_connect_identity& identity) {
++resolve_address_result client_adapter::connect(const client_connect_string& str, const client_connect_identity& identity, net_time_t& connection_time) {
+ 	auto resolved_addr = resolve_address_result();
+ 
+ #if PLATFORM_WEB
+@@ -891,6 +891,17 @@ resolve_address_result client_adapter::connect(const client_connect_string& str,
+ 
+ 	const auto num_addresses = use_webrtc ? 1 : 2;
+ 
++	/*
++		Atlas initialization and WebRTC negotiation may take longer than the
++		five-second netcode handshake. They must not consume its deadline.
++		The game clock and Yojimbo must start from the same current time.
++		No netcode connection exists yet, so this does not receive or dispatch
++		application messages. Keep the normal handshake timeout unchanged.
++	*/
++
++	connection_time = augs::high_precision_secs();
++	client.AdvanceTime(connection_time);
++
+ 	client.Connect(
+ 		addresses,
+ 		num_addresses,
+diff --git a/src/application/setups/client/client_setup.cpp b/src/application/setups/client/client_setup.cpp
+index 7a08f4e..75de51b 100644
+--- a/src/application/setups/client/client_setup.cpp
++++ b/src/application/setups/client/client_setup.cpp
+@@ -971,7 +971,7 @@ void client_setup::connect() {
+ 		return;
+ 	}
+ 
+-	const auto resolution = adapter->connect(connect_string, connect_identity);
++	const auto resolution = adapter->connect(connect_string, connect_identity, client_time);
+ 
+ 	if (resolution.result == resolve_result_type::COULDNT_RESOLVE_HOST) {
+ 		const auto reason = typesafe_sprintf(
