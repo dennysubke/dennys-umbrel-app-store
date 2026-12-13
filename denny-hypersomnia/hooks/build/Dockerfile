@@ -39,9 +39,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
 RUN curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --connect-timeout 30 --max-time 600 \
-      https://github.com/dennysubke/dennys-umbrel-app-store/releases/download/hypersomnia-4.5.0-1/hypersomnia-web-4.5.0.tar.gz \
+      https://github.com/dennysubke/dennys-umbrel-app-store/releases/download/hypersomnia-web-4.5.0-2/hypersomnia-web-4.5.0-umbrel.2.tar.gz \
       --output /tmp/web.tar.gz \
-    && echo '6de8a30737ea571be7a4c60466e60aa16bf767302f01e49519234dd242f8e768  /tmp/web.tar.gz' | sha256sum --check \
+    && echo 'f75398e484a2e06b3100cf1d49b37f7873ef93f326f67d6927dc6eb68bbc6fa8  /tmp/web.tar.gz' | sha256sum --check \
     && tar -xzf /tmp/web.tar.gz -C /srv && rm /tmp/web.tar.gz
 
 FROM caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5 AS web
