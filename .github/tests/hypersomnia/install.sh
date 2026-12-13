@@ -6,12 +6,14 @@ umask 077
 app=denny-hypersomnia
 fixture="${RUNNER_TEMP:?}/hypersomnia"
 repo="$fixture/repositories/umbrel-apps.git"
+list_file="$fixture/diagnostics/list.json"
 namespace=hypersomnia-lan
 lan_host=hs-lan-host
 lan_peer=hs-lan-peer
 namespace_created=false
 veth_created=false
 server_pid=
+runner_user=$(id -un)
 mkdir -p "$repo" "$fixture/browser" "$fixture/diagnostics"
 host() { docker exec hypersomnia-host "$@"; }
 umbrel() { host umbreld client "$@"; }
@@ -62,21 +64,64 @@ if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
 fi
 certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n hypersomnia-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
 
+# Simulate a separate LAN computer. This namespace can route only to Umbrel's
+# published IPv4, so neither curl nor Chromium can use a Docker bridge candidate.
+# Umbrel's LAN ingress redirects incoming traffic in PREROUTING; a host-local
+# request to the LAN address would bypass that route and its loopback listener.
+sudo ip netns add "$namespace"
+namespace_created=true
+sudo ip link add "$lan_host" type veth peer name "$lan_peer"
+veth_created=true
+sudo ip link set "$lan_peer" netns "$namespace"
+sudo ip address add 198.18.254.1/30 dev "$lan_host"
+sudo ip link set "$lan_host" up
+sudo ip netns exec "$namespace" ip address add 198.18.254.2/30 dev "$lan_peer"
+sudo ip netns exec "$namespace" ip link set "$lan_peer" up
+sudo ip netns exec "$namespace" ip link set lo up
+sudo ip netns exec "$namespace" ip route add "$expected_ip/32" via 198.18.254.1 dev "$lan_peer"
+sudo ip netns exec "$namespace" ip -j route > "$fixture/diagnostics/client-routes.json"
+jq -e 'all(.[]; .dst != "default")' "$fixture/diagnostics/client-routes.json" >/dev/null
+while read -r container_ip; do
+  if sudo ip netns exec "$namespace" ip route get "$container_ip" >/dev/null 2>&1; then
+    echo "The simulated LAN client unexpectedly has a route to container $container_ip" >&2
+    exit 1
+  fi
+done < <(host docker inspect "${app}_server_1" | jq -r '.[0].NetworkSettings.Networks[].IPAddress')
+
 origin="https://$domain:8977"
-request() { curl --noproxy '*' -sS --cacert "$NODE_EXTRA_CA_CERTS" --max-time 10 "$@"; }
+printf 'origin=%s\nexpected_server_ip=%s\n' "$origin" "$expected_ip" > "$fixture/diagnostics/origin.txt"
+request() {
+  sudo ip netns exec "$namespace" sudo -u "$runner_user" curl --noproxy '*' -sS \
+    --cacert "$NODE_EXTRA_CA_CERTS" --connect-timeout 3 --max-time 10 "$@"
+}
 check_install() {
   local slots=$1 attempt part container ready=false
   for attempt in {1..90}; do
-    if request -f "$origin/server_list_json" -o "$fixture/list.json" 2>/dev/null && \
+    : > "$list_file"
+    : > "$fixture/diagnostics/list-validation-error.txt"
+    if request --fail-with-body "$origin/server_list_json" -o "$list_file" \
+       -D "$fixture/diagnostics/list-headers.txt" \
+       --write-out 'http=%{http_code} remote_ip=%{remote_ip} ssl_verify=%{ssl_verify_result} seconds=%{time_total}\n' \
+       > "$fixture/diagnostics/list-transport.txt" 2> "$fixture/diagnostics/list-curl-error.txt" && \
        jq -e --argjson slots "$slots" '
          length == 1 and .[0].name == "Hypersomnia on Umbrel" and
          .[0].server_version == "4.5.0" and .[0].slots == $slots and
          (.[0].browser_connect_string | length > 0) and
          (.[0].server_public_key | test("^[0-9a-f]{64}$"))
-       ' "$fixture/list.json" >/dev/null; then ready=true; break; fi
+       ' "$list_file" >/dev/null 2> "$fixture/diagnostics/list-validation-error.txt"; then ready=true; break; fi
     sleep 2
   done
-  [[ $ready == true ]]
+  if [[ $ready != true ]]; then
+    printf 'Hypersomnia readiness failed for %s (LAN host %s, expected slots %s).\n' \
+      "$origin" "$expected_ip" "$slots" >&2
+    for diagnostic in list-transport.txt list-curl-error.txt list-validation-error.txt; do
+      if [[ -f $fixture/diagnostics/$diagnostic ]]; then
+        head -c 2000 "$fixture/diagnostics/$diagnostic" >&2
+      fi
+    done
+    head -c 4000 "$list_file" >&2
+    return 1
+  fi
   request -f "$origin/" -o "$fixture/home.html"
   request -f "$origin/game/local" -D "$fixture/game-headers.txt" -o "$fixture/game.html"
   grep -Eiq '^cross-origin-opener-policy: same-origin' "$fixture/game-headers.txt"
@@ -126,32 +171,9 @@ assert (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) == (1000, 1000, 0o700)
   done
 }
 check_install 16
-jq -er '.[0].server_public_key' "$fixture/list.json" > "$fixture/server-public-key-before"
-
-# Simulate a separate LAN computer. This namespace can route only to Umbrel's
-# published IPv4, so Chromium cannot accidentally use a Docker bridge candidate.
-sudo ip netns add "$namespace"
-namespace_created=true
-sudo ip link add "$lan_host" type veth peer name "$lan_peer"
-veth_created=true
-sudo ip link set "$lan_peer" netns "$namespace"
-sudo ip address add 198.18.254.1/30 dev "$lan_host"
-sudo ip link set "$lan_host" up
-sudo ip netns exec "$namespace" ip address add 198.18.254.2/30 dev "$lan_peer"
-sudo ip netns exec "$namespace" ip link set "$lan_peer" up
-sudo ip netns exec "$namespace" ip link set lo up
-sudo ip netns exec "$namespace" ip route add "$expected_ip/32" via 198.18.254.1 dev "$lan_peer"
-sudo ip netns exec "$namespace" ip -j route > "$fixture/diagnostics/client-routes.json"
-jq -e 'all(.[]; .dst != "default")' "$fixture/diagnostics/client-routes.json" >/dev/null
-while read -r container_ip; do
-  if sudo ip netns exec "$namespace" ip route get "$container_ip" >/dev/null 2>&1; then
-    echo "The simulated LAN client unexpectedly has a route to container $container_ip" >&2
-    exit 1
-  fi
-done < <(host docker inspect "${app}_server_1" | jq -r '.[0].NetworkSettings.Networks[].IPAddress')
+jq -er '.[0].server_public_key' "$list_file" > "$fixture/server-public-key-before"
 
 python_bin=$(command -v python3)
-runner_user=$(id -un)
 browser_check() {
   sudo ip netns exec "$namespace" sudo -u "$runner_user" \
     "$python_bin" .github/tests/hypersomnia/browser.py "$origin" \
@@ -172,7 +194,7 @@ host docker exec "${app}_server_1" cat /data/user/conf.d/10-server.json > "$fixt
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 check_install 12
-jq -er '.[0].server_public_key' "$fixture/list.json" > "$fixture/server-public-key-after"
+jq -er '.[0].server_public_key' "$list_file" > "$fixture/server-public-key-after"
 cmp "$fixture/server-public-key-before" "$fixture/server-public-key-after"
 host docker exec "${app}_server_1" cat /data/user/conf.d/10-server.json > "$fixture/config-after.json"
 cmp "$fixture/config-before.json" "$fixture/config-after.json"
