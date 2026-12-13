@@ -1,0 +1,64 @@
+name: Verify Hypersomnia on Umbrel
+
+on:
+  pull_request:
+    paths:
+      - denny-hypersomnia/**
+      - .github/tests/hypersomnia/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/hypersomnia.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install and play on ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot umbrelOS 2.0.1
+        run: |
+          docker run -d --name hypersomnia-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install browser and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Install through Umbrel, play over published LAN UDP, and restart
+        run: bash .github/tests/hypersomnia/install.sh
+      - name: Collect app state and logs
+        if: always()
+        run: |
+          evidence="$RUNNER_TEMP/hypersomnia/diagnostics"
+          mkdir -p "$evidence"
+          docker exec hypersomnia-host docker ps -a --filter label=com.docker.compose.project=denny-hypersomnia \
+            > "$evidence/containers.txt" 2>&1 || true
+          for part in web master server; do
+            docker exec hypersomnia-host docker logs --tail 150 "denny-hypersomnia_${part}_1" \
+              > "$evidence/$part.log" 2>&1 || true
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: hypersomnia-${{ matrix.arch }}-evidence
+          path: |
+            ${{ runner.temp }}/hypersomnia/browser/
+            ${{ runner.temp }}/hypersomnia/diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7

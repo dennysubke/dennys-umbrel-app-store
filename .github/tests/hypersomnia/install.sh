@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "Hypersomnia install check failed at line %s\n" "$LINENO" >&2' ERR
+umask 077
+
+app=denny-hypersomnia
+fixture="${RUNNER_TEMP:?}/hypersomnia"
+repo="$fixture/repositories/umbrel-apps.git"
+namespace=hypersomnia-lan
+lan_host=hs-lan-host
+lan_peer=hs-lan-peer
+namespace_created=false
+veth_created=false
+server_pid=
+mkdir -p "$repo" "$fixture/browser" "$fixture/diagnostics"
+host() { docker exec hypersomnia-host "$@"; }
+umbrel() { host umbreld client "$@"; }
+cleanup() {
+  local result=$?
+  [[ -z $server_pid ]] || kill "$server_pid" 2>/dev/null || true
+  if [[ $namespace_created == true ]]; then sudo ip netns delete "$namespace" || true; fi
+  if [[ $veth_created == true ]]; then sudo ip link delete "$lan_host" 2>/dev/null || true; fi
+  exit "$result"
+}
+trap cleanup EXIT
+
+cp -r "$app" umbrel-app-store.yml "$repo/"
+git -C "$repo" init -q --initial-branch=main
+git -C "$repo" add .
+git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install Hypersomnia'
+npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
+node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
+server_pid=$!
+for attempt in {1..100}; do
+  if [[ -s $fixture/url ]] && umbrel user.exists.query >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+umbrel user.register.mutate --name Owner --password disposable-hypersomnia-host >/dev/null
+umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+umbrel apps.install.mutate --appId "$app"
+umbrel apps.details.query --appId "$app" | jq -e '
+  select(.requiresHttps and .port == 8977) | {id, name, version, port, requiresHttps}
+' > "$fixture/diagnostics/manifest.json"
+
+domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
+[[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
+expected_ip=$(host docker inspect "${app}_server_1" | jq -er '
+  .[0].Config.Env[] | select(startswith("HYPERSOMNIA_ADVERTISE_ADDRESS=")) | split("=")[1]
+')
+python3 - "$expected_ip" <<'PY'
+import ipaddress, sys
+address = ipaddress.IPv4Address(sys.argv[1])
+assert not (address.is_unspecified or address.is_loopback or address.is_multicast)
+assert address not in ipaddress.IPv4Network("198.18.254.0/30")
+PY
+printf '%s %s\n' "$expected_ip" "$domain" | sudo tee -a /etc/hosts >/dev/null
+export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
+umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$NODE_EXTRA_CA_CERTS"
+mkdir -p "$HOME/.pki/nssdb"
+if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
+  certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
+fi
+certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n hypersomnia-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
+
+origin="https://$domain:8977"
+request() { curl --noproxy '*' -sS --cacert "$NODE_EXTRA_CA_CERTS" --max-time 10 "$@"; }
+check_install() {
+  local slots=$1 attempt part container ready=false
+  for attempt in {1..90}; do
+    if request -f "$origin/server_list_json" -o "$fixture/list.json" 2>/dev/null && \
+       jq -e --argjson slots "$slots" '
+         length == 1 and .[0].name == "Hypersomnia on Umbrel" and
+         .[0].server_version == "4.5.0" and .[0].slots == $slots and
+         (.[0].browser_connect_string | length > 0) and
+         (.[0].server_public_key | test("^[0-9a-f]{64}$"))
+       ' "$fixture/list.json" >/dev/null; then ready=true; break; fi
+    sleep 2
+  done
+  [[ $ready == true ]]
+  request -f "$origin/" -o "$fixture/home.html"
+  request -f "$origin/game/local" -D "$fixture/game-headers.txt" -o "$fixture/game.html"
+  grep -Eiq '^cross-origin-opener-policy: same-origin' "$fixture/game-headers.txt"
+  grep -Eiq '^cross-origin-embedder-policy: require-corp' "$fixture/game-headers.txt"
+  grep -Fq 'Hypersomnia.js' "$fixture/game.html"
+  [[ $(request -o /dev/null -w '%{http_code}' "$origin/health") == 200 ]]
+  [[ $(request -o /dev/null -w '%{http_code}' "$origin/admin") == 404 ]]
+
+  for part in master server web; do
+    container="${app}_${part}_1"
+    host docker inspect "$container" | jq -e --arg role "$part" '
+      .[0] | .State.Running and .HostConfig.ReadonlyRootfs and
+      (.HostConfig.Privileged | not) and .Config.User == "1000:1000" and
+      .HostConfig.CapDrop == ["ALL"] and
+      (any(.HostConfig.SecurityOpt[]; test("^no-new-privileges(:true)?$"))) and
+      (if $role == "web" then .HostConfig.CapAdd == ["NET_BIND_SERVICE"]
+       else ((.HostConfig.CapAdd // []) | length == 0) end) and
+      (all(.Mounts[]; ((.Source // "") | contains("docker.sock") | not))) and
+      (if $role == "server" then
+         (.HostConfig.PortBindings | keys | sort) == ["27016/udp", "8412/udp"] and
+         (all(.HostConfig.PortBindings["27016/udp"][]; .HostPort == "27016")) and
+         (all(.HostConfig.PortBindings["8412/udp"][]; .HostPort == "8412"))
+       else ((.HostConfig.PortBindings // {}) | length == 0) end)
+    ' >/dev/null
+    [[ $(host docker exec "$container" uname -m) == "$(uname -m)" ]]
+  done
+  host docker inspect "${app}_server_1" | jq -e --arg ip "$expected_ip" '
+    .[0] | (.Config.Env | index("HYPERSOMNIA_ADVERTISE_ADDRESS=" + $ip)) != null and
+    (.Config.Env | index("HYPERSOMNIA_PRIVATE_MASTER=master:8430")) != null and
+    (.Config.Env | index("HYPERSOMNIA_LOCAL_NETWORK=on")) != null and
+    (.NetworkSettings.Networks | keys | sort) == ["denny-hypersomnia_control", "denny-hypersomnia_transport"]
+  ' >/dev/null
+  host docker inspect "${app}_master_1" | jq -e '
+    .[0].NetworkSettings.Networks | keys == ["denny-hypersomnia_control"]
+  ' >/dev/null
+  host docker inspect "${app}_web_1" | jq -e '
+    .[0].NetworkSettings.Networks | keys | sort == ["denny-hypersomnia_control", "denny-hypersomnia_entrance"]
+  ' >/dev/null
+  host docker network inspect "${app}_entrance" "${app}_control" | jq -e 'all(.[].Internal; .)' >/dev/null
+  host docker network inspect "${app}_transport" | jq -e '.[0].Internal | not' >/dev/null
+  for part in server master; do
+    host docker exec "${app}_${part}_1" python3 -c '
+import os, stat
+s = os.stat("/data")
+assert (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) == (1000, 1000, 0o700)
+'
+  done
+}
+check_install 16
+jq -er '.[0].server_public_key' "$fixture/list.json" > "$fixture/server-public-key-before"
+
+# Simulate a separate LAN computer. This namespace can route only to Umbrel's
+# published IPv4, so Chromium cannot accidentally use a Docker bridge candidate.
+sudo ip netns add "$namespace"
+namespace_created=true
+sudo ip link add "$lan_host" type veth peer name "$lan_peer"
+veth_created=true
+sudo ip link set "$lan_peer" netns "$namespace"
+sudo ip address add 198.18.254.1/30 dev "$lan_host"
+sudo ip link set "$lan_host" up
+sudo ip netns exec "$namespace" ip address add 198.18.254.2/30 dev "$lan_peer"
+sudo ip netns exec "$namespace" ip link set "$lan_peer" up
+sudo ip netns exec "$namespace" ip link set lo up
+sudo ip netns exec "$namespace" ip route add "$expected_ip/32" via 198.18.254.1 dev "$lan_peer"
+sudo ip netns exec "$namespace" ip -j route > "$fixture/diagnostics/client-routes.json"
+jq -e 'all(.[]; .dst != "default")' "$fixture/diagnostics/client-routes.json" >/dev/null
+while read -r container_ip; do
+  if sudo ip netns exec "$namespace" ip route get "$container_ip" >/dev/null 2>&1; then
+    echo "The simulated LAN client unexpectedly has a route to container $container_ip" >&2
+    exit 1
+  fi
+done < <(host docker inspect "${app}_server_1" | jq -r '.[0].NetworkSettings.Networks[].IPAddress')
+
+python_bin=$(command -v python3)
+runner_user=$(id -un)
+browser_check() {
+  sudo ip netns exec "$namespace" sudo -u "$runner_user" \
+    "$python_bin" .github/tests/hypersomnia/browser.py "$origin" \
+    --output "$fixture/browser/$1" --expected-server-ip "$expected_ip"
+}
+browser_check before-restart
+
+# Change a real server preference so restart proves saved config was reloaded.
+host docker exec "${app}_server_1" python3 -c '
+import json
+from pathlib import Path
+path = Path("/data/user/conf.d/10-server.json")
+config = json.loads(path.read_text())
+config["server_start"]["slots"] = 12
+path.write_text(json.dumps(config, indent=2) + "\n")
+'
+host docker exec "${app}_server_1" cat /data/user/conf.d/10-server.json > "$fixture/config-before.json"
+umbrel apps.stop.mutate --appId "$app"
+umbrel apps.start.mutate --appId "$app"
+check_install 12
+jq -er '.[0].server_public_key' "$fixture/list.json" > "$fixture/server-public-key-after"
+cmp "$fixture/server-public-key-before" "$fixture/server-public-key-after"
+host docker exec "${app}_server_1" cat /data/user/conf.d/10-server.json > "$fixture/config-after.json"
+cmp "$fixture/config-before.json" "$fixture/config-after.json"
+browser_check after-restart
+echo "Verified Hypersomnia install, private LAN gameplay and persistent identity/config on $(uname -m)."
