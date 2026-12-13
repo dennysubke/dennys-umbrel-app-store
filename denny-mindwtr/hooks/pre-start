@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cloud="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/cloud"
+[ ! -L "$cloud" ] || exit 1
+install -d -m 0700 -o 1000 -g 1000 -- "$cloud"
