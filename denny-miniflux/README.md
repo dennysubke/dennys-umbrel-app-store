@@ -7,7 +7,7 @@ A minimalist reader for RSS, Atom and JSON feeds
 1. Install Miniflux from [Denny’s Community Store](https://github.com/dennysubke/dennys-umbrel-app-store). Trust Umbrel’s local certificate on your device, then open the app from the dashboard. The usual address is `https://umbrel.local:8970`.
 2. Sign in as `admin` with the password under **Default credentials** in Umbrel. Change your password in **Settings → Authentication**. You can rename the account here too. Umbrel continues to display the original credentials.
 3. In **Feeds → Add feed**, enter a website or feed URL and select **Find a feed**. To move from another reader, choose **Feeds → Import** and select its OPML file. Use **Refresh all feeds in the background** to fetch new articles right away.
-4. Open **Unread** and select an article. Press **j** or **k** to move between entries and **s** to toggle a star. Press **?** for all shortcuts. For short excerpts, try **Fetch original content**. Results depend on the publisher’s page.
+4. Open **Unread** and select an article. Press **j** or **k** to move between entries and **f** to toggle a star. Press **?** for all shortcuts. For short excerpts, try **Fetch original content**. Results depend on the publisher’s page.
 
 ## Read on another device
 
@@ -41,6 +41,6 @@ The package pins the official [Miniflux 2.3.6](https://github.com/miniflux/v2/re
 
 The PostgreSQL initializer requests admin creation only for a new database. A separate setup container runs migrations and completes that request before the web server starts. Renaming or deleting the initial account does not recreate it on restart. The web service runs unprivileged with a read-only root filesystem and receives no initial admin password.
 
-The [gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-miniflux) uses example feeds in Miniflux. The [icon](https://github.com/miniflux/v2/blob/2.3.6/internal/ui/static/bin/icon-512.png) comes from the [Apache-2.0 licensed project](https://github.com/miniflux/v2/blob/2.3.6/LICENSE).
+The [gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-miniflux) uses example feeds in Miniflux. The sample article features [Earthrise](https://www.nasa.gov/image-article/earthrise-by-nasa-astronaut-bill-anders/), photographed by Bill Anders for NASA on Apollo 8. The [icon](https://github.com/miniflux/v2/blob/2.3.6/internal/ui/static/bin/icon-512.png) comes from the [Apache-2.0 licensed project](https://github.com/miniflux/v2/blob/2.3.6/LICENSE).
 
 [Documentation](https://miniflux.app/docs/) · [Source code](https://github.com/miniflux/v2) · [Report a packaging issue](https://github.com/dennysubke/dennys-umbrel-app-store/issues)
