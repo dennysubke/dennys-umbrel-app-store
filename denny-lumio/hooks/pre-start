@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in postgres redis rustfs; do
+  [ ! -L "$root/$dir" ] || exit 1
+done
+install -d -m 0700 -- "$root/postgres"
+install -d -m 0700 -o 1000 -g 1000 -- "$root/redis"
+install -d -m 0700 -o 10001 -g 10001 -- "$root/rustfs"
+
+# Lumio publishes its application images privately. Cache one verified
+# checkout outside the movable user data, and build for the installed CPU.
+revision=${APP_DENNY_LUMIO_REVISION:?Missing Lumio release}
+cache="${APP_DATA_DIR}/build-source"
+source_dir="$cache/$revision"
+[ ! -f "$source_dir/.ready" ] || exit 0
+install -d -m 0755 -- "$cache"
+work=$(mktemp -d "$cache/.fetch.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+curl -fsSL --retry 3 --connect-timeout 15 --max-time 300 \
+  "https://codeload.github.com/markusthiel/lumio/tar.gz/$revision" -o "$work/lumio.tar.gz"
+(cd "$work" && echo '7cdd8c9f540d3aeacb1b119288beb777b1c67f76755970497594bc9b2873b793  lumio.tar.gz' | sha256sum -c -)
+mkdir "$work/source"
+tar -xzf "$work/lumio.tar.gz" -C "$work/source" --strip-components=1 --no-same-owner
+(
+  cd "$work/source"
+  # Use a supported Node LTS, the lockfile and native Prisma engines.
+  sed -i 's|^FROM node:20-alpine |FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 |' \
+    apps/api/Dockerfile apps/frontend/Dockerfile
+  sed -i 's|^RUN npm install$|RUN npm ci --no-fund --no-audit|' apps/frontend/Dockerfile
+  sed -i 's|^FROM python:3.12-slim-bookworm |FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 |' apps/worker/Dockerfile
+  for component in frontend api worker; do
+    cp LICENSE "apps/$component/LICENSE"
+    echo 'COPY LICENSE /app/LICENSE' >> "apps/$component/Dockerfile"
+  done
+  touch .ready
+)
+mv -T -- "$work/source" "$source_dir"
