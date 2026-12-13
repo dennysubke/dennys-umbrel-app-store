@@ -4,7 +4,7 @@ root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
 for dir in postgres redis rustfs; do
   [ ! -L "$root/$dir" ] || exit 1
 done
-install -d -m 0700 -- "$root/postgres"
+install -d -m 0700 -o 70 -g 70 -- "$root/postgres"
 install -d -m 0700 -o 1000 -g 1000 -- "$root/redis"
 install -d -m 0700 -o 10001 -g 10001 -- "$root/rustfs"
 
@@ -28,6 +28,10 @@ tar -xzf "$work/lumio.tar.gz" -C "$work/source" --strip-components=1 --no-same-o
   sed -i 's|^FROM node:20-alpine |FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 |' \
     apps/api/Dockerfile apps/frontend/Dockerfile
   sed -i 's|^RUN npm install$|RUN npm ci --no-fund --no-audit|' apps/frontend/Dockerfile
+  # Use Lumio's bundled Inter rather than fetching it during next build.
+  cp brand/fonts/Inter.ttf apps/frontend/src/app/
+  cp brand/fonts/Inter-OFL.txt apps/frontend/public/
+  sed -i 's|import { Inter } from "next/font/google";|import localFont from "next/font/local";|;s/const inter = Inter({/const inter = localFont({/;s|subsets: \["latin"\],|src: "./Inter.ttf", weight: "100 900",|' apps/frontend/src/app/layout.tsx
   sed -i 's|^FROM python:3.12-slim-bookworm |FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 |' apps/worker/Dockerfile
   for component in frontend api worker; do
     cp LICENSE "apps/$component/LICENSE"
