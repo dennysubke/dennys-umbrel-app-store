@@ -26,6 +26,7 @@ services:
       HSTS_MAX_AGE: "0"
       WEKAN_DB: ferretdb
       FERRETDB_LISTEN_ADDR: 127.0.0.1:27017
+      FERRETDB_STATE_DIR: /data/ferretdb
       WRITABLE_PATH: /data
       WITH_API: "true"
     volumes:

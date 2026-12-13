@@ -57,7 +57,10 @@ host docker inspect "$container" | jq -e '.[0] |
   (.NetworkSettings.Networks | keys == ["denny-wekan_boards"]) and
   (.Config.Env | index("WEKAN_DB=ferretdb") != null)' >/dev/null
 [[ $(web /usr/local/bin/node -p 'require("node:os").machine()') == "$(uname -m)" ]]
-web /usr/local/bin/node -e 'if (!require("node:fs").statSync("/data/files/db/wekan.sqlite").size) process.exit(1)'
+web /usr/local/bin/node -e 'const fs = require("node:fs");
+  for (const f of ["/data/files/db/wekan.sqlite", "/data/ferretdb/state.json"]) {
+    if (!fs.statSync(f).size) process.exit(1)
+  }'
 python3 .github/tests/wekan/browser.py "$domain" install
 
 umbrel apps.stop.mutate --appId "$app"
