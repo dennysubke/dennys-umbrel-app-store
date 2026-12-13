@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07141b">
+  <title>Hypersomnia · Your arena</title>
+  <link rel="icon" href="/assets/favicon.ico">
+  <link rel="stylesheet" href="/lobby.css">
+  <script src="/lobby.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><img src="/logo.png" alt="" width="48" height="48"><span>HYPERSOMNIA</span><a href="/source" class="source">Source code</a></header>
+    <section class="intro">
+      <p class="eyebrow">YOUR SERVER. YOUR ARENA.</p>
+      <h1>Bring your friends.<br><span>Make every round count.</span></h1>
+      <p class="lead">Fast battles, a full arsenal and worlds you can build yourself. Join your local match or warm up with the tutorial.</p>
+    </section>
+    <section class="arena" aria-labelledby="server-name">
+      <div class="match">
+        <p class="status" id="status" role="status">Connecting to your server…</p>
+        <h2 id="server-name">Your Hypersomnia server</h2>
+        <div class="details"><span id="map">Waiting for the arena</span><span id="players">— players</span><span>4.5.0</span></div>
+        <p class="explanation">Play with friends on your network. Bots keep the match moving while everyone joins.</p>
+      </div>
+      <form id="join-form">
+        <label for="nickname">Your nickname</label>
+        <input id="nickname" name="nickname" maxlength="20" minlength="1" required autocomplete="nickname" placeholder="Choose a nickname">
+        <button id="join" type="submit" disabled>Join your server <span aria-hidden="true">↗</span></button>
+        <p id="join-note">Share this page with friends on the same network.</p>
+      </form>
+    </section>
+    <nav class="activities" aria-label="More ways to play">
+      <a href="/tutorial"><span class="activity-icon" aria-hidden="true">01</span><strong>Learn the moves</strong><span>Try the interactive tutorial.</span></a>
+      <a href="/range"><span class="activity-icon" aria-hidden="true">02</span><strong>Find your weapon</strong><span>Practice in the shooting range.</span></a>
+      <a href="/editor"><span class="activity-icon" aria-hidden="true">03</span><strong>Build a battleground</strong><span>Create maps in the editor.</span></a>
+    </nav>
+    <footer><p>Best with a keyboard and mouse · WASD to move · Click to shoot · Esc for the menu</p><p>Desktop client: <code id="native-address"></code> · <a href="/help">Hosting help</a> · <a href="/menu">Game menu</a></p></footer>
+  </main>
+</body>
+</html>

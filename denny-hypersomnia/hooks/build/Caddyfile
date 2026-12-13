@@ -1,0 +1,42 @@
+{
+  admin off
+  auto_https off
+}
+:8080 {
+  root * /srv
+  encode zstd gzip
+  header {
+    Cross-Origin-Opener-Policy same-origin
+    Cross-Origin-Embedder-Policy require-corp
+    Cross-Origin-Resource-Policy same-origin
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    Cache-Control "no-cache"
+  }
+  @listing path /server_list /server_list_json
+  handle @listing {
+    reverse_proxy master:8420
+  }
+  handle_path /signal/* {
+    reverse_proxy master:8000
+  }
+  handle /health {
+    respond "ok" 200
+  }
+  handle /source {
+    rewrite * /source.html
+    file_server
+  }
+  handle /help {
+    rewrite * /help.html
+    file_server
+  }
+  @game path /game/* /menu /editor /editor/* /tutorial /tutorial/* /range /host
+  handle @game {
+    rewrite * /game.html
+    file_server
+  }
+  handle {
+    file_server
+  }
+}
