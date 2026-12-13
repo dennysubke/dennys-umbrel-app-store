@@ -8,15 +8,27 @@ port: 8986
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tutabridge/logo.png
 description: |-
-  Community beta. Start with a test account. Real Tuta delivery has not been verified.
+  ⚠️ Tuta does not endorse TutaBridge. Tuta's approach to end-to-end encryption keeps decryption inside its own apps. That's why Tuta offers no official IMAP bridge.
 
-  Use one Tuta mailbox in Thunderbird or Apple Mail. Manage the bridge in your browser, see connected IMAP clients and download your messages as readable EML files.
+  TutaBridge decrypts your mail on your Umbrel and sends it to your mail client over TLS. If someone compromises your Umbrel, your device or a mail client extension, they could read your messages. Anyone with full access to the data volume can use the stored session and keys.
+
+  Who is TutaBridge for?
+
+  TutaBridge is for experienced users who trust their devices and want to choose where they read, search and store their mail. You can use Thunderbird or Apple Mail, search locally, automate tasks with mail rules and back up messages as readable EML files. If you're unsure you can secure these devices and apps, stick with Tuta's official apps.
+
+  Getting started
+
+  Use the web dashboard to connect one Tuta account and see which IMAP clients are online. Start with a test account. Mail delivery with a real Tuta account has yet to be verified.
 
   Trust the Umbrel HTTPS certificate before opening the app. Use the administration password from Default credentials. Sign in to Tuta in Live and enter a TOTP code if requested. Security keys are not supported. In Connect, download and verify the separate mail CA and use the bridge password for both mail servers.
 
-  IMAP uses TCP 19993 and SMTP uses TCP 19465 with implicit SSL/TLS. Use a trusted private network. Do not forward these ports. This unofficial bridge decrypts mail on your server. Anyone with full access to the data volume can use the stored session and keys.
+  IMAP uses TCP 19993 and SMTP uses TCP 19465 with implicit SSL/TLS. Use a trusted private network. Do not forward these ports.
+
+  Tuta's public explanations
+  https://www.reddit.com/r/tutanota/comments/tewuzq/comment/i0uu74i/
+  https://www.reddit.com/r/tutanota/comments/cga5dv/can_we_please_get_an_imap_bridge/
 releaseNotes: |-
-  First community beta based on TutaBridge 0.2.0-rc.5. Manage sign-in, connections, settings and exports from your browser. Verified on AMD64 and ARM64 with synthetic data. Real Tuta delivery, session recovery, Thunderbird and Apple Mail still need hands-on testing. Use a test account first.
+  Based on TutaBridge 0.2.0-rc.5. Manage sign-in, connections, settings and exports from your browser. Verified on AMD64 and ARM64 with synthetic data. Real Tuta delivery, session recovery, Thunderbird and Apple Mail still need hands-on testing. Use a test account first.
 developer: spartanz51 and TutaBridge contributors
 website: https://github.com/spartanz51/tutabridge
 repo: https://github.com/dennysubke/tutabridge/tree/web-server
