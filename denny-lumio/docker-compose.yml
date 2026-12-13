@@ -1,0 +1,210 @@
+x-storage: &storage
+  S3_BUCKET: lumio-media
+  S3_ACCESS_KEY: ${APP_DENNY_LUMIO_ACCESS:?Missing object storage key}
+  S3_SECRET_KEY: ${APP_DENNY_LUMIO_SECRET:?Missing object storage secret}
+
+x-runtime: &runtime
+  <<: *storage
+  DATABASE_URL: postgresql://lumio:${APP_DENNY_LUMIO_DB:?Missing database password}@postgres:5432/lumio
+  REDIS_URL: redis://:${APP_DENNY_LUMIO_REDIS:?Missing Redis password}@redis:6379/0
+  STORAGE_PROVIDER: minio
+  S3_ENDPOINT: http://rustfs:9000
+  S3_FORCE_PATH_STYLE: "true"
+  S3_REGION: us-east-1
+  LOG_LEVEL: info
+  TZ: ${TZ:-Etc/UTC}
+
+x-api: &api
+  <<: *runtime
+  DEPLOYMENT_MODE: single
+  PUBLIC_URL: &origin https://${APP_DENNY_LUMIO_AUTHORITY:?Missing Lumio address}
+  S3_PUBLIC_URL: *origin
+  JWT_SECRET: ${APP_DENNY_LUMIO_JWT:?Missing JWT secret}
+  SESSION_SECRET: ${APP_DENNY_LUMIO_SESSION:?Missing session secret}
+  DISABLE_UPDATE_CHECK: "true"
+  MAX_FILE_SIZE_MIB: "2048"
+  DEFAULT_MAIL_LOCALE: en
+
+x-restricted: &restricted
+  user: "1000:1000"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-lumio_web_1
+      APP_PORT: 8080
+      # Visitors authenticate with Lumio's gallery links and passwords.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, entrance]
+
+  web:
+    <<: *restricted
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    read_only: true
+    networks: [entrance, studio, objects]
+    environment:
+      LUMIO_AUTHORITY: ${APP_DENNY_LUMIO_AUTHORITY:?Missing Lumio address}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/runtime/nginx.conf:/etc/lumio.conf:ro
+    tmpfs: [/tmp]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        printf '%s\n' "$$LUMIO_AUTHORITY" | grep -Eq '^[A-Za-z0-9.-]+(:[0-9]{1,5})?$$'
+        envsubst '$$LUMIO_AUTHORITY' < /etc/lumio.conf > /tmp/nginx.conf
+        exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+    depends_on:
+      frontend: {condition: service_healthy}
+      api: {condition: service_healthy}
+
+  frontend:
+    <<: *restricted
+    build:
+      context: ${APP_DATA_DIR}/build-source/${APP_DENNY_LUMIO_REVISION}/apps/frontend
+    user: "1001:1001"
+    networks: [studio]
+    environment:
+      HOSTNAME: 0.0.0.0
+      INTERNAL_API_URL: http://api:3001
+      NEXT_PUBLIC_DEPLOYMENT_MODE: single
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+
+  setup:
+    <<: *restricted
+    build: &api-build
+      context: ${APP_DATA_DIR}/build-source/${APP_DENNY_LUMIO_REVISION}/apps/api
+    restart: "no"
+    networks: [database]
+    environment:
+      <<: *api
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/runtime/init.mjs:/app/init.mjs:ro
+    command: ["sh", "-ec", "./node_modules/.bin/prisma migrate deploy && node init.mjs"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  api:
+    <<: *restricted
+    build: *api-build
+    networks: [studio, database, objects, outbound]
+    environment: *api
+    command: ["node", "dist/server.js"]
+    stop_grace_period: 30s
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      bucket: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    <<: *restricted
+    build:
+      context: ${APP_DATA_DIR}/build-source/${APP_DENNY_LUMIO_REVISION}/apps/worker
+    networks: [database, objects, outbound]
+    environment:
+      <<: *runtime
+      HOME: /tmp
+      WORKER_CONCURRENCY: "1"
+      WORKER_FAST_CONCURRENCY: "1"
+    stop_grace_period: 2m
+    depends_on:
+      api: {condition: service_healthy}
+
+  postgres:
+    image: postgres:16.16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    environment:
+      POSTGRES_DB: lumio
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_USER: lumio
+      POSTGRES_PASSWORD: ${APP_DENNY_LUMIO_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/runtime/extensions.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, lumio, -d, lumio]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    <<: *restricted
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [database]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_LUMIO_REDIS:?Missing Redis password}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${APP_DENNY_LUMIO_REDIS}"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rustfs:
+    <<: *restricted
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    user: "10001:10001"
+    networks: [objects]
+    environment:
+      RUSTFS_ACCESS_KEY: ${APP_DENNY_LUMIO_ACCESS}
+      RUSTFS_SECRET_KEY: ${APP_DENNY_LUMIO_SECRET}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - ${APP_DATA_DIR}/data/rustfs:/data
+    tmpfs:
+      - /logs:uid=10001,gid=10001,mode=0750
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  bucket:
+    <<: *restricted
+    image: ghcr.io/markusthiel/lumio-mc:cg-20261005-3821d1d1@sha256:922ca0ec9573af00512c091a54f334f9b2ffbaa61b5bf998af03e4870b36c371
+    restart: "no"
+    networks: [objects]
+    environment:
+      <<: *storage
+      MC_CONFIG_DIR: /tmp/mc
+      HOME: /tmp
+    tmpfs: [/tmp]
+    depends_on:
+      rustfs: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mc alias set local http://rustfs:9000 "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY"
+        mc mb --ignore-existing "local/$$S3_BUCKET"
+        mc anonymous set none "local/$$S3_BUCKET"
+        printf '%s' '{"Rules":[{"ID":"abort-incomplete-multipart","Status":"Enabled","Filter":{"Prefix":""},"AbortIncompleteMultipartUpload":{"DaysAfterInitiation":7}}]}' | mc ilm import "local/$$S3_BUCKET"
+
+networks:
+  entrance: {internal: true}
+  studio: {internal: true}
+  database: {internal: true}
+  objects: {internal: true}
+  outbound: {}

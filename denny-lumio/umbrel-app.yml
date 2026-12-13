@@ -1,0 +1,64 @@
+manifestVersion: "2.0"
+id: denny-lumio
+name: Lumio
+tagline: A photo and video gallery for client feedback and delivery
+category: media
+version: "0.101.1"
+port: 7429
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lumio/logo.png
+description: |-
+  Give clients a place to review a shoot, pick their favorite photos and mark the exact frame that needs an edit. Lumio keeps comments, ratings and selections next to the files. Customize each gallery with a cover and your studio colors, then choose who can download the originals or smaller copies.
+
+  The first installation builds Lumio on your Umbrel and can take several minutes. Open the app from the dashboard and sign in as admin@lumio.local with the password under Default credentials. Change your password in your account settings.
+
+  Your media stays on your Umbrel. Gallery links work on your local network by default. To share them outside your network, configure your own HTTPS address and reverse proxy. For private work, set a password before publishing a gallery.
+releaseNotes: |-
+  First community release of Lumio 0.101.1 for AMD64 and ARM64. Includes local storage, automatic studio setup and video processing. This release refreshes expiring image links during long slideshows.
+developer: Markus Thiel
+website: https://lumio-app.de
+repo: https://github.com/markusthiel/lumio
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/226
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lumio/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lumio/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lumio/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@lumio.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: LUMIO_PUBLIC_ORIGIN
+    services: [api]
+    note: Optional HTTPS address such as https://photos.example.org. Configure the reverse proxy first. Leave blank for local access.
+  - name: WORKER_CONCURRENCY
+    services: [worker]
+    default: "1"
+    options: ["1", "2", "3", "4"]
+    note: Number of heavy jobs to run at once. Video encoding can use substantial CPU and memory.
+  - name: SMTP_HOST
+    services: [api]
+    note: Optional outgoing mail server for invitations and password resets.
+  - name: SMTP_PORT
+    services: [api]
+    default: "587"
+    note: Mail server port. Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_SECURE
+    services: [api]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true for implicit TLS on port 465.
+  - name: SMTP_USER
+    services: [api]
+    note: Account name for the outgoing mail server.
+  - name: SMTP_PASSWORD
+    services: [api]
+    note: Password for the outgoing mail server.
+  - name: SMTP_FROM
+    services: [api]
+    note: Sender address authorized by your mail provider.
