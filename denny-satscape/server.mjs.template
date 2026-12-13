@@ -1,0 +1,121 @@
+import http from 'node:http'
+import { readFileSync, readdirSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
+import { makeRPC, Observer } from './core.mjs'
+
+const enabled = Boolean(process.env.BITCOIN_HOST)
+if (enabled && (!process.env.BITCOIN_RPC_USER || !process.env.BITCOIN_RPC_PASS)) {
+  throw new Error('Set BITCOIN_RPC_USER and BITCOIN_RPC_PASS before enabling a node')
+}
+const observer = enabled ? new Observer(makeRPC(process.env)) : { state: { status: 'demo' } }
+const type = {
+  html: 'text/html; charset=utf-8',
+  css: 'text/css',
+  mjs: 'text/javascript',
+  webp: 'image/webp',
+  woff2: 'font/woff2',
+  txt: 'text/plain',
+  js: 'text/javascript',
+  svg: 'image/svg+xml',
+  json: 'application/json',
+  LICENSE: 'text/plain',
+}
+const files = new Map()
+const tag = (data) => '"' + createHash('sha256').update(data).digest('hex') + '"'
+const root = new URL('../client/', import.meta.url)
+for (const name of readdirSync(root, { recursive: true })) {
+  const mime = type[name.split('.').pop()]
+  if (!mime || name.startsWith('.') || name.includes('/.')) continue
+  const data =
+    name === 'runtime.js'
+      ? Buffer.from('window.SATSCAPE_NODE = ' + enabled + ';')
+      : readFileSync(new URL(name, root))
+  files.set('/' + name, { mime, data, etag: tag(data) })
+}
+files.set('/', files.get('/index.html'))
+
+// The dashboard always reports the local node, independent of the selected browser scene.
+function widget(state) {
+  const live = state.status === 'live'
+  function stat(title, value, subtext = '') {
+    return { title, text: live ? String(value) : '—', subtext: live ? subtext : '' }
+  }
+  return {
+    type: 'four-stats',
+    link: '',
+    items: [
+      stat('Pending', state.size, 'txs'),
+      stat('Mempool', (state.bytes / 1e6).toFixed(2), 'MvB'),
+      stat('Block height', state.height),
+      stat('Latest block', state.blocks?.[0]?.count, 'txs'),
+    ],
+  }
+}
+
+let prev, cache
+let lookups = 0
+const server = http.createServer(async (req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; connect-src 'self' https://blockstream.info; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+  )
+  res.setHeader('Cache-Control', 'no-store')
+  const json = (obj, code = 200) => res.writeHead(code, { 'Content-Type': type.json }).end(JSON.stringify(obj))
+  if (!['GET', 'HEAD'].includes(req.method)) return json({}, 405)
+  // Exact allowlist, including assets. No directory listing, file server or RPC proxy.
+  const path = req.url.split('?')[0]
+  if (files.has(path)) {
+    const { mime, data, etag } = files.get(path)
+    res.setHeader('Cache-Control', 'private, no-cache')
+    if (req.headers['if-none-match'] === etag) return res.writeHead(304).end()
+    return res.writeHead(200, { 'Content-Type': mime, ETag: etag }).end(data)
+  }
+  if (path === '/health') return json({ status: observer.state.status })
+  if (path === '/api/widget') return json(widget(observer.state))
+  if (path === '/api/state') {
+    if (prev !== observer.state) {
+      prev = observer.state
+      const data = Buffer.from(JSON.stringify(prev))
+      cache = { data, zip: gzipSync(data, { level: 2 }), etag: tag(data) }
+    }
+    res.setHeader('ETag', cache.etag)
+    if (req.headers['if-none-match'] === cache.etag) return res.writeHead(304).end()
+    res.setHeader('Content-Type', type.json)
+    res.setHeader('Vary', 'Accept-Encoding')
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      res.setHeader('Content-Encoding', 'gzip')
+      return res.end(cache.zip)
+    }
+    return res.end(cache.data)
+  }
+  const match = /^\/api\/tx\/([a-f0-9]{64})$/.exec(path)
+  if (match) {
+    if (lookups >= 3) return json({}, 429)
+    if (observer.state.status !== 'live') return json({}, 503)
+    lookups++
+    try {
+      const result = await observer.lookup(match[1])
+      return result ? json(result) : json({}, 404)
+    } catch {
+      return json({}, 503)
+    } finally {
+      lookups--
+    }
+  }
+  json({}, 404)
+})
+server.maxConnections = 100
+server.listen(Number(process.env.PORT || 8080), process.env.HOST || '127.0.0.1', () => {
+  console.log('Satscape is ready. ' + (enabled ? 'Connecting to the configured node.' : 'Simulation enabled.'))
+  if (enabled) observer.start(process.env)
+})
+function stop() {
+  if (enabled) observer.stop()
+  server.close(() => process.exit(0))
+  setTimeout(() => process.exit(0), 4000).unref()
+}
+process.on('SIGTERM', stop)
+process.on('SIGINT', stop)

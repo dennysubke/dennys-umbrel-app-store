@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d18" />
+    <meta
+      name="description"
+      content="Satscape — One Mempool. Endless Worlds. Explore Bitcoin transactions in ten animated pixel worlds."
+    />
+    <title>Satscape</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" href="fonts/pixel.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="art/sea.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="runtime.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="logo"><img src="mark.svg" alt="" width="44" height="44" />Satscape</button>
+      <nav id="stats">
+        <button id="pool" class="metric">
+          <i data-icon="layers"></i><span><small>Mempool</small><strong id="poolText">—</strong></span>
+        </button>
+        <button id="fees" class="metric">
+          <i data-icon="bolt"></i><span><small id="feeLabel"></small><strong id="feeText">—</strong></span>
+        </button>
+        <button id="block" class="metric">
+          <i data-icon="cube"></i><span><small id="blockLabel"></small><strong id="blockText">—</strong></span>
+        </button>
+      </nav>
+      <div id="actions">
+        <button id="source">
+          <span class="dot"></span><span id="sourceText">Simulation</span><i data-icon="down"></i>
+        </button>
+        <button id="search" class="icon" data-icon="search"></button>
+        <button id="settings" class="icon" data-icon="gear"></button>
+      </div>
+    </header>
+    <main>
+      <canvas id="view" role="img"></canvas>
+      <div class="vignette"></div>
+      <div id="caption">
+        <div id="eyebrow"></div>
+        <div class="headline">
+          <h1 id="title">Satlantis</h1>
+          <button id="info" class="icon" data-icon="info"></button>
+        </div>
+        <p id="subtitle"></p>
+      </div>
+      <button id="mine" class="glass"><i data-icon="mine"></i><span id="mineText"></span></button>
+      <div id="playback" class="glass">
+        <button id="pause" class="icon"></button>
+        <button id="sound" class="icon"></button>
+        <button id="full" class="icon"></button>
+      </div>
+      <div id="tip" hidden></div>
+      <div id="banner" role="status" hidden></div>
+      <section id="tracking" hidden></section>
+      <button id="status" hidden></button>
+      <span id="cinemaSource" hidden></span>
+      <div id="transition"></div>
+    </main>
+    <footer>
+      <div id="dockTop">
+        <h2><i data-icon="grid"></i><span id="worldLabel"></span></h2>
+        <div class="row">
+          <button id="tour" role="switch" aria-checked="false">
+            <span id="tourText"></span><span class="switch"></span>
+          </button>
+          <button id="left" class="icon" data-icon="prev"></button>
+          <button id="right" class="icon" data-icon="next"></button>
+        </div>
+      </div>
+      <nav id="dock"></nav>
+    </footer>
+    <dialog id="modal" aria-labelledby="modalHeading"><div id="content"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>Bitte aktiviere JavaScript. Please enable JavaScript.</noscript>
+  </body>
+</html>

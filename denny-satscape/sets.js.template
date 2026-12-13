@@ -1,0 +1,342 @@
+import {
+  g,
+  ink,
+  white,
+  lemon,
+  sun,
+  rect,
+  place,
+  line,
+  oval,
+  glow,
+  star,
+  shade,
+  palette,
+  coin,
+  car,
+  person,
+  pie,
+  parcel,
+  round,
+  floor,
+  abs,
+  min,
+  max,
+  sin,
+  cos,
+  PI,
+  clamp,
+  mod,
+} from './sprites.js'
+
+export function road(w, y, lanes, height, t, city = false) {
+  rect(0, y, w, 330, '#232338')
+  for (let i = 0; i < lanes; i++) {
+    const top = y + i * height
+    rect(0, top, w, height - 1, city ? '#3f3855' : '#515063')
+    for (let j = 0; j < 8; j++) rect(0, top + ((j * 13) % height), w, 1, j % 2 ? '#ffffff08' : '#060d2911')
+    if (i > 0) for (let x = 0; x < w; x += 63) rect(x, top, 29, 1, city ? '#e98e7b' : '#d4d7e8')
+  }
+  for (let i = 0; i < w; i += 12) {
+    rect(i, y - 1, 12, 3, city ? '#febc69' : i % 24 ? '#ed3333' : white)
+    rect(i, y - 2, 12, 1, ink)
+  }
+  if (city) {
+    for (let i = 0; i < 9; i++) rect(w * 0.57, y + 4 + i * 8, 30, 4, '#e1baae')
+    for (let x = 20; x < w; x += 112) {
+      rect(x, y - 38, 3, 40, ink)
+      rect(x, y - 39, 14, 2, ink)
+      rect(x + 5, y - 37, 10, 3, lemon)
+      glow(x + 10, y - 35, 25, '#ffc554', 0.55)
+    }
+  } else {
+    for (let l = 0; l < 3; l++)
+      for (let y0 = y + 2; y0 < 320; y0 += 5)
+        rect(w * 0.823 + l * 5, y0, 5, 5, (floor(y0 / 5) + l) % 2 ? '#1b1835' : '#fff8df')
+    let x = w * 0.83
+    rect(x, y - 60, 4, 60, ink)
+    rect(x + 1, y - 59, 1, 59, '#b3cfe6')
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 5; j++)
+        rect(x + 3 + i * 5, y - 60 + j * 5 + sin(i * 0.7 + t * 4) * 2, 5, 5, (i + j) % 2 ? white : ink)
+  }
+}
+export function conveyor(w, y, t, speed, wood = false) {
+  rect(0, y, w, 16, ink)
+  rect(0, y + 1, w, 12, wood ? '#78312c' : '#2f344c')
+  rect(0, y + 2, w, 4, wood ? '#f8ae58' : '#677987')
+  rect(0, y + 1, w, 1, wood ? '#fff39c' : '#b0dce8')
+  for (let i = -1; i < w / 23 + 1; i++) {
+    let x = 23 * i + mod(t * speed, 23)
+    rect(x, y + 1, 1, 5, wood ? '#ae5539' : '#30364e')
+    if (wood) rect(x + 6, y + 7, 9, 1, '#b55124')
+    else {
+      oval(i * 23 + 10, y + 10, 3, 3, ink)
+      oval(i * 23 + 10, y + 10, 2, 2, '#658392')
+      rect(i * 23 + 10 + sin(t * 3), y + 10 + cos(t * 3), 1, 1, white)
+      rect(x + 7, y + 3, 4, 2, '#bbd7da')
+    }
+  }
+  for (let i = 0; i < w; i += 75) rect(i, y + 16, 6, 26, wood ? '#522029' : '#111826')
+}
+export function arm(x, y, t, side) {
+  place(x, y, 1, side, () => {
+    const a = sin(t * 1.6),
+      b = cos(t * 1.6)
+    const p = [-21 + a * 12, -37 + b * 4],
+      q = [16 + a * 10, -46 + a * 15]
+    for (const [x0, y0, x1, y1] of [
+      [0, 0, ...p],
+      [...p, ...q],
+    ]) {
+      line(x0, y0, x1, y1, 13, ink)
+      line(x0, y0, x1, y1, 10, '#b95120')
+      line(x0, y0 - 1, x1, y1 - 1, 8, '#ffb024')
+      line(x0, y0 - 4, x1, y1 - 4, 2, '#ffe383')
+      for (let i = 1; i < 4; i++) {
+        const f = 0.3 + i * 0.09
+        rect(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 2, 3, '#562e34')
+      }
+    }
+    for (const [a, b] of [[0, 0], p, q]) {
+      oval(a, b, 8, 8, ink)
+      oval(a, b, 6, 6, '#75919f')
+      oval(a, b, 4, 4, '#28374a')
+      rect(a - 1, b - 1, 3, 3, '#41fdf9')
+    }
+    for (const k of [-1, 1]) {
+      const x = q[0] + k * (4 + abs(b) * 5)
+      line(q[0], q[1] + 6, x, q[1] + 13, 4, ink)
+      line(x, q[1] + 13, x, q[1] + 19, 3, '#b1cecc')
+      rect(x - (k > 0 ? 3 : 0), q[1] + 18, 5, 3, ink)
+    }
+    rect(-15, -4, 30, 9, ink)
+    rect(-12, -2, 24, 4, '#ffad27')
+    for (let i = 0; i < 3; i++) line(-8 + i * 7, 1, -6 + i * 7, -2, 3, ink)
+  })
+}
+export function press(x, y, t, b) {
+  const stroke = clamp(min(b, 1.8 - b) * 36, 0, 30)
+  place(x, y, 1, 1, () => {
+    rect(-28, -83, 56, 86, ink)
+    rect(-26, -81, 52, 80, '#3b495d')
+    rect(-19, -76, 38, 72, '#151931')
+    for (const s of [-1, 1]) {
+      rect(22 * s - 2, -74, 4, 68, '#869bb2')
+      rect(22 * s - 2, -74, 1, 68, '#dce4ef')
+      rect(23 * s - 1, -78, 2, 2, sin(t * 3) > 0 ? sun : '#ee4433')
+    }
+    rect(-7, -77, 14, 18 + stroke, '#aeb4b6')
+    rect(-16, -59 + stroke, 32, 8, ink)
+    rect(-15, -58 + stroke, 30, 5, sun)
+    for (let i = 0; i < 5; i++) line(-14 + i * 6, -54 + stroke, -12 + i * 6, -58 + stroke, 2, ink)
+    rect(-31, -7, 62, 7, ink)
+    rect(-30, -6, 60, 2, '#99a6ba')
+    if (b > 0.8 && b < 6) {
+      const size = clamp((b - 0.75) * 1.6, 0, 1)
+      place(0, -6, size, 1, () => {
+        rect(-12, -25, 24, 25, '#d06717')
+        rect(-11, -25, 21, 23, sun)
+        rect(-11, -25, 21, 3, lemon)
+        coin(-1, -12, 1.1, t)
+        glow(0, -12, 38, '#ffa328', 0.44)
+        star(11, -22, 4)
+      })
+    }
+  })
+}
+export function scooter(t) {
+  shade(23)
+  wheel(-13)
+  wheel(13)
+  function wheel(x) {
+    oval(x, -5, 6, 6, ink)
+    oval(x, -5, 3, 3, '#7780a9')
+    oval(x, -5, 1, 1, white)
+  }
+  rect(-18, -16, 18, 9, '#b32327')
+  rect(-18, -17, 16, 6, '#ed3520')
+  rect(-18, -20, 17, 4, ink)
+  rect(-12, -9, 24, 3, '#ffca52')
+  line(8, -6, 14, -22, 6, '#d03722')
+  rect(11, -25, 7, 6, ink)
+  rect(14, -24, 5, 4, lemon)
+  place(0, -15, 0.9, 1, () => person(8, t, 'rider', 2))
+  rect(-26, -32, 17, 14, ink)
+  rect(-25, -31, 15, 12, '#fc532a')
+  rect(-25, -30, 15, 2, white)
+  place(-18, -24, 0.45, 1, () => pie(0, 5))
+}
+export function cart(n, t) {
+  place(12, 0, 1, 1, () => person(n, t, 'tech'))
+  rect(-23, -9, 31, 3, '#492039')
+  rect(-23, -13, 23, 6, ink)
+  place(-13, -11, 1, 1, () => parcel(n))
+  rect(-24, -12, 26, 5, '#995129')
+  rect(-24, -12, 26, 1, '#ffb452')
+  for (const x of [-18, -4]) {
+    oval(x, -4, 5, 5, ink)
+    oval(x, -4, 4, 4, '#914c27')
+    for (const k of [0, PI / 2])
+      line(
+        x - 3 * cos(t * 6 + k),
+        -4 - 3 * sin(t * 6 + k),
+        x + 3 * cos(t * 6 + k),
+        -4 + 3 * sin(t * 6 + k),
+        1,
+        '#ffc77d',
+      )
+  }
+}
+export function rocket(t, fire) {
+  const dark = '#2a1c4d',
+    red = '#f23246',
+    steel = '#8493c7'
+  if (fire) {
+    for (let i = -1; i <= 1; i++) {
+      const len = 16 + round(7 * sin(t * 46 + i))
+      oval(i * 9, 8, 6, len, '#ff582a')
+      oval(i * 9, 6, 4, len - 3, '#ffa421')
+      oval(i * 9, 4, 2, len - 6, lemon)
+    }
+    glow(0, 8, 44, '#ff6117', 0.8)
+  }
+  for (let i of [-1, 1]) {
+    rect(i * 14 - 4, -35, 9, 31, dark)
+    rect(i * 14 - 3, -33, 7, 27, red)
+    rect(i * 14 - 1, -35, 3, 27, '#ffa679')
+    line(i * 12, -28, i * 21, -9, 6, dark)
+    line(i * 12, -28, i * 21, -9, 4, red)
+    rect(i * 21 - 2, -11, 5, 8, steel)
+  }
+  rect(-12, -59, 25, 55, dark)
+  rect(-10, -58, 21, 52, steel)
+  for (let i = 0; i < 22; i++) {
+    const a = round(11 - i * 0.5)
+    rect(-a - 1, -58 - i, a * 2 + 3, 1, dark)
+    rect(-a, -58 - i, a * 2 + 1, 1, i < 7 ? white : red)
+    if (i < 15) rect(-a + 2, -58 - i, 2, 1, '#ffbaba')
+  }
+  rect(-9, -58, 16, 51, white)
+  rect(-10, -19, 21, 6, red)
+  rect(-8, -18, 4, 4, '#ff9674')
+  oval(0, -47, 8, 8, dark)
+  oval(0, -47, 6, 6, '#396ac9')
+  oval(-1, -49, 5, 4, '#55eaff')
+  rect(-4, -51, 3, 3, white)
+  coin(0, -30, 0.85, t)
+  rect(-11, -7, 23, 7, dark)
+  rect(-10, -6, 21, 4, steel)
+  for (let i = -1; i <= 1; i++) rect(i * 7 - 1, -6, 2, 4, dark)
+}
+export function planet(n, r, t) {
+  const [a, b, c, d] = palette(n)
+  glow(0, 0, r * 1.8, c, 0.4)
+  const ring = (back) => {
+    for (let i = 0; i < 110; i++) {
+      const angle = (PI * i) / 110 + (back ? PI : 0)
+      for (let j = 0; j < 5; j++) {
+        const x = cos(angle) * (r * 1.46 + j)
+        rect(x, (r * 0.3 + j * 0.58) * sin(angle) - 0.35 * x, 2, 1, j === 4 ? d : j < 1 ? a : j === 2 ? c : b)
+      }
+    }
+  }
+  if (n % 2) ring(true)
+  oval(0, 0, r, r, a)
+  for (let i = -r + 1; i < r; i++) {
+    const w = round(Math.sqrt(r * r - i * i))
+    const band = mod(round(sin(i * 0.57) * 3 + i + n), 11)
+    const col = band < 3 ? c : b
+    const lit = round(w * (1.46 - (0.49 * i) / r))
+    rect(-w, i, round(w * 1.81), 1, band < 3 ? b : a)
+    rect(-w, i, lit, 1, col)
+    rect(-w, i, max(1, round(w * 0.2)), 1, i < 0 ? d : c)
+    for (let x = -w + 2; x < w - 1; x++) {
+      const v = mod(x * 43 + i * 23 + floor(n / 71), 19)
+      if (v < 2) rect(x, i, 1, 1, x + w < lit ? c : b)
+    }
+  }
+  if (n % 2) ring(false)
+  else {
+    for (let i = 0; i < 5; i++) {
+      const x = r * 0.61 * sin(i * 25 + n),
+        y = r * 0.53 * cos(i * 16 + n)
+      const sz = 1 + (i % 3)
+      oval(x, y + 1, sz, sz, c)
+      oval(x, y, sz, sz, a)
+      oval(x, y + 1, sz - 1, sz - 1, b)
+    }
+  }
+  star(-r * 0.7, -r * 0.73, 2 + sin(t * 2), white)
+  const orbit = t * 0.48 + n
+  const mx = (r * 1.8 + 7) * cos(orbit),
+    my = (r * 0.69 + 2) * sin(orbit) - mx * 0.21
+  if (sin(orbit) > 0 || abs(mx) > r + 2) {
+    oval(mx, my, 3, 3, '#574282')
+    oval(mx - 1, my - 1, 2, 2, '#ceb5e3')
+    rect(mx - 2, my - 2, 2, 1, white)
+  }
+}
+export function tower(t) {
+  const a = '#562d49',
+    b = '#bc8566',
+    c = '#ffd695'
+  rect(-12, -40, 24, 40, a)
+  rect(-11, -40, 22, 40, b)
+  rect(-11, -40, 14, 40, c)
+  for (let i = 0; i < 7; i++) rect(i % 2 ? -8 : -4, -6 - i * 4, 5, 1, b)
+  rect(-14, -49, 28, 12, a)
+  rect(-13, -49, 26, 9, b)
+  rect(-13, -48, 20, 7, c)
+  for (let i = 0; i < 4; i++) rect(-13 + i * 7, -53, 5, 6, c)
+  rect(-4, -33, 7, 12, a)
+  rect(-3, -31, 4, 8, sun)
+  rect(-1, -79, 2, 30, a)
+  for (let i = 0; i < 18; i++) rect(i, -77 + sin(t * 4 - i * 0.38) * 2, 1, i < 10 ? 11 : 20 - i, '#e12742')
+  rect(4, -74, 2, 7, sun)
+}
+export function dragon(t) {
+  const a = '#611532',
+    b = '#d6253b',
+    c = '#ff5846',
+    d = '#ffb442'
+  for (let j = 0; j < 35; j++)
+    rect(-11 - j, 4 + sin(t * 6 - j * 0.13) * 5, max(2, 8 - j * 0.2), max(2, 8 - j * 0.19), b)
+  for (let i = 0; i < 2; i++) {
+    let f = sin(t * 6 + i * 0.8)
+    for (let j = 0; j < 30; j++) {
+      rect(i * 9 - 8 - j, -7 - (j * 0.94 + 6) * f, 2, (30 - (j % 10) - j * 0.3) * f, a)
+      rect(i * 9 - 8 - j, -5 - (j * 0.94 + 6) * f, 2, (26 - (j % 10) - j * 0.3) * f, i ? c : b)
+      rect(i * 9 - 8 - j, -6 - (j * 0.94 + 6) * f, 2, 2, d)
+    }
+  }
+  oval(0, 1, 17, 9, b)
+  oval(1, 5, 12, 5, d)
+  line(9, 0, 19, -12, 11, b)
+  oval(21, -13, 9, 7, c)
+  rect(24, -14, 11, 7, b)
+  rect(24, -16, 3, 3, lemon)
+  rect(17, -22, 3, 5, d)
+  rect(24, -21, 2, 4, d)
+  for (let i = 0; i < 10; i++) rect(35 + i * 2, -10 + sin(t * 20 + i) * 2, 4, 4, i % 2 ? d : lemon)
+  glow(41, -9, 17, '#ff6011', 0.8)
+}
+export function building(n, h, t) {
+  const w = 12 + (n % 9)
+  rect(-w, -h, 2 * w, h, '#1c1b42')
+  rect(-w + 1, -h + 1, w * 1.4, h - 1, '#383066')
+  rect(-w, -h, w * 2, 2, '#f28690')
+  rect(-5, -h - 5, 11, 5, '#363764')
+  rect(4, -h - 15, 1, 13, ink)
+  rect(4, -h - 15, 2, 2, sin(t * 3) > 0 ? '#ff3e53' : '#cd4252')
+  for (let j = 0; j < (h - 6) / 6; j++)
+    for (let i = 0; i < (2 * w - 4) / 5; i++) {
+      rect(
+        -w + 2 + i * 5,
+        -h + 4 + j * 6,
+        3,
+        3,
+        (i * 31 + n * j + floor(j / 2)) % 7 < 3 ? (n % 2 ? '#ffd080' : '#f790ab') : '#666299',
+      )
+    }
+}

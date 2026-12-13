@@ -1,0 +1,92 @@
+import { activity } from './stage.js'
+
+// Small original chiptune sequencer. Audio is created only on user input.
+const scores = {
+  sea: [71, 48, 'sine', [0, 7, 14, 16, 12, 7, 4, 9, 0, 9, 19, 16, 12, 7, 2, 7]],
+  race: [144, 45, 'square', [0, 12, 0, 7, 14, 7, 12, 3, 5, 17, 5, 12, 7, 15, 12, 10]],
+  pizza: [110, 53, 'triangle', [4, 7, 9, 7, 4, 0, 2, 4, 7, 11, 14, 11, 7, 4, 2, 0]],
+  space: [81, 45, 'sine', [0, 19, 7, 10, 15, 14, 10, 7, 0, 22, 10, 7, 5, 12, 19, 24]],
+  field: [120, 50, 'triangle', [0, 7, 7, 7, 0, 12, 12, 12, 4, 9, 9, 9, 7, 14, 12, 7]],
+  mill: [102, 39, 'sawtooth', [0, 12, 0, 7, 3, 12, 0, 10, 0, 7, 0, 12, 3, 15, 7, 10]],
+  forest: [78, 55, 'sine', [4, 7, 12, 7, 14, 12, 7, 4, 0, 4, 7, 9, 12, 7, 2, 0]],
+  club: [124, 43, 'square', [0, 12, 15, 7, 12, 19, 12, 10, 0, 12, 17, 10, 7, 14, 10, 7]],
+  castle: [92, 50, 'triangle', [0, 3, 7, 12, 10, 7, 3, 5, 7, 10, 14, 12, 10, 7, 3, 0]],
+  city: [103, 46, 'triangle', [0, 7, 10, 14, 19, 14, 7, 10, 3, 10, 15, 19, 22, 15, 10, 3]],
+}
+export class Player {
+  constructor() {
+    this.volume = 0.23
+    this.cursor = 0
+  }
+  async enable() {
+    if (!this.ctx) {
+      this.ctx = new AudioContext()
+      this.master = this.ctx.createGain()
+      this.master.connect(this.ctx.destination)
+    }
+    await this.ctx.resume()
+    this.enabled = true
+    this.gain()
+  }
+  gain() {
+    if (this.ctx)
+      this.master.gain.setTargetAtTime(
+        this.enabled && !this.silent ? this.volume : 0,
+        this.ctx.currentTime,
+        0.025,
+      )
+  }
+  mute() {
+    this.enabled = false
+    this.gain()
+  }
+  tone(note, start, length, type = 'sine', volume = 0.15, kick = false) {
+    if (!this.enabled || this.silent) return
+    const ac = this.ctx,
+      osc = ac.createOscillator(),
+      v = ac.createGain()
+    const time = ac.currentTime + start
+    osc.type = type
+    osc.frequency.setValueAtTime(440 * 2 ** ((note - 69) / 12), time)
+    if (kick) osc.frequency.exponentialRampToValueAtTime(40, time + 0.1)
+    v.gain.setValueAtTime(0.00001, time)
+    v.gain.exponentialRampToValueAtTime(volume, time + 0.012)
+    v.gain.exponentialRampToValueAtTime(0.0001, time + length)
+    osc.connect(v)
+    v.connect(this.master)
+    osc.start(time)
+    osc.stop(time + length + 0.04)
+    osc.onended = () => {
+      osc.disconnect()
+      v.disconnect()
+    }
+  }
+  beat(id, count, paused) {
+    const was = this.silent
+    this.silent = paused || document.hidden
+    if (this.silent !== was) this.gain()
+    if (!this.enabled || this.silent) return
+    const now = this.ctx.currentTime
+    if (this.next > now) return
+    const [tempo, key, wave, notes] = scores[id]
+    const ms = 30 / (id === 'club' ? activity(count) : tempo)
+    const i = this.cursor++ % 16
+    const lively = wave === 'square' || wave === 'sawtooth'
+    this.tone(key + 12 + notes[i], 0, ms * (lively ? 0.88 : 2.6), wave, lively ? 0.055 : 0.19)
+    if (i % 4 === 0) this.tone(key - 5 + [0, 5, 3, 7][i / 4], 0, ms * 3.3, 'triangle', 0.24)
+    if (i % 2 === 0 && (lively || id === 'field')) this.tone(49, 0, 0.2, 'sine', 0.42, true)
+    if (id === 'club' && i % 4 === 2) this.tone(81, 0, 0.055, 'square', 0.045)
+    this.next = now + ms
+  }
+  event(id) {
+    const jingle =
+      id === 'field'
+        ? [60, 67, 67, 67, 72, 72, 72, 76]
+        : id === 'club'
+          ? [48, 43, 40, 36]
+          : [64, 67, 72, 76, 79, 84]
+    jingle.forEach((v, i) => this.tone(v, i * 0.117, 0.48, 'triangle', 0.42))
+    if (id === 'field') for (const v of [60, 64, 67]) this.tone(v, 0.76, 1.35, 'sawtooth', 0.06)
+    if (id === 'club') this.tone(45, 0.5, 0.75, 'sine', 0.55, true)
+  }
+}

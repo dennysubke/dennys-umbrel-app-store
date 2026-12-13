@@ -1,0 +1,2 @@
+// The optional local server sets this flag when configured.
+window.SATSCAPE_NODE = false

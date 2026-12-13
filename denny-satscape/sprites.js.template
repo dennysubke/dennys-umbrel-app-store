@@ -1,0 +1,630 @@
+// Sprite coordinates are logical pixels. Each moving part has its own pose.
+export let g
+export function use(ctx) {
+  g = ctx
+  g.imageSmoothingEnabled = false
+}
+export const ink = '#14142e',
+  white = '#fffeee',
+  lemon = '#fff98c',
+  sun = '#ffc32b'
+export const { round, floor, ceil, abs, min, max, sin, cos, PI } = Math
+export const clamp = (v, l, h) => max(l, min(h, v))
+export const mod = (a, b) => ((a % b) + b) % b
+export function rect(x, y, w, h, c) {
+  g.fillStyle = c
+  g.fillRect(round(x), round(y), round(w), round(h))
+}
+export function place(x, y, s, dir, draw) {
+  g.save()
+  g.translate(round(x * 2) / 2, round(y * 2) / 2)
+  g.scale(s * dir, s)
+  draw()
+  g.restore()
+}
+export function line(x, y, x1, y1, w, c) {
+  const n = ceil(max(abs(x1 - x), abs(y1 - y), 1))
+  for (let i = 0; i <= n; i++) rect(x + ((x1 - x) * i) / n - w / 2, y + ((y1 - y) * i) / n - w / 2, w, w, c)
+}
+export function oval(x, y, w, h, c) {
+  for (let i = -h; i <= h; i++) {
+    let a = round(w * Math.sqrt(1 - (i / (h + 0.15)) ** 2))
+    rect(x - a, y + i, a * 2 + 1, 1, c)
+  }
+}
+export function glow(x, y, r, color, strength = 0.5) {
+  const grad = g.createRadialGradient(x, y, 0, x, y, r)
+  grad.addColorStop(0, color)
+  grad.addColorStop(1, color + '00')
+  g.save()
+  g.globalAlpha *= strength
+  g.globalCompositeOperation = 'lighter'
+  g.fillStyle = grad
+  g.fillRect(x - r, y - r, r * 2, r * 2)
+  g.restore()
+}
+export function star(x, y, r, c = white) {
+  const n = round(r)
+  if (n <= 0) return
+  rect(x - n, y, n * 2 + 1, 1, c)
+  rect(x, y - n, 1, n * 2 + 1, c)
+  if (n > 2) rect(x - 1, y - 1, 3, 3, c)
+  rect(x, y, 1, 1, white)
+}
+export function shade(w) {
+  oval(0, 0, w, 2, '#0c0a23a3')
+}
+const swatches = [
+  ['#ac2745', '#f34726', '#ff851c', '#ffe15b'],
+  ['#632351', '#e28512', '#ffce21', '#fffa87'],
+  ['#3b318f', '#2666ee', '#32c3ff', '#98ffff'],
+  ['#5b2369', '#bb2f88', '#ff64a4', '#ffc3c0'],
+  ['#193964', '#13818a', '#14ecbc', '#b4ffbd'],
+  ['#342678', '#753ede', '#c484ff', '#ffd1f2'],
+  ['#134c4b', '#2d9d59', '#98e949', '#efffa6'],
+  ['#323574', '#8e8dca', '#d4e5ff', '#fffceb'],
+  ['#762045', '#d42737', '#ff4040', '#ff9983'],
+]
+export const palette = (n) => swatches[mod(n, swatches.length)]
+function paint(rows, x, y, p) {
+  rows.forEach((row, i) => {
+    for (let j = 0; j < row.length; j++) {
+      const c = p[row[j]]
+      if (c) {
+        let end = j + 1
+        while (row[end] === row[j]) end++
+        rect(x + j, y + i, end - j, 1, c)
+        j = end - 1
+      }
+    }
+  })
+}
+export function coin(x, y, scale = 1, t = 0) {
+  place(x, y, scale, 1, () => {
+    oval(0, 0, 7, 7, '#832843')
+    oval(0, -1, 7, 7, '#ed6f12')
+    oval(0, -1, 6, 6, lemon)
+    oval(0, 0, 5, 5, '#ffb416')
+    oval(0, -1, 4, 4, '#ff8912')
+    rect(-2, -5, 1, 9, white)
+    rect(0, -5, 1, 9, white)
+    for (const i of [-4, -1, 2]) rect(-3, i, 5, 1, white)
+    rect(2, -3, 1, 2, white)
+    rect(2, 0, 1, 2, white)
+    star(4, -5, 1 + 2 * sin(t * 4), lemon)
+  })
+}
+const clown = [
+  '...........kkkkk...........',
+  '........kkk34432k..........',
+  '.......k23443211kkk........',
+  '......k113333kk3wwwkk......',
+  '....kk3444kkkbw433334k.....',
+  '...k33kwkkwwkw43333333k....',
+  '.kkk3kwwkwwwkw4333www33k...',
+  'k3332kwwkwwbk4333wwkkw32k..',
+  'k4432kbbkbbk33333wwkkw33k..',
+  'k3332kbbkbbk32223wwww2332k.',
+  '.kkk22kk22k222222333223kk..',
+  '....kk2222kb222222222kkk...',
+  '......k112kbbb22211112k....',
+  '.......kkk1bbbb1111kkk.....',
+  '.........k32kkkkkkk........',
+  '.........kkk...............',
+]
+const angel = [
+  '.......kk................',
+  '.......k4kk..............',
+  '....kk.k443kk............',
+  '....k2kk44333kkk.........',
+  '.....k212443kk33kkk......',
+  '......k21243kk34443k.....',
+  '.....kk33243kk34kk43k....',
+  '....k2343243kk34kk433k...',
+  '...k33343243kk34kk333k...',
+  '..k344343243kk34kkwww3k..',
+  '.k4433332243kk34kwkkw33k.',
+  '.k4333322243kk34kwkkw33k.',
+  '..kkkkk22143kk34kwwww33k.',
+  '.......k2143kk34kk33333kk',
+  '.......k2113kk34kk3322kk.',
+  '........k211kk33kk222k...',
+  '.........k21kk222211k....',
+  '..........k2121111kk.....',
+  '..........k21k11kk.......',
+  '..........k2kk1k.........',
+  '.........k2k.k1k.........',
+  '.........kk..k1k.........',
+  '..............k..........',
+]
+const minnow = [
+  '............kkkkk.......',
+  '..........kk4343k.......',
+  '........kk444332kk......',
+  '.....kkk4444333333kk....',
+  '....k3333333333www33k...',
+  'kkk223333322223wkkw32k..',
+  'k33334444444444wkkw332k.',
+  '.k3322222222223bww3333k.',
+  '..kkk1111bbbbbbbbbbbkk..',
+  '.....kkkkbbbbbbbbbkk....',
+  '........k22kkkkkkk......',
+  '........kkk.............',
+]
+function tail(x, y, c, t) {
+  const d = round(1.35 * sin(t * 6))
+  for (let i = 0; i < 8; i++) {
+    const a = round(1.7 + i * 0.6)
+    rect(x - i + d, y - a, 1, 2 * a + 1, ink)
+    rect(x - i + d, y - a + 1, 1, 2 * a - 1, c[i % 4 === 0 ? 1 : 2])
+    if (i > 2) {
+      rect(x - i + d, y - a + 1, 1, 1, c[3])
+      rect(x - i + d, y + a - 1, 1, 1, c[0])
+      rect(x - i + d, y, 1, 1, c[3])
+    }
+  }
+  rect(x - 8 + d, y - 6, 1, 13, ink)
+}
+export function fish(n, t, size) {
+  const q = n % 9
+  if (size >= 2350) {
+    whale(t, n % 2)
+    return
+  }
+  if (size >= 950) {
+    shark(t)
+    return
+  }
+  const colors = palette([0, 2, 1, 3, 4, 0, 5, 1, 2][q]),
+    [a, b, c, d] = colors
+  const p = { k: ink, 1: a, 2: b, 3: c, 4: d, w: white, b: '#b9ebff' }
+  const fl = round(sin(t * 6))
+  if ([0, 5, 8].includes(q)) {
+    tail(-10, 1, colors, t)
+    paint(clown, -11, -8, p)
+    line(1, 2, -3, 4 + fl, 4, ink)
+    line(1, 2, -3, 4 + fl, 2, b)
+    rect(-1, 1, 3, 1, d)
+    rect(8, -1, 1, 1, white)
+  } else if ([2, 4, 6].includes(q)) {
+    tail(-8, 0, colors, t)
+    paint(angel, -10, -11, p)
+    line(2, 1, -1, 4 + fl, 4, a)
+    line(2, 0, -1, 3 + fl, 2, d)
+    rect(8, -1, 1, 1, white)
+  } else {
+    tail(-10, 0, colors, t)
+    paint(minnow, -10, -6, p)
+    line(1, 1, -3, 2 + fl, 3, a)
+    line(1, 1, -3, 2 + fl, 1, c)
+    rect(6, -1, 1, 1, white)
+  }
+}
+function whale(t, blue) {
+  const a = '#0b224c',
+    b = blue ? '#2451a6' : '#166592',
+    c = blue ? '#408ced' : '#2cabce',
+    d = '#68e1fc'
+  const f = round(3 * sin(t * 2))
+  for (let i = 0; i < 23; i++) {
+    const k = round((i * i) / 62) + f
+    rect(-28 - i, -k, 4, 6 + i / 5, a)
+    rect(-28 - i, -k + 1, 3, 4 + i / 5, b)
+    rect(-28 - i, -k + 1, 3, 1, c)
+  }
+  line(-49, 0 - f, -57, -10 - f, 6, a)
+  line(-49, 0 - f, -57, -10 - f, 4, c)
+  line(-49, -1 - f, -41, -13 - f, 6, a)
+  line(-49, -1 - f, -41, -13 - f, 4, b)
+  for (let i = 0; i < 2; i++) {
+    oval(-9, 2, 30 - i, 11 - i, i ? b : a)
+    oval(12, 0, 26 - i, 16 - i, i ? b : a)
+  }
+  oval(12, -5, 24, 10, c)
+  oval(13, -9, 18, 6, d)
+  oval(17, -7, 19, 6, c)
+  oval(12, 9, 19, 6, '#a4ddff')
+  oval(19, 8, 15, 4, white)
+  for (let i = 0; i < 5; i++) line(10 + i * 4, 7, 13 + i * 4, 13 - floor(i / 3), 1, '#73bcf8')
+  rect(13, 5, 20, 1, a)
+  rect(32, 4, 3, 1, a)
+  rect(34, 3, 2, 1, a)
+  oval(11, 0, 3, 3, a)
+  rect(10, -2, 2, 2, white)
+  rect(7, 3, 5, 1, '#fd9c9b')
+  line(-5, 5, -18, 14 + f, 7, a)
+  line(-5, 5, -18, 14 + f, 5, c)
+  line(-6, 4, -18, 12 + f, 2, d)
+  for (let i = 0; i < 6; i++) rect(-17 + i * 3, -3 + (i % 3) * 2, 2, 1, d)
+  rect(10, -14, 8, 1, white)
+  rect(6, -13, 3, 1, white)
+}
+function shark(t) {
+  const a = '#0f2144',
+    b = '#33638f',
+    c = '#5789ad',
+    d = '#99d9ef'
+  const f = round(sin(t * 4) * 2)
+  for (let i = 0; i < 15; i++) {
+    rect(-6 + i, -4 - i, 16 - i, i + 3, a)
+    rect(-6 + i, -3 - i, 14 - i, i + 1, b)
+    rect(-6 + i, -3 - i, 2, 1, c)
+  }
+  line(-29, 0, -38, -14 + f, 5, a)
+  line(-28, 0, -37, 9 + f, 5, a)
+  line(-29, 0, -38, -14 + f, 3, c)
+  line(-28, 0, -37, 9 + f, 3, b)
+  for (let i = -30; i <= 35; i++) {
+    const r = round(max(1, 10 * (1 - ((i - 6) / 35) ** 2)))
+    rect(i, -r, 1, 2 * r, a)
+    rect(i, -r + 1, 1, 2 * r - 2, b)
+    rect(i, -r + 1, 1, max(1, r - 2), c)
+    rect(i, -r + 1, 1, 1, d)
+    if (i > -23) rect(i, 1, 1, r - 2, white)
+  }
+  line(-2, 4, -13, 15 + f, 5, a)
+  line(-2, 4, -13, 15 + f, 3, b)
+  for (let i = 0; i < 3; i++) line(10 + i * 2, -3, 9 + i * 2, 2, 1, a)
+  rect(17, 2, 13, 2, a)
+  rect(25, -3, 3, 2, ink)
+  rect(25, -3, 1, 1, lemon)
+  for (let i = 0; i < 4; i++) rect(18 + i * 2, 2, 1, 1, white)
+}
+export function sub(t) {
+  const a = '#482345',
+    b = '#d85c14',
+    c = '#ffa715',
+    d = '#ffdf38'
+  rect(-31, -3, 13, 7, a)
+  rect(-32, -7, 3, 15, a)
+  rect(-31, -6, 1, 13, b)
+  rect(-36, -6 * sin(t * 20), 3, 13 * sin(t * 20), '#90edff')
+  rect(-39, -1, 10, 3, a)
+  rect(-38, -1, 9, 1, white)
+  rect(-7, -23, 5, 13, a)
+  rect(-6, -22, 3, 13, d)
+  rect(-6, -24, 11, 5, a)
+  rect(-5, -23, 9, 3, c)
+  rect(3, -23, 2, 3, white)
+  rect(-13, -17, 18, 9, a)
+  rect(-12, -16, 16, 6, c)
+  rect(-12, -16, 16, 2, d)
+  oval(1, 1, 27, 14, a)
+  oval(1, 1, 26, 13, b)
+  oval(1, -1, 26, 11, c)
+  oval(2, -4, 23, 8, d)
+  rect(-8, -11, 15, 1, white)
+  rect(11, -10, 5, 1, white)
+  for (let x of [-14, -3, 12]) {
+    let r = x === 12 ? 10 : 5
+    oval(x, 0, r, r, a)
+    oval(x, 0, r - 1, r - 1, '#ffb94b')
+    oval(x, 0, r - 2, r - 2, '#0b537e')
+    oval(x + 1, -1, r - 3, r - 3, '#27c4e3')
+    rect(x, -r + 3, 3, 1, white)
+    rect(x - 2, -r + 4, 2, 2, white)
+  }
+  rect(25, 1, 5, 6, a)
+  rect(26, 2, 4, 4, lemon)
+  rect(-17, 13, 33, 2, a)
+  for (const x of [-11, 8]) rect(x, 13, 3, 4, a)
+  rect(-14, 17, 28, 2, a)
+  rect(-14, 17, 28, 1, '#55b6cf')
+  glow(-11, -17, 6, '#ff4912', 0.5 + 0.4 * sin(6 * t))
+  rect(-12, -19, 3, 3, '#ff3524')
+}
+export function jelly(n, t) {
+  const [a, b, c, d] = palette(n)
+  for (let i = -3; i <= 3; i++)
+    for (let j = 0; j < 15; j++) {
+      rect(i * 3 + sin(t * 3 + i + j * 0.4) * 1.5, j, 1, 1, j % 2 ? d : c)
+    }
+  const r = 7 + round(sin(4 * t))
+  oval(0, -3, 11, r, a)
+  oval(0, -4, 10, r, b)
+  oval(0, -5, 9, r - 2, c)
+  rect(-5, -9, 4, 2, d)
+  rect(-7, -7, 2, 1, white)
+  for (let i = -2; i <= 2; i++) oval(i * 4, 0, 2, 2, d)
+  for (let i of [-4, 4]) rect(i, -5, 2, 3, ink)
+  glow(0, -4, 18, c, 0.2)
+}
+
+// Race cars and delivery vehicles face right, with their wheels at y=0.
+function wheel(x, y, t, r = 4) {
+  oval(x, y, r, r, '#101026')
+  oval(x, y, r - 2, r - 2, '#7985bf')
+  oval(x, y, r - 3, r - 3, '#252646')
+  rect(x + cos(t * 14) * (r - 2), y + sin(t * 14) * (r - 2), 1, 1, white)
+}
+export function car(n, t, type = 'race') {
+  const [a, b, c, d] = palette(type === 'rescue' ? 7 : type === 'taxi' ? 1 : n)
+  const v = type === 'race' ? n % 3 : type === 'rescue' ? 3 : 1
+  shade(24)
+  rect(-22, -7, 44, 5, ink)
+  rect(-20, -8, 40, 5, a)
+  if (v === 0) {
+    rect(-23, -17, 4, 12, ink)
+    rect(-26, -18, 11, 4, ink)
+    rect(-25, -17, 9, 2, c)
+    rect(-21, -14, 2, 6, a)
+    rect(-15, -12, 20, 7, ink)
+    rect(-14, -11, 19, 6, c)
+    oval(-3, -13, 4, 4, ink)
+    oval(-3, -13, 3, 3, sun)
+    rect(-3, -14, 4, 2, ink)
+    rect(2, -13, 4, 6, ink)
+    rect(5, -11, 5, 6, c)
+    line(7, -9, 21, -5, 4, b)
+    line(7, -10, 21, -6, 1, d)
+    rect(19, -5, 8, 3, ink)
+    rect(19, -5, 7, 2, c)
+  } else {
+    const tall = v === 2 || v === 3
+    if (v === 3) {
+      rect(-22, -22, 27, 19, ink)
+      rect(-21, -21, 25, 17, white)
+      rect(-13, -19, 3, 9, '#fe3934')
+      rect(-16, -16, 9, 3, '#fe3934')
+      rect(-21, -10, 25, 3, '#fe3934')
+    } else {
+      rect(-20, -12, 7, 4, ink)
+      rect(-20, -13, 7, 2, c)
+      if (!tall) {
+        rect(-21, -14, 3, 6, ink)
+        rect(-23, -15, 12, 2, c)
+      }
+    }
+    const h = tall ? -19 : -16
+    for (let i = 0; i < 8; i++) {
+      const l = -10 - round(i * 0.85) - (tall ? 5 : 0),
+        r = 5 + round(i * 0.95)
+      rect(l, h + i, r - l, 2, ink)
+      if (i) rect(l + 2, h + i + 1, r - l - 4, 2, i > 4 ? '#20548c' : '#76cded')
+    }
+    rect(-4, h, 3, 10, ink)
+    rect(tall ? -14 : -9, h, 15, 2, c)
+    if (v === 3) {
+      rect(-22, -22, 23, 14, ink)
+      rect(-21, -21, 21, 11, '#ebf3ff')
+      rect(-12, -20, 3, 9, '#fe3934')
+      rect(-15, -17, 9, 3, '#fe3934')
+    }
+    line(5, h + 2, 9, h + 7, 2, d)
+    rect(-21, -11, 40, 8, ink)
+    rect(-20, -10, 40, 6, b)
+    rect(-20, -10, 40, 3, c)
+    rect(-19, -11, 37, 1, d)
+    rect(18, -10, 4, 6, ink)
+    rect(18, -9, 4, 4, c)
+    rect(17, -9, 5, 2, white)
+    rect(-20, -9, 3, 3, '#ff3344')
+    rect(-21, -5, 44, 1, c)
+    if (v !== 3) {
+      rect(-3, -9, 4, 1, a)
+      rect(-4, -7, 1, 3, a)
+    }
+    if (type === 'taxi') {
+      rect(-6, h - 4, 9, 4, ink)
+      rect(-5, h - 3, 7, 3, sun)
+    }
+    if (v === 3) {
+      rect(0, -24, 8, 4, ink)
+      rect(1, -23, 6, 3, sin(t * 22) > 0 ? '#ff2232' : '#37bcff')
+      glow(4, -23, 12, sin(t * 22) > 0 ? '#ff3141' : '#4c94ff', 0.7)
+    }
+  }
+  if (type === 'race') {
+    rect(-7, -10, 10, 5, white)
+    for (let i = 0; i < 5; i++) rect(-6 + i * 2, -10, 1, 5, c)
+    if (n % 2 === 0) {
+      rect(-26, -5, 5, 2, '#ff6822')
+      rect(-23, -5, 4, 1, lemon)
+    }
+  }
+  wheel(-13, -5, t, 5)
+  wheel(13, -5, t, v === 0 ? 4 : 5)
+}
+const skin = [
+  ['#915054', '#ffa974', '#ffdda4'],
+  ['#71312c', '#b96b4a', '#eb955d'],
+  ['#a45752', '#f58e74', '#ffc6a0'],
+  ['#602e3c', '#914c3a', '#c5805c'],
+]
+export function person(n, t, role = '', pose = 0) {
+  const [a, b, c, d] = palette(role === 'chef' ? 7 : n)
+  const [shadow, face, light] = skin[n % 4]
+  const hair = [ink, '#69333b', '#ffb235', '#45265c', '#ae4534'][n % 5]
+  const step = pose === 0 ? round(2 * sin(t * 9)) : 0
+  const dance = role === 'dance' || role === 'fan'
+  const y = pose === 1 ? round(-abs(sin(t * 5 + n)) * 4) : pose === 0 ? -abs(step) * 0.5 : 0
+  const knight = role === 'knight'
+  shade(7)
+  const arm = dance ? round(5 * (1 + sin(t * 5 + n))) : 0
+  for (const s of [-1, 1]) {
+    const f = s * step
+    rect(2 * s + f - 2, -6 + y, 4, 6 - y, ink)
+    rect(2 * s + f - 1, -5 + y, 2, 4, knight ? '#92b4d7' : '#343263')
+    rect(2 * s + f - 1, -1, 4, 1, knight ? '#47302f' : d)
+    const hand = s * (6 + round(arm / 3)) - f
+    line(s * 4, -12 + y, hand, y - 7 - arm, 4, ink)
+    line(s * 4, -12 + y, hand, y - 7 - arm, 2, c)
+    rect(hand - 1, y - 8 - arm, 3, 3, light)
+  }
+  place(0, y, 1, 1, () => {
+    rect(-5, -15, 11, 11, ink)
+    rect(-4, -14, 9, 8, b)
+    rect(-3, -14, 8, 6, c)
+    rect(-3, -14, 2, 6, d)
+    if (role === 'fan' || role === 'player') {
+      rect(1, -13, 2, 7, white)
+      rect(-3, -12, 2, 5, white)
+    }
+    if (role === 'chef') {
+      rect(-2, -12, 7, 7, white)
+      rect(-3, -7, 8, 1, '#e73530')
+      rect(-3, -6, 1, 2, '#e73530')
+    }
+    if (dance) {
+      rect(-1, -12, 4, 1, lemon)
+      rect(0, -11, 2, 2, sun)
+    }
+    rect(-5, -23, 11, 10, ink)
+    rect(-4, -22, 11, 8, shadow)
+    rect(-3, -21, 10, 7, face)
+    rect(-2, -21, 9, 6, light)
+    rect(-5, -18, 3, 3, face)
+    rect(-6, -23, 12, 5, hair)
+    rect(-4, -24, 8, 2, hair)
+    rect(-6, -22, 3, 6, hair)
+    rect(-4, -23, 6, 1, '#ffffff3b')
+    if (n % 3 === 0) rect(-6, -20, 3, 8, hair)
+    if (n % 4 === 0) rect(-4, -20, 6, 2, hair)
+    rect(0, -18, 1, 2, ink)
+    rect(5, -18, 1, 2, ink)
+    rect(2, -15, 2, 1, shadow)
+    if (role === 'dance' || role === 'guard') {
+      rect(-2, -19, 10, 2, ink)
+      rect(0, -17, 3, 1, ink)
+      rect(5, -17, 2, 1, ink)
+      rect(1, -19, 1, 1, d)
+      rect(6, -19, 1, 1, d)
+    }
+    if (role === 'guard') {
+      rect(-5, -12, 10, 8, ink)
+      rect(0, -12, 2, 5, white)
+      rect(-3, -10, 2, 2, sun)
+    }
+    if (role === 'chef') {
+      rect(-6, -25, 13, 6, ink)
+      rect(-5, -25, 11, 5, '#c7d5f7')
+      rect(-3, -25, 9, 4, white)
+      for (let i = -1; i < 2; i++) {
+        oval(i * 4, -26 - 2 * (1 - abs(i)), 4, 4, '#878aa7')
+      }
+      for (let i = -1; i < 2; i++) {
+        oval(i * 4, -26 - 2 * (1 - abs(i)), 3, 3, white)
+      }
+      rect(-4, -26, 9, 2, white)
+      rect(1, -16, 5, 1, '#7b4138')
+    } else if (knight) {
+      rect(-6, -23, 13, 10, '#2b305a')
+      rect(-5, -22, 12, 8, '#94afd1')
+      rect(-4, -24, 9, 3, '#a9c5e1')
+      rect(-2, -24, 5, 1, white)
+      rect(-2, -20, 10, 3, ink)
+      rect(0, -19, 1, 1, lemon)
+      rect(5, -19, 1, 1, lemon)
+      for (let i = 0; i < 4; i++) rect(i * 2, -16, 1, 2, '#4c5476')
+      rect(-2, -29, 3, 6, c)
+      rect(-7, -30, 6, 3, b)
+      rect(-9, -29, 3, 6, c)
+      rect(-8, -13, 9, 9, ink)
+      rect(-7, -12, 7, 8, c)
+      rect(-6, -4, 5, 2, b)
+      rect(-4, -12, 1, 9, sun)
+      rect(-7, -9, 7, 1, sun)
+      rect(9, -21, 2, 20, '#813a28')
+      rect(9, -24, 2, 5, white)
+      rect(5, -21, 5, 5, c)
+    } else if (role === 'rider' || role === 'tech' || n % 7 === 4) {
+      rect(-6, -23, 13, 4, b)
+      rect(-5, -25, 10, 4, c)
+      rect(-2, -21, 11, 2, d)
+    }
+  })
+}
+export function pie(t, n) {
+  oval(0, 0, 13, 7, '#661d26')
+  oval(0, -2, 13, 7, '#cd4d14')
+  oval(0, -3, 13, 7, '#ffac34')
+  oval(0, -3, 11, 6, '#eb3720')
+  oval(0, -3, 10, 5, '#ffe273')
+  for (let i = 0; i < 7; i++) {
+    const a = (PI * 2 * i) / 7 + n
+    oval(cos(a) * 7, -3 + sin(a) * 3, 1, 1, i % 3 === 0 ? '#489539' : '#d02e20')
+  }
+  rect(-1, -4, 3, 2, '#eb3123')
+  for (let i = -1; i <= 1; i++)
+    for (let j = 0; j < 4; j++) rect(i * 5 + sin(t * 4 + j + i), -11 - 2 * j + sin(t * 3 + i), 1, 2, '#fffada9c')
+}
+export function parcel(n, scale = 1) {
+  const [a, b, c, d] = palette(n)
+  place(0, 0, scale, 1, () => {
+    rect(-9, -17, 18, 17, ink)
+    rect(-8, -16, 16, 15, a)
+    rect(-8, -16, 12, 14, c)
+    rect(-7, -15, 10, 12, b)
+    rect(-6, -14, 9, 11, c)
+    rect(-8, -16, 16, 2, d)
+    rect(-3, -16, 4, 14, d)
+    rect(-8, -10, 12, 3, d)
+    rect(4, -10, 4, 3, b)
+    rect(-6, -6, 4, 2, white)
+    rect(6, -13, 1, 3, ink)
+  })
+}
+export function bot(n, t) {
+  const [a, b, c, d] = palette(n)
+  shade(9)
+  for (const s of [-1, 1]) {
+    rect(4 * s - 2, -6 + sin(t * 9) * s, 4, 5, ink)
+    rect(4 * s - 1, -4 + sin(t * 9) * s, 3, 2, d)
+  }
+  rect(-6, -15, 13, 11, ink)
+  rect(-5, -14, 11, 9, b)
+  rect(-4, -14, 9, 6, c)
+  rect(-3, -10, 6, 1, d)
+  rect(-8, -23, 17, 11, ink)
+  rect(-6, -24, 13, 2, c)
+  rect(-7, -22, 15, 9, c)
+  rect(-6, -22, 14, 2, d)
+  rect(-5, -20, 13, 6, ink)
+  rect(-3, -19, 2, 3, '#80ffe5')
+  rect(4, -19, 2, 3, '#80ffe5')
+  rect(-3, -28, 1, 5, ink)
+  rect(-4, -29, 3, 3, sin(t * 5) > 0 ? '#ff6458' : sun)
+  rect(-9, -18, 3, 4, a)
+  rect(8, -18, 2, 4, a)
+  rect(-9, -11, 4, 6, c)
+  rect(7, -11, 4, 6, d)
+  place(10, -2, 1, 1, () => parcel(n + 1, 0.65))
+}
+export function flower(n, t, level) {
+  const [a, b, c, d] = palette(n)
+  shade(5)
+  const x = round(2 * sin(t * 2 + n))
+  line(0, 0, x, -level, 2, '#145330')
+  line(1, -1, x + 1, -level, 1, '#a5e548')
+  oval(-3, -4, 3, 1, '#399f36')
+  oval(3, -7, 3, 2, '#70c530')
+  rect(3, -8, 3, 1, '#d1f866')
+  if (level < 9) return
+  for (let i = 0; i < 6; i++) oval(x + cos((i * PI) / 3) * 4, -level + sin((i * PI) / 3) * 4, 3, 3, a)
+  for (let i = 0; i < 6; i++) oval(x + cos((i * PI) / 3) * 4, -level + sin((i * PI) / 3) * 4, 2, 2, i % 2 ? c : d)
+  oval(x, -level, 3, 3, b)
+  oval(x, -level, 2, 2, sun)
+  rect(x - 1, -level - 1, 2, 1, lemon)
+}
+export function pine(n) {
+  const [a, b, c, d] = [
+    ['#154638', '#13734b', '#4ab24b', '#abd853'],
+    ['#083940', '#136750', '#229477', '#8fc457'],
+    ['#673747', '#bc4530', '#f5862b', '#ffdd59'],
+  ][n % 3]
+  oval(0, 0, 18, 4, '#0e352eb3')
+  rect(-3, -23, 6, 23, '#532639')
+  rect(-2, -22, 3, 21, '#ad5d32')
+  for (let i = 0; i < 4; i++) {
+    const w = 17 - 3 * i,
+      y = -12 - i * 10
+    for (let j = 0; j < w + 4; j++) {
+      const k = round(w * (1 - j / (w + 4)))
+      rect(-k, y - j, 2 * k + 1, 1, j < 3 ? a : j < w * 0.5 ? b : c)
+      rect(-k, y - j, max(1, k * 0.6), 1, j < 2 ? b : j < 5 ? c : d)
+      if (k > 4 && j % 3 === 0) rect(k - 4, y - j, 4, 1, a)
+      if (k > 3 && j % 2 === 0) rect(-k + 2 + ((j * 7) % k), y - j, 2, 2, j < 6 ? b : d)
+      if (j === 0) for (let f = -w; f < w - 1; f += 3) rect(f, y, 2, 1 + mod(f, 3), a)
+    }
+  }
+}

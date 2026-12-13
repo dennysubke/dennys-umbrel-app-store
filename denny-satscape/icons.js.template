@@ -1,0 +1,39 @@
+const paths = {
+  search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+  gear: '<path d="m9.5 2-.7 2.4-2.1 1.2-2.4-.5-2.1 3.8 1.7 1.8v2.6l-1.7 1.8 2.1 3.8 2.4-.5 2.1 1.2.7 2.4h5l.7-2.4 2.1-1.2 2.4.5 2.1-3.8-1.7-1.8v-2.6l1.7-1.8-2.1-3.8-2.4.5-2.1-1.2-.7-2.4z"/><circle cx="12" cy="12" r="3.3"/>',
+  layers: '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  bolt: '<path d="M13.5 2 4 14h7l-.5 8L20 10h-7z"/>',
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
+  mine: '<path d="m10 4 8 4.5v9L10 22l-8-4.5v-9zM2 8.5l8 4.5 8-4.5M10 13v9M20 1v5m-2.5-2.5h5"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  pause:
+    '<rect x="5.5" y="4" width="4.3" height="16" rx=".8" fill="currentColor" stroke="none"/><rect x="14.2" y="4" width="4.3" height="16" rx=".8" fill="currentColor" stroke="none"/>',
+  play: '<path d="m6 4 13 8-13 8z" fill="currentColor"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>',
+  sound: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 9q3 3 0 6m3-10q7 7 0 14"/>',
+  mute: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/>',
+  full: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/>',
+  shrink: '<path d="M8 3v6H2m20 0h-6V3M2 15h6v6m8 0v-6h6"/>',
+  close: '<path d="M5 5l14 14m0-14L5 19"/>',
+  orbit: '<circle cx="12" cy="12" r="7"/><path d="M5 10C-6 22 9 15 13 13S29-1 16 6"/>',
+  target:
+    '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2h3"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
+  plug: '<path d="m7 6 11 11M5 9l6 6 5-5-6-6zm9-2 4-4m-1 7 4-4M2 21l6-6"/>',
+  network: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  game: '<path d="M7 6h10c2 0 3 1 4 5l1 6c0 3-3 3-6-1H8c-3 4-6 4-6 1l1-6Q4 6 7 6zM8 9v4m-2-2h4m5 1h.1m2-2h.1"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  prev: '<path d="m14 6-6 6 6 6"/>',
+  next: '<path d="m10 6 6 6-6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+}
+export const icon = (name, size = 21) =>
+  '<svg aria-hidden="true" focusable="false" width="' +
+  size +
+  '" height="' +
+  size +
+  '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+  paths[name] +
+  '</svg>'

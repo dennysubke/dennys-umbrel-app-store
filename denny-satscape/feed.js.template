@@ -1,0 +1,214 @@
+// Simulation, local node and optional public samples share one representation.
+export const hex = /^[0-9a-f]{64}$/
+export const seconds = () => Math.floor(Date.now() / 1000)
+export function seeded(seed) {
+  return () => {
+    seed |= 0
+    seed = (seed + 0x6d2b79f5) | 0
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296
+  }
+}
+export function simulation(seed = Math.floor(Math.random() * 2 ** 32)) {
+  const rand = seeded(seed)
+  const int = (n) => Math.floor(rand() * n)
+  const hash = () =>
+    Array.from({ length: 8 }, () =>
+      int(2 ** 32)
+        .toString(16)
+        .padStart(8, '0'),
+    ).join('')
+  let height = 935410 + int(400)
+  const blocks = Array.from({ length: 6 }, (_, i) => ({
+    height: height - i,
+    hash: hash(),
+    weight: 3990000 + int(9999),
+    count: 2021 + int(2000),
+    time: seconds() - 218 - 533 * i,
+    confirmed: new Set(),
+  }))
+  let pool = []
+  let nextBlock = 0
+  function arrival(time) {
+    const size = 107 + Math.floor(671 * rand() ** 3) + (rand() < 0.063 ? 955 + int(5300) : 0)
+    const fee = Math.ceil((1 + rand() ** 2.5 * (rand() > 0.91 ? 128 : 26)) * size)
+    pool.unshift({ id: hash(), size, fee, rate: Math.round((fee / size) * 100) / 100, time })
+  }
+  for (let i = 0; i < 5364; i++) arrival(seconds() - Math.floor((5364 - i) / 5))
+  function schedule() {
+    nextBlock = Date.now() + 1000 * (100 + int(120))
+  }
+  schedule()
+  function mine() {
+    const confirmed = new Set()
+    let bytes = 0
+    for (const tx of [...pool].sort((a, b) => b.rate - a.rate || a.time - b.time)) {
+      if (tx.size + bytes > 997000 || confirmed.size >= pool.length * 0.58) break
+      confirmed.add(tx.id)
+      bytes += tx.size
+    }
+    pool = pool.filter((x) => !confirmed.has(x.id))
+    blocks.unshift({
+      height: ++height,
+      hash: hash(),
+      count: confirmed.size + 1,
+      weight: bytes * 4 + 1412,
+      time: seconds(),
+      confirmed,
+    })
+    blocks.pop()
+    schedule()
+  }
+  function lookup(id) {
+    const b = blocks.find((b) => b.confirmed.has(id))
+    if (b) return { id, confirmed: b.height, hash: b.hash, time: b.time }
+    return pool.find((tx) => tx.id === id) || null
+  }
+  function snapshot() {
+    return {
+      status: 'live',
+      chain: 'sim',
+      height,
+      blocks: blocks.map(({ confirmed, ...block }) => block),
+      size: pool.length,
+      bytes: pool.reduce((a, t) => a + t.size, 0),
+      transactions: pool.slice(0, 125),
+    }
+  }
+  function tick() {
+    if (Date.now() >= nextBlock) mine()
+    if (pool.length < 8200)
+      for (let i = 0, count = 2 + int(4) + Math.max(0, Math.floor((5500 - pool.length) / 120)); i < count; i++)
+        arrival(seconds())
+    return snapshot()
+  }
+  return { mine, tick, snapshot, lookup }
+}
+async function request(path, signal) {
+  const res = await fetch(path, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+    cache: 'no-store',
+    credentials: path.startsWith('/') ? 'same-origin' : 'omit',
+    referrerPolicy: 'no-referrer',
+  })
+  if (res.status === 404 && path.startsWith('/api/tx/')) return null
+  if (!res.ok) throw Error('unavailable')
+  return res.json()
+}
+// Do not send search queries to an external API. Public mode holds a short
+// window of recent observations and checks new blocks against that window.
+export function publicSource(signal) {
+  const snapshots = new Map()
+  const recent = new Map()
+  const api = (path) => request('https://blockstream.info/api/' + path, signal)
+  let previous
+  const lookup = (id) => {
+    const b = Array.from(snapshots.values()).find((b) => b.ids.has(id))
+    return b ? { id, confirmed: b.height, hash: b.hash, time: b.time } : recent.get(id) || null
+  }
+  async function tick() {
+    const [stats, raw, txs] = await Promise.all([api('mempool'), api('blocks'), api('mempool/recent')])
+    const blocks = raw
+      .slice(0, 6)
+      .map((b) => ({ height: b.height, hash: b.id, time: b.timestamp, count: b.tx_count, weight: b.weight }))
+    if (
+      !blocks.length ||
+      !blocks.every(
+        (b) =>
+          typeof b.hash === 'string' &&
+          hex.test(b.hash) &&
+          [b.height, b.time, b.count, b.weight].every((v) => Number.isSafeInteger(v) && v >= 0),
+      ) ||
+      !Number.isSafeInteger(stats.count)
+    )
+      throw Error('response')
+    for (const key of snapshots.keys()) if (!blocks.some((b) => key === b.hash)) snapshots.delete(key)
+    if (previous && previous !== blocks[0].hash) {
+      const offset = blocks.findIndex((b) => b.hash === previous)
+      for (const b of blocks.slice(0, offset > 0 ? offset : 1)) {
+        const ids = new Set(await api('block/' + b.hash + '/txids'))
+        snapshots.set(b.hash, { ...b, ids })
+        for (const id of ids) recent.delete(id)
+      }
+    }
+    previous = blocks[0].hash
+    for (const t of txs.slice().reverse()) {
+      if (
+        typeof t.txid !== 'string' ||
+        !hex.test(t.txid) ||
+        !Number.isFinite(t.vsize) ||
+        !(t.vsize > 0) ||
+        !Number.isSafeInteger(t.fee) ||
+        t.fee < 0 ||
+        lookup(t.txid)
+      )
+        continue
+      recent.set(t.txid, {
+        id: t.txid,
+        time: seconds(),
+        size: t.vsize,
+        fee: t.fee,
+        rate: Math.round((t.fee / t.vsize) * 100) / 100,
+      })
+    }
+    for (const [k, v] of recent) if (seconds() - v.time > 240 || recent.size > 120) recent.delete(k)
+    return {
+      status: 'live',
+      chain: 'main',
+      height: blocks[0].height,
+      blocks,
+      size: stats.count,
+      bytes: stats.vsize,
+      transactions: [...recent.values()].reverse(),
+      sampled: true,
+    }
+  }
+  return { tick, lookup }
+}
+export function connect(source, update) {
+  const ctrl = new AbortController()
+  let timer = 0,
+    errors = 0,
+    busy = false
+  const engine =
+    source === 'demo'
+      ? simulation()
+      : source === 'public'
+        ? publicSource(ctrl.signal)
+        : {
+            tick: () => request('/api/state', ctrl.signal),
+            lookup: (id) => request('/api/tx/' + id, ctrl.signal),
+          }
+  async function tick() {
+    if (busy || ctrl.signal.aborted) return
+    busy = true
+    let data
+    try {
+      data = await engine.tick()
+      errors = 0
+    } catch {
+      errors++
+      data = { status: 'offline' }
+    }
+    busy = false
+    if (ctrl.signal.aborted) return
+    const ms = source === 'demo' ? 1100 : source === 'node' ? 2200 : 20000
+    timer = setTimeout(tick, ms * Math.min(4, 1 + errors))
+    update(data)
+  }
+  tick()
+  return {
+    close() {
+      clearTimeout(timer)
+      ctrl.abort()
+    },
+    mine() {
+      if (source === 'demo') {
+        engine.mine()
+        update(engine.snapshot())
+      }
+    },
+    lookup: (id) => engine.lookup(id),
+  }
+}

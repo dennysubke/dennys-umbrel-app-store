@@ -1,0 +1,49 @@
+manifestVersion: 1.1
+id: denny-satscape
+storage:
+  dataRoot: data
+category: bitcoin
+name: Satscape
+version: "1.0.0"
+tagline: An interactive Bitcoin mempool explorer with ten pixel worlds
+port: 8962
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satscape/logo.png
+description: |-
+  Meet the fish swimming through Satlantis. Each one represents a Bitcoin transaction. Pick one and switch to Satoshi Speedway to see the same transaction behind the wheel of a race car. Follow it through all ten pixel worlds until it lands in a block.
+
+  Search by transaction ID, compare fee rates and explore the last six blocks. Start an automatic tour, turn on the music or go full screen. Each world celebrates new blocks in its own way.
+
+  Satscape connects to your local Bitcoin Node as soon as it finishes syncing. A pruned node works fine. No wallet or transaction index is needed. Busy scenes show a selection of transactions while the totals come from your node.
+
+  Try a simulated block at any time in Simulation mode. Public data from Blockstream is optional and only used when you select it. The interface is available in English and German.
+releaseNotes: |-
+  First release with ten animated worlds, local Bitcoin Node support, transaction tracking, a guided tour, simulation mode and a dashboard widget.
+developer: dennysubke
+website: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-satscape
+dependencies:
+  - bitcoin
+repo: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-satscape
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/227
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satscape/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satscape/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satscape/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: mempool
+    type: four-stats
+    refresh: 10s
+    endpoint: web:8080/api/widget
+    link: ""
+    example:
+      type: four-stats
+      link: ""
+      items:
+        - {title: Pending, text: "2317", subtext: txs}
+        - {title: Mempool, text: "1.05", subtext: MvB}
+        - {title: Block height, text: "932159", subtext: ""}
+        - {title: Latest block, text: "2460", subtext: txs}
