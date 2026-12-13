@@ -79,4 +79,11 @@ replacement = '''\tconst auto variables_read_elsewhere = std::array {
 if env_source.count(needle) != 1:
     raise SystemExit("The upstream known-variable list changed; review the patch.")
 env_target.write_text(env_source.replace(needle, replacement))
-print("Applied published ICE/local-address changes and registered the container environment variables.")
+cmake_target = root / "CMakeLists.txt"
+cmake_source = cmake_target.read_text()
+needle = '\t\tCOMMENT "Generating version files..."\n\t)'
+replacement = '\t\tCOMMENT "Generating version files..."\n\t\tWORKING_DIRECTORY ${PROJECT_SOURCE_DIR}\n\t)'
+if cmake_source.count(needle) != 1:
+    raise SystemExit("The upstream version-generator command changed; review its working directory.")
+cmake_target.write_text(cmake_source.replace(needle, replacement))
+print("Applied container networking/environment patches and fixed the version-generator working directory.")

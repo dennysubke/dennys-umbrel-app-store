@@ -23,7 +23,10 @@ Module.preRun.push(function () {
     skip_tutorial: true,
     prompted_for_sign_in_once: true,
     last_seen_changelog_version: '4.5.0',
+    dev_journal_seen_premiere_unix_utc: 1794589200,
     self_update: {update_on_launch: false},
+    main_menu: {leaderboards_provider_url: ''},
+    editor: {upload_url: ''},
     server: {external_arena_files_provider: ''}
   };
   if (nickname.trim()) config.client = {nickname: nickname.trim().slice(0, 20)};
