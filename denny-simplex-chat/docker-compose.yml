@@ -1,0 +1,69 @@
+x-desktop: &desktop ghcr.io/linuxserver/baseimage-selkies:debiantrixie@sha256:eb20152fcf002a3dcbe1af86277b42af9c03d6fad31d03666dac63ec793b4103
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-simplex-chat_chat_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, desktop]
+
+  # Only this one-shot service can write the client installation. It has no profile access.
+  setup:
+    image: *desktop
+    user: "1000:1000"
+    restart: "no"
+    entrypoint: ["/bin/sh", "/install.sh"]
+    networks: [download]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/install.sh:/install.sh:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+      - /config:mode=1777,size=1m
+
+  chat:
+    image: *desktop
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    networks: [desktop]
+    restart: unless-stopped
+    stop_grace_period: 45s
+    shm_size: 1gb
+    security_opt: [no-new-privileges:true]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+      TITLE: SimpleX Chat
+      START_DOCKER: "false"
+      HARDEN_DESKTOP: "true"
+      HARDEN_OPENBOX: "true"
+      RESTART_APP: "true"
+      SKIKO_RENDER_API: SOFTWARE
+      SELKIES_ALLOWED_ORIGINS: https://${APP_DENNY_SIMPLEX_CHAT_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      SELKIES_ENABLE_SHARING: "false|locked"
+      SELKIES_COMMAND_ENABLED: "false"
+      SELKIES_CLIPBOARD_SEAMLESS: "false|locked"
+      SELKIES_MICROPHONE_ENABLED: "false|locked"
+      SELKIES_WEBCAM_ENABLED: "false|locked"
+      SELKIES_GAMEPAD_ENABLED: "false|locked"
+      SELKIES_WM_BUTTONS: none
+    volumes:
+      - ${APP_DATA_DIR}/hooks/autostart:/defaults/autostart:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime:ro
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/home/Downloads/SimpleX Chat:/config/Downloads
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -u 1000 -x simplex >/dev/null && curl -fsS --max-time 4 http://127.0.0.1:3000/ -o /dev/null"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 90s
+
+networks:
+  download: {}
+  desktop: {}
