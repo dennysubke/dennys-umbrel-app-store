@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-netronome
+name: Netronome
+tagline: A network monitor for speed tests, latency and packet loss
+category: networking
+version: "0.17.0"
+port: 7576
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netronome/logo.png
+description: |-
+  Does your internet slow down every evening? Schedule speed tests on your Umbrel and compare download speed, upload speed and latency across the week. Use Speedtest.net or LibreSpeed for your internet connection, or test a local link against your own iperf3 server.
+
+  Open Netronome from the Umbrel dashboard and sign in as admin with the password under Default credentials. Choose Speed Test to run your first test. Tests use bandwidth on your Umbrel’s connection, so start with a single run before setting a schedule.
+
+  Track packet loss along a route, compare DNS response times and get alerts when conditions change. Export results as CSV or JSON. For bandwidth and system charts from other servers, connect a Netronome agent on each one.
+releaseNotes: |-
+  First community store release of Netronome 0.17.0 for AMD64 and ARM64. Includes local HTTPS, an individual admin password and persistent settings, schedules and measurements.
+developer: s0up and the autobrr contributors
+website: https://netrono.me
+repo: https://github.com/autobrr/netronome
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/225
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netronome/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netronome/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netronome/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: NETRONOME__SPEEDTEST_TIMEOUT
+    services: [web]
+    default: "60"
+    options: ["30", "60", "90", "120"]
+    note: Time limit in seconds for each Speedtest.net direction and for a complete manual iperf3 test.
