@@ -81,6 +81,20 @@ with sync_playwright() as pw:
     csrf = load("/dashboard", "/dashboard")
     page.wait_for_function("document.querySelector('#app-desktop-root').querySelectorAll('*').length > 40")
     assert any(c["name"] == "homedock_session" and c["secure"] and c["httpOnly"] for c in context.cookies())
+    print("Checking File Explorer storage over HTTPS", flush=True)
+    headers = {"X-HomeDock-CSRF-Token": csrf, "Origin": origin}
+    document = b"HomeDock restart check"
+    if first_run:
+        saved = api.post(origin + "/api/storage/edit", headers=headers, multipart={
+            "path": "Documents",
+            "file": {"name": "restart.txt", "mimeType": "text/plain", "buffer": document},
+        })
+        assert saved.ok and saved.json()["path"] == "Documents/restart.txt"
+    listing = call("/api/storage/files?path=Documents")["files"]
+    assert any(item["name"] == "Documents/restart.txt" for item in listing)
+    download = api.get(origin + "/api/storage/download?file=Documents/restart.txt", headers=headers)
+    assert download.ok and download.body() == document
+
     assert call("/api/get-appstore-info?containerName=it-tools")["success"]
     if first_run:
         print("Deploying the test web app through HomeDock", flush=True)

@@ -72,13 +72,11 @@ for phase in install restart; do
     if host docker inspect it-tools >/dev/null 2>&1; then exit 1; fi
     if [[ $phase == install ]]; then
         child_id=$(host docker exec "$web" docker inspect -f '{{.Id}}' it-tools)
-        host docker exec "$web" sh -ec 'echo persistent >_user_packages/_storage/testowner/Documents/restart.txt'
         host docker exec "$web" docker exec it-tools sh -ec 'echo persistent >/www/restart.txt'
         umbrel apps.stop.mutate --appId "$app"
         umbrel apps.start.mutate --appId "$app"
     else
         test "$(host docker exec "$web" docker inspect -f '{{.Id}}' it-tools)" = "$child_id"
-        host docker exec "$web" grep -qx persistent _user_packages/_storage/testowner/Documents/restart.txt
         curl --noproxy '*' -fsS --max-time 10 "http://$ip:18970/restart.txt" | grep -qx persistent
     fi
 done
