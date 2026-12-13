@@ -1,0 +1,195 @@
+diff --git a/client/src/scripts/config.ts b/client/src/scripts/config.ts
+index 4608d50..a5b297f 100644
+--- a/client/src/scripts/config.ts
++++ b/client/src/scripts/config.ts
+@@ -2,49 +2,22 @@ import { type TeamMode } from "@common/constants";
+ import type { ModeName } from "@common/definitions/modes";
+
++// Local deployment. Use the same host and TLS scheme as the page, including its port.
++function localMode(id: string, name: string): Region {
++    const mainAddress = `${location.origin}/${id}`;
++    return {
++        name,
++        mainAddress,
++        gameAddress: `${mainAddress.replace(/^http/, "ws")}/game/<gameID>`,
++        offset: 1
++    };
++}
++
+ export const Config = {
+     regions: {
+-        dev: {
+-            name: "Local Server",
+-            mainAddress: "http://127.0.0.1:8000",
+-            gameAddress: "ws://127.0.0.1:<gameID>",
+-            offset: 8001
+-        }/* ,
+-        na: {
+-            name: "North America",
+-            flag: "🇺🇸 ",
+-            mainAddress: "https://na.suroi.io",
+-            gameAddress: "wss://na.suroi.io/game/<gameID>",
+-            offset: 1
+-        },
+-        eu: {
+-            name: "Europe",
+-            flag: "🇩🇪 ",
+-            mainAddress: "https://eu.suroi.io",
+-            gameAddress: "wss://eu.suroi.io/game/<gameID>",
+-            offset: 1
+-        },
+-        sa: {
+-            name: "South America",
+-            flag: "🇧🇷 ",
+-            mainAddress: "https://sa.suroi.io",
+-            gameAddress: "wss://sa.suroi.io/game/<gameID>",
+-            offset: 1
+-        },
+-        as: {
+-            name: "Asia",
+-            flag: "🇭🇰 ",
+-            mainAddress: "https://as.suroi.io",
+-            gameAddress: "wss://as.suroi.io/game/<gameID>",
+-            offset: 1
+-        },
+-        oc: {
+-            name: "Oceania",
+-            flag: "🇦🇺 ",
+-            mainAddress: "https://oc.suroi.io",
+-            gameAddress: "wss://oc.suroi.io/game/<gameID>",
+-            offset: 1
+-        } */
++        solo: localMode("solo", "Solo"),
++        duo: localMode("duo", "Duos"),
++        squad: localMode("squad", "Squads")
+     },
+-    defaultRegion: "dev"
++    defaultRegion: "solo"
+ } satisfies ConfigType as ConfigType;
+
+diff --git a/client/src/scripts/ui.ts b/client/src/scripts/ui.ts
+index 3117ee9..ec47b15 100644
+--- a/client/src/scripts/ui.ts
++++ b/client/src/scripts/ui.ts
+@@ -77,5 +77,4 @@ let lastDisconnectTime: number | undefined;
+ export function updateDisconnectTime(): void { lastDisconnectTime = Date.now(); }
+
+-let btnMap: ReadonlyArray<readonly [TeamMode, JQuery<HTMLDivElement>]>;
+ export function resetPlayButtons(): void { // TODO Refactor this method to use uiManager for jQuery calls
+     if (buttonsLocked) return;
+@@ -89,16 +88,4 @@ export function resetPlayButtons(): void { // TODO Refactor this method to use u
+     const isSolo = teamMode === TeamMode.Solo;
+
+-    for (
+-        const [size, btn] of (
+-            btnMap ??= [
+-                [TeamMode.Solo, ui.playSoloBtn],
+-                [TeamMode.Duo, ui.playDuoBtn],
+-                [TeamMode.Squad, ui.playSquadBtn]
+-            ]
+-        )
+-    ) btn.toggleClass("locked", teamMode !== undefined && teamMode !== size);
+-
+-    ui.teamOptionBtns.toggleClass("locked", isSolo);
+-
+     ui.switchMessages.css("top", isSolo ? "225px" : "150px").toggle(nextTeamMode !== undefined || nextMode !== undefined);
+
+@@ -136,5 +123,5 @@ export async function fetchServerData(): Promise<void> {
+             regionUICache[regionID] = $<HTMLLIElement>(`
+                 <li class="server-list-item" data-region="${regionID}">
+-                    <span class="server-name">${flag ?? ""}${translate(`region_${regionID}` as TranslationKeys)}</span>
++                    <span class="server-name">${flag ?? ""}${regionInfo[regionID].name}</span>
+                     <span style="margin-left: auto">
+                       <img src="./img/misc/player_icon.svg" width="16" height="16" alt="Player count">
+@@ -251,6 +238,5 @@ export async function fetchServerData(): Promise<void> {
+         Game.modeName = selectedRegion.mode ?? GameConstants.defaultMode;
+
+-        const region = GameConsole.getBuiltInCVar("cv_region") || Config.defaultRegion;
+-        serverName.text(`${selectedRegion.flag ?? ""}${translate(`region_${region}` as TranslationKeys)}`);
++        serverName.text(`${selectedRegion.flag ?? ""}${selectedRegion.name}`);
+         playerCount.text(selectedRegion.playerCount ?? "-");
+         // $("#server-ping").text(selectedRegion.ping && selectedRegion.ping > 0 ? selectedRegion.ping : "-");
+@@ -606,8 +592,11 @@ export async function setUpUI(): Promise<void> {
+
+     // Join server when play buttons are clicked
+-    $("#btn-play-solo, #btn-play-duo, #btn-play-squad").on("click", () => {
++    $("#btn-play-solo, #btn-play-duo, #btn-play-squad").on("click", function() {
+         const now = Date.now();
+         if (now - lastPlayButtonClickTime < 1500) return; // Play button rate limit
+         lastPlayButtonClickTime = now;
++        // All three local modes are available at once.
++        const mode = this.id.slice("btn-play-".length);
++        $(`#server-list li[data-region="${mode}"]`).trigger("click");
+         void joinGame();
+     });
+@@ -638,4 +627,8 @@ export async function setUpUI(): Promise<void> {
+                 */
+                 if (teamID.includes("#")) {
++                    const mode = new URLSearchParams(teamID.split("#")[0].split("?")[1]).get("region");
++                    if (mode === "duo" || mode === "squad") {
++                        $(`#server-list li[data-region="${mode}"]`).trigger("click");
++                    }
+                     teamID = teamID.split("#")[1];
+                 }
+@@ -645,4 +638,5 @@ export async function setUpUI(): Promise<void> {
+                 }
+
++                teamID = undefined;
+                 alert("Invalid team code.");
+             }
+@@ -651,4 +645,8 @@ export async function setUpUI(): Promise<void> {
+         }
+
++        // A new team defaults to Duos. Links carry the leader's chosen mode.
++        if (selectedRegion.teamMode === TeamMode.Solo) {
++            $('#server-list li[data-region="duo"]').trigger("click");
++        }
+         params.set("name", GameConsole.getBuiltInCVar("cv_player_name"));
+         params.set("skin", GameConsole.getBuiltInCVar("cv_loadout_skin"));
+diff --git a/client/vite/plugins/audio-spritesheet-plugin.ts b/client/vite/plugins/audio-spritesheet-plugin.ts
+index fa97ec7..d9537af 100644
+--- a/client/vite/plugins/audio-spritesheet-plugin.ts
++++ b/client/vite/plugins/audio-spritesheet-plugin.ts
+@@ -19,5 +19,5 @@ export interface AudioSpritesheetManifest {
+ const PLUGIN_NAME = "vite-audio-spritesheet-plugin";
+
+-const audioDirs = Object.keys(Modes);
++const audioDirs: ModeName[] = ["normal"];
+
+ const virtualModuleIds = [
+@@ -88,5 +88,5 @@ export function audioSpritesheet(): Plugin[] {
+             apply: "build",
+             async buildStart() {
+-                for (const modeName of Object.keys(Modes) as ModeName[]) {
++                for (const modeName of audioDirs) {
+                     await buildSpritesheet(modeName);
+                 }
+diff --git a/server/src/gameManager.ts b/server/src/gameManager.ts
+index d413c47..e05d117 100644
+--- a/server/src/gameManager.ts
++++ b/server/src/gameManager.ts
+@@ -150,5 +150,6 @@ export class GameManager {
+
+     async findGame(): Promise<number | undefined> {
+-        if (this.creating) return this.creating.id;
++        // Concurrent joins must wait until the worker is listening.
++        if (this.creating) return (await this.newGame(undefined))?.id;
+
+         const eligibleGames = this.games.filter((g?: GameContainer): g is GameContainer =>
+diff --git a/server/src/server.ts b/server/src/server.ts
+index a687333..6152ac0 100644
+--- a/server/src/server.ts
++++ b/server/src/server.ts
+@@ -212,4 +212,5 @@ if (Cluster.isPrimary && require.main === module) {
+             open(socket: Bun.ServerWebSocket<CustomTeamPlayerContainer>) {
+                 const { player } = socket.data;
++                teamsCreated?.increment(player.ip);
+                 player.socket = socket;
+                 player.team.addPlayer(player);
+@@ -242,4 +243,5 @@ if (Cluster.isPrimary && require.main === module) {
+     serverLog("Press Ctrl+C to exit.");
+
+-    void gameManager.newGame(0);
++    // Create a map on the first join instead of running three empty matches.
++    gameManager.updateMapScaleRange();
+ }

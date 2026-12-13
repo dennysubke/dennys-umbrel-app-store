@@ -1,0 +1,59 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+# One lobby and two game workers per mode. Never take a host or port from the URL.
+(mode) {
+	route {
+		header Cache-Control no-store
+		@crossSite header Sec-Fetch-Site cross-site
+		respond @crossSite 403
+
+		@plainSocket {
+			path /team /game/*
+			not header Upgrade websocket
+		}
+		respond @plainSocket 404
+
+		@lobby path /api/serverInfo /api/getGame /team
+		handle @lobby {
+			reverse_proxy {args[0]} {
+				header_down -Access-Control-Allow-Origin
+			}
+		}
+		handle /game/1/play {
+			rewrite * /play
+			reverse_proxy {args[1]}
+		}
+		handle /game/2/play {
+			rewrite * /play
+			reverse_proxy {args[2]}
+		}
+		handle {
+			respond 404
+		}
+	}
+}
+
+:8080 {
+	header {
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+	handle_path /solo/* {
+		import mode solo:8000 solo:8001 solo:8002
+	}
+	handle_path /duo/* {
+		import mode duo:8000 duo:8001 duo:8002
+	}
+	handle_path /squad/* {
+		import mode squad:8000 squad:8001 squad:8002
+	}
+	handle {
+		root * /srv
+		encode zstd gzip
+		file_server
+	}
+}
