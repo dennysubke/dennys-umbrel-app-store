@@ -20,7 +20,7 @@ website: https://traceapps.github.io/docs/nutritrace/
 repo: https://github.com/TraceApps/nutritrace
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-nutritrace
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/235
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nutritrace/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nutritrace/2.webp
