@@ -1,0 +1,43 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-wekan_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, boards]
+
+  web:
+    image: wekanteam/wekan:v13.54@sha256:03a756dd094454e2fb32d5757bf9366250886cb0c69f3678c947227a77e16132
+    user: "1000:1000"
+    restart: unless-stopped
+    # The upstream entrypoint forwards SIGTERM to both Meteor and FerretDB.
+    stop_signal: SIGTERM
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [boards]
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      HOME: /tmp
+      PORT: "8080"
+      ROOT_URL: https://${APP_DENNY_WEKAN_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      # Umbrel shares its hostname with other apps, including HTTP-only services.
+      HSTS_MAX_AGE: "0"
+      WEKAN_DB: ferretdb
+      FERRETDB_LISTEN_ADDR: 127.0.0.1:27017
+      WRITABLE_PATH: /data
+      WITH_API: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/wekan:/data
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/node", "/build/healthcheck.mjs"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 2m
+
+networks:
+  boards: {}
