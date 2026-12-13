@@ -93,7 +93,8 @@ services:
     security_opt: [no-new-privileges:true]
     networks: [backend]
     environment:
-      VALKEYCLI_AUTH: ${APP_DENNY_OPENARCHIVER_QUEUE:?Missing queue password}
+      # Valkey 8 reads REDISCLI_AUTH for authenticated health checks.
+      REDISCLI_AUTH: ${APP_DENNY_OPENARCHIVER_QUEUE:?Missing queue password}
     command: [valkey-server, --requirepass, "${APP_DENNY_OPENARCHIVER_QUEUE:?Missing queue password}", --appendonly, "yes", --maxmemory-policy, noeviction]
     volumes:
       - ${APP_DATA_DIR}/data/valkey:/data
