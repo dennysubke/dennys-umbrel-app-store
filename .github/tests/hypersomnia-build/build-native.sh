@@ -16,5 +16,5 @@ docker build --pull --progress plain --target runtime \
   --build-arg "HYPERSOMNIA_VERSION=${HYPERSOMNIA_VERSION:?}" \
   --build-arg "HYPERSOMNIA_COMMIT=${HYPERSOMNIA_UPSTREAM_COMMIT:?}" \
   --file denny-hypersomnia/hooks/build/Dockerfile.source \
-  --tag hypersomnia-release:test denny-hypersomnia/hooks/build
-[[ $(docker image inspect --format '{{.Architecture}}' hypersomnia-release:test) == "$TARGET_ARCH" ]]
+  --tag hypersomnia-native:test denny-hypersomnia/hooks/build
+[[ $(docker image inspect --format '{{.Architecture}}' hypersomnia-native:test) == "$TARGET_ARCH" ]]

@@ -92,6 +92,16 @@ See the [upstream server reference at the pinned revision](https://github.com/Te
 - Installation downloads prebuilt archives and verifies their fixed SHA-256 checksums. No C++ compilation, privileged container, host network, Docker socket or GPU is needed on Umbrel.
 - The local launcher enforces private signaling, disables updates and external arena downloads, and preserves server data. Browser integration directs the game to the private server list and disables the public identity broker, geolocation lookup and STUN/TURN services.
 
-The [versioned runtime release](https://github.com/dennysubke/dennys-umbrel-app-store/releases/tag/hypersomnia-4.5.0-1) includes the complete modified server source with exact submodules and build scripts. The recipe, precise networking patch and browser integration live in [hooks/build](hooks/build/). The [browser release](https://github.com/dennysubke/dennys-umbrel-app-store/releases/tag/hypersomnia-web-4.5.0-2) contains the rebuilt WebAssembly client and its complete corresponding source, exact submodules, build recipe and bundled-content provenance. Both the start page and game provide a **Source code** link. Hypersomnia is licensed under [AGPL-3.0](hooks/build/LICENSE); bundled assets and dependencies retain their upstream attribution.
+The [pinned game files and source](https://github.com/dennysubke/dennys-umbrel-app-store/tree/878257e27d0374da2e1ceed3d6d200e062faa5d1) live on a separate branch so the catalog stays small. The installer only downloads the matching server and the shared browser client. To retrieve the exact modified source, follow the instructions in that branch. The retrieval script checks the upstream revision, fetches its pinned submodules, applies the modified files and verifies the SHA-256 digest of every source file from each build.
+
+To rebuild from a checkout of this store, run the following commands at the repository root. Build the server on the target architecture. The WebAssembly build uses the pinned AMD64 Emscripten SDK and runs on either client architecture.
+
+```sh
+docker build -f denny-hypersomnia/hooks/build/Dockerfile.source -t hypersomnia-native:test denny-hypersomnia/hooks/build
+bash .github/tests/hypersomnia-build/smoke-native.sh hypersomnia-native:test
+docker build -f denny-hypersomnia/hooks/build/Dockerfile.web-source --target artifacts --output type=local,dest=./hypersomnia-output denny-hypersomnia/hooks/build
+```
+
+[Build scripts and integration](hooks/build/) include the networking and clock patches. The [asset report](https://github.com/dennysubke/dennys-umbrel-app-store/tree/878257e27d0374da2e1ceed3d6d200e062faa5d1/source/web/toolchain/content-report.json) records the comparison with the official game content. Both the start page and game provide a **Source code** link. Hypersomnia is licensed under [AGPL-3.0](hooks/build/LICENSE); bundled assets and dependencies retain their upstream attribution.
 
 The [installation workflow](../.github/workflows/hypersomnia.yml) boots umbrelOS, installs the package, checks two simultaneous players through the published LAN UDP port, deliberately delays the second browser's real signaling traffic beyond the old five-second clock failure, and verifies persisted server state after restarting on AMD64 and ARM64.

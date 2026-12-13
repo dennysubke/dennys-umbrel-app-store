@@ -123,6 +123,9 @@ check_install() {
     return 1
   fi
   request -f "$origin/" -o "$fixture/home.html"
+  request -f "$origin/source" -o "$fixture/source.html"
+  grep -Fq 'https://github.com/dennysubke/dennys-umbrel-app-store/tree/878257e27d0374da2e1ceed3d6d200e062faa5d1' "$fixture/source.html"
+  if grep -Fq 'dennys-umbrel-app-store/releases/' "$fixture/source.html"; then return 1; fi
   request -f "$origin/game/local" -D "$fixture/game-headers.txt" -o "$fixture/game.html"
   grep -Eiq '^cross-origin-opener-policy: same-origin' "$fixture/game-headers.txt"
   grep -Eiq '^cross-origin-embedder-policy: require-corp' "$fixture/game-headers.txt"

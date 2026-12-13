@@ -39,21 +39,12 @@ RUN mkdir -p /src/vendor /tmp/sodium \
     && make -j"${BUILD_JOBS}" && make install \
     && rm -rf /tmp/sodium
 
-# Check the complete official asset inventory before compiling. Its seven neon
-# maps are already tracked in the tag; there is no missing generated cache to
-# seed. No JavaScript, WASM or game data is copied into the new output.
-RUN mkdir -p /tmp/reviewed-web \
-    && curl --fail --location --proto '=https' --tlsv1.2 --retry 3 \
-      --connect-timeout 30 --max-time 600 \
-      https://github.com/dennysubke/dennys-umbrel-app-store/releases/download/hypersomnia-4.5.0-1/hypersomnia-web-4.5.0.tar.gz \
-      --output /tmp/reviewed-web.tar.gz \
-    && echo '6de8a30737ea571be7a4c60466e60aa16bf767302f01e49519234dd242f8e768  /tmp/reviewed-web.tar.gz' | sha256sum --check \
-    && tar -xzf /tmp/reviewed-web.tar.gz -C /tmp/reviewed-web \
-    && rm /tmp/reviewed-web.tar.gz
-COPY patch-web.py web-clock-regression.cpp verify-content.py /tmp/integration/
-RUN python3 /tmp/integration/verify-content.py /src/hypersomnia /tmp/reviewed-web /tmp/content-report.json \
-    && rm -rf /tmp/reviewed-web \
-    && python3 /tmp/integration/patch-web.py /src/hypersomnia \
+# These are the exact game assets reviewed against the 4.5.0 browser package.
+# Pin the complete source tree so rebuilding needs no earlier game archive.
+RUN test "$(git -C /src/hypersomnia rev-parse HEAD:hypersomnia)" = 'b234831028e6d2d5e92055575977ceec5b38b1c4' \
+    && git -C /src/hypersomnia diff --exit-code HEAD -- hypersomnia
+COPY patch-web.py web-clock-regression.cpp /tmp/integration/
+RUN python3 /tmp/integration/patch-web.py /src/hypersomnia \
     && g++ -std=c++17 -O0 \
       -I /src/hypersomnia/src/3rdparty/yojimbo/netcode \
       -I /src/hypersomnia/src/3rdparty/libsodium/include \
@@ -87,7 +78,7 @@ RUN emcmake cmake -S . -B /build/web -G Ninja \
     && cp /build/web/Hypersomnia.data /build/web/Hypersomnia.js /build/web/Hypersomnia.wasm /out/web/ \
     && cp cmake/web/assets/common.js cmake/web/assets/common.css \
       cmake/web/assets/coi-serviceworker.js cmake/web/assets/favicon.ico /out/web/assets/ \
-    && cp /tmp/emcc-version.txt /tmp/content-report.json /out/source-info/ \
+    && cp /tmp/emcc-version.txt /out/source-info/ \
     && cp /build/web/generators_output/generated/hypersomnia_version.cpp /out/source-info/ \
     && git submodule status --recursive > /out/source-info/SUBMODULES.txt \
     && git diff --binary > /out/source-info/upstream.patch \

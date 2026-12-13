@@ -8,8 +8,7 @@ fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 mkdir -p build-evidence
 cp denny-hypersomnia/hooks/build/{Dockerfile.web-source,patch-web.py,web-clock-regression.cpp} "$fixture/"
-cp .github/tests/hypersomnia-web-build/verify-content.py "$fixture/"
 docker build --platform linux/amd64 --progress plain --target artifacts \
-  --build-arg BUILD_JOBS=2 --tag hypersomnia-web-release:test \
+  --build-arg BUILD_JOBS=2 --tag hypersomnia-web:test \
   --file "$fixture/Dockerfile.web-source" "$fixture" \
   2>&1 | tee build-evidence/build.log

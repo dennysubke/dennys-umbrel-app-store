@@ -12,7 +12,7 @@ RUN set -eu; \
       *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac; \
     curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --connect-timeout 30 --max-time 600 \
-      "https://github.com/dennysubke/dennys-umbrel-app-store/releases/download/hypersomnia-4.5.0-1/hypersomnia-server-4.5.0-linux-$TARGETARCH.tar.gz" \
+      "https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/878257e27d0374da2e1ceed3d6d200e062faa5d1/hypersomnia-server-4.5.0-linux-$TARGETARCH.tar.gz" \
       --output server.tar.gz; \
     echo "$checksum  server.tar.gz" | sha256sum --check; \
     mkdir -p /runtime; tar -xzf server.tar.gz -C /runtime; rm server.tar.gz
@@ -39,7 +39,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
 RUN curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --connect-timeout 30 --max-time 600 \
-      https://github.com/dennysubke/dennys-umbrel-app-store/releases/download/hypersomnia-web-4.5.0-2/hypersomnia-web-4.5.0-umbrel.2.tar.gz \
+      https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/878257e27d0374da2e1ceed3d6d200e062faa5d1/hypersomnia-web-4.5.0-umbrel.2.tar.gz \
       --output /tmp/web.tar.gz \
     && echo 'f75398e484a2e06b3100cf1d49b37f7873ef93f326f67d6927dc6eb68bbc6fa8  /tmp/web.tar.gz' | sha256sum --check \
     && tar -xzf /tmp/web.tar.gz -C /srv && rm /tmp/web.tar.gz

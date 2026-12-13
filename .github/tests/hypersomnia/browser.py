@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the local WASM game and two simultaneous native-server WebRTC sessions.
 
-Usage: python browser.py https://umbrel-test:8411 --output artifacts
+Usage: python browser.py https://umbrel-test:8977 --output artifacts
 The normal test requires the live masterserver and game server. --menu-only is
 an explicitly limited rendering diagnostic; it does not pass the integration.
 """
