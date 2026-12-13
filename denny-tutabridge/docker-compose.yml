@@ -1,0 +1,32 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-tutabridge_web_1
+      APP_PORT: 8443
+      PROXY_AUTH_ADD: "false"
+    networks: [default, bridge_private]
+  web:
+    image: ghcr.io/dennysubke/tutabridge-web:0.2.0-rc.5.web.1@sha256:29604b4d853a93d6e46a729cb61e505d53ff2a1add78b708c8e867a20524ac82
+    user: "1000:1000"
+    restart: "on-failure:3"
+    stop_grace_period: 45s
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,noexec,size=64m
+    networks: [bridge_private]
+    environment:
+      TB_UMBREL_HTTPS: "1"
+      TB_ADMIN: ${APP_PASSWORD:?Missing administration password}
+      TB_HOST: ${APP_DENNY_TUTABRIDGE_HOST:?Missing Umbrel LAN name}
+      TB_WEB_PORT: ${APP_PROXY_PORT:?Missing HTTPS port}
+      TB_IMAP_PORT: "19993"
+      TB_SMTP_PORT: "19465"
+    volumes:
+      - ${APP_DATA_DIR}/data/bridge:/data
+    ports:
+      - "${APP_DENNY_TUTABRIDGE_IP:?Private LAN IPv4 required}:19993:1143/tcp"
+      - "${APP_DENNY_TUTABRIDGE_IP:?Private LAN IPv4 required}:19465:1025/tcp"
+networks:
+  bridge_private: {}
