@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-gogs
+name: Gogs
+tagline: A lightweight Git server for code, issues and pull requests
+category: developer
+version: "0.14.4"
+port: 8968
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gogs/logo.png
+description: |-
+  Keep your Git repositories on your own Umbrel. Push a branch from your laptop, browse its files from another device and compare changes line by line before merging a pull request.
+
+  Track bugs and feature requests alongside the code. Give each issue a label, assign it to a teammate and group related tasks into a milestone. Each project can have its own wiki and releases.
+
+  Trust your Umbrel LAN certificate, then open Gogs from the dashboard. Sign in as umbrel using the password shown in Umbrel’s app settings. Change the password and replace the placeholder email address. Add other accounts from the admin panel. Self-registration is off.
+
+  Gogs handles sign-in so Git clients can connect directly. Use HTTPS on port 8968 or add an SSH public key in Gogs and use port 12268. Keep both ports on a trusted network.
+releaseNotes: |-
+  First community package of Gogs 0.14.4 for AMD64 and ARM64. Includes automatic account setup, SQLite, HTTPS clone URLs and a built-in SSH server. This version fixes security issues in repository access, Git LFS and SSH.
+developer: Gogs
+website: https://gogs.io/
+repo: https://github.com/gogs/gogs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-gogs
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gogs/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gogs/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gogs/3.webp
+dependencies: []
+path: ""
+defaultUsername: umbrel
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

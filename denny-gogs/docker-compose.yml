@@ -1,0 +1,61 @@
+x-gogs: &gogs
+  image: ghcr.io/gogs/gogs:next-0.14.4@sha256:95473d5a859ea3c0db1db10e853b1f3324ec8e95450e9be8a8c1bd42f1ccde59
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:mode=1777,size=256m
+
+x-env: &env
+  GOGS_HOST: ${APP_DENNY_GOGS_HOST:?Missing Umbrel LAN host}
+  GOGS_PORT: ${APP_PROXY_PORT:?Missing Umbrel HTTPS port}
+  HOME: /data/git
+  USER: git
+  TZ: ${TZ:-Etc/UTC}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-gogs_web_1
+      APP_PORT: 3000
+      # Gogs authenticates Git clients, API tokens and browser sessions.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, forge]
+
+  setup:
+    <<: *gogs
+    network_mode: none
+    restart: "no"
+    entrypoint: ["/bin/sh", "/etc/gogs/init.sh"]
+    healthcheck:
+      disable: true
+    environment:
+      <<: *env
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing first login password}
+    volumes:
+      - ${APP_DATA_DIR}/config:/etc/gogs:ro
+      - ${APP_DATA_DIR}/data/gogs:/data
+
+  web:
+    <<: *gogs
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment: *env
+    networks: [forge]
+    ports:
+      - "12268:2222/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data/gogs:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:3000/healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  forge: {}
