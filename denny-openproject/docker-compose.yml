@@ -1,0 +1,124 @@
+x-openproject: &openproject
+  image: openproject/openproject:18.0.2-slim@sha256:b7c033ec2140c86cb069713729d0f3e8dc4ad343cedde0441621f315a2b2b8d6
+  user: "1000:1000"
+  restart: unless-stopped
+  stop_grace_period: 1m
+  networks: [backend]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment: &environment
+    TZ: ${TZ:-Etc/UTC}
+    OPENPROJECT_HTTPS: "true"
+    # HSTS would also affect HTTP apps on the same Umbrel host.
+    OPENPROJECT_HSTS: "false"
+    OPENPROJECT_HOST__NAME: ${APP_DENNY_OPENPROJECT_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+    OPENPROJECT_ADDITIONAL__HOST__NAMES: web
+    OPENPROJECT_LOGIN__REQUIRED: "true"
+    OPENPROJECT_SELF__REGISTRATION: "0"
+    OPENPROJECT_AUTOLOGIN__COOKIE__NAME: denny_openproject_autologin
+    OPENPROJECT_RAILS__CACHE__STORE: memcache
+    OPENPROJECT_CACHE__MEMCACHE__SERVER: cache:11211
+    OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL: wss://${APP_DENNY_OPENPROJECT_HOST}:${APP_PROXY_PORT}/hocuspocus
+    OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET: ${APP_DENNY_OPENPROJECT_COLLAB:?Missing collaboration key}
+    SECRET_KEY_BASE: ${APP_DENNY_OPENPROJECT_RAILS:?Missing Rails key}
+    DATABASE_URL: postgres://openproject:${APP_DENNY_OPENPROJECT_DB:?Missing database password}@db/openproject?pool=20&encoding=unicode&reconnect=true
+  volumes:
+    - ${APP_DATA_DIR}/data/assets:/var/openproject/assets
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openproject_proxy_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "1000:1000"
+    restart: unless-stopped
+    networks: [frontend]
+    depends_on: [web, hocuspocus]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${APP_DATA_DIR}/config/Caddyfile:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+
+  web:
+    <<: *openproject
+    networks: [frontend, backend]
+    depends_on: &ready
+      db: {condition: service_healthy}
+      cache: {condition: service_started}
+      seeder: {condition: service_completed_successfully}
+    command: ["./docker/prod/web"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health_checks/web"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 3m
+
+  worker:
+    <<: *openproject
+    depends_on: *ready
+    command: ["./docker/prod/worker"]
+
+  seeder:
+    <<: *openproject
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_started}
+    command: ["./docker/prod/seeder"]
+    environment:
+      <<: *environment
+      OPENPROJECT_SEED__ADMIN__USER__PASSWORD: ${APP_PASSWORD:?Missing first login password}
+      OPENPROJECT_SEED__ADMIN__USER__PASSWORD__RESET: "true"
+
+  hocuspocus:
+    image: openproject/hocuspocus:18.0.2@sha256:408d869d65de726100331fdac9307f31e4fed8016dd1d79539d04acce563b644
+    restart: unless-stopped
+    networks: [frontend]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      OPENPROJECT_URL: http://web:8080
+      OPENPROJECT_HTTPS: "true"
+      SECRET: ${APP_DENNY_OPENPROJECT_COLLAB:?Missing collaboration key}
+
+  db:
+    image: openproject/postgres:18@sha256:89401cfe9b4f012aa50e4435c1d78e7e70aab0fe3d9bcd8ed4a32c0efb3883b1
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [backend]
+    environment:
+      POSTGRES_DB: openproject
+      POSTGRES_PASSWORD: ${APP_DENNY_OPENPROJECT_DB_ADMIN:?Missing database administrator password}
+      OPENPROJECT_DB_PASSWORD: ${APP_DENNY_OPENPROJECT_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-openproject.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$OPENPROJECT_DB_PASSWORD" psql -h 127.0.0.1 -U openproject -d openproject -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+
+  cache:
+    image: memcached:1.6.46-alpine@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673
+    restart: unless-stopped
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: ["memcached", "-m", "64", "-U", "0"]
+
+networks:
+  frontend: {}
+  backend: {}

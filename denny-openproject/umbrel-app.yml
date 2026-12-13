@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-openproject
+name: OpenProject
+tagline: A project planner with task boards, Gantt charts and time tracking
+category: files
+version: "18.0.2"
+port: 8965
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openproject/logo.png
+description: |-
+  Plan a renovation, organize a conference or coordinate a software release. Assign tasks, set deadlines and link work that depends on other tasks. A Gantt chart shows how a delay affects the schedule. Use a basic board to sort priorities, record time against a task and keep decisions with the work.
+
+  OpenProject Community Edition includes two sample projects. Allow a few minutes for the first start. Open the app from your Umbrel dashboard and sign in as admin with the password in the app settings. Enter that password again when asked for the current one, then choose your own. Update the administrator email address and configure outgoing mail before sending invitations or requesting password resets.
+
+  Umbrel login protects the app and its API. Self-registration is off. Create accounts for teammates in OpenProject and review access to the Umbrel login before sharing. Plan for four CPU cores, 4 GB of RAM and 20 GB of free storage.
+releaseNotes: |-
+  First community package of OpenProject 18.0.2 for AMD64 and ARM64. Includes local HTTPS, a personal first-login password, PostgreSQL 18, a background worker and a server for collaborative editing. This upstream patch includes security and bug fixes.
+developer: OpenProject GmbH
+website: https://www.openproject.org/
+repo: https://github.com/opf/openproject
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/239
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openproject/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openproject/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openproject/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: OPENPROJECT_HOST__NAME
+    services: [web, worker, seeder]
+    note: Optional canonical hostname including any nonstandard port, without a scheme or path. When using a custom domain, also set the collaboration URL.
+  - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL
+    services: [web, worker, seeder]
+    note: Optional secure WebSocket URL for collaborative editing on a custom domain, for example wss://projects.example.org/hocuspocus.
