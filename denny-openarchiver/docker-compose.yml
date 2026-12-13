@@ -1,0 +1,143 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openarchiver_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: logiclabshq/open-archiver:v0.7.0@sha256:49caaa868ac5284af149e1e8eaaaa93c74638b296f03c70963718d19fe0c582c
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, backend, extraction]
+    depends_on:
+      postgres: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+      meilisearch: {condition: service_healthy}
+      tika: {condition: service_started}
+    environment:
+      NODE_ENV: production
+      TZ: ${TZ:-Etc/UTC}
+      HOST: 0.0.0.0
+      PORT: "3000"
+      PORT_FRONTEND: "3000"
+      PORT_BACKEND: "4000"
+      APP_URL: https://${APP_DENNY_OPENARCHIVER_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      ORIGIN: https://${APP_DENNY_OPENARCHIVER_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      DATABASE_URL: postgresql://archiver:${APP_DENNY_OPENARCHIVER_DB:?Missing database password}@postgres:5432/openarchiver
+      REDIS_HOST: valkey
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${APP_DENNY_OPENARCHIVER_QUEUE:?Missing queue password}
+      REDIS_TLS_ENABLED: "false"
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${APP_DENNY_OPENARCHIVER_SEARCH:?Missing search key}
+      TIKA_URL: http://tika:9998
+      STORAGE_TYPE: local
+      STORAGE_LOCAL_ROOT_PATH: /var/data/open-archiver
+      STORAGE_ENCRYPTION_KEY: ${APP_DENNY_OPENARCHIVER_STORAGE:?Missing archive key}
+      ENCRYPTION_KEY: ${APP_DENNY_OPENARCHIVER_CREDENTIALS:?Missing credentials key}
+      JWT_SECRET: ${APP_DENNY_OPENARCHIVER_JWT:?Missing signing key}
+      JWT_EXPIRES_IN: 7d
+      ENABLE_DELETION: "false"
+      ARCHIVE_DRAFTS: "false"
+      ALL_INCLUSIVE_ARCHIVE: "false"
+      BODY_SIZE_LIMIT: 100M
+      # Keep the working set small on home servers.
+      INGESTION_WORKER_CONCURRENCY: "1"
+      INGESTION_EMAIL_CONCURRENCY: "2"
+      INDEXING_WORKER_CONCURRENCY: "1"
+      INDEXING_WORKER_MAX_OLD_SPACE_MB: "768"
+      MEILI_INDEXING_CHUNK: "5"
+    volumes:
+      - ${APP_DATA_DIR}/data/archive:/var/data/open-archiver
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/auth/status').then(r=>r.json()).then(j=>{if(typeof j.needsSetup!=='boolean')process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 20s
+      timeout: 8s
+      start_period: 90s
+      retries: 5
+
+  postgres:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      POSTGRES_DB: openarchiver
+      POSTGRES_PASSWORD: ${APP_DENNY_OPENARCHIVER_PG_ADMIN:?Missing database administrator password}
+      OPENARCHIVER_DB_PASSWORD: ${APP_DENNY_OPENARCHIVER_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-openarchiver.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$OPENARCHIVER_DB_PASSWORD" psql -h 127.0.0.1 -U archiver -d openarchiver -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    restart: unless-stopped
+    stop_grace_period: 45s
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      VALKEYCLI_AUTH: ${APP_DENNY_OPENARCHIVER_QUEUE:?Missing queue password}
+    command: [valkey-server, --requirepass, "${APP_DENNY_OPENARCHIVER_QUEUE:?Missing queue password}", --appendonly, "yes", --maxmemory-policy, noeviction]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: [CMD-SHELL, "valkey-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.38@sha256:448a5b1b3e9303fabf39b84a2672f184295f665b1cb8eaffb11c738273430e5e
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${APP_DENNY_OPENARCHIVER_SEARCH:?Missing search key}
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: 384MiB
+      MEILI_MAX_INDEXING_THREADS: "2"
+    volumes:
+      - ${APP_DATA_DIR}/data/search:/meili_data
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:7700/health]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+
+  tika:
+    image: apache/tika:4.1.0-full@sha256:d69fab827fa004a5e1db786e6d78da947a6cfeedbf595bc5c353ef99622bb2e2
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [extraction]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx512m -XX:ActiveProcessorCount=2"
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
+  extraction:
+    internal: true
