@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-openinvento
+name: OpenInvento
+tagline: An inventory manager with QR labels for rooms, boxes and items
+category: files
+version: "1.7.0"
+port: 8991
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openinvento/logo.png
+description: |-
+  Which box holds the spare charger? Search by name or scan a label to find the right item. Organize your belongings by room, shelf and box, then add a photo, receipt or manual to each item. Track how many you have left and use custom fields for details such as serial numbers.
+
+  Share an inventory with other OpenInvento users. Print QR codes or barcodes as a PDF in Code Management. QR links use your Umbrel HTTPS address, so check that your phone can open it before printing a batch.
+
+  Open the app over HTTPS. Sign in as admin with the password under Default credentials in Umbrel and choose a new password. OpenInvento handles sign-in. Public registration is disabled. Start with Create an area, then add your first article.
+releaseNotes: |-
+  First community release of OpenInvento 1.7.0 for AMD64 and ARM64. Includes HTTPS, an individual administrator password and persistent storage for inventories, images and attachments.
+developer: OpenInvento
+website: https://openinvento.github.io/landingpage/
+repo: https://github.com/openinvento/openinvento
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openinvento/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openinvento/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openinvento/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
