@@ -22,7 +22,7 @@ website: https://gogs.io/
 repo: https://github.com/gogs/gogs
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-gogs
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/242
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gogs/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gogs/2.webp

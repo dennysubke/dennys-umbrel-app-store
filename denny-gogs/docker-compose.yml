@@ -41,6 +41,13 @@ services:
     <<: *gogs
     restart: unless-stopped
     stop_grace_period: 1m
+    # Fail closed even if Docker starts this container independently of setup.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        test -s /data/gogs/conf/app.ini
+        test -s /data/gogs/data/gogs.db
+        exec /app/gogs/gogs web
     depends_on:
       setup:
         condition: service_completed_successfully

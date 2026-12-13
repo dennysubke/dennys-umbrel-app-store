@@ -3,6 +3,7 @@ import base64
 import json
 import os
 from pathlib import Path
+import secrets
 import ssl
 import subprocess
 import sys
@@ -46,6 +47,7 @@ if mode == "install":
     (folder / "token").write_text(token)
 else:
     token = (folder / "token").read_text()
+    password = (folder / "new-password").read_text()
 auth = "token " + token
 askpass = folder / "askpass"
 askpass.write_text('#!/bin/sh\ncase "$1" in *Username*) echo umbrel ;; *) cat "$RUNNER_TEMP/gogs/token" ;; esac\n')
@@ -66,7 +68,7 @@ if mode == "install":
     commit("Start a local tide forecast dashboard")
     for path, contents, message in [
         ("data/harbors.json", '["Bremen", "Bremerhaven", "Cuxhaven"]\n', "Add three North Sea stations"),
-        ("tests/test_tides.py", "def test_low_water():\n    assert 0 < 1\n", "Check the low water indicator"),
+        ("tests/test_tides.py", "from src.forecast import format_height\n\ndef test_height():\n    assert format_height(3.14) == '3.14 m'\n", "Check the displayed tide height"),
         ("assets/colors.css", ":root { --tide: #29849e; }\n", "Define the coastal color palette"),
         ("src/forecast.py", 'def format_height(meters):\n    return str(meters) + " m"\n', "Show tide heights in meters"),
     ]:
@@ -84,9 +86,12 @@ if mode == "install":
     git("clone", "-q", ssh, "ssh-check", cwd=folder)
     assert git("rev-parse", "HEAD", cwd=folder / "ssh-check") == git("rev-parse", "HEAD")
     git("push", ssh, "HEAD:refs/heads/preview")
-    labels = {name: api(repo + "/labels", name=name, color=color)["id"]
-              for name, color in [("Design", "#7046c8"), ("Feature", "#147d64"),
-                                  ("Bug", "#dc493a"), ("Documentation", "#2475bb")]}
+    for name, color in [("Design", "#7046c8"), ("Feature", "#147d64"),
+                        ("Bug", "#dc493a"), ("Documentation", "#2475bb")]:
+        api(repo + "/labels", name=name, color=color)
+    # Use the stored IDs from SQLite after Gogs inserts a batch of labels.
+    labels = {item["name"]: item["id"] for item in api(repo + "/labels")}
+    assert len(labels) == 4 and min(labels.values()) > 0
     for title, label in [
         ("Explain how to add a new harbor", "Documentation"),
         ("Show sunrise and sunset on the chart", "Feature"),
@@ -126,8 +131,19 @@ with sync_playwright() as pw:
     ]:
         assert page.goto(f"/{slug}" + path).ok
         expect(page.locator("body")).to_contain_text(check)
+        if name == "issues":
+            expect(page.locator(".issue.list li a.ui.label")).to_have_count(5)
         if mode == "install":
             page.evaluate("document.fonts.ready")
             page.screenshot(path=folder / "views" / (name + ".png"), animations="disabled")
+    if mode == "install":
+        new_password = secrets.token_urlsafe(24)
+        page.goto("/user/settings/password")
+        page.locator("#old_password").fill(password)
+        page.locator("#password").fill(new_password)
+        page.locator("#retype").fill(new_password)
+        with page.expect_navigation():
+            page.locator("#retype").press("Enter")
+        (folder / "new-password").write_text(new_password)
     browser.close()
 print("Verified Git and browser clients after", mode)
