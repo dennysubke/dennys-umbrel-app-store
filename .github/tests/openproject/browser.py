@@ -73,11 +73,18 @@ with sync_playwright() as pw:
         if os.uname().machine == "x86_64":
             capture_demo(page)
         page.goto("/projects")
-        token = page.locator('meta[name=csrf-token]').get_attribute("content")
-        created = api.post("/api/v3/projects", data={
-            "name": "Umbrel persistence test", "identifier": "umbrel-ci", "public": False
-        }, headers={"X-CSRF-Token": token, "Origin": origin, "X-Requested-With": "XMLHttpRequest"})
-        assert created.ok, (created.status, created.text()[:300])
+        # OpenProject accepts session writes from the same HTTPS origin.
+        # Let Chromium supply Fetch Metadata and the signed-in cookies.
+        status = page.evaluate("""async () => {
+            const response = await fetch('/api/v3/projects', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json',
+                          'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content},
+                body: JSON.stringify({name: 'Umbrel persistence test', identifier: 'umbrel-ci', public: false})
+            });
+            return response.status;
+        }""")
+        assert status == 201, status
     project = api.get("/api/v3/projects/umbrel-ci")
     assert project.ok and project.json()["name"] == "Umbrel persistence test", project.status
     print("Verified project data on", sys.argv[2])
