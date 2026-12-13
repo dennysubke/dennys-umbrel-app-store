@@ -11,7 +11,7 @@ host() { docker exec opencut-host "$@"; }
 umbrel() { host umbreld client "$@"; }
 web() { host docker exec "$container" "$@"; }
 
-if git grep -nE '(^|[^0-9])8982([^0-9]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-opencut/*'; then
+if git grep -nE '(^|[^[:alnum:]])8982([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-opencut/*'; then
   echo 'Port already referenced by another package' >&2
   exit 1
 fi
