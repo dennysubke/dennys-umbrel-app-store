@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-zitadel
+name: ZITADEL
+tagline: An identity provider for single sign-on, passkeys and access control
+category: developer
+version: "4.22.0"
+port: 8966
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zitadel/logo.png
+description: |-
+  Give your team one account for several apps. Connect a wiki, a dashboard or a mobile app using OpenID Connect or SAML. Group applications into projects, assign roles to users and choose when to require a second factor. People can sign in with a passkey or an authenticator app.
+
+  To sign in for the first time, trust your Umbrel LAN certificate and launch ZITADEL from the dashboard. Sign in as admin@zitadel.invalid. Type Z1! followed immediately by the password shown in Umbrel’s app settings. Use the same combination for Current Password, then choose your own password. Update the administrator email and configure SMTP for recovery.
+
+  ZITADEL handles authentication itself. Devices on your network can reach its login page and API without an Umbrel account. Self-registration is off. Keep the app on a trusted network and use the same local hostname and HTTPS port for every client.
+releaseNotes: |-
+  First community package of ZITADEL 4.22.0 with Login V2, local HTTPS and PostgreSQL 17 for AMD64 and ARM64. This release fixes permission removal and improves how the server processes user deletions.
+developer: ZITADEL
+website: https://zitadel.com/
+repo: https://github.com/zitadel/zitadel
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/240
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zitadel/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zitadel/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zitadel/3.webp
+dependencies: []
+path: "/ui/console/"
+defaultUsername: admin@zitadel.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

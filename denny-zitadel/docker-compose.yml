@@ -1,0 +1,153 @@
+x-zitadel: &zitadel
+  image: ghcr.io/zitadel/zitadel:v4.22.0@sha256:03f2e7d52ca60eee277cc8938b2fe65c4d72c19fe86fa9bfc43710e92939d322
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [backend]
+
+x-db-env: &db-env
+  ZITADEL_DATABASE_POSTGRES_DSN: postgresql://zitadel:${APP_DENNY_ZITADEL_DB:?Missing database password}@db:5432/zitadel?sslmode=disable
+
+x-api-env: &api-env
+  <<: *db-env
+  ZITADEL_MASTERKEY: ${APP_DENNY_ZITADEL_MASTER:?Missing master key}
+  ZITADEL_EXTERNALDOMAIN: ${APP_DENNY_ZITADEL_HOST:?Missing LAN host}
+  ZITADEL_EXTERNALPORT: ${APP_PROXY_PORT:?Missing app port}
+  ZITADEL_EXTERNALSECURE: "true"
+  ZITADEL_TLS_ENABLED: "false"
+  ZITADEL_SERVICEPING_ENABLED: "false"
+  ZITADEL_MACHINE_IDENTIFICATION_HOSTNAME_ENABLED: "true"
+  ZITADEL_MACHINE_IDENTIFICATION_WEBHOOK_ENABLED: "false"
+  ZITADEL_LOGSTORE_ACCESS_STDOUT_ENABLED: "false"
+  ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: "true"
+  ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_BASEURI: https://${APP_DENNY_ZITADEL_HOST}:${APP_PROXY_PORT}/ui/v2/login/
+  ZITADEL_OIDC_DEFAULTLOGINURLV2: https://${APP_DENNY_ZITADEL_HOST}:${APP_PROXY_PORT}/ui/v2/login/login?authRequest=
+  ZITADEL_OIDC_DEFAULTLOGOUTURLV2: https://${APP_DENNY_ZITADEL_HOST}:${APP_PROXY_PORT}/ui/v2/login/logout?post_logout_redirect=
+  ZITADEL_SAML_DEFAULTLOGINURLV2: https://${APP_DENNY_ZITADEL_HOST}:${APP_PROXY_PORT}/ui/v2/login/login?samlRequest=
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-zitadel_proxy_1
+      APP_PORT: 8080
+      # Discovery, token exchange and callbacks must work without an Umbrel session.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "1000:1000"
+    restart: unless-stopped
+    networks: [frontend]
+    depends_on:
+      login: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      LAN_HOST: ${APP_DENNY_ZITADEL_HOST:?Missing LAN host}
+    volumes:
+      - ${APP_DATA_DIR}/config/Caddyfile:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [backend]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: zitadel
+      POSTGRES_PASSWORD: ${APP_DENNY_ZITADEL_DB_ADMIN:?Missing database administrator password}
+      ZITADEL_DB_PASSWORD: ${APP_DENNY_ZITADEL_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-zitadel.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$ZITADEL_DB_PASSWORD" psql -h 127.0.0.1 -U zitadel -d zitadel -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  init:
+    <<: *zitadel
+    restart: "no"
+    command: ["init"]
+    environment: *db-env
+    depends_on:
+      db: {condition: service_healthy}
+
+  setup:
+    <<: *zitadel
+    restart: "no"
+    command: ["setup", "--masterkeyFromEnv"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    environment:
+      <<: *api-env
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin@zitadel.invalid
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_EMAIL_ADDRESS: admin@zitadel.invalid
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "Z1!${APP_PASSWORD:?Missing first login password}"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: "true"
+      ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_ALLOWREGISTER: "false"
+      ZITADEL_DEFAULTINSTANCE_RESTRICTIONS_DISALLOWPUBLICORGREGISTRATION: "true"
+      ZITADEL_FIRSTINSTANCE_LOGINCLIENTPATPATH: /bootstrap/login-client.pat
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_USERNAME: login-client
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_NAME: ZITADEL Login
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_PAT_EXPIRATIONDATE: "2099-01-01T00:00:00Z"
+    volumes:
+      - ${APP_DATA_DIR}/data/bootstrap:/bootstrap
+
+  api:
+    <<: *zitadel
+    command: ["start", "--masterkeyFromEnv"]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [frontend, backend]
+    environment: *api-env
+    depends_on:
+      db: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "/app/zitadel", "ready"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 30s
+
+  login:
+    image: ghcr.io/zitadel/zitadel-login:v4.22.0@sha256:15f547506223991daf840057ab5e220e528e53576a8ce01f7178902901250d8f
+    user: "1000:1000"
+    restart: unless-stopped
+    networks: [frontend]
+    depends_on:
+      api: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      ZITADEL_API_URL: http://api:8080
+      NEXT_PUBLIC_BASE_PATH: /ui/v2/login
+      ZITADEL_SERVICE_USER_TOKEN_FILE: /bootstrap/login-client.pat
+      ZITADEL_SESSION_COOKIE_SECRET: ${APP_DENNY_ZITADEL_SESSION:?Missing session key}
+      CUSTOM_REQUEST_HEADERS: Host:${APP_DENNY_ZITADEL_HOST}:${APP_PROXY_PORT},X-Forwarded-Proto:https
+    volumes:
+      - ${APP_DATA_DIR}/data/bootstrap:/bootstrap:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+      - /app/apps/login/.next/cache:uid=1000,gid=1000,mode=0700,size=32m
+    healthcheck:
+      test: ["CMD", "node", "/app/healthcheck.mjs"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
