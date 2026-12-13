@@ -52,13 +52,14 @@ for phase in install restart; do
         sleep 2
     done
     host docker inspect "$web" "$engine" | jq -e '
-      all(.[]; .State.Health.Status=="healthy" and .Config.User=="1000:1000" and
+      all(.[]; .State.Health.Status=="healthy" and
           .HostConfig.NetworkMode!="host" and all(.Mounts[]; .Source!="/var/run/docker.sock" and .Source!="/run/docker.sock")) and
+      .[0].Config.User=="1000:1000" and .[1].HostConfig.Privileged and
       (.[0].HostConfig | (.Privileged|not) and .ReadonlyRootfs and (.PortBindings|length)==0) and
       (.[1].HostConfig.PortBindings | length==10 and all(keys[];test("^1897[0-9]/tcp$")))' >/dev/null
     ip=$(host docker inspect "$engine" | jq -er '.[0].HostConfig.PortBindings["18970/tcp"][0].HostIp')
     test "$(host docker exec "$web" uname -m)" = "$(uname -m)"
-    host docker exec "$web" docker info --format '{{json .SecurityOptions}}' | grep -q rootless
+    host docker exec "$web" docker info --format '{{.DockerRootDir}}' | grep -qx /var/lib/docker
     if [[ $phase == install ]]; then
         test -z "$(host docker exec "$web" docker ps -aq)"
     fi

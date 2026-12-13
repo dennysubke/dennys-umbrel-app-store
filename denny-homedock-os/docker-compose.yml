@@ -22,24 +22,23 @@ services:
       - |
         import os
         from pathlib import Path
-        for name in ("config", "compose", "packages", "dropzone", "logs", "DATA", "docker"):
+        for name in ("config", "compose", "packages", "dropzone", "logs", "DATA"):
             path = Path("/state", name)
             path.mkdir(mode=0o700, exist_ok=True)
             if path.is_symlink() or not path.is_dir():
                 raise SystemExit(f"Expected a directory at {path}")
             os.chown(path, 1000, 1000)
             path.chmod(0o700)
-        os.chown("/engine", 1000, 1000)
-        os.chmod("/engine", 0o700)
+        os.chown("/engine", 0, 1000)
+        os.chmod("/engine", 0o750)
     volumes:
       - ${APP_DATA_DIR}/data:/state
       - socket:/engine
 
   engine:
-    image: docker:29.10.2-dind-rootless@sha256:050be9f76fef6484506bdafa3ff56fe4632d37dbc0c6ae961cf85be06a89da1a
-    # RootlessKit needs namespace setup. Keep it off the host network.
+    image: docker:29.10.2-dind@sha256:ea4198646b458d9ba65d6d44df09d10552b16f0daf72d19444efbaa0f1c5728e
+    # Nested Docker needs privileges. Keep it on a separate bridge.
     privileged: true
-    user: "1000:1000"
     restart: unless-stopped
     stop_grace_period: 1m
     depends_on:
@@ -49,7 +48,7 @@ services:
       DOCKER_TLS_CERTDIR: ""
       DOCKER_HOST: unix:///engine/docker.sock
     # An explicit dockerd command prevents the image from adding a TCP API.
-    command: ["dockerd", "--host=unix:///engine/docker.sock", "--log-driver=local"]
+    command: ["dockerd", "--host=unix:///engine/docker.sock", "--group=1000", "--log-driver=local"]
     networks:
       desktop:
         aliases: [host.docker.internal]
@@ -57,7 +56,7 @@ services:
       - "${APP_DENNY_HOMEDOCK_OS_IP:?Private LAN IPv4 required}:18970-18979:18970-18979/tcp"
     volumes:
       - socket:/engine
-      - ${APP_DATA_DIR}/data/docker:/home/rootless/.local/share/docker
+      - ${APP_DATA_DIR}/data/docker:/var/lib/docker
       - ${APP_DATA_DIR}/data/DATA:/DATA
     healthcheck:
       test: ["CMD", "docker", "info"]

@@ -6,7 +6,7 @@ Use File Explorer, Writer, Sheets and PDF Editor on a private desktop. HomeDock 
 
 ## First launch
 
-1. Install **HomeDock OS** from [Denny’s Community Store](https://github.com/dennysubke/dennys-umbrel-app-store). Use a trusted network with a private IPv4 address and local Linux storage that supports file ownership and user namespaces.
+1. Install **HomeDock OS** from [Denny’s Community Store](https://github.com/dennysubke/dennys-umbrel-app-store). Use a trusted network with a private IPv4 address and local Linux storage that supports Linux permissions and Docker storage.
 2. Trust the HTTPS certificate in Umbrel settings on each client. Open HomeDock OS from Umbrel and sign in to Umbrel if prompted. The default address is [https://umbrel.local:8987](https://umbrel.local:8987). Use your own device name if it differs.
 3. Create a HomeDock account within 15 minutes of startup. Choose a unique password of up to 30 characters. If the time expires, stop and start HomeDock OS in Umbrel. This reopens setup only until you have created the account.
 4. Sign in with your new HomeDock credentials. Keep HTTPS termination in Umbrel. Leave native certificates and dynamic DNS off. The gateway expects HTTP on port 8080 inside the web container.
@@ -28,7 +28,7 @@ For example, if IT-Tools proposes `2195:80`, change it to `18970:80`. Once it is
 
 ## Access and storage
 
-- Both services run as UID 1000. The Docker rootless helper still requires a privileged container to create namespaces. Treat the desktop as an administrative tool. Review third-party Compose files before installing them. There is no mount of Umbrel’s Docker socket, host root or shared user folders.
+- The web service runs as UID 1000 with a read-only root filesystem and all Linux capabilities dropped. Its dedicated Docker daemon runs as root in a privileged container. This reduces interference with Umbrel’s containers but does not provide a security sandbox. Treat the desktop as an administrative tool. Review third-party Compose files before installing them. There is no mount of Umbrel’s Docker socket, host root or shared user folders.
 - The upstream image normally discovers the host path by inspecting its own container. Here both services see the same `/DATA` mount. The startup script selects the dedicated engine and launches the original HomeDock server. It retains the upstream setup wizard, disables HomeDock’s mDNS advertisement and switches off usage reporting by default. Upstream IP discovery, notifications, update checks, catalogs and image downloads can still contact external services.
 - The app data directory holds settings and Drop Zone keys in `config`, documents and desktop state in `packages`, app definitions in `compose`, bind mounts in `DATA`, and the engine’s images and named volumes in `docker`. It also includes logs and the legacy Drop Zone directory. Use HomeDock’s default app paths or a named volume for persistent data. Paths outside these mounts can disappear on a restart.
 - For a consistent backup, stop HomeDock OS in Umbrel first. Back up the entire data directory, including numeric ownership and the keys, and export important files separately. Removing the package removes the desktop and its managed apps. An engine image backup may depend on the host filesystem and architecture.

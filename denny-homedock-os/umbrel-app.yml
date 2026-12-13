@@ -12,7 +12,7 @@ description: |-
 
   Trust your Umbrel HTTPS certificate, open HomeDock OS from the dashboard and create your HomeDock account within 15 minutes. If setup has expired, restart the app in Umbrel and try again.
 
-  For advanced users on a trusted private network. HomeDock runs a separate rootless Docker engine in a privileged helper container. Only install software and Compose files you trust. This package needs a private IPv4 address.
+  For advanced users on a trusted private network. HomeDock runs a separate Docker engine in a privileged helper container. Anyone who controls it could compromise your Umbrel. Only install software and Compose files you trust. This package needs a private IPv4 address.
 
   When installing a web app inside HomeDock, choose a free TCP host port from 18970 to 18979. Keep the container port unchanged. These ports are reachable directly on your LAN, outside Umbrel login. Use each app’s own authentication and do not forward these ports to the internet.
 
