@@ -1,0 +1,19 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	# Only the Umbrel HTTPS gateway reaches this listener.
+	handle /hocuspocus* {
+		reverse_proxy hocuspocus:1234 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy web:8080 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
