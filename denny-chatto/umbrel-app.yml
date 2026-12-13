@@ -1,0 +1,86 @@
+manifestVersion: "2.0"
+id: denny-chatto
+name: Chatto
+tagline: A group chat app with rooms, threads and message search
+category: social
+version: "0.6.1"
+port: 8969
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatto/logo.png
+description: |-
+  Give each project a room, take a side discussion into a thread and find past decisions with full-text search. Share files, react with emoji or send a direct message. Your Umbrel stores the conversations and uploads.
+
+  Open Chatto over local HTTPS and sign in as founder with the password under Default credentials in Umbrel. Change your password, then join #general from Overview. Use the shield next to your profile to access server administration.
+
+  Each member uses a separate Chatto account. Public registration is off. Create accounts without email from the Umbrel terminal, or configure SMTP and enable registration in the app settings. The package README explains both options. Voice, video and screen sharing require a separate LiveKit server.
+releaseNotes: |-
+  First community release of Chatto 0.6.1 for AMD64 and ARM64. Includes local HTTPS, automatic owner setup, embedded storage, file processing and full-text search.
+developer: ChattoCorp GmbH
+website: https://chatto.run/
+repo: https://github.com/chattocorp/chatto
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/228
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatto/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatto/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatto/3.webp
+dependencies: []
+path: ""
+defaultUsername: founder
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: CHATTO_WEBSERVER_URL
+    services: [web]
+    note: Optional public HTTPS origin such as https://chat.example.org. Set up your reverse proxy first. Leave blank for the local Umbrel address.
+  - name: CHATTO_SMTP_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable outgoing mail for email verification and password recovery after filling in your provider settings.
+  - name: CHATTO_SMTP_HOST
+    services: [web]
+    note: Outgoing mail server hostname.
+  - name: CHATTO_SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: CHATTO_SMTP_TLS
+    services: [web]
+    default: mandatory
+    options: [mandatory, implicit]
+    note: Choose mandatory for STARTTLS or implicit for SMTPS.
+  - name: CHATTO_SMTP_USERNAME
+    services: [web]
+    note: SMTP username, often your email address.
+  - name: CHATTO_SMTP_PASSWORD
+    services: [web]
+    note: SMTP password or app password issued by your provider.
+  - name: CHATTO_SMTP_FROM
+    services: [web]
+    note: Sender address authorized by your provider.
+  - name: CHATTO_AUTH_DIRECT_REGISTRATION
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable email signup only after configuring SMTP. To restrict signups, first require an invite code under Server Admin → Registration.
+  - name: CHATTO_LIVEKIT_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable calls once your separate LiveKit server, webhook and credentials are ready.
+  - name: CHATTO_LIVEKIT_URL
+    services: [web]
+    note: Secure WebSocket URL reachable by all callers, such as wss://calls.example.org.
+  - name: CHATTO_LIVEKIT_API_KEY
+    services: [web]
+    note: API key configured on your LiveKit server.
+  - name: CHATTO_LIVEKIT_API_SECRET
+    services: [web]
+    note: Matching LiveKit API secret of at least 32 characters.
+  - name: CHATTO_LIVEKIT_SERVER_ID
+    services: [web]
+    note: Unique server identifier if multiple Chatto installations share a LiveKit cluster.

@@ -1,0 +1,75 @@
+x-chatto-image: &image ghcr.io/chattocorp/chatto:0.6.1@sha256:dba207896915f097fa8171c3bb7feba59a2fa329dc8d5ae3eeb706b908b62f53
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-chatto_web_1
+      APP_PORT: 4000
+      # Team members sign in to Chatto with their own accounts.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, chatto]
+
+  setup:
+    image: *image
+    user: "1000:1000"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    entrypoint: ["/bin/sh", "/opt/umbrel/setup.sh"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      CHATTO_CORE_SKIP_SETUP_WIZARD: "true"
+      CHATTO_AUTH_DIRECT_REGISTRATION: "false"
+      CHATTO_OPERATOR_API_ENABLED: "true"
+      CHATTO_WEBSERVER_BIND_ADDRESS: 127.0.0.1
+      CHATTO_NATS_EMBEDDED_SYNC_INTERVAL: always
+      CHATTO_LOG_LEVEL: warn
+    volumes:
+      - ${APP_DATA_DIR}/data/chatto:/data
+      - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+
+  web:
+    image: *image
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    networks: [chatto]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: ["run", "-c", "/data/server/chatto.toml"]
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      CHATTO_WEBSERVER_URL: https://${APP_DENNY_CHATTO_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing web port}
+      CHATTO_CORE_SKIP_SETUP_WIZARD: "true"
+      CHATTO_AUTH_DIRECT_REGISTRATION: "false"
+      CHATTO_OPERATOR_API_ENABLED: "true"
+      CHATTO_NATS_EMBEDDED_DATA_DIR: /data/server/data
+      CHATTO_NATS_EMBEDDED_SYNC_INTERVAL: always
+      CHATTO_ASSET_PROCESSING_MAX_CONCURRENT_JOBS: "1"
+      # The rebuildable index contains message text. Keep it out of backups.
+      CHATTO_SEARCH_PROVIDER_DIRECTORY: /tmp/search
+      CHATTO_SMTP_ENABLED: "false"
+      CHATTO_SMTP_PORT: "587"
+      CHATTO_SMTP_TLS: mandatory
+      CHATTO_LIVEKIT_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/chatto:/data
+    tmpfs:
+      - /tmp:mode=1777,size=512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:4000/readyz"]
+      interval: 20s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+
+networks:
+  chatto: {}
