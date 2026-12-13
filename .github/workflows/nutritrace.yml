@@ -30,7 +30,8 @@ jobs:
       - name: Install Chromium and certificate tools
         run: |
           python3 -m pip install playwright==1.62.0
-          python3 -m playwright install --with-deps chromium
+          # Both hosted runners have the Chromium libraries. Avoid updating unrelated APT repositories.
+          python3 -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Check HTTPS onboarding, diary, uploads, backups and restart
         run: bash .github/tests/nutritrace/install.sh
