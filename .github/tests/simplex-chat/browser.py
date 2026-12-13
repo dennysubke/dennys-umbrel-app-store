@@ -3,10 +3,10 @@
 import io
 import sys
 import time
+from urllib.parse import urlsplit
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
-
 
 
 def blue_buttons(page):
@@ -48,7 +48,24 @@ with sync_playwright() as playwright:
         headers={"Origin": f"https://{domain}"},
     )
     assert login.ok, login.status
+    # The container can be healthy before Umbrel's HTTPS route is ready. Wait for
+    # the authenticated app origin so a temporary gateway error cannot become the test page.
+    for attempt in range(45):
+        response = context.request.get(f"{origin}/manifest.json", max_redirects=0)
+        if response.status == 200 and "json" in response.headers.get("content-type", ""):
+            break
+        if attempt % 5 == 0:
+            print(f"Waiting for the desktop behind Umbrel HTTPS (HTTP {response.status})")
+        time.sleep(2)
+    else:
+        raise AssertionError(f"Desktop manifest not available, HTTP {response.status}")
+    manifest = response.json()
+    assert manifest["name"] == "SimpleX Chat", manifest
+    assert manifest["icons"][0]["sizes"] == "512x512", manifest
     page = context.new_page()
+    page.on("pageerror", lambda error: print("Browser error", str(error)[:160]))
+    page.on("response", lambda r: print("HTTP", r.status, urlsplit(r.url).path) if r.status >= 400 else None)
+    page.on("requestfailed", lambda r: print("Request failed", urlsplit(r.url).path, r.failure))
     video_packets = []
 
     def record_frame(frame):
@@ -62,10 +79,14 @@ with sync_playwright() as playwright:
 
     def record_socket(socket):
         if "/api/websockets" in socket.url:
+            print("Opening the desktop WebSocket")
+            socket.on("socketerror", lambda error: print("WebSocket error", error))
             socket.on("framereceived", record_frame)
 
     page.on("websocket", record_socket)
-    page.goto(f"{origin}/?socket_worker=false", wait_until="domcontentloaded")
+    root = page.goto(f"{origin}/?socket_worker=false", wait_until="domcontentloaded")
+    assert root.ok and page.url.startswith(origin + "/"), (root.status, page.title())
+    print("Authenticated desktop page loaded", root.status, page.title())
     assert page.evaluate("window.isSecureContext && typeof VideoDecoder === 'function'")
     deadline = time.monotonic() + 90
     while not video_packets and time.monotonic() < deadline:
