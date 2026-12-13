@@ -60,14 +60,22 @@ if stage == "install":
         page.get_by_role("textbox").first.fill(token)
         page.get_by_role("button", name="Continue", exact=True).click()
         page.get_by_text("How will people sign in?", exact=True).first.wait_for()
+        print("Verified HTTPS and Umbrel setup token in Chromium", flush=True)
+        page.get_by_text("With a username", exact=True).first.click()
+        page.get_by_role("button", name="Continue", exact=True).click()
+        page.locator('input[name="username"]').fill("harbour")
+        password = secrets.token_hex(18)
+        for name in ("password", "confirm_password"):
+            page.locator(f'input[name="{name}"]').fill(password)
+        # Complete registration in the stock web client, including its ALTCHA check.
+        with page.expect_response(
+            lambda r: urlsplit(r.url).path.endswith("/auth/register") and r.status == 200,
+            timeout=90000,
+        ) as registration:
+            page.get_by_role("button", name="Create account", exact=True).click()
+        session = registration.value.json()["token"]
         browser.close()
-    print("Verified HTTPS and Umbrel setup token in Chromium", flush=True)
-    api("instance/setup/account-identity", {"mode": "username", "setup_token": token}, "PUT")
-    account = api("auth/register", {
-        "username": "harbour", "password": secrets.token_hex(18), "consent": True,
-        "date_of_birth": "2000-01-01", "setup_token": token,
-    })
-    session = account["token"]
+    print("Created the first admin through the Fluxer web client", flush=True)
     api("admin/instance/config", {
         "registration": {"mode": "closed"}, "app_public": {"setup": {"configured": True}},
     }, "PATCH")

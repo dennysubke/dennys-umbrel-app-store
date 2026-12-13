@@ -47,6 +47,10 @@ certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n fluxer-umbrel-ci -i "$NODE_EXT
 
 ready() {
   for attempt in {1..160}; do
+    if (( attempt % 15 == 0 )); then
+      host docker inspect --format '{{.State.Status}} (restarts {{.RestartCount}})' "$container"
+      web fluxerd health || true
+    fi
     if host docker inspect "$container" 2>/dev/null | jq -e '.[0].State.Health.Status == "healthy"' >/dev/null; then
       return
     fi
