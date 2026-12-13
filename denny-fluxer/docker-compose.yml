@@ -1,0 +1,35 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-fluxer_fluxer_1
+      APP_PORT: 8080
+      # Members and native clients authenticate with Fluxer itself.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, chat]
+
+  fluxer:
+    image: ghcr.io/fluxerapp/fluxer:2026.1213.174433@sha256:827f4af4218cd95253b2268772f6a98a9f949a24110b2677650797d0761053dc
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 130s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [chat]
+    environment:
+      FLUXER_INSTALL_METHOD: compose
+      FLUXER_EDGE_MODE: proxy
+      FLUXER_DOMAIN: ${APP_DENNY_FLUXER_HOST:?Missing Umbrel hostname}
+      FLUXER_PUBLIC_SCHEME: https
+      FLUXER_PUBLIC_PORT: ${APP_PROXY_PORT:?Missing HTTPS port}
+      FLUXER_SETUP_TOKEN: ${APP_PASSWORD:?Missing setup token}
+      FLUXER_LIVEKIT_NODE_IP: ${APP_DENNY_FLUXER_LAN_IP:-}
+      FLUXER_LIVEKIT_USE_EXTERNAL_IP: "false"
+    ports:
+      - "7881:7881/tcp"
+      - "7882:7882/udp"
+    volumes:
+      - ${APP_DATA_DIR}/data/fluxer:/var/lib/fluxer
+
+# Keep the plaintext edge and its trusted proxy headers off the shared app network.
+networks:
+  chat: {}
