@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-miniflux
+name: Miniflux
+tagline: A minimalist reader for RSS, Atom and JSON feeds
+category: social
+version: "2.3.6"
+port: 8970
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniflux/logo.png
+description: |-
+  Follow your favorite blogs, news sites and project updates in one reading list. Group subscriptions by topic, read with keyboard shortcuts and star the articles you want to keep. If a feed only shows a summary, try Fetch original content to read the full story in Miniflux.
+
+  Sign in as admin with the password under Default credentials in Umbrel. Change it in Settings → Authentication. Choose Feeds → Add feed to follow a website or Feeds → Import to bring over an OPML file from another reader.
+
+  Your Umbrel stores subscriptions, articles, stars and reading history in PostgreSQL. Each reader can have a separate account. Compatible mobile and desktop clients can sync through the Miniflux API over HTTPS.
+releaseNotes: |-
+  First community release of Miniflux 2.3.6 for AMD64 and ARM64. Includes local HTTPS, one-time admin setup, automatic database migrations and adjustable feed refresh intervals.
+developer: Frédéric Guillot and the Miniflux contributors
+website: https://miniflux.app/
+repo: https://github.com/miniflux/v2
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/229
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniflux/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniflux/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniflux/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: SCHEDULER_ROUND_ROBIN_MIN_INTERVAL
+    services: [web]
+    default: "60"
+    options: ["15", "30", "60", "120", "240", "720", "1440"]
+    note: Minimum minutes between automatic checks of the same feed. Publishers can request a longer delay.
+  - name: MEDIA_PROXY_MODE
+    services: [web]
+    default: all
+    options: [all, http-only, none]
+    note: Use all to load article images through Miniflux. With http-only, browsers load HTTPS images directly. With none, browsers contact image hosts directly.

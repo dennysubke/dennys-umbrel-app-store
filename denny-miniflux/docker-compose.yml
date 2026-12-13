@@ -1,0 +1,97 @@
+x-miniflux: &image miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
+x-database-url: &database-url postgres://miniflux:${APP_DENNY_MINIFLUX_PG:?Missing database password}@db:5432/miniflux?sslmode=disable
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-miniflux_web_1
+      APP_PORT: 8080
+      # Feed clients authenticate directly with Miniflux.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, reader]
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    networks: [database]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: miniflux
+      POSTGRES_PASSWORD: ${APP_DENNY_MINIFLUX_PG_ADMIN:?Missing PostgreSQL administrator password}
+      MINIFLUX_DB_PASSWORD: ${APP_DENNY_MINIFLUX_PG:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/data/setup:/setup
+      - ${APP_DATA_DIR}/hooks/init-db.sh:/docker-entrypoint-initdb.d/10-miniflux.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$MINIFLUX_DB_PASSWORD" psql -h 127.0.0.1 -U miniflux -d miniflux -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  setup:
+    image: *image
+    user: "70:70"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: *database-url
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data/setup:/setup
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ -f /setup/pending ]; then
+          # Miniflux 2.3.6 applies migrations and creates the user before
+          # this one-shot command exits. No HTTP listener is started.
+          RUN_MIGRATIONS=1 CREATE_ADMIN=1 ADMIN_USERNAME=admin miniflux -run-cleanup-tasks
+          rm /setup/pending
+        else
+          exec miniflux -migrate
+        fi
+
+  web:
+    image: *image
+    user: "65534:65534"
+    restart: unless-stopped
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [reader, database]
+    depends_on:
+      db: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    environment:
+      DATABASE_URL: *database-url
+      BASE_URL: https://${APP_DENNY_MINIFLUX_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      HTTPS: "1"
+      # Other apps use HTTP on different ports of the same host.
+      DISABLE_HSTS: "1"
+      MEDIA_PROXY_PRIVATE_KEY: ${APP_DENNY_MINIFLUX_MEDIA:?Missing media signing key}
+      MEDIA_PROXY_MODE: all
+      POLLING_FREQUENCY: "5"
+      SCHEDULER_ROUND_ROBIN_MIN_INTERVAL: "60"
+      TZ: ${TZ:-Etc/UTC}
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    healthcheck:
+      test: [CMD, /usr/bin/miniflux, -healthcheck, "http://127.0.0.1:8080/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+networks:
+  reader: {}
+  database:
+    internal: true
