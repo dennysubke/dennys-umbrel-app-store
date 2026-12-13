@@ -1,0 +1,5 @@
+[[instances]]
+urls = ["http://127.0.0.1:17000/metrics"]
+url_label_key = "instance"
+url_label_value = "nightingale"
+ignore_metrics = ["n9e_db_operation_latency_seconds*"]

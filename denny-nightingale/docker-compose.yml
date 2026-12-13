@@ -1,0 +1,74 @@
+x-nightingale: &nightingale flashcatcloud/nightingale:9.4.0@sha256:0c93515bb7d1a1c4e7fa56f5613bda36d543f8823771fdf2bf006945f6d1097a
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-nightingale_web_1
+      APP_PORT: 17000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, monitoring]
+
+  setup:
+    image: *nightingale
+    user: "1000:1000"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      SITE_URL: https://${APP_DENNY_NIGHTINGALE_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+    volumes:
+      - ${APP_DATA_DIR}/data/nightingale:/state
+      - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    command: [python3, -IBu, /opt/umbrel/start.py, setup]
+
+  web:
+    image: *nightingale
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [monitoring]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      METRIC_RETENTION: 15d
+    volumes:
+      - ${APP_DATA_DIR}/data/nightingale:/state
+      - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+    command: [python3, -IBu, /opt/umbrel/start.py, serve]
+    healthcheck:
+      test: ["CMD", "python3", "-I", "-c", "import urllib.request as u, sys; sys.exit(u.urlopen('http://127.0.0.1:17000/ping',timeout=4).read()!=b'pong')"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+
+  collector:
+    image: flashcatcloud/categraf:v0.5.26@sha256:305e860050b58e8310a7fcaabb006a1822b468c367f7a08b185da8b40e9a892b
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # The embedded database accepts writes only over web's loopback interface.
+    network_mode: service:web
+    depends_on:
+      web:
+        condition: service_healthy
+        restart: true
+    volumes:
+      - ${APP_DATA_DIR}/hooks/categraf:/etc/categraf/conf:ro
+    command: ["/usr/bin/categraf", "-configs", "/etc/categraf/conf", "-inputs", "prometheus"]
+
+networks:
+  monitoring: {}

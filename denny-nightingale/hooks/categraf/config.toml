@@ -1,0 +1,25 @@
+[global]
+hostname = "nightingale"
+interval = 15
+providers = ["local"]
+
+[log]
+file_name = "stdout"
+
+[writer_opt]
+batch = 1000
+chan_size = 10000
+
+[[writers]]
+url = "http://127.0.0.1:17000/prometheus/api/v1/write"
+timeout = 5000
+dial_timeout = 2500
+
+[http]
+enable = false
+
+[heartbeat]
+enable = false
+
+[ibex]
+enable = false
