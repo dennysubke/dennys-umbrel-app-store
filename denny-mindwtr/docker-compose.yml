@@ -42,6 +42,7 @@ services:
     networks: [sync]
     environment:
       NODE_ENV: production
+      MINDWTR_CLOUD_MAX_ATTACHMENT_BYTES: "50000000"
       MINDWTR_CLOUD_AUTH_TOKENS: ${APP_PASSWORD:?Missing Mindwtr sync token}
       MINDWTR_CLOUD_CORS_ORIGIN: https://${APP_DENNY_MINDWTR_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
     volumes:

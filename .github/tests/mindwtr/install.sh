@@ -42,7 +42,8 @@ certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n mindwtr-umbrel-ci -i "$NODE_EX
 origin="https://$domain:8978"
 check_install() {
   local stage=$1 limit=$2 attempt service ready=no
-  for attempt in {1..90}; do
+  echo "Waiting for $stage on $(uname -m), attachment limit $limit bytes"
+  for attempt in {1..60}; do
     if host docker inspect "${app}_web_1" "${app}_cloud_1" 2>/dev/null |
        jq -e --arg limit "$limit" 'length == 2 and all(.[]; .State.Health.Status == "healthy") and
          (.[1].Config.Env | index("MINDWTR_CLOUD_MAX_ATTACHMENT_BYTES=" + $limit) != null)' >/dev/null &&
@@ -50,7 +51,15 @@ check_install() {
        jq -e '.ok' >/dev/null; then ready=yes; break; fi
     sleep 2
   done
-  [[ $ready == yes ]] || return 1
+  if [[ $ready != yes ]]; then
+    host docker inspect "${app}_web_1" "${app}_cloud_1" | jq '.[] | {
+      name: .Name, status: .State.Health.Status,
+      upload: [.Config.Env[] | select(startswith("MINDWTR_CLOUD_MAX_ATTACHMENT_BYTES="))]
+    }'
+    curl --noproxy '*' -sS --cacert "$NODE_EXTRA_CA_CERTS" --max-time 5 "$origin/health" \
+      -o /dev/null -w 'Health endpoint HTTP %{http_code}\n'
+    return 1
+  fi
   host docker inspect "${app}_web_1" "${app}_cloud_1" | jq -e '
     all(.[]; (.HostConfig.Privileged | not) and .HostConfig.ReadonlyRootfs and
       (.HostConfig.PortBindings // {} | length == 0) and .HostConfig.CapDrop == ["ALL"]) and
