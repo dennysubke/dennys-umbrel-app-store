@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for name in db uploads backups; do
+  [ ! -L "$root/$name" ] || exit 1
+  install -d -m 0700 -o 1000 -g 1000 -- "$root/$name"
+done

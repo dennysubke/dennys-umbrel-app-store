@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-nutritrace_web_1
+      APP_PORT: 3001
+      # Protect the first administrator registration and private photos.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, nutrition]
+
+  web:
+    # TraceApps publishes stable builds under latest. Pin the 1.4.0 image index.
+    image: ghcr.io/traceapps/nutritrace:latest@sha256:2a7ddec27518660cfb71d5599b75a7bba65c41837f43d10519dfd1fd13b6dcbc
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [nutrition]
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      TZ: ${TZ:-Etc/UTC}
+      LOG_LEVEL: warn
+      DB_PATH: /data/db/nutritrace.db
+      UPLOADS_PATH: /data/uploads
+      BACKUPS_PATH: /data/backups
+      JWT_SECRET: ${APP_DENNY_NUTRITRACE_JWT:?Missing session key}
+      TOKEN_ENC_KEY: ${APP_DENNY_NUTRITRACE_ENCRYPTION:?Missing encryption key}
+      PUBLIC_URL: https://${APP_DENNY_NUTRITRACE_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/data/db
+      - ${APP_DATA_DIR}/data/uploads:/data/uploads
+      - ${APP_DATA_DIR}/data/backups:/data/backups
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+    healthcheck:
+      # /api/health is unavailable until the first account exists.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/auth/status').then(r=>r.json()).then(s=>process.exit(s.secure_cookies && s.instance_id ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+
+networks:
+  nutrition: {}
