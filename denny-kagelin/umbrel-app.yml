@@ -16,7 +16,7 @@ description: |-
 
   Your workspace lives on your Umbrel. You can export a copy or set up WebDAV backups. No Kagelin Cloud account or mail server is required.
 releaseNotes: |-
-  First community release of Kagelin 1.57.0 for AMD64 and ARM64. This version adds a built-in SQLite database, full workspace imports and exports, push reminders and WebDAV backups for self-hosted installations.
+  First community release of Kagelin 1.57.0 for AMD64 and ARM64. This version adds a built-in SQLite database, full workspace imports and exports, push reminders and WebDAV backups for self-hosted installations. This package fixes a SQLite error when restoring multiple habit entries or scheduling a rest season.
 developer: Achyuth S.
 website: https://kagelin.app/
 repo: https://github.com/Achyuth072/kagelin

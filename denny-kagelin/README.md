@@ -24,4 +24,8 @@ Set `KAGELIN_RESET_OWNER_PASSWORD` in Umbrel’s app settings to a fresh tempora
 
 The official [Kagelin 1.57.0](https://github.com/Achyuth072/kagelin/releases/tag/v1.57.0) image is pinned to a multi-architecture digest for AMD64 and ARM64. The app runs as a non-root user on a dedicated Docker network. Umbrel handles HTTPS and access to both the interface and the API. The container publishes no host ports.
 
+### Habit history in 1.57.0
+
+The upstream server opens a second SQLite transaction when it saves several habit entries together. This can interrupt a backup restore or a rest season. The [package fix](config/habit-batches.mjs) makes each entry use the batch’s transaction and keeps individual check-ins unchanged. It runs in memory and checks the exact server bundle before loading. See the [original source](https://github.com/Achyuth072/kagelin/tree/983ad820a37f7030bfe2278d1ff5d7e215a38437) and [license](https://github.com/Achyuth072/kagelin/blob/983ad820a37f7030bfe2278d1ff5d7e215a38437/LICENSE). When updating the image, retest batch imports and remove the fix once upstream handles them directly.
+
 [Self-hosting guide](https://github.com/Achyuth072/kagelin/blob/v1.57.0/docs/self-hosting/README.md) · [Source code](https://github.com/Achyuth072/kagelin) · [Packaging issues](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

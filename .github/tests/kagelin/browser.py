@@ -1,5 +1,5 @@
 """Verify the owner flow and persistent planner data on a disposable Umbrel."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import sys
 
 from playwright.sync_api import expect, sync_playwright
@@ -55,8 +55,15 @@ with sync_playwright() as pw:
         inbox = api.get(base + "projects/inbox").json()["data"]
         post("tasks", {"content": task, "project_id": inbox["id"], "priority": 2})
         routine = post("habits", {"name": habit, "icon": "Music", "frequency_days": 1})
+        today = datetime.now(timezone.utc).date()
         post("habits/entry", {"habitId": routine["data"]["id"], "state": "done",
-                              "date": datetime.now(timezone.utc).date().isoformat()}, 200)
+                              "date": today.isoformat()}, 200)
+        # Backup restores and rest seasons both use a batch upsert. Exercise
+        # inserting and then updating two entries alongside a normal check-in.
+        entries = [{"habit_id": routine["data"]["id"], "date": (today - timedelta(days=d)).isoformat(),
+                    "value": -3} for d in (1, 2)]
+        post("habit-entries", {"mode": "upsert", "inputs": entries}, 200)
+        post("habit-entries", {"mode": "upsert", "inputs": [{**e, "value": 1} for e in entries]}, 200)
         post("events", {"title": event, "start_time": "2027-01-15T17:00:00.000Z",
                         "end_time": "2027-01-15T18:00:00.000Z"})
 
@@ -67,7 +74,7 @@ with sync_playwright() as pw:
 
     assert [t["content"] for t in rows("tasks")] == [task]
     assert [h["name"] for h in rows("habits")] == [habit]
-    assert [e["value"] for e in rows("habit-entries")] == [1]
+    assert [e["value"] for e in rows("habit-entries")] == [1, 1, 1]
     assert [e["title"] for e in rows("events")] == [event]
     # Read from a fresh browser profile so the first tab's offline cache
     # cannot mask or replace data that was written through the API.

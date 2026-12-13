@@ -11,6 +11,7 @@ services:
     # The upstream stable index contains Kagelin 1.57.0 for x86-64 and ARM64.
     image: ghcr.io/achyuth072/kagelin:stable@sha256:0c49be37b78010e8178374ede484f5224a3cc616680a0e305b787ff59e46f836
     user: "1000:1000"
+    command: ["node", "--import", "/etc/kagelin/habit-batches.mjs", "dist-server/index.mjs"]
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
@@ -23,6 +24,7 @@ services:
       KAGELIN_TRUST_PROXY: "true"
       KAGELIN_WEBDAV_ALLOW_PRIVATE_IPS: "false"
     volumes:
+      - ${APP_DATA_DIR}/config/habit-batches.mjs:/etc/kagelin/habit-batches.mjs:ro
       - ${APP_DATA_DIR}/data/kagelin:/data
     tmpfs:
       - /tmp:mode=1777,size=32m
