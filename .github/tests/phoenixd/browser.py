@@ -49,6 +49,8 @@ with sync_playwright() as pw:
     expect(field).to_be_visible(timeout=30000)
     expect(field).to_have_attribute("type", "password")
     expect(field).to_have_attribute("inputmode", "text")
+    expect(page.locator("form:has(#search_query) button[type=submit]")).to_have_css(
+        "background-color", "rgb(166, 241, 140)")
     with page.expect_websocket(timeout=30000) as event:
         field.fill(initial if install else changed)
         field.press("Enter")
@@ -95,6 +97,16 @@ with sync_playwright() as pw:
     assert node["chain"] == "mainnet" and len(node["nodeId"]) == 66
     assert success(api.get("/api/node/balance"))["balanceSat"] == 0
     assert success(api.get("/api/node/channels")) == []
+    # Check the package stylesheet through Umbrel, including the compact dashboard.
+    hero = page.locator("main .hero-card:visible")
+    expect(hero.locator('a[href$="/receive"] button')).to_have_css(
+        "background-color", "rgb(166, 241, 140)", timeout=20000)
+    expect(page.locator(".premium-bg").first).to_have_css("background-color", "rgb(14, 18, 20)")
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(hero).to_be_visible()
+    assert "rgb(11, 48, 38)" in hero.evaluate("el => getComputedStyle(el).backgroundImage")
+    page.set_viewport_size({"width": 1280, "height": 720})
+    print("Checked Phoenix Green on desktop and mobile", flush=True)
     if install:
         (files / "node").write_text(node["nodeId"])
         invoice = success(api.post("/api/phoenixd/createinvoice", data={"description": "Unpaid CI test",
