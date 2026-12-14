@@ -1,0 +1,33 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openresume_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, editor]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: web
+    user: "101:101"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:uid=101,gid=101,mode=0700,size=16m
+    networks: [editor]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/resume-builder"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  editor:
+    internal: true
