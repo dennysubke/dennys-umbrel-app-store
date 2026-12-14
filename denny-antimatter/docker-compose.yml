@@ -46,19 +46,46 @@ services:
       - ${APP_DATA_DIR}/hooks/setup.py:/setup.py:ro
     command: ["python", "-IBu", "/setup.py"]
 
+  # amctl checks that the current UID has a passwd entry and owns the
+  # private socket. Give the image's own account just its six data roots.
+  storage:
+    image: python:3.14-alpine3.25@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+    user: "0:0"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/storage/config
+      - ${APP_DATA_DIR}/data/files:/storage/data
+      - ${APP_DATA_DIR}/data/logs:/storage/logs
+      - ${APP_DATA_DIR}/data/plugins:/storage/plugins
+      - ${APP_DATA_DIR}/data/client-plugins:/storage/client/plugins
+      - ${APP_DATA_DIR}/data/indexes:/storage/bleve-indexes
+    command:
+      - python
+      - -IBc
+      - |
+        import os
+        for directory in ("config", "data", "logs", "plugins", "client/plugins", "bleve-indexes"):
+            os.chown("/storage/" + directory, 2000, 2000, follow_symlinks=False)
+
   web:
     image: ghcr.io/antimatterchat/antimatter:sha-2179a47@sha256:3c84b897331bfcd176a4c6cbaecde61c16793b82c0578e5629a05cbc535f292d
-    user: "1000:1000"
+    user: "2000:2000"
     restart: unless-stopped
     stop_grace_period: 1m
     networks: [chat, database]
     depends_on:
       db: {condition: service_healthy}
-    read_only: true
+      storage: {condition: service_completed_successfully}
+    # The server rewrites both client root.html files and unpacks all signed
+    # bundles concurrently on startup. Keep that temporary work on disk.
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     environment:
-      HOME: /tmp
       TZ: ${TZ:-Etc/UTC}
       AM_SQLSETTINGS_DRIVERNAME: postgres
       AM_SQLSETTINGS_DATASOURCE: postgres://antimatter:${APP_DENNY_ANTIMATTER_PG:?Missing database password}@db:5432/antimatter?sslmode=disable&connect_timeout=10
@@ -93,8 +120,7 @@ services:
       - ${APP_DATA_DIR}/data/client-plugins:/antimatter/client/plugins
       - ${APP_DATA_DIR}/data/indexes:/antimatter/bleve-indexes
     tmpfs:
-      - /tmp:uid=1000,gid=1000,mode=0700,size=512m
-      - /var/tmp:uid=1000,gid=1000,mode=0700,size=16m
+      - /var/tmp:uid=2000,gid=2000,mode=0700,size=16m
     healthcheck:
       test: ["CMD", "/antimatter/bin/amctl", "system", "status", "--local"]
       start_period: 150s

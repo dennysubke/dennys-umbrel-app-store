@@ -39,9 +39,12 @@ jobs:
         if: failure()
         run: |
           docker exec antimatter-host docker ps -a --filter label=com.docker.compose.project=denny-antimatter
-          docker exec antimatter-host docker logs --tail 20 denny-antimatter_setup_1 || true
+          for service in storage setup proxy; do
+            docker exec antimatter-host docker logs --tail 10 "denny-antimatter_${service}_1" || true
+          done
+          docker exec antimatter-host docker inspect denny-antimatter_web_1 --format '{{json .State.Health}}' | jq '.Log[-1]' || true
           docker exec antimatter-host docker logs --tail 100 denny-antimatter_web_1 2>&1 |
-            grep -Eiv 'password|secret|token|key|auth|credential|cookie|postgres://' | cut -c1-350 || true
+            grep -Eiv 'password|secret|token|key|auth|credential|cookie|postgres://' | cut -c1-700 || true
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv antimatter-host
