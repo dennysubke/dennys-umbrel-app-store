@@ -37,6 +37,6 @@ Back up the complete app and keep your Umbrel recovery information private. A ma
 
 The package targets native AMD64 and ARM64 installations of umbrelOS 2.0 with local HTTPS. It includes all required services. Allow sufficient memory and disk space for the web application, background jobs, database and analytics. The initial download and first start are larger than those of a single-container form editor.
 
-The package follows the [Formbricks Docker deployment](https://github.com/formbricks/formbricks/tree/6.2.10/docker). The Cube configuration, feedback model and RustFS initialization script are unmodified files from that release. Their upstream license is included in [hooks/LICENSE](hooks/LICENSE). Local SMTP, third-party accounts and external AI services are optional. No enterprise license is bundled.
+The package follows the [Formbricks Docker deployment](https://github.com/formbricks/formbricks/tree/6.2.11/docker). The Cube configuration, feedback model and RustFS initialization script are unmodified files from that release. Their upstream license is included in [hooks/LICENSE](hooks/LICENSE). Local SMTP, third-party accounts and external AI services are optional. No enterprise license is bundled.
 
 The [installation test](../.github/workflows/formbricks.yml) uses a disposable Umbrel host for each architecture. It checks owner setup, publishing, access without a dashboard session, signed uploads, private file access and survival of survey responses and files across an app restart.

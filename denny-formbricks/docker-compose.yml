@@ -6,7 +6,7 @@ x-defaults: &defaults
 
 x-formbricks: &formbricks
   <<: *defaults
-  image: ghcr.io/formbricks/formbricks:6.2.10@sha256:5b6a36826da2041a11cc1853de45271d9be2021d5b8a9b025ed126fd2ccbc3a9
+  image: ghcr.io/formbricks/formbricks:6.2.11@sha256:24ea8e800e58845c1a891005234e8caa73be8c6d34796654a246f2de1363c0e4
   init: true
   cap_drop: [ALL]
   networks: [backend]

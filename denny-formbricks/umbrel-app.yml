@@ -3,7 +3,7 @@ id: denny-formbricks
 name: Formbricks
 tagline: A survey builder for collecting feedback and analyzing responses
 category: files
-version: "6.2.10"
+version: "6.2.11"
 port: 18275
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-formbricks/logo.png
@@ -18,7 +18,7 @@ description: |-
 
   Formbricks runs several services and needs more memory than a simple form editor. The first start can take several minutes. Some advanced features require a separate Formbricks license.
 releaseNotes: |-
-  First community release for AMD64 and ARM64. Includes local HTTPS, private database and file storage, survey sharing and response summaries.
+  First community release for AMD64 and ARM64. Includes local HTTPS, private database and file storage, survey sharing and response summaries. Formbricks 6.2.11 limits memory use when processing repeated answers and concurrent uploads.
 developer: Formbricks GmbH
 website: https://formbricks.com
 repo: https://github.com/formbricks/formbricks
