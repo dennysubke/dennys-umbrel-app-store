@@ -4,6 +4,7 @@ umask 077
 cert=$NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH
 state=$(dirname "$cert")
 chmod 700 "$state"
+chmod 600 .documenso-license.json
 
 # Do not replace an installed key if a restore is incomplete.
 if [ ! -e "$cert" ]; then

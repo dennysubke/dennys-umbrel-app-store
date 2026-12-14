@@ -20,7 +20,7 @@ expect.set_options(timeout=30000)
 def authenticated_browser(browser):
     context = browser.new_context(base_url=origin, locale="en-US", viewport={"width": 1500, "height": 780})
     api = context.request
-    assert api.get("/api/health", max_redirects=0).status in (302, 303, 307, 401, 403)
+    assert api.get("/api/health", max_redirects=0).status in (302, 303, 307, 308, 401, 403)
     assert api.post(base + "/trpc/user.login", data={"password": (root / "owner").read_text()},
                     headers={"Origin": base}).ok
     status = api.get("/api/health").json()
@@ -112,7 +112,12 @@ with sync_playwright() as pw:
                         data={"currentPassword": initial, "password": changed}).ok
     else:
         expect(page.get_by_text(title, exact=True).first).to_be_visible()
-        assert api.post(route + "authorize", headers=same, data={"email": owner, "password": initial,
-                        "csrfToken": api.get("/api/auth/csrf").json()["csrfToken"]}).status == 400
+        # Upstream reports invalid credentials with a structured error. Check
+        # the rejection reason so unrelated server failures cannot pass here.
+        rejected = api.post(route + "authorize", headers=same, data={
+            "email": owner, "password": initial,
+            "csrfToken": api.get("/api/auth/csrf").json()["csrfToken"],
+        })
+        assert not rejected.ok and rejected.json()["code"] == "INVALID_CREDENTIALS"
         print("The changed password and test PDF survived a stop and start.", flush=True)
     browser.close()

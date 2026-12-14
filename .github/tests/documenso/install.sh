@@ -48,13 +48,19 @@ export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
 printf '%s' "$password" >"$fixture/owner"
 printf '%s' "$initial" >"$fixture/initial"
 openssl rand -hex 21 | tr -d '\n' >"$fixture/changed"
-for phase in install restart; do
+for phase in install restart settings; do
     echo "Checking $phase on $(uname -m)"
+    ready=false
     for _ in {1..100}; do
-        if host docker inspect "$web" 2>/dev/null | jq -e '.[0].State.Health.Status=="healthy"' >/dev/null; then break; fi
+        if host docker inspect "$web" 2>/dev/null | jq -e --arg phase "$phase" '.[0] |
+            .State.Health.Status=="healthy" and
+            ($phase!="settings" or any(.Config.Env[]; .=="NEXT_PRIVATE_SMTP_FROM_NAME=Example Office"))' >/dev/null; then
+            ready=true
+            break
+        fi
         sleep 2
     done
-    host docker inspect "$web" | jq -e '.[0].State.Health.Status=="healthy"' >/dev/null
+    [[ $ready == true ]]
     for component in web db; do
         host docker inspect "${app}_${component}_1" | jq -e '.[0] |
            (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length)==0 and
@@ -70,6 +76,9 @@ for phase in install restart; do
     host docker exec "$web" sh -ec '
       test "$(stat -c %a /var/lib/documenso/cert.p12)" = 600
       openssl pkcs12 -in /var/lib/documenso/cert.p12 -passin env:NEXT_PRIVATE_SIGNING_PASSPHRASE -noout'
+    host docker exec "$web" node -e '
+      const cached = JSON.parse(require("fs").readFileSync(".documenso-license.json", "utf8"))
+      if (!cached.lastChecked) process.exit(1)'
     checksum=$(host docker exec "$web" sha256sum /var/lib/documenso/cert.p12)
     if [[ $phase == install ]]; then
         original=$checksum
@@ -84,6 +93,8 @@ for phase in install restart; do
         grep -F 'Documenso Local Signing' "$fixture/check"
         umbrel apps.stop.mutate --appId "$app"
         umbrel apps.start.mutate --appId "$app"
+    elif [[ $phase == restart ]]; then
+        umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"NEXT_PRIVATE_SMTP_FROM_NAME","value":"Example Office"}]' >/dev/null
     fi
 done
 echo "Verified Documenso on $(uname -m)"
