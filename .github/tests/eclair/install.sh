@@ -72,6 +72,7 @@ domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server G
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$fixture/ca.crt"
 export ECLAIR_ORIGIN="https://$domain:9742"
+export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
 mkdir -p "$HOME/.pki/nssdb"
 if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
   certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password

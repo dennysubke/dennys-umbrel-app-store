@@ -34,8 +34,14 @@ def mine(n):
 
 
 def status():
-    record = client.get("/status.json").json()
-    assert record["network"] == "regtest" and record["phase"] == "online"
+    # Mining a batch can temporarily advance Core ahead of Eclair or its transaction index.
+    for _ in range(65):
+        record = client.get("/status.json").json()
+        assert record.get("network") == "regtest"
+        if record["phase"] not in ("lag", "indexing"):
+            break
+        time.sleep(1)
+    assert record["phase"] == "online", record["phase"]
     assert not any(key in json.dumps(record) for key in ["seed.dat", "paymentPreimage", "commitments", password])
     return record["node"]
 
@@ -124,6 +130,7 @@ with sync_playwright() as pw:
         time.sleep(2)
         assert post({"op": "confirm", "token": token, "password": password}).status == 422
         assert not status()["channels"]
+        assert post({"op": "preview", "action": "close", "channel": "0"*64, "rate": 3}).status == 422
         page.locator("#newpeer").click()
         edit("connect", uri=uri)
         approve("Peer connected", uri)
@@ -160,6 +167,8 @@ with sync_playwright() as pw:
         expect(page.locator("#content canvas")).to_be_visible()
         incoming = page.locator("#content textarea").input_value()
         assert incoming.startswith("lnbcrt")
+        own = post({"op": "preview", "action": "pay", "invoice": incoming, "fee": 5})
+        assert own.status == 422 and "own invoice" in own.json()["error"]
         assert peer("payinvoice", "invoice=" + incoming, "blocking=true")["type"] == "payment-sent"
         expect(page.locator("#content")).to_contain_text("Payment received")
         page.locator("#cancel").click()
