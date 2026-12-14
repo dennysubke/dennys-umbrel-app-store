@@ -1,0 +1,50 @@
+name: Verify Antimatter on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-antimatter/**
+      - .github/tests/antimatter/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/antimatter.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name antimatter-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0 requests==2.34.2
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test HTTPS, invitations, chat, uploads, Calls configuration and restart
+        run: bash .github/tests/antimatter/install.sh
+      - name: Show test app state on failure
+        if: failure()
+        run: |
+          docker exec antimatter-host docker ps -a --filter label=com.docker.compose.project=denny-antimatter
+          for service in storage setup proxy; do
+            docker exec antimatter-host docker logs --tail 10 "denny-antimatter_${service}_1" || true
+          done
+          docker exec antimatter-host docker inspect denny-antimatter_web_1 --format '{{json .State.Health}}' | jq '.Log[-1]' || true
+          docker exec antimatter-host docker logs --tail 100 denny-antimatter_web_1 2>&1 |
+            grep -Eiv 'password|secret|token|key|auth|credential|cookie|postgres://' | cut -c1-700 || true
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv antimatter-host
