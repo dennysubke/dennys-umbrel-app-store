@@ -81,7 +81,7 @@ check_desktop() {
     (.Mounts | any(.Destination == "/config" and .RW))'
   [[ "$(web cat /config/Bisq/version)" == "$version" ]]
   [[ "$(web sha256sum "$key")" == "$identity" ]]
-  web sh -ec 'grep -q classes.jsa /proc/$(pgrep -u 1000 -x Bisq | head -1)/maps'
+  host docker exec --user 1000:1000 "$container" sh -ec 'grep -q classes.jsa /proc/$(pgrep -u 1000 -x Bisq | head -1)/maps'
   [[ "$(curl --noproxy '*' --cacert "$NODE_EXTRA_CA_CERTS" --max-time 10 -sS -o /dev/null -w '%{http_code}' "https://$domain:8399/")" == 302 ]]
   printf '%s' "$password" | python3 .github/tests/bisq/browser.py "$domain"
 }

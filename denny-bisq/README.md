@@ -3,12 +3,10 @@
 A private peer-to-peer Bitcoin exchange
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-bisq/logo.png" alt="Bisq logo" width="100">
+  <img src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bisq/logo.png" alt="Bisq logo" width="100">
 </p>
 
 Bisq is a decentralized peer-to-peer exchange for buying and selling Bitcoin directly with other people. This Umbrel package runs the complete Bisq 1 desktop application continuously on your server and makes the original graphical interface available through your browser.
-
-##
 
 > [!WARNING]
 > **This app supports only `amd64` / `x86_64` systems.** It is not compatible with Raspberry Pi devices or other `arm64` hardware. It is intended for Umbrel Home and other x86-64 Umbrel installations.
@@ -24,7 +22,7 @@ Bisq is a decentralized peer-to-peer exchange for buying and selling Bitcoin dir
 - Integrated Tor connectivity
 - Local wallet and trade data storage
 - Persistent operation while your computer is turned off
-- Access through the Umbrel dashboard
+- Umbrel login and HTTPS access through the dashboard
 - No directly exposed VNC port
 - Optional connection to your own Bitcoin node
 - Cryptographic verification of the official Bisq installation package
@@ -44,40 +42,20 @@ The Docker image is intentionally built only for `linux/amd64` because the offic
 
 Installation on ARM64 hardware is not supported. This includes Raspberry Pi devices, even when running a 64-bit operating system.
 
-## Resource requirements
+## Starting Bisq
 
-Bisq requires considerably more system resources than a typical Umbrel web application.
+Use the app tile in Umbrel on port `8399`. Sign in to Umbrel if prompted. On umbrelOS 2, use the HTTPS address shown in the dashboard and trust the local Umbrel certificate on your device. Keep this desktop on a trusted network. Anyone with access to the open session can interact with your wallet.
 
-The container continuously runs:
+Allow at least 8 GB of system RAM, four CPU cores and enough disk space for the desktop, trading data and backups. An SSD helps when Bisq reads large data files.
 
-- The complete Java-based Bisq desktop application
-- A virtual graphical desktop session
-- The browser-based remote display
-- Tor network services
-- Bitcoin network connections
-- Local wallet and trading databases
+- **Installation and updates** build the desktop image locally. The build downloads the official AMD64 package, checks the SHA-256 digests of the package and signature, and verifies the OpenPGP signature against the pinned Bisq signing fingerprint. It needs access to Docker Hub, Debian mirrors, GitHub releases and bisq.network.
+- **Opening the desktop** uses a Java class archive created once in an offline build stage with an empty profile. Java can fall back to normal class loading if necessary. The 1280 × 800 display and cached, versioned web assets reduce the data your browser has to load.
+- **Connecting to the network** is separate. Read the terms in Bisq on first use. Tor, Bitcoin and DAO synchronization can still take several minutes. Leave the app running. Closing a tab only disconnects the viewer, so reopening the app returns to the running session.
+- **Restarting** normally reuses the built image. Clearing the Docker build cache can cause a new build. Avoid repeated restarts during synchronization.
 
-Memory usage can increase while Bisq initializes, connects to Tor, loads market data, processes Bitcoin network information, or handles active trades.
+A green container health check means the desktop process and web server are running. Check network and wallet status inside Bisq before trading.
 
-For the best experience:
-
-- Avoid running Bisq on systems with very limited available memory.
-- Close or stop other resource-intensive Umbrel apps when necessary.
-- Allow several minutes for the interface to become responsive after startup.
-- Do not interrupt the container while Bisq is updating its local data.
-- Make sure the Umbrel device has sufficient free storage for application data and backups.
-
-The app is therefore better suited to Umbrel Home or a reasonably powerful x86-64 server than to low-memory hardware.
-
-## First start
-
-The first launch can take several minutes while the graphical environment, Bisq database, Bitcoin network connection, and Tor services are initialized.
-
-During this period, the interface may respond slowly or appear temporarily frozen. This does not necessarily mean the app has failed to start.
-
-Bisq opens directly in the browser through the Umbrel dashboard.
-
-Before depositing Bitcoin:
+## Before funding the wallet
 
 1. Set a strong Bisq wallet password.
 2. Write down the wallet seed and store it offline.
@@ -85,29 +63,26 @@ Before depositing Bitcoin:
 4. Verify that the backup can be accessed.
 5. Keep only the amount required for active trades in the Bisq wallet.
 
-## Updating Bisq
+## Updating to Bisq 1.10.13
 
-Before installing an update:
+[Bisq 1.10.13](https://github.com/bisq-network/bisq/releases/tag/v1.10.13) is required for trading, BSQ and the DAO. It includes an updated Tor release and newer DAO and peer data.
 
-1. Finish or carefully review active trades.
-2. Create a backup from inside Bisq.
-3. Stop the Bisq app cleanly through Umbrel.
-4. Back up the persistent Umbrel app data directory.
-5. Install the update through the Umbrel dashboard.
+1. Review pending trades. Confirm you have your recovery seed and make a backup from inside Bisq.
+2. Stop the app cleanly in Umbrel and back up the entire persistent data folder to a secure location. The seed alone cannot restore payment accounts, open trades or your trading identity.
+3. Select **Update** for **Bisq** in the community store. Do not uninstall the app. Keep the existing installation and allow time for the first build.
+4. Open Bisq from the dashboard. The previous package disabled the Umbrel login check. This version enables it. Verify the app version and existing accounts, then allow network synchronization to finish.
 
-Do not uninstall the app before updating, because uninstalling may remove its persistent data.
-
-After Bisq has opened its data with a newer version, do not downgrade to an older version using the same data directory.
+If an update fails, preserve the original data and backup. Avoid downgrading an opened profile, deleting lock files or running two copies with the same identity. For support, report the app version and the stage at which startup stopped. Never attach wallet files, account data or unredacted logs.
 
 ## Persistent data
 
-All Bisq data is stored inside the Umbrel app data directory:
+The app still mounts `${APP_DATA_DIR}/data` at `/config` and runs Bisq as UID/GID 1000. The profile remains at
 
 ```text
 ${APP_DATA_DIR}/data/Bisq
 ```
 
-This includes:
+The profile includes the following data.
 
 - Wallet data
 - Wallet seed information
@@ -133,7 +108,7 @@ Bisq can optionally connect to the Bitcoin node running on the same Umbrel devic
 4. Open Bisq.
 5. Go to **Settings → Network Info**.
 6. Enable **Use custom Bitcoin Core nodes**.
-7. Enter the address in this format:
+7. Enter the onion address and P2P port together.
 
 ```text
 exampleaddress.onion:8333
@@ -148,8 +123,6 @@ The connection may take several minutes to become available after restarting.
 
 Bisq includes a hot wallet and manages sensitive trading information locally.
 
-Always:
-
 - Back up the wallet seed and application data before funding the wallet.
 - Store the seed independently from the Umbrel device.
 - Protect access to the Umbrel dashboard.
@@ -160,5 +133,3 @@ Always:
 - Never share wallet files, seeds, passwords, or complete diagnostic archives.
 
 Bisq is non-custodial, but the security of the local wallet and Umbrel server remains the responsibility of the user.
-
----

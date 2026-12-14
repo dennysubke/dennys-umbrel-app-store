@@ -39,3 +39,37 @@ jobs:
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv bisq-host
+  desktop:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and verify a clean desktop without a wallet
+        run: |
+          docker build --progress=plain -t bisq-ci denny-bisq/hooks/build
+          docker run -d --name bisq-test --network none --shm-size 1g \
+            -e VNC_LISTENING_PORT=-1 -e DISPLAY_WIDTH=1280 -e DISPLAY_HEIGHT=800 \
+            -e JAVA_TOOL_OPTIONS="-Dprism.order=sw -Xshare:auto" bisq-ci
+          for i in {1..60}; do
+            if docker exec bisq-test grep -q 'Using JavaFX' /config/Bisq/bisq.log 2>/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec bisq-test grep -q 'Using JavaFX' /config/Bisq/bisq.log
+          docker exec bisq-test curl -fsS -o /dev/null http://127.0.0.1:5800/
+          docker exec bisq-test sh -c '! nc -z 127.0.0.1 5900'
+          docker exec -u 1000:1000 bisq-test sh -ec 'grep -q classes.jsa /proc/$(pgrep -u 1000 -x Bisq | head -1)/maps'
+      - name: Start the sandboxed Tor bundle offline in a separate container
+        run: |
+          mkdir -p "$RUNNER_TEMP/probe"
+          docker cp bisq-test:/opt/bisq/lib/app "$RUNNER_TEMP/jars"
+          "$JAVA_HOME_21_X64/bin/javac" -proc:none -cp "$RUNNER_TEMP/jars/*" \
+            -d "$RUNNER_TEMP/probe" .github/tests/bisq/TorSmoke.java
+          timeout 90 docker run --rm --network none --user 1000:1000 \
+            -v "$JAVA_HOME_21_X64:/jdk:ro" -v "$RUNNER_TEMP/probe:/probe:ro" \
+            --entrypoint /jdk/bin/java bisq-ci -cp '/opt/bisq/lib/app/*:/probe' bisq.network.p2p.network.TorSmoke
+      - name: Show desktop diagnostics
+        if: failure()
+        run: docker logs --tail 70 bisq-test 2>&1 | cut -c1-200 || true
