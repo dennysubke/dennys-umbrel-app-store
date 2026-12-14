@@ -1,0 +1,215 @@
+"""Small local control panel. Umbrel authenticates access on the private dashboard network."""
+import base64
+import json
+import os
+import re
+import secrets
+import stat
+import string
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).parent
+SETTINGS = Path(os.getenv("SETTINGS_DIR", "/settings"))
+WORLDS = Path(os.getenv("WORLDS_DIR", "/worlds"))
+HOST = os.getenv("LAN_HOST", "umbrel.local")
+LOCK = threading.Lock()
+ART = {key: base64.b64decode(value) for key, value in
+       json.loads((ROOT / "art.json").read_text()).items()}
+SLOTS = (2, 4, 8, 12, 16, 24, 32)
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,29}")
+VIEWS = {"/": ("index.html", "text/html; charset=utf-8"),
+         "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
+         "/tree.png": ("tree.png", "image/png"), "/valley.webp": ("valley.webp", "image/webp")}
+os.umask(0o077)
+
+
+def password():
+    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(16))
+
+
+def write(name, value):
+    temp = SETTINGS / (name + ".new")
+    with temp.open("w") as f:
+        f.write(value)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(temp, SETTINGS / name)
+
+
+def load():
+    return json.loads((SETTINGS / "server.json").read_text())
+
+
+def commit(config):
+    active = config["worlds"][config["active"]]
+    values = (config["revision"], config["active"], active["size"], active["mode"],
+              config["slots"], config["password"], active["seed"])
+    write("server.json", json.dumps(config))
+    # A complete revision is published only after the registry is durable.
+    write("session", "".join(f"{value}\n" for value in values))
+
+
+def initialize():
+    if (SETTINGS / "server.json").exists():
+        commit(load())
+    else:
+        commit({"active": "Pinehaven", "revision": secrets.token_hex(12),
+                "password": password(), "slots": 8,
+                "worlds": {"Pinehaven": {"size": 1, "mode": 0, "seed": ""}}})
+
+
+def status(config):
+    try:
+        path = WORLDS / ".status"
+        rev, state = path.read_text().splitlines()
+        if time.time() - path.stat().st_mtime > 55 or state == "stopped":
+            return "offline"
+        return state if rev == config["revision"] else "switching"
+    except (OSError, ValueError):
+        return "starting"
+
+
+def summary(config):
+    worlds = []
+    for name, info in config["worlds"].items():
+        entry = dict(info, name=name, bytes=0, saved=0)
+        try:
+            file = (WORLDS / f"{name}.wld").lstat()
+            if stat.S_ISREG(file.st_mode):
+                entry.update(bytes=file.st_size, saved=file.st_mtime_ns // 1_000_000)
+        except FileNotFoundError:
+            pass
+        worlds.append(entry)
+    return dict(host=HOST, port=7779, state=status(config), worlds=worlds,
+                active=config["active"], slots=config["slots"], revision=config["revision"])
+
+
+def change(action, data):
+    config = load()
+    if action == "password":
+        return {"password": config["password"]}
+    if data.get("revision") != config["revision"] or status(config) != "online":
+        raise ValueError("The server is changing. Wait until it is online and try again.")
+    if action == "save":
+        write("save", secrets.token_hex(12) + "\n")
+        return {"requested": True}
+    if action == "create":
+        name = data["name"].strip()
+        if not NAME.fullmatch(name) or not re.fullmatch(r"[a-zA-Z0-9_-]{0,32}", data["seed"]):
+            raise ValueError("Check the world name and seed.")
+        if len(config["worlds"]) >= 32:
+            raise ValueError("You have reached the limit of 32 worlds.")
+        if any(n.lower() == name.lower() for n in config["worlds"]) or (WORLDS / f"{name}.wld").exists():
+            raise ValueError("A world with this name already exists.")
+        if str(data["size"]) not in ("1", "2", "3") or str(data["mode"]) not in ("0", "1", "2", "3"):
+            raise ValueError("Select a size and difficulty.")
+        config["worlds"][name] = {k: data[k] for k in ("size", "mode", "seed")}
+        config["active"] = name
+    elif action == "switch":
+        name = data["name"]
+        if name not in config["worlds"] or name == config["active"] or not (WORLDS / f"{name}.wld").is_file():
+            raise ValueError("Choose an existing, inactive world.")
+        config["active"] = name
+    elif action == "settings":
+        if type(data["slots"]) is not int or data["slots"] not in SLOTS:
+            raise ValueError("Select a valid player limit.")
+        config["slots"] = data["slots"]
+        if data.get("rotate") is True:
+            config["password"] = password()
+    else:
+        raise ValueError("Unknown action.")
+    config["revision"] = secrets.token_hex(12)
+    commit(config)
+    return summary(config)
+
+
+def snapshot(name):
+    if not NAME.fullmatch(name) or name not in load()["worlds"]:
+        raise FileNotFoundError
+    path = WORLDS / f"{name}.wld"
+    # Never stream a partially rewritten save or follow a symlink.
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+        before = os.fstat(f.fileno())
+        if not stat.S_ISREG(before.st_mode) or not 128 < before.st_size <= 128 * 1024 * 1024:
+            raise ValueError
+        body = f.read(before.st_size)
+        if (len(body) != before.st_size or body[4:12] != b"relogic\x02"
+                or os.fstat(f.fileno()).st_mtime_ns != before.st_mtime_ns):
+            raise ValueError
+        # The last section pointer identifies the world footer (flag, name, ID).
+        count = int.from_bytes(body[24:26], "little")
+        footer = int.from_bytes(body[22 + 4 * count:26 + 4 * count], "little")
+        if not 1 <= count < 100 or not 26 < footer < len(body) - 5 or body[footer] != 1:
+            raise ValueError
+        return body
+
+
+class Dashboard(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send(self, code, body, mime="application/json", download=None):
+        if not isinstance(body, bytes):
+            body = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'")
+        if download:
+            self.send_header("Content-Disposition", f'attachment; filename="{download}.wld"')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/health":
+            return self.send(200, {"ok": True})
+        if self.path in VIEWS:
+            file, mime = VIEWS[self.path]
+            return self.send(200, ART[file] if file in ART else (ROOT / file).read_bytes(), mime)
+        if self.path == "/api/status":
+            with LOCK:
+                payload = summary(load())
+            return self.send(200, payload)
+        if self.path.startswith("/download/"):
+            name = unquote(self.path[len("/download/"):])
+            try:
+                with LOCK:
+                    body = snapshot(name)
+                return self.send(200, body, "application/octet-stream", name)
+            except (OSError, ValueError):
+                return self.send(409, {"error": "Save not ready. Try again after saving."})
+        return self.send(404, {"error": "Not found"})
+
+    def do_POST(self):
+        # A foreign page cannot issue this custom-header request without a CORS preflight.
+        if (self.headers.get("X-World-Panel") != "1" or self.headers.get_content_type() != "application/json"
+                or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"):
+            return self.send(403, {"error": "Same-origin requests only."})
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length < 2048 or not self.path.startswith("/api/"):
+                raise TypeError
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise TypeError
+            with LOCK:
+                result = change(self.path[5:], data)
+        except (KeyError, AttributeError, TypeError, json.JSONDecodeError, UnicodeError, RecursionError):
+            return self.send(400, {"error": "Check the submitted values."})
+        except ValueError as exc:
+            return self.send(400, {"error": str(exc)})
+        except OSError:
+            return self.send(503, {"error": "Unable to write the settings. Check the disk."})
+        self.send(200, result)
+
+
+if __name__ == "__main__":
+    initialize()
+    ThreadingHTTPServer(("0.0.0.0", int(os.getenv("HTTP_PORT", 8080))), Dashboard).serve_forever()

@@ -1,0 +1,209 @@
+"use strict";
+const byId = id => document.getElementById(id);
+const paths = {
+  grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  globe: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M2 12h20 M12 2q-9 10 0 20q9-10 0-20",
+  link: "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
+  save: "M4 3h12l5 5v13H3V3z M7 21v-8h10v8 M7 3v5h8V3",
+  server: "M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1",
+  sliders: "M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z",
+  lock: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2",
+  arrow: "M4 12h16m-7-7 7 7-7 7",
+  plus: "M12 4v16 M4 12h16",
+  info: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 11v5m0-9v.5",
+  copy: "M8 8h13v13H8zM16 5V3H3v13h2",
+  eye: "M2 12Q12 -3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+  hide: "M3 3l18 18 M2 12q4-6 6-6 M2 12q6 9 14 6 M12 5q6 0 10 7l-3 4",
+  x: "M6 6l12 12M6 18 18 6",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"
+};
+function icon(key) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[key] + '"/></svg>';
+}
+document.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+const sizes = ["", "Small", "Medium", "Large"];
+const modes = ["Classic", "Expert", "Master", "Journey"];
+const states = {online: "Online", switching: "Switching", starting: "Starting", offline: "Offline"};
+let state, view = "overview", saveTime, hideTimer, toastTimer, action, previousList, revision, request = 0;
+const modal = byId("modal");
+const set = (id, value) => { byId(id).textContent = value; };
+const metadata = world => sizes[world.size] + " world  ·  " + modes[world.mode];
+const bytes = world => world.bytes ? (world.bytes / 1048576).toFixed(2) + " MB" : "Pending";
+const modified = world => world.saved ? new Date(world.saved).toLocaleString(undefined,
+  {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "Pending";
+
+function toast(msg) {
+  clearTimeout(toastTimer);
+  set("toast", msg);
+  byId("toast").hidden = false;
+  toastTimer = setTimeout(() => {byId("toast").hidden = true;}, 3400);
+}
+function mask() {
+  clearTimeout(hideTimer);
+  set("pass", "••••••••••••");
+  byId("reveal").setAttribute("aria-label", "Show password");
+  byId("reveal").innerHTML = icon("eye");
+}
+function navigate(id) {
+  view = id;
+  mask();
+  document.querySelectorAll("main section").forEach(s => { s.hidden = s.id !== id; });
+  document.querySelectorAll("nav button").forEach(b => {
+    if (b.dataset.tab === id) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-tab]").forEach(b => {b.onclick = () => navigate(b.dataset.tab);});
+document.addEventListener("visibilitychange", () => {if (document.hidden) mask();});
+
+function worldList(data) {
+  const snapshot = JSON.stringify([data.worlds,data.active,data.state]);
+  if (previousList === snapshot) return;
+  previousList = snapshot;
+  byId("list").replaceChildren();
+  const ordered = data.worlds.slice().sort((a,b) => Number(b.name === data.active) - Number(a.name === data.active));
+  for (const w of ordered) {
+    const active = w.name === data.active;
+    const row = document.createElement("article");
+    row.className = "row";
+    row.innerHTML = '<div class="thumb"></div><div class="info"><h2></h2><p></p></div><div class="actions"></div>';
+    const heading = row.querySelector("h2");
+    heading.textContent = w.name;
+    if (active) {
+      const badge = document.createElement("small");
+      badge.textContent = "Active";
+      heading.append(badge);
+    }
+    row.querySelector("p").textContent = metadata(w) + "  ·  " + bytes(w);
+    const buttons = row.querySelector(".actions");
+    if (w.bytes) {
+      const link = document.createElement("a");
+      link.download = w.name + ".wld";
+      link.href = "/download/" + encodeURIComponent(w.name);
+      link.innerHTML = icon("download") + "Download";
+      buttons.append(link);
+    }
+    if (!active && w.bytes) {
+      const button = document.createElement("button");
+      button.textContent = "Switch";
+      button.disabled = data.state !== "online";
+      button.onclick = () => edit("switch", w.name);
+      buttons.append(button);
+    }
+    byId("list").append(row);
+  }
+}
+function render(data) {
+  if (state && data.revision !== state.revision) mask();
+  state = data;
+  const online = data.state === "online";
+  const world = data.worlds.find(w => w.name === data.active);
+  byId("state").className = data.state;
+  set("state", states[data.state]);
+  set("notice", data.state === "offline" ? "Server unavailable. Check the app logs in Umbrel."
+    : data.state === "switching" ? "Saving progress and restarting the server…" :
+    "Preparing your world. The first launch can take several minutes.");
+  byId("notice").hidden = online;
+  set("current", data.active);
+  set("subtitle", metadata(world) + "  ·  Up to " + data.slots + " players");
+  set("slots", data.slots + " players");
+  set("filename", world.name + ".wld");
+  set("filesize", bytes(world));
+  set("saved", modified(world));
+  set("host", data.host);
+  set("port", data.port);
+  if (saveTime && (world.saved !== saveTime.saved || Date.now() > saveTime.until)) {
+    toast(world.saved !== saveTime.saved ? "World saved." : "Save not yet confirmed. Check the world file.");
+    saveTime = null;
+  }
+  byId("save").disabled = !online || Boolean(saveTime);
+  byId("create").disabled = byId("settings").disabled = !online || Boolean(saveTime);
+  worldList(data);
+}
+async function post(route, values={}) {
+  const response = await fetch("/api/" + route, {
+    method:"POST", headers:{"Content-Type":"application/json","X-World-Panel":"1"},
+    body:JSON.stringify({revision:state.revision, ...values})
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error);
+  return result;
+}
+async function refresh() {
+  const id = ++request;
+  try {
+    const result = await fetch("/api/status");
+    if (!result.ok) throw Error();
+    const data = await result.json();
+    if (id === request) render(data);
+  } catch {
+    set("state","Unavailable");
+    byId("state").className = "offline";
+    set("notice","Could not contact the dashboard. Check your connection or sign in again.");
+    byId("notice").hidden = false;
+    mask();
+  }
+}
+byId("save").onclick = async () => {
+  byId("save").disabled = true;
+  const previous = state.worlds.find(w => w.name === state.active).saved;
+  try {
+    await post("save");
+    saveTime = {saved:previous, until:Date.now()+45000};
+    toast("Saving world…");
+  } catch (e) {toast(e.message);}
+  refresh();
+};
+byId("reveal").onclick = async () => {
+  if (byId("reveal").getAttribute("aria-label") === "Hide password") return mask();
+  try {
+    const result = await post("password");
+    if (view !== "join" || document.hidden) return;
+    set("pass", result.password);
+    byId("reveal").setAttribute("aria-label", "Hide password");
+    byId("reveal").innerHTML = icon("hide");
+    hideTimer = setTimeout(mask, 15000);
+  } catch (e) {toast(e.message);}
+};
+document.querySelectorAll("[data-copy]").forEach(b => {
+  b.onclick = async () => {
+    try {
+      const key = b.dataset.copy;
+      const text = key === "pass" ? (await post("password")).password : byId(key).textContent;
+      await navigator.clipboard.writeText(text);
+      toast("Copied to clipboard.");
+    } catch {toast("Unable to copy. Open the dashboard over HTTPS.");}
+  };
+});
+function edit(type, name) {
+  action = {type,name};
+  revision = state.revision;
+  byId("form").reset();
+  byId("limit").value = state.slots;
+  byId("new").disabled = byId("new").hidden = type !== "create";
+  byId("edit").disabled = byId("edit").hidden = type !== "settings";
+  set("modalName", type === "create" ? "Create a world" : type === "settings" ? "Server settings" : "Switch to " + name + "?");
+  set("submit", type === "create" ? "Create and play" : type === "settings" ? "Apply and restart" : "Switch world");
+  set("error", "");
+  modal.showModal();
+  if (type === "create") byId("name").focus();
+}
+byId("settings").onclick = () => edit("settings");
+byId("create").onclick = () => edit("create");
+byId("close").onclick = byId("cancel").onclick = () => modal.close();
+byId("form").onsubmit = async event => {
+  event.preventDefault();
+  byId("submit").disabled = true;
+  try {
+    const result = await post(action.type,{revision,name:action.name || byId("name").value,
+      mode:Number(byId("mode").value),size:Number(byId("size").value),seed:byId("seed").value.trim(),
+      slots:Number(byId("limit").value),rotate:byId("rotate").checked});
+    request++;
+    modal.close();
+    render(result);
+  } catch (e) {set("error", e.message);}
+  finally {byId("submit").disabled = false;}
+};
+refresh();
+setInterval(refresh, 2500);
