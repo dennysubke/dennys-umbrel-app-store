@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 origin = f"https://{sys.argv[1]}:5102"
 password = sys.stdin.read().strip()
+new_password = password + "-updated"
 project = "Field Notes"
 subject = "A guide to the night sky"
 views = Path(os.environ["RUNNER_TEMP"]) / "keila" / "views"
@@ -31,7 +32,7 @@ with sync_playwright() as pw:
     assert "Registration disabled" in page.locator("body").inner_text()
     visit("/auth/login")
     page.locator('input[type=email]').fill("admin@keila.invalid")
-    page.locator('input[type=password]').fill(password)
+    page.locator('input[type=password]').fill(password if sys.argv[2] == "create" else new_password)
     page.locator("form[action$='/auth/login'] button").click()
     page.wait_for_url(origin + "/")
     cookie = next(c for c in page.context.cookies() if c["name"] == "_keila_key")
@@ -64,6 +65,8 @@ with sync_playwright() as pw:
         page.locator('button[form="form"]').click()
         page.wait_for_url(origin + path + "/forms")
         public_path = page.locator('a[href^="/forms/"]').first.get_attribute("href")
+        assert re.fullmatch(r"/forms/[a-zA-Z0-9_-]+", public_path)
+        (views.parent / "public-path").write_text(public_path)
         reader = browser.new_page()
         assert reader.goto(origin + public_path).ok
         assert "One story from the outdoors" in reader.locator("body").inner_text()
@@ -90,6 +93,10 @@ with sync_playwright() as pw:
         capture("campaign")
         page.locator('button[form="campaign"]').click()
         page.wait_for_url(origin + path + "/campaigns")
+        visit("/account")
+        page.locator('input[name="user[password]"]').fill(new_password)
+        page.get_by_role("button", name="Update password", exact=True).click()
+        page.get_by_text("New password saved.", exact=True).first.wait_for()
     else:
         page.get_by_text(project, exact=True).first.click()
         page.locator("h1").filter(has_text=project).first.wait_for()
