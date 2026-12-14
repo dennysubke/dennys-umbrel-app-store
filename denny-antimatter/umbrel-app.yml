@@ -1,0 +1,57 @@
+manifestVersion: "2.0"
+id: denny-antimatter
+name: Antimatter
+tagline: A team chat server with channels, threads and video calls
+category: social
+version: "12.0.0-main.77"
+port: 9004
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-antimatter/logo.png
+description: |-
+  Give each project a channel, reply in threads and find a decision later by searching your conversations. Send a direct message, share a file or start a voice or video call. Messages and uploads stay on your Umbrel.
+
+  Antimatter is an open source fork of Mattermost. You can use it in a browser or connect a compatible Mattermost desktop or mobile app.
+
+  Allow a few minutes for the first start. Trust Umbrel’s local HTTPS certificate and sign in as owner with the password under Default credentials in Umbrel. Change the password and replace the placeholder email address. Choose Create a team and share an invite link privately. Each member signs in with a separate Antimatter account.
+
+  Calls use port 18446 over UDP and TCP on your local network. For remote calls, a web tunnel alone is insufficient. The package README covers external access, email and backups.
+releaseNotes: |-
+  First community package for AMD64 and ARM64, based on the upstream 12.0.0 main-77 build. Includes automatic admin setup, invitation links, PostgreSQL 17, persistent files and the bundled Calls plugin.
+developer: Antimatter contributors
+website: https://antimatter.chat/
+repo: https://github.com/AntimatterChat/antimatter
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/255
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-antimatter/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-antimatter/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-antimatter/3.webp
+dependencies: []
+path: ""
+defaultUsername: owner
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: AM_SERVICESETTINGS_SITEURL
+    services: [web]
+    note: Optional public HTTPS URL without a trailing slash. Leave blank for the local Umbrel address.
+  - name: AM_CALLS_ICE_HOST_OVERRIDE
+    services: [web]
+    note: Optional address reachable by all callers. Defaults to your Umbrel’s LAN address.
+  - name: AM_CALLS_ICE_SERVERS_CONFIGS
+    services: [web]
+    default: "[]"
+    note: Optional JSON array of STUN or TURN servers for external callers. The local default uses no external discovery service.
+  - name: AM_EMAILSETTINGS_SENDEMAILNOTIFICATIONS
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Configure and test SMTP in the Antimatter System Console before enabling email notifications.
+  - name: AM_SERVICESETTINGS_ENABLEEMAILINVITATIONS
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable invitations by email after setting up SMTP. Invite links work without email.

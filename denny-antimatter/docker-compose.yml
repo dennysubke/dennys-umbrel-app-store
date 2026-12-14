@@ -1,0 +1,131 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-antimatter_proxy_1
+      APP_PORT: 8080
+      # Users and native clients authenticate with Antimatter.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, chat]
+
+  # umbrelOS 2 handles app_proxy itself. Gate its upstream until the first
+  # administrator exists, so the first public visitor cannot claim the server.
+  proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "1000:1000"
+    restart: unless-stopped
+    networks: [chat]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/Caddyfile:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/api/v4/system/ping"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  setup:
+    image: python:3.14-alpine3.25@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+    user: "1000:1000"
+    restart: "no"
+    networks: [chat]
+    depends_on:
+      web: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/setup.py:/setup.py:ro
+    command: ["python", "-IBu", "/setup.py"]
+
+  web:
+    image: ghcr.io/antimatterchat/antimatter:sha-2179a47@sha256:3c84b897331bfcd176a4c6cbaecde61c16793b82c0578e5629a05cbc535f292d
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [chat, database]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HOME: /tmp
+      TZ: ${TZ:-Etc/UTC}
+      AM_SQLSETTINGS_DRIVERNAME: postgres
+      AM_SQLSETTINGS_DATASOURCE: postgres://antimatter:${APP_DENNY_ANTIMATTER_PG:?Missing database password}@db:5432/antimatter?sslmode=disable&connect_timeout=10
+      AM_SERVICESETTINGS_SITEURL: https://${APP_DENNY_ANTIMATTER_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      AM_SERVICESETTINGS_ENABLELOCALMODE: "true"
+      AM_SERVICESETTINGS_ENABLEONBOARDINGFLOW: "false"
+      AM_SERVICESETTINGS_ENABLESVGS: "false"
+      AM_SERVICESETTINGS_SESSIONLENGTHWEBINHOURS: "720"
+      AM_SERVICESETTINGS_SESSIONLENGTHMOBILEINHOURS: "720"
+      AM_TEAMSETTINGS_ENABLEOPENSERVER: "false"
+      AM_TEAMSETTINGS_DEFAULTCOMMUNITYKIND: workspace
+      AM_SERVICESETTINGS_ENABLEEMAILINVITATIONS: "false"
+      AM_EMAILSETTINGS_SENDEMAILNOTIFICATIONS: "false"
+      AM_EMAILSETTINGS_ENABLEPREVIEWMODEBANNER: "false"
+      AM_LOGSETTINGS_CONSOLELEVEL: INFO
+      AM_LOGSETTINGS_ENABLEDIAGNOSTICS: "false"
+      AM_LOGSETTINGS_ENABLEWEBHOOKDEBUGGING: "false"
+      AM_LOGSETTINGS_ENABLEFILE: "false"
+      AM_PLUGINSETTINGS_REQUIREPLUGINSIGNATURE: "true"
+      AM_CALLS_ICE_HOST_OVERRIDE: ${APP_DENNY_ANTIMATTER_ADDRESS:?Missing media host}
+      AM_CALLS_ICE_SERVERS_CONFIGS: "[]"
+      AM_CALLS_UDP_SERVER_PORT: "18446"
+      AM_CALLS_TCP_SERVER_PORT: "18446"
+    ports:
+      - "18446:18446/udp"
+      - "18446:18446/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/antimatter/config
+      - ${APP_DATA_DIR}/data/files:/antimatter/data
+      - ${APP_DATA_DIR}/data/logs:/antimatter/logs
+      - ${APP_DATA_DIR}/data/plugins:/antimatter/plugins
+      - ${APP_DATA_DIR}/data/client-plugins:/antimatter/client/plugins
+      - ${APP_DATA_DIR}/data/indexes:/antimatter/bleve-indexes
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=512m
+      - /var/tmp:uid=1000,gid=1000,mode=0700,size=16m
+    healthcheck:
+      test: ["CMD", "/antimatter/bin/amctl", "system", "status", "--local"]
+      start_period: 150s
+      start_interval: 5s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_ANTIMATTER_PG_ADMIN:?Missing database administrator password}
+      ANTIMATTER_DB_PASSWORD: ${APP_DENNY_ANTIMATTER_PG:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-antimatter.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$ANTIMATTER_DB_PASSWORD" psql -h 127.0.0.1 -U antimatter -d antimatter -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  chat: {}
+  database:
+    internal: true

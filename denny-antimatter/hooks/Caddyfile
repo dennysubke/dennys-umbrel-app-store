@@ -1,0 +1,12 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	# Umbrel terminates TLS. Keep HTTPS links, secure cookies and WebSockets.
+	reverse_proxy web:8065 {
+		header_up X-Forwarded-Proto https
+	}
+}
