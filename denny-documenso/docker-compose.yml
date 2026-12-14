@@ -1,0 +1,91 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-documenso_web_1
+      APP_PORT: 3000
+    networks: [default, frontend]
+
+  web:
+    extends:
+      file: ${APP_DATA_DIR}/hooks/images.yml
+      service: ${APP_DENNY_DOCUMENSO_PLATFORM:?Documenso requires AMD64 or ARM64}
+    user: "1000:1000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 1m
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "/opt/umbrel/start.sh"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOME: /tmp
+      TZ: ${TZ:-Etc/UTC}
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+      NEXTAUTH_SECRET: ${APP_DENNY_DOCUMENSO_AUTH:?Missing session key}
+      NEXT_PRIVATE_ENCRYPTION_KEY: ${APP_DENNY_DOCUMENSO_PRIMARY:?Missing primary key}
+      NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: ${APP_DENNY_DOCUMENSO_SECONDARY:?Missing secondary key}
+      NEXT_PUBLIC_WEBAPP_URL: https://${APP_DENNY_DOCUMENSO_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      NEXT_PRIVATE_INTERNAL_WEBAPP_URL: http://127.0.0.1:3000
+      NEXT_PRIVATE_DATABASE_URL: postgresql://documenso:${APP_DENNY_DOCUMENSO_DB:?Missing database password}@db:5432/documenso?schema=public
+      NEXT_PUBLIC_UPLOAD_TRANSPORT: database
+      NEXT_PRIVATE_JOBS_PROVIDER: local
+      NEXT_PUBLIC_DISABLE_SIGNUP: "true"
+      NEXT_PRIVATE_SIGNING_TRANSPORT: local
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: /var/lib/documenso/cert.p12
+      NEXT_PRIVATE_SIGNING_PASSPHRASE: ${APP_DENNY_DOCUMENSO_P12:?Missing certificate password}
+      NEXT_PRIVATE_SMTP_TRANSPORT: smtp-auth
+      NEXT_PRIVATE_SMTP_HOST: 127.0.0.1
+      NEXT_PRIVATE_SMTP_PORT: "587"
+      NEXT_PRIVATE_SMTP_SECURE: "false"
+      NEXT_PRIVATE_SMTP_FROM_NAME: Documenso
+      NEXT_PRIVATE_SMTP_FROM_ADDRESS: noreply@documenso.invalid
+      DOCUMENSO_DISABLE_TELEMETRY: "true"
+      PRISMA_HIDE_UPDATE_MESSAGE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
+      - ${APP_DATA_DIR}/data/signing:/var/lib/documenso
+      # Umbrel creates data-root bind sources as directories. Keep this disposable
+      # status file outside the movable data root and the application code read-only.
+      - ${APP_DATA_DIR}/cache/license.json:/app/apps/remix/.documenso-license.json
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(j=>process.exit(j.status==='ok' ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 2m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    networks: [database]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_DOCUMENSO_PG_ADMIN:?Missing PostgreSQL administrator password}
+      DOCUMENSO_PASSWORD: ${APP_DENNY_DOCUMENSO_DB:?Missing Documenso database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-documenso.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$DOCUMENSO_PASSWORD" psql -h 127.0.0.1 -U documenso -d documenso -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+  database: {internal: true}
