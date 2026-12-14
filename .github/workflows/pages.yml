@@ -1,0 +1,45 @@
+name: Verify Pages on Umbrel
+on:
+  push:
+    branches: [master]
+    paths:
+      - denny-pages/**
+      - .github/tests/pages/**
+      - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - denny-pages/**
+      - .github/tests/pages/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        scenario: [fresh, upgrade]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.0.1 test host
+        run: |
+          docker run -d --name pages-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Verify the package, login, publishing and persistence
+        run: bash .github/tests/pages/umbrel.sh ${{ matrix.scenario }}
+      - name: Inspect app container state on failure
+        if: failure()
+        run: docker exec pages-host docker ps -a --filter label=com.docker.compose.project=denny-pages
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv pages-host

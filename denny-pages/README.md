@@ -90,25 +90,13 @@ The available controls are:
 - **Enable**: Restore the same preserved address
 - **Regenerate**: Permanently retire the current identity and create a new address
 
-Disabled and retired Onion hostnames are blocked rather than falling through to the Pages dashboard. Regeneration intentionally makes the old address unusable.
+Pages blocks disabled and retired Onion hostnames. Regeneration intentionally makes the old address unusable.
 
 ## Managed Tor architecture
 
-Pages uses a separate Tor sidecar container. The web container controls detached Onion services through Tor's authenticated Unix control socket. Website traffic is forwarded from Tor to Pages over a second Unix socket instead of a Docker TCP port.
+Pages controls a dedicated Tor sidecar through its authenticated Unix control socket. Each independent Onion service connects to a separate Unix socket in `TOR_SITE_SOCKET_DIR`. The listener is bound to one website and serves only its published files. The dashboard, API, preview and shared publishing paths stay separate.
 
-```text
-Tor network
-    │
-    ▼
-pages-tor sidecar
-    │  Unix website socket
-    ▼
-Pages web server
-    │
-    └── Host header → matching website
-```
-
-The web dashboard is not exposed through an independent site Onion. Only the matching published website is served for that Onion hostname.
+Upgrading preserves existing Onion keys and addresses. Pages reconnects enabled services on startup unless you turned off **Restore services after startup**. If you did, use **Enable** in the site's Sharing tab to resume publishing at the same address.
 
 ## Persistent data
 
@@ -143,8 +131,7 @@ An independent Onion address is derived from its private identity key. The key f
 | `PAGES_PUBLIC_PORT` | `8377` | External Pages port used for local links |
 | `TOR_CONTROL_SOCKET` | `/tor-control/control` | Tor control Unix socket |
 | `TOR_CONTROL_COOKIE` | `/tor-control/control.authcookie` | SAFECOOKIE authentication file |
-| `TOR_ONION_TARGET` | `unix:/site-socket/pages.sock` | Target used by generated Onion services |
-| `TOR_SITE_SOCKET_DIR` | `/site-socket` | Directory for the website Unix socket |
+| `TOR_SITE_SOCKET_DIR` | `/site-socket` | Dedicated directory for per-site Unix sockets, shared with the Tor sidecar |
 | `TOR_RECONCILE_INTERVAL_MS` | `30000` | Managed Onion reconciliation interval |
 | `MAX_UPLOAD_BYTES` | `104857600` | Maximum uploaded file or ZIP size in bytes |
 | `MAX_EXTRACTED_BYTES` | `524288000` | Maximum extracted ZIP size in bytes |
@@ -181,23 +168,16 @@ npm run check
 npm test
 ```
 
-The smoke test includes a local Tor-control simulator and validates independent Onion generation, direct host routing, disable/enable behavior, regeneration, and retired-address blocking without contacting the public Tor network.
+The smoke test uses a local Tor control simulator and real Unix sockets. It checks publishing, site isolation, private drafts, address changes and recovery after a web server restart. On Linux with Docker, run the offline upgrade test with a real Tor sidecar using the following commands.
+
+```bash
+docker build -t pages:test .
+bash test/upgrade.sh pages:test
+```
 
 ## Docker images
 
-The Umbrel package uses two multiarch images:
-
-```text
-dennysubke/pages:0.1.2
-dennysubke/pages-tor:0.1.2
-```
-
-Build and push both images and pin their digests with:
-
-```bash
-chmod +x build-and-pin.sh docker-entrypoint.sh tor/entrypoint.sh
-./build-and-pin.sh ../umbrel/denny-pages/docker-compose.yml
-```
+The [release notes](https://github.com/dennysubke/pages/releases) list the versioned multi-platform web image and the compatible Tor sidecar. Both support Linux on AMD64 and ARM64. See [the installation guide](INSTALL-UMBREL.md) for update instructions.
 
 ## Custom domains
 
@@ -219,4 +199,4 @@ Pages hosts pre-built static HTML, CSS, JavaScript, images, fonts, WebAssembly, 
 
 ## Global settings
 
-Pages 0.1.2 adds a complete global Settings workspace. New projects can inherit a preferred template, draft or published state, SPA fallback, CORS, directory listing, and cache policy. Independent Onion services can be enabled globally and created automatically, while automatic backup schedules, retention limits, storage cleanup, privacy-aware statistics, session duration, and editor preferences can all be configured from the dashboard.
+The Settings workspace controls defaults for all projects. New projects can inherit a preferred template, draft or published state, SPA fallback, CORS, directory listing, and cache policy. Independent Onion services can be enabled globally and created automatically, while automatic backup schedules, retention limits, storage cleanup, privacy-aware statistics, session duration, and editor preferences can all be configured from the dashboard.

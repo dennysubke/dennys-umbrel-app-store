@@ -4,7 +4,7 @@ name: Pages
 tagline: A static website host with a browser-based editor
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-pages/logo.png
 category: developer
-version: "0.1.2"
+version: "0.1.3"
 port: 8377
 description: >-
   Pages turns your Umbrel into a private, beautifully designed platform for publishing static websites. Start with a professionally crafted template, import an existing project as a ZIP archive, or build a site from scratch by uploading and editing HTML, CSS, JavaScript, JSON, Markdown, and other text-based files directly in your browser. Every change can be reviewed instantly through the integrated live preview.
@@ -23,14 +23,17 @@ description: >-
 developer: dennysubke
 website: https://github.com/dennysubke/pages
 submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/pull/
+submission: https://github.com/getumbrel/umbrel-apps/pull/5930
 repo: https://github.com/dennysubke/pages
 support: https://github.com/dennysubke/pages/issues
 releaseNotes: >-
-  Pages 0.1.2 introduces a complete global settings area for publishing defaults, Onion services, backups, statistics, privacy, and editor preferences. New sites can now inherit configurable defaults such as templates, publishing state, SPA fallback, CORS, directory listings, and cache duration.
+  This privacy update isolates each independent Onion address so it serves only its own published website. Your existing websites, Onion keys and addresses are preserved.
 
 
-  Automatic backups, retention limits, storage controls, statistics privacy options, and editor auto-save settings have also been added. The Overview layout has been refined for cleaner alignment, consistent spacing, and improved responsiveness.
+  If you turned off automatic service restoration, select Enable in the site's Sharing tab after the update.
+
+
+  Full release notes at https://github.com/dennysubke/pages/releases/tag/v0.1.3
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-pages/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-pages/2.webp
@@ -41,3 +44,4 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 deterministicPassword: true
+dependencies: []
