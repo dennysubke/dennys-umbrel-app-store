@@ -31,7 +31,7 @@ def respond(ws):
             }]))
 
         if method in ("get_home_feeds", "get_reads_feeds"):
-            event(10000100, [{"name": "Trending", "spec": '{"id":"trending","hours":24}'}])
+            event(10000100, [{"name": "Trending", "enabled": True, "spec": '{"id":"trending","hours":24}'}])
         elif method == "multi_kind_mega_feed_directive":
             event(0, {"name": "test_author", "display_name": "Test Author"}, "55" * 32)
             event(1, "A local test note for the Umbrel feed")
@@ -74,7 +74,8 @@ with sync_playwright() as pw:
     page.get_by_role("tab", name="Npub Login").click()
     page.get_by_placeholder("npub1...").fill(npub)
     page.get_by_role("dialog").get_by_text("Login", exact=True).last.click()
-    page.wait_for_function("localStorage.loginType === 'npub' && localStorage.pubkey === '11'.repeat(32)")
+    expect(page.get_by_placeholder("npub1...")).to_be_hidden()
+    assert page.evaluate("() => [localStorage.loginType, localStorage.pubkey]") == ["npub", "11" * 32]
     page.goto("/settings/network")
     expect(page.get_by_text(cache, exact=True).first).to_be_visible()
     page.reload()

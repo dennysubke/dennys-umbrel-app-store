@@ -22,7 +22,7 @@ website: https://primal.net
 repo: https://github.com/PrimalHQ/primal-web-app
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-primal
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/268
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-primal/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-primal/2.webp
