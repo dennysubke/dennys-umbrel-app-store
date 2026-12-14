@@ -1,0 +1,51 @@
+manifestVersion: "2.0"
+id: denny-eclair
+name: Eclair
+tagline: A Lightning node for payments and channel management
+category: bitcoin
+version: "0.14.9"
+port: 9742
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eclair/logo.png
+description: |-
+  Run ACINQ’s Eclair Lightning node with your own Bitcoin Core backend. Pay BOLT11 invoices with a fee limit, receive payments by QR code and review settled payments. Connect peers, open channels, adjust routing fees and request cooperative closes in the community dashboard. Eclair has its own wallet and works independently of LND and Core Lightning.
+
+  Start with Bitcoin Node running Bitcoin Core 32.x, an unpruned and synchronized blockchain, txindex, wallet support and ZeroMQ. The first launch downloads and verifies Eclair from ACINQ. Check-only mode leaves wallets untouched. In Umbrel settings, set ECLAIR_NETWORK to match Bitcoin Node after reviewing the backup guide. Use the Eclair password under Default credentials to confirm spending and channel changes.
+
+  Eclair keeps signing keys on this device and creates a dedicated watch-only wallet in Bitcoin Core. Before funding, protect the signer, both seeds, wallet and latest channel state with encrypted off-device backups. A stale restore or a second copy can cause permanent loss. Keep the dashboard private. This community integration is tested with valueless regtest coins. It has no independent security audit.
+releaseNotes: |-
+  First community package with a local dashboard for payments, channel liquidity, peer management, routing fees and backup checks. Includes explicit chain selection and a dedicated Bitcoin Core descriptor wallet.
+developer: ACINQ
+website: https://acinq.co/
+repo: https://github.com/ACINQ/eclair
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+dependencies: [bitcoin]
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/264
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eclair/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eclair/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eclair/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/state/cache
+  - data/state/local-identity
+  - data/state/live/eclair.conf
+  - data/state/live/api.token
+  - data/view
+environment:
+  - name: ECLAIR_NETWORK
+    services: [node]
+    default: "check-only"
+    options: ["check-only", "regtest", "signet", "testnet4", "mainnet"]
+    note: Check-only reads node settings without creating a wallet. Match the connected Bitcoin Node to start Eclair. Use a disposable regtest system for tests. Never switch networks with an existing node.
+  - name: JVM_HEAP
+    services: [node]
+    default: "1024m"
+    options: ["768m", "1024m", "1536m", "2048m"]
+    note: Maximum JVM heap. Native libraries, the file cache and Bitcoin Core need additional memory.

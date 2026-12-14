@@ -51,6 +51,10 @@ ready() {
     if host docker inspect "$container" 2>/dev/null | jq -e '.[0].State.Health.Status == "healthy"' >/dev/null; then
       return
     fi
+    if host docker inspect "$container" 2>/dev/null | jq -e '.[0].RestartCount > 3' >/dev/null; then
+      echo "Web service stopped repeatedly" >&2
+      return 1
+    fi
     sleep 2
   done
   return 1
@@ -80,6 +84,15 @@ umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 ready
 check_ui restart
+umbrel apps.setSettings.mutate --appId "$app" --environment '[
+  {"name":"CASTOPOD_ADMIN_EMAIL","value":"owner@example.org"}
+]' >/dev/null
+for attempt in {1..60}; do
+  if web printenv CASTOPOD_ADMIN_EMAIL 2>/dev/null | grep -Fxq owner@example.org; then break; fi
+  sleep 2
+done
+ready
+check_ui email
 umbrel apps.setSettings.mutate --appId "$app" --environment '[
   {"name":"CASTOPOD_PUBLIC_HOST","value":"audio.example.org"},
   {"name":"CP_EMAIL_SMTP_HOST","value":"smtp.invalid"},

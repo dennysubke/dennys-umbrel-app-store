@@ -16,6 +16,9 @@ services:
     depends_on:
       db: {condition: service_healthy}
       cache: {condition: service_healthy}
+    # s6 needs its runtime directory owned by the unprivileged image user.
+    tmpfs:
+      - /run:rw,exec,nosuid,nodev,size=16m,mode=0755,uid=33,gid=33
     entrypoint: ["/bin/sh", "/umbrel/start.sh"]
     environment:
       CP_BASEURL: https://${APP_DENNY_CASTOPOD_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}

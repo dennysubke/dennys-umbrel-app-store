@@ -61,5 +61,20 @@ if [ "$owners" = 0 ]; then
   [ "$(owner_count)" = 1 ] || exit 1
 fi
 unset INITIAL_PASSWORD
+
+# Only change the owner address on an explicit setting. Shield checks uniqueness.
+if [ -n "${CASTOPOD_ADMIN_EMAIL:-}" ]; then
+  current=$(php -r '
+    $db = new mysqli("db", "castopod", getenv("CP_DATABASE_PASSWORD"), "castopod");
+    $q = $db->execute_query("SELECT i.secret FROM cp_users u JOIN cp_auth_identities i ON i.user_id = u.id
+        WHERE u.is_owner = 1 AND u.username = ? AND i.type = ?", ["admin", "email_password"]);
+    if ($q->num_rows !== 1) exit(1);
+    echo $q->fetch_row()[0];
+  ')
+  if [ "$current" != "$CASTOPOD_ADMIN_EMAIL" ]; then
+    php spark shield:user changeemail -n admin --new-email "$CASTOPOD_ADMIN_EMAIL" >/dev/null ||
+      echo 'Castopod kept the previous login. Check the administrator email setting.' >&2
+  fi
+fi
 php spark cache:clear
 exec docker-php-serversideup-entrypoint /init

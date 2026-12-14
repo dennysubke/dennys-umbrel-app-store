@@ -69,7 +69,7 @@ with sync_playwright() as pw:
 
     assert page.request.get(origin + "/cp-install").status == 404
     visit("/cp-admin")
-    page.locator('input[name="email"]').fill("admin@castopod.invalid")
+    page.locator('input[name="email"]').fill("owner@example.org" if sys.argv[2] == "email" else "admin@castopod.invalid")
     page.locator('input[name="password"]').fill(password if first else changed)
     page.locator('form button[type="submit"]').first.click()
     page.wait_for_url(re.compile(r"/cp-admin/?$"))
