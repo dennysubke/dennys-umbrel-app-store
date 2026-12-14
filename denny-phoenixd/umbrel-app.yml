@@ -3,7 +3,7 @@ id: denny-phoenixd
 name: Phoenix Server
 tagline: A Lightning wallet with automatic channels and Phoenixd Dashboard
 category: bitcoin
-version: "0.9.3-patch.1"
+version: "0.9.3-patch.2"
 port: 9741
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-phoenixd/logo.png
@@ -14,9 +14,7 @@ description: |-
 
   ACINQ provides liquidity for a fee. Small incoming payments can become non-refundable fee credit. Review the fee limits in Umbrel settings before receiving payments. Keep the app private. Anyone with access to the unlocked dashboard can spend funds.
 releaseNotes: |-
-  Phoenix Green brings graphite surfaces, a forest-green balance panel and green controls to the dashboard. Received payments appear in green and sent payments in blue. The light theme uses the same accents with darker shades for readability.
-
-  This update changes colors only. The dashboard layout, wallet, data and settings stay the same.
+  Browser tabs, bookmarks and home screen shortcuts now use the green Phoenix wing. The app serves these icons locally. The dashboard and wallet are unchanged.
 developer: ACINQ and Miguel Medeiros
 website: https://phoenix.acinq.co/server
 repo: https://github.com/MiguelMedeiros/phoenixd-dashboard

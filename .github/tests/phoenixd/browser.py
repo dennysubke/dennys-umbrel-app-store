@@ -20,6 +20,24 @@ def success(response):
     return response.json()
 
 
+def check_icons(page, api):
+    root = Path("denny-phoenixd/hooks/branding")
+    icons = {"/phoenix-green/" + f.relative_to(root).as_posix(): f
+             for f in root.rglob("*") if f.suffix in (".svg", ".png")}
+    links = page.locator('link[rel~="icon"], link[rel="apple-touch-icon"]')
+    hrefs = set(links.evaluate_all("els => els.map(el => el.getAttribute('href'))"))
+    assert {"/phoenix-green/favicon.svg", "/phoenix-green/apple-touch-icon.png"} <= hrefs
+    manifest = success(api.get("/manifest.json"))
+    sources = {item["src"] for item in manifest["icons"]}
+    assert sources and (hrefs | sources) <= icons.keys()
+    for path in hrefs | sources | {"/favicon.ico", "/favicon.svg"}:
+        expected = icons[path] if path in icons else root / path[1:]
+        response = api.get(path)
+        assert response.ok and response.headers["content-type"].startswith("image/"), path
+        assert response.body() == expected.read_bytes(), path
+    print("Verified Phoenix tab, shortcut and home screen icons", flush=True)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     ctx = browser.new_context(base_url=origin, locale="en-US")
@@ -116,6 +134,7 @@ with sync_playwright() as pw:
         assert (files / "node").read_text() == node["nodeId"]
     page.goto("/receive", wait_until="domcontentloaded")
     expect(page.locator("main")).to_contain_text("Receive", timeout=25000)
+    check_icons(page, api)
     assert not foreign
     print("Connected to the real daemon without transferring funds", flush=True)
     success(api.post("/api/auth/logout", data={}, headers=same))
