@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-linkding
+name: Linkding
+tagline: A bookmark manager with tags, notes and a reading list
+category: files
+version: "1.47.0"
+port: 9095
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkding/logo.png
+description: |-
+  Save a link from your browser, tag it and write a note about why it matters. Mark articles as unread for later. Use bundles to group bookmarks automatically by topic or reading status.
+
+  Import bookmarks from a browser HTML file or connect the Firefox or Chrome extension under Settings → Integrations. Bookmarks are private by default. You can share selected links with other users or guests.
+
+  Sign in as admin with the password under Default credentials in Umbrel. Change it in Settings → General. For local copies of web pages, enable snapshots in the Umbrel app settings. This uses extra memory and disk space.
+releaseNotes: |-
+  First community release of Linkding 1.47.0 for AMD64 and ARM64. Includes local SQLite storage, HTTPS, browser extension support and optional web page snapshots.
+developer: Sascha Ißbrücker
+website: https://linkding.link/
+repo: https://github.com/sissbruecker/linkding
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/266
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkding/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkding/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkding/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: LD_ENABLE_SNAPSHOTS
+    services: [web]
+    default: "False"
+    options: ["False", "True"]
+    note: Enable local HTML and PDF snapshots. Chromium needs extra RAM and can load embedded content from your network. Only enable this for trusted users.
