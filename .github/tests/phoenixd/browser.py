@@ -45,8 +45,10 @@ with sync_playwright() as pw:
             "https://api.coingecko.com/")) else None)
     page.on("pageerror", lambda e: print("Browser error", e.name, flush=True))
     page.goto("/", wait_until="domcontentloaded")
-    field = page.locator("input[type=password]").first
+    field = page.get_by_placeholder("Password", exact=True).first
     expect(field).to_be_visible(timeout=30000)
+    expect(field).to_have_attribute("type", "password")
+    expect(field).to_have_attribute("inputmode", "text")
     with page.expect_websocket(timeout=30000) as event:
         field.fill(initial if install else changed)
         field.press("Enter")

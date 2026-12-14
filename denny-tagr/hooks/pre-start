@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Create only the default folder as the Umbrel Files user. Leave existing
+# files and ownership untouched, including on user-selected storage.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Tagr"

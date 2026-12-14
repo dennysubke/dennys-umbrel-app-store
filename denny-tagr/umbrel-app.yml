@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-tagr
+name: Tagr
+tagline: A music tag editor with a built-in audio player
+category: media
+version: "1.22.0"
+port: 5100
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tagr/logo.png
+description: |-
+  Find the track with the wrong artist, play it to check and fix the tag without leaving your browser. Select a whole album to update several songs at once, add cover art or review earlier edits and undo a change.
+
+  Before your first scan, put at least one audio file in Files → Downloads → Tagr or select your music folder in the app’s Folder access settings. Sign in as admin with the password under Default credentials in Umbrel and choose Scan library.
+
+  Tagr writes edits directly to your audio files. Back up your collection before giving it write access. For people who only need to listen and download, create a Listener account under Settings → Users.
+releaseNotes: |-
+  Tagr 1.22.0 lets you download a song with its tags and cover art or save several songs as a ZIP that keeps their folder structure.
+developer: Xavier Rincon
+website: https://tagr.xavirincon.com/
+repo: https://github.com/suitux/Tagr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/257
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tagr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tagr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tagr/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:Tagr
+    name: Music library
+    note: Defaults to Downloads/Tagr. Tagr can edit, upload and delete files in the selected folder. Back it up first and run a full scan after switching.
+    mounts:
+      - service: web
+        targetPath: /music/Library
+        readOnly: false
