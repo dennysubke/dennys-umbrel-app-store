@@ -47,9 +47,11 @@ def denied(secret):
 
 
 def append(name):
-    article = base64.b64encode((work / "Harbour.nzb").read_bytes()).decode()
+    nzb = (work / "Harbour.nzb").read_bytes()
+    assert nzb.startswith(b"<?xml") and b"Harbour/check.txt" in nzb
+    article = base64.b64encode(nzb).decode()
     job = rpc("append", name + ".nzb", article, "", 0, False, True, "", 0, "FORCE", False, [])
-    assert job > 0
+    assert job > 0, f"NZBGet returned job ID {job}"
     return job
 
 

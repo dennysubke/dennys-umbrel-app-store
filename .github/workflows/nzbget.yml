@@ -32,7 +32,11 @@ jobs:
         run: bash .github/tests/nzbget/install.sh
       - name: Show app status on failure
         if: failure()
-        run: docker exec nzbget-host docker ps -a --filter label=com.docker.compose.project=denny-nzbget
+        run: |
+          docker exec nzbget-host docker ps -a --filter label=com.docker.compose.project=denny-nzbget
+          docker exec nzbget-host docker exec denny-nzbget_web_1 sh -c 'id; ls -ld /config /config/tmp /downloads/NZBGet /downloads/NZBGet/*; ls -l /downloads/NZBGet/nzb' || true
+          docker exec nzbget-host docker logs --tail 60 denny-nzbget_web_1 2>&1 |
+            grep -Eiv 'password|secret|authorization|token' | sed -E 's/[a-zA-Z0-9_-]{32,}/[redacted]/g' | cut -c1-220 || true
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv nzbget-host

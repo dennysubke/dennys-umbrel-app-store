@@ -76,6 +76,7 @@ test "$(web uname -m)" = "$(uname -m)"
 test "$(web stat -c %a /config/nzbget.conf)" = 600
 web test -x /usr/bin/unrar
 web test -x /usr/bin/7z
+web sh -ec 'for dir in /config/tmp /config/queue /downloads/NZBGet/nzb /downloads/NZBGet/intermediate /downloads/NZBGet/completed; do test -w "$dir"; done'
 check install
 restart
 
