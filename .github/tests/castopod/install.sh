@@ -73,7 +73,13 @@ host docker network inspect "${app}_backend" | jq -e '.[0].Internal' >/dev/null
 [[ $(web uname -m) == "$(uname -m)" ]]
 [[ $(web id -u) != 0 ]]
 web test -w /app/public/media
-host docker top "$container" | grep -q '[s]upercronic'
+# Inspect the service namespace, not the process table of the outer test host.
+web sh -ec '
+  for p in /proc/[0-9]*/exe; do
+    case "$(readlink "$p" || true)" in */supercronic*) exit 0 ;; esac
+  done
+  echo "supercronic is missing" >&2
+  exit 1'
 web ffmpeg -loglevel error -f lavfi -i sine=frequency=440:duration=4 -codec:a libmp3lame -b:a 128k -f mp3 pipe:1 > "$fixture/episode.mp3"
 check_ui() {
   jq -er '.credentials.password | select(length >= 10)' "$fixture/details.json" |

@@ -48,7 +48,12 @@ with sync_playwright() as pw:
         response = page.request.post(origin + path, multipart=fields, headers={"Referer": origin + path})
         dest = urlsplit(response.url).path.rstrip("/")
         print("Form", path, response.status, dest, flush=True)
-        assert response.ok and dest == target, (path, dest, target)
+        if not response.ok or dest != target:
+            # Show only form validation messages from the synthetic podcast.
+            from html import unescape
+            notice = re.sub(r"<[^>]*>", " ", response.text())
+            print("Validation:", " ".join(unescape(notice).split())[:650])
+            raise AssertionError((path, dest, target))
 
     def artwork(width, height):
         # Synthetic square cover and matching panoramic banner for upload tests.
