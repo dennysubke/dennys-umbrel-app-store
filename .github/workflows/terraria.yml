@@ -40,6 +40,8 @@ jobs:
         run: |
           docker exec terraria-host docker ps -a --filter label=com.docker.compose.project=denny-terraria
           docker exec terraria-host docker inspect --format '{{json .State.Error}}' denny-terraria_web_1 || true
+          docker exec terraria-host docker inspect --format '{{json .State.Error}}' denny-terraria_game_1 || true
+          docker exec terraria-host journalctl -u umbrel -u docker --no-pager -n 350 | grep -Ei 'error|failed|denied|unable|invalid|read-only' | grep -Eiv 'password|secret|token|key|auth|cookie|credential' | cut -c1-300 | tail -20 || true
           docker exec terraria-host docker logs --tail 30 denny-terraria_web_1 || true
           docker exec terraria-host docker logs --tail 40 denny-terraria_game_1 || true
       - name: Remove disposable test host
