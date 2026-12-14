@@ -213,7 +213,7 @@ function drawHistory(activity){
   for(const p of [...activity].sort((a,b)=>b.time-a.time).slice(0,20)){
     const row=add(history,'div','item')
     const sent=p.direction==='Sent'
-    add(row,'span',sent?'out':'good',sent?'↗ Sent':'↙ Received')
+    add(row,'span',sent?'out':'good',sent?'Sent':'Received')
     add(row,'span','neutral',when(p.time))
     copyButton(row,p.hash,smallKey(p.hash))
     add(row,'span','neutral',sent?sats(p.fee/1000)+' fee':'')
@@ -256,6 +256,7 @@ async function request(payload){
 function displayCode(result,invoice){
   dialog(invoice?'Lightning invoice':'Fund your on-chain wallet')
   const box=$('content')
+  if(invoice)add(box,'p','center good',sats(result.amount)+' · '+result.description)
   const status=add(box,'p','center',invoice?'Awaiting payment · expires '+when(result.until):'Only send bitcoin on '+data.network+' after backing up your keys.')
   try {
     const qr=qrcode(0,'M')
@@ -318,7 +319,7 @@ async function perform(id,payload){
       dialog('Request accepted')
       add($('content'),'p','good',result.message)
       if(approval.id==='pay')$('pay').reset()
-    } else if(result.value) displayCode(result,id==='invoice')
+    } else if(result.value) displayCode({...result,amount:payload.amount,description:payload.description},id==='invoice')
     else {
       dialog('Review · '+titles[id])
       review={id,token:result.token}

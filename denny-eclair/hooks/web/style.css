@@ -138,3 +138,5 @@ dialog p{margin:14px 0 0}
 .code{font:13px/1.5 monospace;margin:12px 0;overflow-wrap:anywhere;min-height:unset}
 .center{text-align:center}
 @media(max-width:720px){.pay-grid form{display:block}.bar{gap:9px}.bar button{font-size:12px;padding:9px 11px}.route .bar{font-size:12px}.route .bar .copy{padding-left:0}.labels{flex-wrap:wrap;gap:6px}dialog{padding:18px}form label{font-size:13px}input,select,textarea{font-size:16px}.pair{gap:10px}.pay-grid form> :nth-last-child(2){margin-bottom:16px}nav button{font-size:clamp(11px,3.3vw,14px)}.item.route{padding-bottom:0}#history .item{display:grid;grid-template-columns:1fr 1fr;gap:7px}#history .item>:nth-child(even){text-align:right}#history strong{text-align:left}#history span{font-size:12px}#history .copy{font-size:11px}}
+.glyph{vertical-align:middle}
+#content p{overflow-wrap:anywhere}

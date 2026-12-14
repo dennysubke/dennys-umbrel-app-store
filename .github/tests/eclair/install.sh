@@ -72,7 +72,6 @@ domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server G
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$fixture/ca.crt"
 export ECLAIR_ORIGIN="https://$domain:9742"
-export UMBREL_CA="$fixture/ca.crt"
 mkdir -p "$HOME/.pki/nssdb"
 if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
   certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
@@ -104,21 +103,7 @@ done
 host docker inspect "$web" | jq -e '.[0] | (.HostConfig.PortBindings // {} | length == 0) and
   (.Mounts | all(.RW == false)) and (.Config.Env | all(test("BTC_|DASHBOARD_PASSWORD")|not))' >/dev/null
 echo 'Enabling regtest through Umbrel app settings'
-python3 - <<'PY'
-import os
-import requests
-s = requests.Session()
-s.trust_env = False
-s.verify = os.environ["UMBREL_CA"]
-base = os.environ["ECLAIR_ORIGIN"].rsplit(":", 1)[0]
-s.headers["Origin"] = base
-for method, params in [
-    ("user.login", {"password": "disposable-eclair-host"}),
-    ("apps.setSettings", {"appId": "denny-eclair", "environment": [{"name": "ECLAIR_NETWORK", "value": "regtest"}]})
-]:
-    r = s.post(base + "/trpc/" + method, json=params, timeout=180)
-    assert r.ok and "result" in r.json(), (method, r.status_code)
-PY
+umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"ECLAIR_NETWORK","value":"regtest"}]' >/dev/null
 wait_node online
 btc -rpcwallet=denny-eclair-regtest getwalletinfo | jq -e '.descriptors and (.private_keys_enabled|not)' >/dev/null
 btc -rpcwallet=denny-eclair-regtest listdescriptors | jq -e '.descriptors | length == 4 and all(.active)' >/dev/null

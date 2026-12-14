@@ -55,7 +55,7 @@
     <section id="payments" hidden>
       <div class="cols pay-grid">
         <form class="box" id="pay">
-          <h2><span class="glyph">↗</span>Send payment</h2>
+          <h2><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span>Send payment</h2>
           <label>Lightning invoice<textarea rows="2" name="invoice" required maxlength="6800" placeholder="Paste a BOLT11 invoice" autocomplete="off" spellcheck="false"></textarea></label>
           <div class="pair">
             <label>Amount · sat<input type="number" min="1" max="1000000000" name="amount" placeholder="If unspecified"></label>
@@ -64,7 +64,7 @@
           <button class="primary" type="submit">Review payment</button>
         </form>
         <form class="box" id="invoice">
-          <h2><span class="glyph in">↙</span>Receive payment</h2>
+          <h2><span class="glyph in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 5 5 19M5 6v13h13"/></svg></span>Receive payment</h2>
           <div class="pair">
             <label>Amount · sat<input type="number" min="1" max="1000000000" name="amount" placeholder="Amount" required></label>
             <label>Expires in<select name="expiry"><option value="600">10 minutes</option><option value="3600" selected>1 hour</option><option value="86400">24 hours</option></select></label>
