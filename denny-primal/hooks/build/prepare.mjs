@@ -3,10 +3,14 @@ import { strict as assert } from 'node:assert'
 
 // Keep Primal's font preloader without enabling inline scripts.
 const html = readFileSync('index.html', 'utf8')
-const script = html.match(/<script>([\s\S]*?)<\/script>/)
-assert.ok(script && script[1].includes('Geist-latin.woff2'))
-writeFileSync('public/preload-fonts.js', script[1])
-writeFileSync('index.html', html.replace(script[0], '<script src="/preload-fonts.js"></script>')
+const start = html.indexOf('<script>')
+const end = html.indexOf('</script>', start)
+assert.ok(start >= 0 && end > start && start === html.lastIndexOf('<script>'))
+const preloader = html.slice(start + '<script>'.length, end)
+assert.ok(preloader.includes('Geist-latin.woff2'))
+writeFileSync('public/preload-fonts.js', preloader)
+const updated = html.slice(0, start) + '<script src="/preload-fonts.js"></script>' + html.slice(end + '</script>'.length)
+writeFileSync('index.html', updated
   .replace('XXXXXXXXXXXXX-GIT-COMMIT-ID-XXXXXXXXXXXX', '17de99fb281ca56531604772763732c6ec189022'))
 
 // The note editor is nested one level deeper than its icon paths assume.
