@@ -1,0 +1,36 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-telltaledns_server_1
+      APP_PORT: 8053
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: ghcr.io/paimonsoror/telltale:0.11.0@sha256:15f9e280ce566d5bd7ffb9f43f094a1cedd1350f4f054f96fff50e506aa014fa
+    command: ["run", "-c", "/etc/telltale/telltale.toml"]
+    user: "65532:65532"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      TELLTALE_BOOTSTRAP_ADMIN_USER: admin
+      TELLTALE_BOOTSTRAP_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      TELLTALE_API_TRUSTED_PROXIES: "${GATEWAY_IP:-10.21.0.1}/32"
+      TELLTALE_TELEMETRY_QLOG_RETENTION_DAYS: "7"
+    volumes:
+      - ${APP_DATA_DIR}/hooks/telltale.toml:/etc/telltale/telltale.toml:ro
+      - ${APP_DATA_DIR}/data/state:/var/lib/telltale
+    ports:
+      - "${APP_DENNY_TELLTALEDNS_IP:?Private LAN IPv4 required}:${APP_DENNY_TELLTALEDNS_PORT:?Missing DNS port}:1053/udp"
+      - "${APP_DENNY_TELLTALEDNS_IP:?Private LAN IPv4 required}:${APP_DENNY_TELLTALEDNS_PORT:?Missing DNS port}:1053/tcp"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/telltale", "health", "--url", "http://127.0.0.1:8053/readyz"]
+      start_period: 30s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-telltaledns
+name: TelltaleDNS
+tagline: A DNS filter that explains why a domain was blocked
+category: networking
+version: "0.11.0"
+port: 8996
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telltaledns/logo.png
+description: |-
+  Which domains does your smart TV contact? Why did a website stop loading? Open the query log in TelltaleDNS, find the request and choose Why to see which rule or list determined the answer.
+
+  Set different rules for individual devices or groups, give local services easy names and check how a new blocklist would affect recent traffic. The dashboard shows request volume, blocked queries and response times.
+
+  Sign in as admin with the password under Default credentials in Umbrel. Reserve a private IPv4 address for your Umbrel and try it as the DNS server on one device first. Installation leaves your router settings alone.
+
+  DNS uses TCP and UDP port 53 on the LAN address. If another resolver already uses that port at first start, TelltaleDNS uses 5453 instead. In that case you need a forwarder or client that accepts a custom DNS port. Keep DNS private and do not forward these ports from the internet.
+
+  The initial configuration uses HaGeZi Pro to block ads and trackers and sends upstream queries to Cloudflare and Quad9 over DNS over TLS. The local query log includes device addresses and domain names. Its default retention is seven days.
+releaseNotes: |-
+  First community release of TelltaleDNS 0.11.0 for AMD64 and ARM64. Includes the HTTPS dashboard, an Umbrel-generated admin password, persistent DNS rules and adjustable query log retention.
+developer: paimonsoror and the TelltaleDNS contributors
+website: https://paimonsoror.github.io/telltaledns/
+repo: https://github.com/paimonsoror/telltaledns
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-telltaledns
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telltaledns/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telltaledns/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telltaledns/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: TELLTALE_TELEMETRY_QLOG_RETENTION_DAYS
+    services: [server]
+    default: "7"
+    options: ["1", "3", "7", "14", "30"]
+    note: Days to keep DNS queries locally. The log can include device IP addresses and the names they look up. The size limit may remove entries sooner.
