@@ -1,0 +1,87 @@
+name: Build Nostube Server for Umbrel
+on:
+  push:
+    branches: [build/nostube-0.2.3]
+    paths:
+      - .github/tests/nostube-build/**
+      - .github/workflows/nostube-native.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64, machine: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: arm64, machine: aarch64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compile the server, Studio, creator site and player
+        run: |
+          test "$(uname -m)" = "${{ matrix.machine }}"
+          docker build --progress=plain --output=type=local,dest=out .github/tests/nostube-build
+      - name: Verify native startup and one-time registration
+        run: |
+          set -euo pipefail
+          cd out
+          test -s LICENSE
+          export UMBREL_SETUP_TOKEN=$(openssl rand -hex 16)
+          ./nostube-server --data ./db --bind 127.0.0.1 --origin https://umbrel.local:18280 --port 19809 >instance.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          url=http://127.0.0.1:19809
+          curl -fsS --retry 10 --retry-connrefused "$url/api/health" | jq -e '.ok'
+          curl -fsS "$url/api/config" | jq -e '.origin == "https://umbrel.local:18280"'
+          for path in / /studio/ /embed.html /admin/setup; do curl -fsS "$url$path" -o /dev/null; done
+          if grep -Fq "$UMBREL_SETUP_TOKEN" instance.log; then exit 1; fi
+          password=$(openssl rand -hex 18)
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -d "token=$UMBREL_SETUP_TOKEN&password=$password&password2=$password" "$url/admin/setup")" = 303
+          if grep -q 'setup_token' db/secrets.toml; then exit 1; fi
+          kill -TERM "$pid"
+          wait "$pid"
+          trap - EXIT
+          gzip -9nc nostube-server >nostube-server-linux-${{ matrix.arch }}.gz
+          sha256sum *.gz
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: nostube-${{ matrix.arch }}
+          path: out/nostube-server-linux-*.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  archive:
+    needs: build
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store' && github.ref == 'refs/heads/build/nostube-0.2.3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: nostube-*
+          path: ${{ runner.temp }}/binaries
+          merge-multiple: true
+      - name: Save verified builds on a new assets branch
+        run: |
+          set -eu
+          git switch --orphan assets/nostube-0.2.3
+          for arch in amd64 arm64; do
+            file=nostube-server-linux-$arch.gz
+            cp "$RUNNER_TEMP/binaries/$file" .
+            gzip -t "$file"
+            git add "$file"
+          done
+          curl -fsSL "https://raw.githubusercontent.com/flox1an/nostube/3ca25470984bfeab0b971ecae65c424493d4e18e/LICENSE" -o LICENSE
+          sha256sum *.gz | tee SHA256SUMS
+          echo "Nostube Server 0.2.3 for Umbrel. Build source and adaptations: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA/.github/tests/nostube-build" > README.md
+          git add LICENSE README.md SHA256SUMS
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Archive native Nostube Server 0.2.3 builds for Umbrel"
+          git push origin HEAD:refs/heads/assets/nostube-0.2.3
