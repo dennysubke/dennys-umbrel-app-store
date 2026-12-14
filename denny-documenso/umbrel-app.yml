@@ -1,0 +1,73 @@
+manifestVersion: "2.0"
+id: denny-documenso
+name: Documenso
+tagline: A workspace for signing PDFs and tracking signatures
+category: files
+version: "2.23.0"
+port: 8868
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-documenso/logo.png
+description: |-
+  Upload a PDF, add recipients and place signature, date or text fields where each person needs to fill them in. Set a signing order, save a template for repeat paperwork and see who has signed. Download the completed PDF with a record of the signing process.
+
+  Open Documenso over HTTPS. Sign in as owner@documenso.invalid with the password under Default credentials in Umbrel. Change it and keep it safe. The local administrator has no mailbox for password resets. New registrations are off by default.
+
+  To sign without email, choose None as the document distribution method and select Generate Links. By default, recipients need access to your Umbrel. Never share your Umbrel password. For email invitations and accounts with real addresses, configure SMTP in the app settings. External recipients also need a reachable HTTPS address.
+
+  Each installation creates a self-signed certificate. PDF readers can verify that the signed document is intact but may show an unknown issuer. Back up the database and signing key together.
+releaseNotes: |-
+  First community package for Documenso 2.23.0 on AMD64 and ARM64. Includes PostgreSQL 17, local file storage in the database, a private signing certificate and an administrator account. Configure SMTP and the public URL in Umbrel settings.
+developer: Documenso
+website: https://documenso.com/
+repo: https://github.com/documenso/documenso
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-documenso
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-documenso/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-documenso/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-documenso/3.webp
+dependencies: []
+path: ""
+defaultUsername: owner@documenso.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: NEXT_PUBLIC_WEBAPP_URL
+    services: [web]
+    note: Full HTTPS origin for login and signing links, without a trailing slash. Leave unset for the Umbrel address on port 8868.
+  - name: NEXT_PRIVATE_SMTP_HOST
+    services: [web]
+    note: Outgoing mail server for invitations, notifications and verification emails.
+  - name: NEXT_PRIVATE_SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: NEXT_PRIVATE_SMTP_SECURE
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Select true for implicit TLS on port 465.
+  - name: NEXT_PRIVATE_SMTP_USERNAME
+    services: [web]
+    note: Account name supplied by your outgoing mail provider.
+  - name: NEXT_PRIVATE_SMTP_PASSWORD
+    services: [web]
+    note: SMTP credential for the sending account. Use a dedicated app password.
+  - name: NEXT_PRIVATE_SMTP_FROM_ADDRESS
+    services: [web]
+    note: Sender address verified with your provider. Required for outbound mail.
+  - name: NEXT_PRIVATE_SMTP_FROM_NAME
+    services: [web]
+    default: Documenso
+    note: Display name shown on outgoing messages.
+  - name: NEXT_PUBLIC_DISABLE_SIGNUP
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Temporarily choose false for registration after setting up SMTP. Restore true before sharing the service.
+  - name: NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS
+    services: [web]
+    note: Optional comma-separated email domains allowed when registration is open.
