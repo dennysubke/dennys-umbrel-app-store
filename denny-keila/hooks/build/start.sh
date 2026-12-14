@@ -10,12 +10,12 @@ if [ -n "${KEILA_PUBLIC_HOST:-}" ]; then
 fi
 # The system mailer is mandatory in Keila. With no provider, fail locally
 # instead of delivering account messages to an unconfigured relay.
-if [ -z "${MAILER_SMTP_HOST:-}" ]; then
+if [ -z "${MAILER_SMTP_HOST:-}" ] || [ -z "${MAILER_SMTP_FROM_EMAIL:-}" ] || [ -z "${MAILER_SMTP_PASSWORD:-}" ]; then
+  echo 'System SMTP setup is incomplete. Account email is disabled.' >&2
+  unset MAILER_SMTP_PASSWORD MAILER_SMTP_USER
   export MAILER_SMTP_HOST=127.0.0.1 MAILER_SMTP_PORT=1 MAILER_SMTP_AUTH_METHOD=none
   export MAILER_SMTP_FROM_EMAIL=noreply@keila.invalid
 else
-  : "${MAILER_SMTP_FROM_EMAIL:?Set a verified sender address for system mail}"
-  : "${MAILER_SMTP_PASSWORD:?Set a password for the system SMTP account}"
   export MAILER_SMTP_USER="${MAILER_SMTP_USER:-$MAILER_SMTP_FROM_EMAIL}"
   export MAILER_SMTP_AUTH_METHOD=password
 fi

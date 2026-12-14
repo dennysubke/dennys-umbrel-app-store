@@ -16,7 +16,11 @@ RUN tar xzf /tmp/keila.tar.gz --strip-components=1 && \
     sed -i -e '/^  "phoenix_live_view": {/r /tmp/liveview.lock' -e '/^  "phoenix_live_view": {/d' mix.lock && \
     echo "b051162069c3911506c08f4391311b2e048bdf3786f85755cb00cd3628be4e7b  mix.lock" | sha256sum -c - && \
     mix deps.get --only prod --check-locked && mix deps.compile
-RUN npm ci --prefix assets --no-audit --no-fund && \
+# TLS terminates at the Umbrel proxy. Keep the cookie secure on the HTTP
+# hop to Phoenix, and point readers to the corresponding build sources.
+RUN sed -i '/key: "_keila_key",/a\    secure: true, same_site: "Lax",' lib/keila_web/endpoint.ex && \
+    sed -i '/>GitHub<\/a>/a\            <a class="block hover:underline" href="https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-keila">Umbrel package source</a>' lib/keila_web/templates/layout/_footer.html.heex && \
+    npm ci --prefix assets --no-audit --no-fund && \
     mix deps.clean mime --build && mix assets.deploy && mix release
 
 FROM base AS web
