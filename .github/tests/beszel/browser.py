@@ -83,7 +83,9 @@ with sync_playwright() as pw:
     else:
         sid, key, sample = json.loads(state.read_text())
         assert (system["id"], info["key"], system["name"]) == (sid, key, "Umbrel Home")
-        assert client.get("/api/collections/system_stats/records/" + sample).ok
+        # Beszel grants system members list access to statistics. The single-record
+        # view is reserved for superusers. Check the original ID in the chart data.
+        assert any(row["id"] == sample and row["system"] == sid for row in records("system_stats"))
         assert not anon.post("/api/collections/users/auth-with-password",
                              data={"identity": identity, "password": initial}).ok
     browser.close()
