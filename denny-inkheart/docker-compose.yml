@@ -1,0 +1,36 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-inkheart_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, library]
+
+  web:
+    image: nobbe/inkheart:1.5.1@sha256:ca3f1d5dcecd56fafe85c22391897f1274aa5b6223e995380eb90493410dd8b1
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [library]
+    environment:
+      BIND_ADDR: 0.0.0.0
+      BIND_PORT: "8080"
+      CONFIG_PATH: /config/inkheart.toml
+      CONFIG_DIR: /config
+      MEDIA_DIR: /media
+      IMAGE_DIR: /covers
+      THUMBNAIL_DIR: /thumbnails
+      TELEMETRY_ENABLED: "false"
+      TEXT_INDEX_ENABLED: "true"
+      SCAN_INTERVAL: "60"
+    volumes:
+      - ${UMBREL_ROOT}/home/Downloads/Inkheart:/media:ro
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/covers:/covers
+      - ${APP_DATA_DIR}/data/thumbnails:/thumbnails
+
+networks:
+  library:
+    internal: true

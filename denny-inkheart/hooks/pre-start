@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# The upstream image runs as UID 1000 and contains no shell.
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in config covers thumbnails; do
+    [ ! -L "$root/$dir" ]
+    install -d -m 0700 -o 1000 -g 1000 -- "$root/$dir"
+done
+
+# Create the default library as the Files user. Never chown existing PDFs.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Inkheart"
