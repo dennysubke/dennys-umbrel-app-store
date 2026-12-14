@@ -1,0 +1,56 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-tagr_web_1
+      APP_PORT: 3000
+      # Tagr authenticates each listener and tagger and issues expiring song links.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, music]
+
+  web:
+    image: ghcr.io/suitux/tagr:1.22.0@sha256:4f0b59afd34f4e359d81ee2cb68c5d78c855090fc151dc66f709201c6f30800e
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [music]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HOME: /tmp
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: file:/data/tagr.db
+      MUSIC_FOLDERS: /music/Library
+      AUTH_USER: admin
+      AUTH_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      AUTH_SECRET: ${APP_SEED:?Missing Umbrel app seed}
+      TAGR_INSIGHTS: "false"
+      CHECKPOINT_DISABLE: "1"
+      TZ: ${TZ:-Etc/UTC}
+    # Umbrel provisions both directories as 1000:1000. Run the image's
+    # migrations directly so startup never needs root or recursive chown.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        prisma migrate deploy --config ./prisma.config.ts
+        exec node server.js
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${UMBREL_ROOT}/home/Downloads/Tagr:/music/Library
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+      - /app/.next/cache:uid=1000,gid=1000,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/auth/csrf"]
+      start_period: 60s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  music: {}
