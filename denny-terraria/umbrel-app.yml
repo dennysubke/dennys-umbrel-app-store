@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-terraria
+name: Terraria Server
+tagline: A private Terraria server for shared worlds with friends
+category: media
+version: "1.4.6.2"
+port: 18279
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraria/logo.png
+description: |-
+  Host a vanilla Terraria world on your Umbrel. Your friends can come back to build, explore and fight bosses even when your own PC is off. The first launch creates a small Classic world for up to eight players.
+
+  Open the dashboard to find your game password, create and switch worlds, save progress or download a world file. Keep Umbrel login enabled. Only share the game details with people you trust.
+
+  Each player needs a matching Terraria PC client. Choose Multiplayer → Join via IP, enter your Umbrel’s local address and use TCP port 7779. Use a private VPN for friends outside your home network. Crossplay, mods and automatic router port forwarding are disabled.
+releaseNotes: |-
+  First community release with Terraria 1.4.6.2, a private web dashboard, password rotation and persistent worlds on AMD64 and ARM64.
+developer: Re-Logic / hexlo
+website: https://terraria.org
+repo: https://github.com/hexlo/terraria-server-docker
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/277
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraria/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraria/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraria/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/worlds/.status
+  - data/worlds/.status.tmp
+  - data/settings/save

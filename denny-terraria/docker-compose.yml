@@ -1,0 +1,192 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-terraria_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, dashboard]
+
+  web:
+    image: python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
+    user: "1000:1000"
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [dashboard]
+    command: ["python", "-IBu", "/app/server.py"]
+    environment:
+      LAN_HOST: ${DEVICE_DOMAIN_NAME:-umbrel.local}
+    volumes:
+      - ${APP_DATA_DIR}/index.html:/app/index.html:ro
+      - ${APP_DATA_DIR}/app.js:/app/app.js:ro
+      - ${APP_DATA_DIR}/style.css:/app/style.css:ro
+      - ${APP_DATA_DIR}/server.py:/app/server.py:ro
+      - ${APP_DATA_DIR}/art.json:/app/art.json:ro
+      - ${APP_DATA_DIR}/data/settings:/settings
+      - ${APP_DATA_DIR}/data/worlds:/worlds:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+
+  game:
+    image: hexlo/terraria-server-docker:1.4.6.2@sha256:e8301685eea7f2a467f4b8d316e5141b80b9b0cda00cbdc9cbd77bcaaa42d978
+    init: true
+    restart: on-failure
+    stop_grace_period: 3m
+    read_only: true
+    cap_drop: [ALL]
+    # The upstream binaries live under /root. Drop to 1000:1000 before starting Terraria.
+    cap_add: [SETUID, SETGID]
+    security_opt: [no-new-privileges:true]
+    networks: [games]
+    ports:
+      - "7779:7777/tcp"
+    entrypoint: ["/bin/bash", "/opt/terraria/start.sh"]
+    environment:
+      HOME: /tmp
+      gns: "0"
+      upnp: "0"
+    configs:
+      - source: game-launcher
+        target: /opt/terraria/start.sh
+    volumes:
+      - ${APP_DATA_DIR}/data/settings:/settings:ro
+      - ${APP_DATA_DIR}/data/worlds:/worlds
+    tmpfs:
+      - /tmp:rw,exec,nosuid,nodev,size=160m,mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qE ':1E61 [^ ]+ 0A ' /proc/net/tcp /proc/net/tcp6"]
+      interval: 15s
+      timeout: 5s
+      start_period: 6m
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  dashboard:
+    internal: true
+  games: {}
+
+# Keep the launcher in Compose so Umbrel also refreshes it during app updates.
+configs:
+  game-launcher:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+
+      if (( EUID == 0 )); then
+        # Both variants put the application inside /root, which is not traversable
+        # after dropping privileges. Stage a read-only copy in a private tmpfs.
+        cd /tmp
+        mkdir -p engine
+        cp -R "$$TERRARIA_DIR"/. engine/
+        chmod -R a+rX,go-w engine
+        cd engine
+        exec setpriv --reuid=1000 --regid=1000 --clear-groups /bin/bash "$$0"
+      fi
+
+      umask 077
+      settings=$${SETTINGS_DIR:-/settings}
+      worlds=$${WORLDS_DIR:-/worlds}
+      work=$$(mktemp -d)
+      mkfifo "$$work/input"
+      exec 3<>"$$work/input"
+      if [[ -x ./TerrariaServer.bin.x86_64 && $$(uname -m) == x86_64 ]]; then
+        engine=(./TerrariaServer.bin.x86_64)
+      else
+        engine=(mono --server --gc=sgen -O=all ./TerrariaServer.exe)
+      fi
+
+      pid=
+      shutdown() {
+        trap '' TERM INT
+        if [[ -n "$$pid" ]]; then
+          # The built-in exit command saves and validates the world.
+          printf 'exit\n' >&3
+          wait "$$pid" || true
+          pid=
+        fi
+      }
+      trap 'shutdown; exit 0' TERM INT
+      trap shutdown EXIT
+
+      status() {
+        printf '%s\n%s\n' "$$revision" "$$1" > "$$worlds/.status.tmp"
+        mv -f "$$worlds/.status.tmp" "$$worlds/.status"
+      }
+      until [[ -s "$$settings/session" ]]; do sleep 1; done
+      while :; do
+        # Read one atomic snapshot. Never source user-controlled files as shell.
+        mapfile -t fields < "$$settings/session"
+        revision=$${fields[0]}
+        name=$${fields[1]}
+        size=$${fields[2]}
+        mode=$${fields[3]}
+        slots=$${fields[4]}
+        key=$${fields[5]}
+        seed=$${fields[6]}
+        [[ "$$revision" =~ ^[0-9a-f]{24}$$ && "$$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9_\ -]{0,29}$$ ]]
+        [[ "$$size" =~ ^[123]$$ && "$$mode" =~ ^[0123]$$ && "$$slots" =~ ^(2|4|8|12|16|24|32)$$ ]]
+        [[ "$$key" =~ ^[a-zA-Z0-9]{16}$$ && "$$seed" =~ ^[a-zA-Z0-9_-]{0,32}$$ ]]
+        file="$$worlds/$$name.wld"
+        [[ ! -L "$$file" ]]
+        status starting
+        {
+          echo "worldpath=$$worlds"
+          echo "world=$$file"
+          if [[ ! -e "$$file" ]]; then
+            echo "worldname=$$name"
+            echo "autocreate=$$size"
+            echo "difficulty=$$mode"
+            if [[ -n "$$seed" ]]; then echo "seed=$$seed"; fi
+          fi
+          echo "maxplayers=$$slots"
+          echo "password=$$key"
+          echo "motd=Welcome to $$name!"
+          echo "banlist=$$worlds/banlist.txt"
+          printf 'port=7777\nlanguage=en/US\nsecure=1\nupnp=0\ngns=0\n'
+        } > "$$work/server.conf"
+
+        requested=$$(cat "$$settings/save" 2>/dev/null || :)
+        "$${engine[@]}" -config "$$work/server.conf" <&3 3>&- &
+        pid=$$!
+        tick=0
+        ready=0
+        while kill -0 "$$pid" 2>/dev/null; do
+          if (( !ready )) && grep -qE ':1E61 [^ ]+ 0A ' /proc/net/tcp /proc/net/tcp6; then
+            ready=1
+            status online
+          fi
+          if (( ready )); then
+            read -r desired < "$$settings/session"
+            if [[ "$$desired" != "$$revision" ]]; then
+              status switching
+              printf 'exit\n' >&3
+              wait "$$pid"
+              pid=
+              break
+            fi
+            if [[ -s "$$settings/save" ]]; then
+              read -r save < "$$settings/save"
+              if [[ "$$requested" != "$$save" ]]; then
+                requested=$$save
+                printf 'save\n' >&3
+              fi
+            fi
+          fi
+          (( ++tick % 20 )) || touch "$$worlds/.status"
+          sleep 1
+        done
+        if [[ -n "$$pid" ]]; then
+          wait "$$pid" || true
+          pid=
+          status stopped
+          echo 'Terraria exited unexpectedly. Check the world file and available memory.' >&2
+          exit 1
+        fi
+      done

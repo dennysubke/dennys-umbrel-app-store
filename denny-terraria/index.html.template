@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1a1e">
+  <title>Terraria Server</title>
+  <link rel="icon" href="/tree.png">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><img src="/tree.png" alt="">Terraria Server</div>
+    <nav aria-label="Dashboard">
+      <button data-tab="overview" aria-current="page"><i data-icon="grid"></i>Overview</button>
+      <button data-tab="worlds"><i data-icon="globe"></i>Worlds</button>
+      <button data-tab="join"><i data-icon="link"></i>Join game</button>
+    </nav>
+    <span id="state" role="status">Connecting</span>
+  </div></header>
+  <main class="wrap">
+    <div id="notice" role="status" hidden></div>
+    <section id="overview">
+      <div class="landscape">
+        <div class="eyebrow"><span class="star">✦</span> Active world</div>
+        <h1 id="current">Loading…</h1>
+        <p id="subtitle"></p>
+        <div class="actions">
+          <button class="primary" data-tab="join"><i data-icon="link"></i>Join game</button>
+          <button id="save" class="glass" disabled><i data-icon="save"></i>Save world</button>
+        </div>
+      </div>
+      <div class="columns">
+        <article>
+          <div class="title"><h2><i data-icon="server"></i>Server details</h2><button class="text" id="settings"><i data-icon="sliders"></i>Settings</button></div>
+          <dl>
+            <div><dt>Server version</dt><dd>Terraria PC · 1.4.6.2</dd></div>
+            <div><dt>Player limit</dt><dd id="slots"></dd></div>
+            <div><dt>Access</dt><dd class="mint"><i data-icon="lock"></i>Password required</dd></div>
+          </dl>
+        </article>
+        <article>
+          <div class="title"><h2><i data-icon="globe"></i>World file</h2><button class="text" data-tab="worlds">All worlds<i data-icon="arrow"></i></button></div>
+          <dl>
+            <div><dt>File name</dt><dd id="filename"></dd></div>
+            <div><dt>Last saved</dt><dd id="saved"></dd></div>
+            <div><dt>File size</dt><dd id="filesize"></dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+    <section hidden id="worlds">
+      <div class="heading"><div><div class="eyebrow">World manager</div><h1>Your worlds</h1></div>
+        <button id="create" class="primary" disabled><i data-icon="plus"></i>New world</button>
+      </div>
+      <div id="list"></div>
+      <p class="hint"><i data-icon="info"></i>Downloads contain the last saved world. Your characters stay on your PC.</p>
+    </section>
+    <section hidden id="join">
+      <div class="heading"><div><div class="eyebrow">Multiplayer</div><h1>Join your game</h1></div></div>
+      <div class="columns">
+        <article class="connect"><h2><i data-icon="link"></i>Connection details</h2>
+          <label>Server address</label><div class="field"><b id="host"></b><button aria-label="Copy address" data-copy="host"><i data-icon="copy"></i></button></div>
+          <label>Game port</label><div class="field"><b id="port"></b><button aria-label="Copy port" data-copy="port"><i data-icon="copy"></i></button></div>
+          <label>Game password</label><div class="field"><b id="pass">••••••••••••</b><button id="reveal" aria-label="Show password"><i data-icon="eye"></i></button><button aria-label="Copy game password" data-copy="pass"><i data-icon="copy"></i></button></div>
+        </article>
+        <article class="guide">
+          <div class="slice"></div>
+          <h2>In Terraria on your PC</h2>
+          <ol>
+            <li>Start version 1.4.6.2 and choose <strong>Multiplayer</strong>.</li>
+            <li>Choose <strong>Join via IP</strong> and select your character.</li>
+            <li>Enter the server address, port and game password when prompted.</li>
+          </ol>
+        </article>
+      </div>
+      <p class="hint"><i data-icon="info"></i>On your home network, you can also use your Umbrel’s local IP address. For remote play, use a private VPN.</p>
+    </section>
+    <footer><span>Vanilla server</span><span>Terraria PC &nbsp;·&nbsp; 1.4.6.2</span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modalName">
+    <form id="form">
+      <div class="title"><h2 id="modalName"></h2><button type="button" aria-label="Close" id="close"><i data-icon="x"></i></button></div>
+      <fieldset id="new">
+        <label for="name">World name</label>
+        <input id="name" name="name" required maxlength="30" placeholder="Meadow Falls" autocomplete="off">
+        <p>Use letters A–Z, numbers, spaces, hyphens or underscores.</p>
+        <div class="pair">
+          <div><label for="size">Size</label><select name="size" id="size"><option value="1">Small</option><option value="2">Medium</option><option value="3">Large</option></select></div>
+          <div><label for="mode">Difficulty</label><select name="mode" id="mode"><option value="0">Classic</option><option value="1">Expert</option><option value="2">Master</option><option value="3">Journey</option></select></div>
+        </div>
+        <label for="seed">Seed (optional)</label><input id="seed" name="seed" maxlength="32" placeholder="Random" autocomplete="off">
+        <p>Letters A–Z, numbers, hyphens and underscores only.</p>
+      </fieldset>
+      <fieldset id="edit">
+        <label for="limit">Player limit</label>
+        <select name="slots" id="limit"><option>2</option><option>4</option><option>8</option><option>12</option><option>16</option><option>24</option><option>32</option></select>
+        <label class="check"><input type="checkbox" name="rotate" id="rotate">Generate a new game password</label>
+      </fieldset>
+      <p id="warn">This saves the active world, disconnects players and restarts the game server.</p>
+      <p id="error" role="alert"></p>
+      <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" id="submit"></button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
