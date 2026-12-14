@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-floppy_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+      # Only the token-checked playback receivers need to accept server requests.
+      PROXY_AUTH_WHITELIST: /webhook/plex/*,/webhook/jellyfin/*,/webhook/emby/*
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/dannyvfilms/floppy:26.12.10@sha256:df04ef1417a176eb86ff3a0e5c875c4fe167f997003c1772fd9073a19e84255e
+    restart: unless-stopped
+    stop_grace_period: 150s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, backend]
+    depends_on:
+      redis: {condition: service_healthy}
+    environment:
+      SECRET: ${APP_SEED:?Missing Umbrel app seed}
+      TZ: ${TZ:-Etc/UTC}
+      FLOPPY_PORT: "8000"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      URLS: https://${APP_DENNY_FLOPPY_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      SESSION_COOKIE_SECURE: "True"
+      CSRF_COOKIE_SECURE: "True"
+      REDIS_URL: redis://redis:6379
+      FLOPPY_REDIS_MAXMEMORY: "256mb"
+      REGISTRATION: "True"
+      DEMO_ACCOUNT_ENABLED: "False"
+      ADMIN_ENABLED: "False"
+      DEBUG: "False"
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/floppy/db
+      - ${APP_DATA_DIR}/data/backups:/floppy/backups
+      - ${APP_DATA_DIR}/hooks/wsgi.py:/floppy/config/wsgi.py:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m,mode=1777
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8000/health/"]
+      interval: 20s
+      timeout: 15s
+      start_period: 300s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: unless-stopped
+    stop_grace_period: 1m
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    command: ["redis-server", "--appendonly", "yes", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  frontend: {}
+  backend: {internal: true}
