@@ -1,0 +1,78 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-keila_web_1
+      APP_PORT: 4000
+      # Keila handles authentication. Subscribers must be able to open
+      # confirmation and unsubscribe links without an Umbrel account.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: web
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    environment:
+      PORT: "4000"
+      URL_SCHEMA: https
+      URL_HOST: ${APP_DENNY_KEILA_HOST:?Missing LAN host}
+      URL_PORT: ${APP_PROXY_PORT:?Missing app port}
+      SECRET_KEY_BASE: ${APP_DENNY_KEILA_SECRET:?Missing session key}
+      DB_URL: postgres://keila:${APP_DENNY_KEILA_PG:?Missing database password}@db:5432/keila
+      KEILA_USER: admin@keila.invalid
+      KEILA_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+      DISABLE_REGISTRATION: "true"
+      DISABLE_UPDATE_CHECKS: "true"
+      DISABLE_TZDATA_UPDATES: "true"
+      USER_CONTENT_DIR: /uploads
+      MAILER_SMTP_PORT: "587"
+      MAILER_SMTP_TLS_MODE: auto
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:4000/auth/login"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    networks: [database]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_KEILA_PG_ADMIN:?Missing database administrator password}
+      KEILA_DB_PASSWORD: ${APP_DENNY_KEILA_PG:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-keila.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$KEILA_DB_PASSWORD" psql -h 127.0.0.1 -U keila -d keila -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+  database: {internal: true}
