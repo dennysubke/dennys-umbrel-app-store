@@ -26,6 +26,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/hooks/nginx.conf:/etc/phoenix.conf:ro
       - ${APP_DATA_DIR}/hooks/umbrel.css:/etc/umbrel.css:ro
+      - ${APP_DATA_DIR}/hooks/branding:/etc/phoenix-icons:ro
     depends_on:
       frontend: {condition: service_healthy}
       backend: {condition: service_healthy}
