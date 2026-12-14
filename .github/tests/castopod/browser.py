@@ -52,10 +52,10 @@ with sync_playwright() as pw:
             # Show only form validation messages from the synthetic podcast.
             from html import unescape
             notice = re.sub(r"<[^>]*>", " ", response.text())
-            print("Validation:", " ".join(unescape(notice).split())[:650])
+            print("Validation:", " ".join(unescape(notice).split())[:1800])
             raise AssertionError((path, dest, target))
 
-    def artwork(width, height):
+    def artwork(width, height, index=0):
         # Synthetic square cover and matching panoramic banner for upload tests.
         canvas = browser.new_page(viewport={"width": width, "height": height})
         canvas.set_content("""<style>body{margin:0;background:#002f38;color:#ffefb8;overflow:hidden}
@@ -68,6 +68,9 @@ with sync_playwright() as pw:
         <path fill="#006779" d="M0 1290Q360 1460 850 1250T1600 1280V1500H0"/>
         <path fill="#003544" d="M0 1480Q430 1190 800 1400T1600 1390V1500H0"/></svg>
         <h1>North<br>Sea<br>Radio</h1>""")
+        if index:
+            canvas.locator("body").evaluate("(el, deg) => el.style.filter = 'hue-rotate(' + deg + 'deg)'",
+                                            [0, -42, 69, 12][index])
         content = canvas.screenshot(type="jpeg", quality=94)
         canvas.close()
         return {"name": "art.jpg", "mimeType": "image/jpeg", "buffer": content}
@@ -98,6 +101,13 @@ with sync_playwright() as pw:
             submit(admin + "/episodes/new", {
                 "audio_file": {"name": slug + ".mp3", "mimeType": "audio/mpeg",
                                "buffer": (fixture / "episode.mp3").read_bytes()},
+                # Castopod validates the multipart file fields even when optional.
+                "cover": artwork(1500, 1500, index),
+                "transcript-choice": "upload-file", "chapters-choice": "upload-file",
+                "transcript_file": {"name": "intro.srt", "mimeType": "application/x-subrip",
+                                    "buffer": b"1\n00:00:00,000 --> 00:00:03,000\n[Music]\n\n"},
+                "chapters_file": {"name": "chapters.json", "mimeType": "application/json",
+                                  "buffer": b'{"version":"1.2.0","chapters":[{"startTime":0,"title":"Intro"}]}'},
                 "title": title, "slug": slug, "description": description, "description_footer": "",
                 "type": "full", "parental_advisory": "clean", "episode_number": str(index),
                 "season_number": "1", "location_name": "", "custom_rss": "",
