@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-spliit
+name: Spliit
+tagline: A shared expense tracker for trips and everyday bills
+category: finance
+version: "1.30.0"
+port: 18273
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spliit/logo.png
+description: |-
+  Create a group for a trip, a shared flat or a night out. Enter who paid each bill and who shared it. Split costs equally, by shares, by percentage or by exact amounts. Spliit works out who owes whom and suggests payments to settle the balances.
+
+  Track spending by person or category, record repayments and export your expenses as CSV or JSON. New groups default to euros. Choose a currency for each group or change the default in Umbrel settings.
+
+  Spliit has no separate accounts. Anyone with access to this app on your Umbrel and a group link can view and edit that group. Save the link because the recent groups list lives in your browser. Never share your Umbrel password.
+
+  Your groups and expenses stay in PostgreSQL on your Umbrel. Your browser can request exchange rates from Frankfurter for foreign currencies. Receipt uploads and AI features are off. If you delete a group, you have 30 days to restore it before the daily cleanup removes it permanently.
+releaseNotes: |-
+  First community release of Spliit 1.30.0 for AMD64 and ARM64. Includes local HTTPS, Umbrel login and private PostgreSQL storage. This version searches expense notes as well as titles, saves new groups to your recent list immediately and lets you restore deleted groups for 30 days.
+developer: Sébastien Castiel and contributors
+website: https://spliit.app/
+repo: https://github.com/spliit-app/spliit
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-spliit
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spliit/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spliit/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spliit/3.webp
+dependencies: []
+path: /groups
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: DEFAULT_CURRENCY_CODE
+    services: [web]
+    default: EUR
+    note: Three-letter currency code for new groups, such as EUR, USD, GBP or CHF. Existing groups keep their currency.
