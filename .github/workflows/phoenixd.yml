@@ -1,0 +1,50 @@
+name: Verify Phoenix Server and Dashboard on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-phoenixd/**
+      - .github/tests/phoenixd/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/phoenixd.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name phoenixd-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0 requests==2.34.2
+          python3 -m playwright install --with-deps chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Check wallet access, invoice creation, browser login and restart
+        run: bash .github/tests/phoenixd/install.sh
+      - name: Show health and non-sensitive startup errors on failure
+        if: failure()
+        run: |
+          docker exec phoenixd-host docker ps -a --filter label=com.docker.compose.project=denny-phoenixd
+          for service in db backend frontend web phoenixd; do
+            docker exec phoenixd-host docker logs --tail 80 "denny-phoenixd_${service}_1" 2>&1 |
+              grep -Ei 'error|fail|warning|denied|cannot|unknown|permission|bad option|invalid|connected|missing|emerg' |
+              grep -Eiv 'password|secret|token|key|auth|credential|cookie|postgres://|seed|invoice|payment|[[:xdigit:]]{30}' |
+              cut -c1-200 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv phoenixd-host

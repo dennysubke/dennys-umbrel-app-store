@@ -1,0 +1,12 @@
+/* Host management belongs to Umbrel. Only the local wallet is managed here.
+   The gateway separately enforces these restrictions on the API. */
+a[href$="/apps"],
+a[href$="/settings#network"],
+.glass-card:has(> button > svg.lucide-shield):has(> button > svg.lucide-wallet)
+  > button:has(> svg:is(.lucide-globe,.lucide-link)),
+.glass-card:has(> div > div > div > svg.text-warning):has(> div > button.text-warning),
+.glass-card:has(> div > button > svg.lucide-terminal):has(> div > button > svg.lucide-scroll-text),
+button:has(> svg:is(.lucide-scroll-text,.lucide-terminal)),
+.glass-card:has(video) button[class*="bg-destructive/10"][class*="flex-1"]:not(:has(svg)) {
+  display: none !important;
+}
