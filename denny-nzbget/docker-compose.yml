@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-nzbget_web_1
+      APP_PORT: 6789
+      # NZBGet authenticates both the browser and RPC clients.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: nzbgetcom/nzbget:v26.3@sha256:f451d98066cbc0c108146420a61a60f7638de50e067738951461e0105eeaa56d
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    entrypoint: ["/usr/bin/python3", "-IB", "/umbrel/start.py"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      HOME: /config
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data:/config
+      - ${APP_DATA_DIR}/hooks/nzbget:/umbrel:ro
+      - ${UMBREL_ROOT}/home/Downloads/NZBGet:/downloads/NZBGet
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    healthcheck:
+      # The binary RPC client truncates long passwords. Check the HTTP
+      # authentication challenge without sending a secret on the command line.
+      test:
+        - CMD
+        - /usr/bin/python3
+        - -IBc
+        - |
+          import http.client, os, sys
+          if not os.access("/downloads/NZBGet", os.W_OK | os.X_OK):
+              sys.exit(1)
+          conn = http.client.HTTPConnection("127.0.0.1", 6789, timeout=5)
+          conn.request("GET", "/jsonrpc/version")
+          sys.exit(conn.getresponse().status != 401)
+      interval: 20s
+      timeout: 8s
+      retries: 4
+      start_period: 25s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}

@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-nzbget
+name: NZBGet
+tagline: A Usenet downloader that checks, repairs and unpacks files
+category: networking
+version: "26.3"
+port: 18272
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbget/logo.png
+description: |-
+  Add an NZB file, paste a link or follow an RSS feed. NZBGet downloads the files from your Usenet provider, checks them for errors and unpacks archives. When enough recovery data is available, it can also repair missing or damaged parts.
+
+  Choose which downloads go first, set a speed limit or schedule transfers for quieter hours. Find finished files in Files → Downloads → NZBGet → completed.
+
+  You need a Usenet provider account. Sign in as nzbget with the password under Default credentials in Umbrel. Open Settings → NEWS-SERVERS → Add Server and enter your provider's details. Enable encryption, test the connection, save all changes and reload NZBGet. The initial server warning is expected until you complete this step.
+releaseNotes: |-
+  First community release of NZBGet 26.3 for AMD64 and ARM64. Includes local HTTPS access, an individual initial password and a selectable download folder. Version 26.3 adds certificate verification settings for individual RSS feeds and fixes feed previews and category handling.
+developer: NZBGet.com
+website: https://nzbget.com/
+repo: https://github.com/nzbgetcom/nzbget
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/269
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbget/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbget/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbget/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: nzbget
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:NZBGet
+    name: NZBGet downloads
+    note: Defaults to Downloads/NZBGet. NZBGet writes completed and temporary files here and watches the nzb subfolder. Finish active downloads before switching folders.
+    mounts:
+      - service: web
+        targetPath: /downloads/NZBGet
+        readOnly: false
