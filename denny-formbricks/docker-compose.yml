@@ -1,0 +1,326 @@
+x-defaults: &defaults
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+x-formbricks: &formbricks
+  <<: *defaults
+  image: ghcr.io/formbricks/formbricks:6.2.11@sha256:24ea8e800e58845c1a891005234e8caa73be8c6d34796654a246f2de1363c0e4
+  init: true
+  cap_drop: [ALL]
+  networks: [backend]
+  environment: &web-env
+    HOSTNAME: 0.0.0.0
+    PORT: "3000"
+    WEBAPP_URL: &origin https://${APP_DENNY_FORMBRICKS_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing port}
+    BETTER_AUTH_URL: *origin
+    BETTER_AUTH_SECRET: ${APP_DENNY_FORMBRICKS_AUTH:?Missing auth key}
+    ENCRYPTION_KEY: ${APP_DENNY_FORMBRICKS_ENCRYPTION:?Missing encryption key}
+    CRON_SECRET: ${APP_DENNY_FORMBRICKS_CRON:?Missing job key}
+    DATABASE_URL: postgresql://formbricks:${APP_DENNY_FORMBRICKS_DB:?Missing database password}@postgres:5432/formbricks?schema=public
+    REDIS_URL: redis://cache:6379
+    AUTHZED_ENABLED: "true"
+    AUTHZED_ENDPOINT: spicedb:50051
+    AUTHZED_SYSTEM_KEY: formbricks
+    AUTHZED_TOKEN: ${APP_DENNY_FORMBRICKS_SPICE_TOKEN:?Missing SpiceDB token}
+    AUTHZED_INSECURE: "true"
+    AUTHZED_CONSISTENCY: fully_consistent
+    HUB_API_URL: http://hub:8080
+    HUB_API_KEY: ${APP_DENNY_FORMBRICKS_HUB:?Missing Hub key}
+    CUBEJS_API_URL: http://cube:4000
+    CUBEJS_API_SECRET: ${APP_DENNY_FORMBRICKS_CUBE:?Missing analytics key}
+    CUBEJS_JWT_ISSUER: formbricks-web
+    CUBEJS_JWT_AUDIENCE: formbricks-cube
+    EMAIL_VERIFICATION_DISABLED: "1"
+    PASSWORD_RESET_DISABLED: "1"
+    TELEMETRY_DISABLED: "1"
+    NEXT_TELEMETRY_DISABLED: "1"
+    CHECKPOINT_DISABLE: "1"
+    S3_ACCESS_KEY: formbricks-service
+    S3_SECRET_KEY: ${APP_DENNY_FORMBRICKS_STORAGE:?Missing storage key}
+    S3_REGION: us-east-1
+    S3_ENDPOINT_URL: http://rustfs:9000
+    S3_FORCE_PATH_STYLE: "1"
+    S3_BUCKET_NAME: formbricks
+
+x-hub: &hub
+  <<: *defaults
+  image: ghcr.io/formbricks/hub:0.14.3@sha256:63b85da9a0eb4346dd9350cd2bc82e9fe00b195756ad9a4bd50195ba874d10bc
+  networks: [backend]
+  cap_drop: [ALL]
+  environment: &hub-env
+    DATABASE_URL: postgresql://formbricks:${APP_DENNY_FORMBRICKS_DB:?Missing database password}@postgres:5432/formbricks?sslmode=disable
+
+x-spice: &spice
+  <<: *defaults
+  image: authzed/spicedb:v1.57.0@sha256:a170d372c9f6b921bb6849064df6ca3566dd5b174882c1a2c4300c2ae1d60efd
+  networks: [backend]
+  cap_drop: [ALL]
+  environment: &spice-env
+    SPICEDB_DATASTORE_ENGINE: postgres
+    SPICEDB_DATASTORE_CONN_URI: postgresql://spicedb:${APP_DENNY_FORMBRICKS_SPICE_DB:?Missing SpiceDB password}@postgres:5432/spicedb?sslmode=disable
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-formbricks_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Allow respondents to open shared surveys. Keep setup and management private.
+      # Formbricks checks authorization on private reads and on deletes under /storage.
+      PROXY_AUTH_WHITELIST: >-
+        /s/*,/c/*,/p/*,/api/v1/client/*,/api/v2/client/*,/storage/*,/formbricks,
+        /_next/static/*,/_next/image,/favicon/*,/favicon.ico,/js/*,/css/*,
+        /fonts/*,/images/*,/icons/*,/animated-bgs/*,/logo-transparent.png
+    networks: [default, frontend]
+
+  gateway:
+    <<: *defaults
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    networks: [frontend, backend]
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/ready"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+
+  web:
+    <<: *formbricks
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [backend, outbound]
+    environment:
+      <<: *web-env
+      PASSWORD_HIBP_CHECK_DISABLED: "0"
+      SKIP_STARTUP_MIGRATION: "true"
+      SMTP_PORT: "587"
+      SMTP_REQUIRE_TLS: "1"
+      MAIL_FROM_NAME: Formbricks
+    depends_on:
+      authorize: {condition: service_completed_successfully}
+      storage-init: {condition: service_completed_successfully}
+      cache: {condition: service_healthy}
+      cube: {condition: service_healthy}
+      hub: {condition: service_healthy}
+      worker: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>r.json()).then(j=>process.exit(j.status==='ready'?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      start_period: 90s
+      retries: 12
+
+  postgres:
+    <<: *defaults
+    image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [backend]
+    shm_size: 512mb
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_FORMBRICKS_ADMIN:?Missing administrator password}
+      FORMBRICKS_PASSWORD: ${APP_DENNY_FORMBRICKS_DB:?Missing database password}
+      SPICEDB_PASSWORD: ${APP_DENNY_FORMBRICKS_SPICE_DB:?Missing SpiceDB password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-formbricks.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$FORMBRICKS_PASSWORD" psql -h 127.0.0.1 -U formbricks -d formbricks -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  cache:
+    <<: *defaults
+    image: valkey/valkey:9.1.2@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    networks: [backend]
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  spice-migrate:
+    <<: *spice
+    restart: "no"
+    command: ["datastore", "migrate", "head"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  spicedb:
+    <<: *spice
+    restart: unless-stopped
+    command: ["serve"]
+    mem_limit: 512m
+    environment:
+      <<: *spice-env
+      SPICEDB_GRPC_PRESHARED_KEY: ${APP_DENNY_FORMBRICKS_SPICE_TOKEN:?Missing SpiceDB token}
+      SPICEDB_LOG_FORMAT: json
+      SPICEDB_LOG_LEVEL: warn
+      SPICEDB_TELEMETRY_ENDPOINT: ""
+    depends_on:
+      spice-migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    <<: *formbricks
+    restart: "no"
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        node /home/nextjs/validate-env.mjs
+        exec timeout 600 node packages/database/dist/scripts/apply-migrations.js
+    depends_on:
+      postgres: {condition: service_healthy}
+      cache: {condition: service_healthy}
+
+  authorize:
+    <<: *formbricks
+    restart: "no"
+    entrypoint: ["formbricks-authzed"]
+    command: ["upgrade", "prepare"]
+    depends_on:
+      spicedb: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+
+  hub-migrate:
+    <<: *hub
+    restart: "no"
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        /usr/local/bin/goose -dir /app/migrations postgres "$$DATABASE_URL" up
+        exec /usr/local/bin/river migrate-up --database-url "$$DATABASE_URL"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  hub:
+    <<: *hub
+    restart: unless-stopped
+    environment:
+      <<: *hub-env
+      API_KEY: ${APP_DENNY_FORMBRICKS_HUB:?Missing Hub key}
+    depends_on:
+      hub-migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  worker:
+    <<: *hub
+    restart: unless-stopped
+    networks: [backend, outbound]
+    entrypoint: ["/app/hub-worker"]
+    healthcheck: {disable: true}
+    depends_on:
+      hub-migrate: {condition: service_completed_successfully}
+
+  cube:
+    <<: *defaults
+    image: ghcr.io/formbricks/cube:1.8.8-3@sha256:dbe4b87e37e54e634e8cb3e8b6fd1d5cb9e2d84fe6225abbec9cb715c71fe50e
+    restart: unless-stopped
+    cap_drop: [ALL]
+    networks: [backend]
+    depends_on:
+      hub-migrate: {condition: service_completed_successfully}
+    environment:
+      CUBEJS_DB_TYPE: postgres
+      CUBEJS_DB_HOST: postgres
+      CUBEJS_DB_NAME: formbricks
+      CUBEJS_DB_USER: formbricks
+      CUBEJS_DB_PASS: ${APP_DENNY_FORMBRICKS_DB:?Missing database password}
+      CUBEJS_DB_PORT: "5432"
+      CUBEJS_API_SECRET: ${APP_DENNY_FORMBRICKS_CUBE:?Missing analytics key}
+      CUBEJS_JWT_ISSUER: formbricks-web
+      CUBEJS_JWT_AUDIENCE: formbricks-cube
+      CUBEJS_DEFAULT_API_SCOPES: meta,data
+      CUBEJS_EXTERNAL_DEFAULT: "false"
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory
+      CUBEJS_DB_QUERY_TIMEOUT: 60s
+      CUBEJS_TELEMETRY: "false"
+    volumes:
+      - ${APP_DATA_DIR}/hooks/cube.js:/cube/conf/cube.js:ro
+      - ${APP_DATA_DIR}/hooks/cube:/cube/conf/model:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:4000/readyz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 15
+
+  storage-permissions:
+    <<: *defaults
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    entrypoint: ["sh", "-ec"]
+    command: ["chown 10001:10001 /data && chmod 700 /data"]
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+
+  rustfs:
+    <<: *defaults
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    networks: [backend]
+    restart: unless-stopped
+    command: ["/data"]
+    cap_drop: [ALL]
+    depends_on:
+      storage-permissions: {condition: service_completed_successfully}
+    environment:
+      RUSTFS_ACCESS_KEY: formbricks-admin
+      RUSTFS_SECRET_KEY: ${APP_DENNY_FORMBRICKS_STORAGE_ADMIN:?Missing storage administrator password}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_OBS_LOG_DIRECTORY: ""
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+
+  storage-init:
+    <<: *defaults
+    image: rustfs/rc:v0.1.36@sha256:ab024bfebee49a750ce886b4c70963ccd9ddaa03f491704a90710641d7a26699
+    networks: [backend]
+    restart: "no"
+    entrypoint: ["/bin/sh", "/tmp/rustfs-init.sh"]
+    cap_drop: [ALL]
+    depends_on:
+      rustfs: {condition: service_started}
+    environment:
+      RUSTFS_ADMIN_USER: formbricks-admin
+      RUSTFS_ADMIN_PASSWORD: ${APP_DENNY_FORMBRICKS_STORAGE_ADMIN:?Missing storage administrator password}
+      RUSTFS_BUCKET_NAME: formbricks
+      RUSTFS_POLICY_NAME: formbricks-policy
+      RUSTFS_SERVICE_USER: formbricks-service
+      RUSTFS_SERVICE_PASSWORD: ${APP_DENNY_FORMBRICKS_STORAGE:?Missing storage key}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/rustfs-init.sh:/tmp/rustfs-init.sh:ro
+
+networks:
+  frontend: {internal: true}
+  backend: {internal: true}
+  outbound: {}

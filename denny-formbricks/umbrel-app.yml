@@ -1,0 +1,79 @@
+manifestVersion: "2.0"
+id: denny-formbricks
+name: Formbricks
+tagline: A survey builder for collecting feedback and analyzing responses
+category: files
+version: "6.2.11"
+port: 18275
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-formbricks/logo.png
+description: |-
+  Find out what people liked about an event, vote on ideas or ask customers how a product could improve. Start with a template or build your own survey with rating scales, multiple choice and open questions. Add images, preview the questions and share a link.
+
+  Follow results as they arrive. Compare answers in the summary, read individual comments and export responses for further analysis.
+
+  Open Formbricks through Umbrel and create your administrator account. Use a password manager. Email verification and password resets are off by default. To enable them, configure your outgoing mail server in the app settings first.
+
+  People who can reach your Umbrel and trust its local HTTPS certificate can answer published surveys without your Umbrel login. Share the survey link, never your dashboard password. The default links work on your local network. Your surveys, responses and uploaded files are stored on your Umbrel.
+
+  Formbricks runs several services and needs more memory than a simple form editor. The first start can take several minutes. Some advanced features require a separate Formbricks license.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. Includes local HTTPS, private database and file storage, survey sharing and response summaries. Formbricks 6.2.11 limits memory use when processing repeated answers and concurrent uploads.
+developer: Formbricks GmbH
+website: https://formbricks.com
+repo: https://github.com/formbricks/formbricks
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/272
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-formbricks/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-formbricks/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-formbricks/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: WEBAPP_URL
+    services: [web]
+    note: Optional HTTPS origin for a reverse proxy. Leave unset for the local address. If set, use the same value for BETTER_AUTH_URL.
+  - name: BETTER_AUTH_URL
+    services: [web]
+    note: Optional HTTPS origin for sign-in. Match WEBAPP_URL exactly, with no trailing slash.
+  - name: SMTP_HOST
+    services: [web]
+    note: Optional outgoing mail server. Leave unset to run without email.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_USER
+    services: [web]
+    note: Account name supplied by your outgoing mail provider.
+  - name: SMTP_PASSWORD
+    services: [web]
+    note: Use a dedicated SMTP password for the sending account.
+  - name: MAIL_FROM
+    services: [web]
+    note: Sender email address verified with your provider.
+  - name: MAIL_FROM_NAME
+    services: [web]
+    default: Formbricks
+    note: Display name shown on outgoing messages.
+  - name: PASSWORD_RESET_DISABLED
+    services: [web]
+    default: "1"
+    options: ["1", "0"]
+    note: Set to 0 only after configuring and testing outgoing email.
+  - name: EMAIL_VERIFICATION_DISABLED
+    services: [web]
+    default: "1"
+    options: ["1", "0"]
+    note: Set to 0 to verify new accounts by email. This requires working SMTP.
+  - name: PASSWORD_HIBP_CHECK_DISABLED
+    services: [web]
+    default: "0"
+    options: ["0", "1"]
+    note: Set to 1 to skip checking a password hash prefix with Have I Been Pwned when setting a password.
