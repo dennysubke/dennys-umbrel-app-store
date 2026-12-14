@@ -1,0 +1,43 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-nostube_server_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, studio]
+
+  server:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    user: "1000:1000"
+    # Studio restarts the server with a clean exit after certain changes.
+    restart: unless-stopped
+    stop_grace_period: 45s
+    networks: [studio]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    environment:
+      NOSTUBE_ORIGIN: "https://${APP_DENNY_NOSTUBE_HOST}:${APP_PROXY_PORT}"
+      NOSTUBE_DATA: /data
+      NOSTUBE_TLS: proxy
+      NOSTUBE_BIND: "0.0.0.0"
+      NOSTUBE_PORT: "8080"
+      NOSTUBE_REVISION: "3ca25470984bfeab0b971ecae65c424493d4e18e"
+      UMBREL_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel setup token}
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  studio: {}

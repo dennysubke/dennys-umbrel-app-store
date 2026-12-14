@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-nostube
+name: Nostube Server
+tagline: A self-hosted Nostr video channel with its own relay and storage
+category: media
+version: "0.2.3"
+port: 18280
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nostube/logo.png
+description: |-
+  Give your videos a home on your Umbrel. In Nostube Studio you can upload clips, pick thumbnails, add subtitles and schedule a release. Choose a banner and pin your best videos to the channel homepage.
+
+  At first launch, paste the app password shown by Umbrel into Setup token. Choose your own Studio password and keep it for future logins. Select Channel identity to create a key on your Umbrel or use your own Nostr signer. Keep publishing set to Private for local use.
+
+  Your videos and thumbnails stay in the built-in Blossom storage by default. The included Nostr relay keeps your posts and comments. The channel and Studio require Umbrel login. Some Nostr sign-in options use external relays. Enabling mirrors can send copies of your content to other servers.
+
+  Back up the entire app data folder, including your signing key. Allow at least 5 GiB of free space in addition to your media.
+releaseNotes: |-
+  First Umbrel release of Nostube Server 0.2.3 for AMD64 and ARM64. Includes the creator site, Studio, local relay, Blossom storage and embedded player. Native builds include upstream fixes through December 13, 2026.
+developer: flox1an
+website: https://flox1an.github.io/nostube/server/
+repo: https://github.com/flox1an/nostube
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/278
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nostube/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nostube/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nostube/3.webp
+dependencies: []
+path: /admin
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
