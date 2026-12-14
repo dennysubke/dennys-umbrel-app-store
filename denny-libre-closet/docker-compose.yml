@@ -10,7 +10,7 @@ services:
   web:
     image: ghcr.io/lazztech/libre-closet:0.6.0@sha256:65d1e30cab596ad2b1c4a163a7c8bde61cc7e39d724e302730f8dfdf3ef955ae
     user: "1000:1000"
-    restart: unless-stopped
+    restart: on-failure
     init: true
     command: ["node", "--require", "./umbrel.cjs", "dist/main"]
     read_only: true
@@ -32,11 +32,11 @@ services:
       DATA_PATH: /app/data
     volumes:
       - ${APP_DATA_DIR}/data:/app/data
-      - ${APP_DATA_DIR}/hooks/umbrel.cjs:/app/umbrel.cjs:ro
+      - ${APP_DATA_DIR}/umbrel.cjs:/app/umbrel.cjs:ro
     tmpfs:
       - /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/wardrobe', {redirect:'error'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/manifest.json', {redirect:'error'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 10s
       start_period: 60s
@@ -45,6 +45,6 @@ services:
       driver: json-file
       options: {max-size: "5m", max-file: "2"}
 
-# Only app_proxy bridges this network to Umbrel. Optional weather needs egress.
+# Keep the web service off Umbrel's shared network. Optional weather needs egress.
 networks:
   frontend: {}
