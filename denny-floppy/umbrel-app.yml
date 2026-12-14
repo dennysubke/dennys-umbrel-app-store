@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-floppy
+name: Floppy
+tagline: A media diary for movies, TV shows, books, games and music
+category: media
+version: "26.12.10"
+port: 18276
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-floppy/logo.png
+description: |-
+  Pick up a series where you left off, save a book for later or rate a game you just finished. Floppy keeps your progress, notes and ratings together. Check the release calendar for upcoming episodes and see how you spent your year across different kinds of media.
+
+  Import your history from services such as Trakt and Goodreads or bring a CSV export from Yamtrack. Connect Plex, Jellyfin or Emby to log playback automatically. Your library stays on Umbrel. Floppy contacts external providers for artwork and metadata. Some providers require your own API key.
+
+  Keep Umbrel login enabled. Choose Create your account in Floppy and follow the setup wizard. Once everyone has an account, set REGISTRATION to False in the Umbrel app settings. The first start may take a few minutes.
+
+  Playback webhooks for Plex, Jellyfin and Emby use a private token in the URL. Keep those links secret. Other shared links require Umbrel login.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. Floppy 26.12.10 improves YouTube watch time estimates, speeds up lists and collections and adds Save for later for Plex and Seerr.
+developer: dannyvfilms
+website: https://github.com/dannyvfilms/Floppy
+repo: https://github.com/dannyvfilms/Floppy
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/273
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-floppy/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-floppy/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-floppy/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: REGISTRATION
+    services: [web]
+    default: "True"
+    options: ["True", "False"]
+    note: Allow new Floppy accounts behind Umbrel login. Set to False once you have created the accounts you need.
+  - name: TMDB_API
+    services: [web]
+    note: Optional personal TMDB API key for movie and TV metadata. Leave unset to use Floppy's defaults.
