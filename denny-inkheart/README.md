@@ -18,7 +18,7 @@ Use Umbrel Files to add, move or remove PDFs. Inkheart has read-only access. Mov
 
 Back up the PDF folder separately from the app. Stop Inkheart before a manual backup of its `data` directory. The `config` folder contains pins, collections, settings and the full-text index. The `covers` and `thumbnails` folders contain previews. Treat the index, previews and backups as private copies of document content.
 
-The official multi-architecture image runs as UID 1000 on an internal network. Only Umbrel’s authenticated proxy connects to the reader. Telemetry is disabled.
+The official multi-architecture image runs as UID 1000 on an internal network. Only Umbrel’s authenticated proxy connects to the reader. Inkheart processes PDFs locally with telemetry disabled. The browser requests interface icons from Iconify and a support badge from Ko-fi. If your device is offline, some toolbar icons may be missing.
 
 [Source and setup guide](https://gitlab.com/Nystik/inkheart) · [Release 1.5.1](https://gitlab.com/Nystik/inkheart/-/releases/1.5.1) · [Docker image](https://hub.docker.com/r/nobbe/inkheart)
 
