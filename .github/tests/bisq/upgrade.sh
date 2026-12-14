@@ -55,8 +55,8 @@ if [[ $1 == prepare ]]; then
   url=$(cat "$fixture/url")
   umbrel appStore.removeRepository.mutate --url "$url" >/dev/null
   umbrel appStore.addRepository.mutate --url "$url" >/dev/null
-  umbrel appStore.registry.query |
-    jq -e --arg id "$app" --arg v "$version" 'any(.[].apps[]; .id == $id and .version == $v)' >/dev/null
+  umbrel apps.updates.query |
+    jq -e --arg id "$app" --arg v "$version" 'any(.[]; .id == $id and .version == $v)' >/dev/null
   exit 0
 fi
 
