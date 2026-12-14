@@ -51,8 +51,9 @@ services:
     volumes:
       - ${APP_DATA_DIR}/hooks:/opt/umbrel:ro
       - ${APP_DATA_DIR}/data/signing:/var/lib/documenso
-      # Documenso updates its local license status, even on the Community edition.
-      - ${APP_DATA_DIR}/data/cache/license.json:/app/apps/remix/.documenso-license.json
+      # Umbrel creates data-root bind sources as directories. Keep this disposable
+      # status file outside the movable data root and the application code read-only.
+      - ${APP_DATA_DIR}/cache/license.json:/app/apps/remix/.documenso-license.json
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(j=>process.exit(j.status==='ok' ? 0 : 1)).catch(()=>process.exit(1))"]
       interval: 20s
