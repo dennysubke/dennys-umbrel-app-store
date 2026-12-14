@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-beszel
+name: Beszel
+tagline: A lightweight server monitor with Docker stats and alerts
+category: networking
+version: "0.21.2"
+port: 18090
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-beszel/logo.png
+description: |-
+  See which app is using the most memory, check when CPU usage spiked and follow disk space and network traffic over time. Beszel keeps a history for each system and tracks individual Docker containers. Set an alert for a full disk or a server that goes offline.
+
+  Sign in as admin@umbrel.local with the password under Default credentials in Umbrel. Your Umbrel appears automatically. Allow up to two minutes for the first readings. Choose Add System to connect more machines, or use the bell beside a system to set alerts. Configure delivery under Settings → Notifications.
+
+  The local agent shares the host network to measure traffic and listens only on a private Unix socket. A separate service without network access reads the host Docker socket and filters the results. Container logs, inspection and control are unavailable. Use this app on a trusted network.
+releaseNotes: |-
+  First community release of Beszel 0.21.2 for AMD64 and ARM64. Includes the hub, automatic local agent pairing, filtered Docker metrics, local HTTPS and persistent history.
+developer: henrygd
+website: https://beszel.dev/
+repo: https://github.com/henrygd/beszel
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/267
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-beszel/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-beszel/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-beszel/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@umbrel.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: BESZEL_AGENT_EXCLUDE_CONTAINERS
+    services: [agent]
+    default: ""
+    note: Hide matching container names from new readings. Separate names or patterns with commas, for example *_app_proxy_1,denny-beszel_*.
+  - name: BESZEL_AGENT_DOCKER_TIMEOUT
+    services: [agent]
+    default: 3s
+    options: [2s, 3s, 5s]
+    note: Time to wait for each local Docker metrics request. Increase this on busy systems.
