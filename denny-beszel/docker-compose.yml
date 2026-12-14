@@ -1,0 +1,118 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-beszel_hub_1
+      APP_PORT: 8090
+      # Beszel authenticates the web UI, API and remote agents.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  hub:
+    image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [frontend]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    environment:
+      BESZEL_HUB_APP_URL: https://${DEVICE_DOMAIN_NAME:-umbrel.local}:18090
+      BESZEL_HUB_USER_EMAIL: admin@umbrel.local
+      BESZEL_HUB_USER_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+      BESZEL_HUB_CONTAINER_DETAILS: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/hub:/beszel_data
+      - agent-socket:/beszel_socket:ro
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://127.0.0.1:8090"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pair:
+    image: python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+    restart: "no"
+    depends_on:
+      hub: {condition: service_healthy}
+    networks: [frontend]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    command: ["python", "-IB", "/opt/pair.py"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/pair.py:/opt/pair.py:ro
+      - ${APP_DATA_DIR}/data/pair:/pair
+
+  # Only this networkless filter can open the real Docker socket.
+  metrics:
+    image: python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 96m
+    command: ["python", "-IB", "/opt/metrics.py"]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/metrics.py:/opt/metrics.py:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - container-metrics:/metrics
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /metrics/docker.sock"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  agent:
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+    restart: unless-stopped
+    depends_on:
+      pair: {condition: service_completed_successfully}
+      metrics: {condition: service_healthy}
+    # Read host interface counters. The only listener is a private Unix socket.
+    network_mode: host
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    environment:
+      BESZEL_AGENT_NETWORK: unix
+      BESZEL_AGENT_LISTEN: /beszel_socket/beszel.sock
+      BESZEL_AGENT_KEY_FILE: /pair/hub.pub
+      BESZEL_AGENT_DATA_DIR: /var/lib/beszel-agent
+      BESZEL_AGENT_DOCKER_HOST: unix:///metrics/docker.sock
+      BESZEL_AGENT_DOCKER_IMAGE_CHECK: "false"
+      BESZEL_AGENT_SKIP_SYSTEMD: "true"
+      BESZEL_AGENT_SKIP_WIFI: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/agent:/var/lib/beszel-agent
+      - ${APP_DATA_DIR}/data/pair:/pair:ro
+      - agent-socket:/beszel_socket
+      - container-metrics:/metrics:ro
+    healthcheck:
+      test: ["CMD", "/agent", "health"]
+      interval: 30s
+      start_period: 2m
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+
+volumes:
+  agent-socket: {}
+  container-metrics: {}
