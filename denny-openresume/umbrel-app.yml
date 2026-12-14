@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-openresume
+name: OpenResume
+tagline: A resume builder with live previews and PDF import
+category: files
+version: "0.1.0"
+port: 5101
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openresume/logo.png
+description: |-
+  Start with a blank resume or import an existing PDF. Add work experience, education and skills while the page preview updates beside the form. Rearrange sections, choose a font and accent color, then download your resume as an A4 or US Letter PDF.
+
+  Open Parser to see which details OpenResume can read from a PDF. Check the extracted name, contact details and work history before you apply. The parser works best with single-column resumes in English that contain selectable text.
+
+  Your draft stays in the browser profile and site address you used. Clearing site data or importing another resume can erase it. Keep a copy of your PDF. Umbrel backups do not include browser drafts.
+
+  Installation builds the app from source and may take a few minutes. Open it with your Umbrel login over HTTPS. No separate account is required.
+releaseNotes: |-
+  First community package for AMD64 and ARM64, based on OpenResume 0.1.0 at commit 4f8255a. Includes a locally hosted PDF.js reader, fonts and examples. The app runs without analytics or an external GitHub widget.
+developer: Xitang Zhao
+website: https://www.open-resume.com/
+repo: https://github.com/xitanggg/open-resume
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/259
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openresume/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openresume/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openresume/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data

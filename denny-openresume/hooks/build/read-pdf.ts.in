@@ -1,0 +1,43 @@
+// OpenResume's text-item adapter for the locally served PDF.js ES modules.
+import type { TextItems } from "lib/parse-resume-from-pdf/types";
+
+export const readPdf = async (fileUrl: string): Promise<TextItems> => {
+  const moduleUrl = "/pdfjs/pdf.min.mjs";
+  const pdfjs: typeof import("pdfjs-dist") = await import(/* webpackIgnore: true */ moduleUrl);
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+  const task = pdfjs.getDocument({
+    url: fileUrl,
+    cMapUrl: "/pdfjs/cmaps/",
+    cMapPacked: true,
+    standardFontDataUrl: "/pdfjs/standard_fonts/",
+    wasmUrl: "/pdfjs/wasm/",
+    iccUrl: "/pdfjs/iccs/",
+    isEvalSupported: false,
+  } as Parameters<typeof pdfjs.getDocument>[0]);
+
+  const result: TextItems = [];
+  try {
+    const pdf = await task.promise;
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n);
+      const content = await page.getTextContent();
+      // The parser uses the original face name to identify bold headings.
+      await page.getOperatorList();
+      for (const item of content.items) {
+        if (!("str" in item) || (!item.hasEOL && !item.str.trim())) continue;
+        const { transform, fontName, width, height, hasEOL } = item;
+        const face = page.commonObjs.has(fontName) && page.commonObjs.get(fontName);
+        result.push({
+          text: item.str.replace(/-\u00ad\u2010/g, "-"),
+          fontName: face?.name || fontName,
+          x: transform[4], y: transform[5], width, height, hasEOL,
+        });
+      }
+      page.cleanup();
+    }
+    if (!result.some(item => item.text.trim())) throw new Error("No PDF text");
+    return result;
+  } finally {
+    await task.destroy();
+  }
+};
