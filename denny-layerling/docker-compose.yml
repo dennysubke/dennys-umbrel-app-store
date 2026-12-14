@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-layerling_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, editor]
+
+  web:
+    image: ghcr.io/henmedia/layerling:1.201.0@sha256:a56a9c57c0d27761364ee19ad3f5f765fe82e4660c0652f9cd0bfee5492a5262
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [editor]
+    environment:
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+      LAYERLING_SHARED_PROJECTS_DIR: /projects
+      LAYERLING_NEW_DESIGNS_ON_SERVER: "true"
+      LAYERLING_DEFAULT_THEME: "system"
+      LAYERLING_SIMPLE_MODE: "false"
+      LAYERLING_MCP_REMOTE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/projects:/projects
+      - ${APP_DATA_DIR}/data/thumbnails:/app/.codex/project-thumbnails
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/shared-projects').then(r=>r.json()).then(data=>process.exit(data.enabled && !data.error ? 0 : 1)).catch(()=>process.exit(1))"
+      start_period: 15s
+      interval: 30s
+      timeout: 8s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  editor:
+    internal: true
