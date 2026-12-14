@@ -1,0 +1,110 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-lastglance_web_1
+      APP_PORT: 8080
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/krelltunez/lastglance:3.4.0@sha256:1d95fed14fd84344eb499afe4cacb70c6969727e4d662d842ea4de375f7bfc11
+    restart: on-failure
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+
+        # The upstream image runs both services. Restart the pair if either exits.
+        node /app/server.js &
+        proxy=$$!
+        nginx -e stderr -c /opt/lastglance/nginx.conf -g 'daemon off;' &
+        web=$$!
+        stop() {
+            kill "$$web" "$$proxy" 2>/dev/null || :
+            wait || :
+        }
+        trap 'stop; exit 0' TERM INT
+        wait -n || :
+        stop
+        exit 1
+    environment:
+      WEBDAV_PROXY_BLOCK_PRIVATE: "1"
+    configs:
+      - source: nginx
+        target: /opt/lastglance/nginx.conf
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,uid=101,gid=101,mode=0700,size=96m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/manifest.json"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+
+configs:
+  nginx:
+    content: |
+      worker_processes 1;
+      pid /tmp/nginx.pid;
+      error_log stderr warn;
+
+      events {
+          worker_connections 512;
+      }
+
+      http {
+          include /etc/nginx/mime.types;
+          default_type application/octet-stream;
+          server_tokens off;
+          access_log off;
+          sendfile on;
+          client_body_temp_path /tmp/body;
+          proxy_temp_path /tmp/proxy;
+          fastcgi_temp_path /tmp/fastcgi;
+          uwsgi_temp_path /tmp/uwsgi;
+          scgi_temp_path /tmp/scgi;
+
+          server {
+              listen 8080;
+              root /usr/share/nginx/html;
+              index index.html;
+              add_header Cache-Control "no-cache";
+
+              location /assets/ {
+                  try_files $$uri =404;
+                  add_header Cache-Control "public, max-age=31536000, immutable";
+              }
+
+              location = /sw.js {
+                  add_header Cache-Control "no-cache, no-store, must-revalidate";
+              }
+
+              # Confine remote WebDAV responses to data, even when opened directly.
+              location ~ ^/api/webdav-proxy/?$$ {
+                  if ($$http_sec_fetch_site = cross-site) { return 403; }
+                  client_max_body_size 50m;
+                  proxy_pass http://127.0.0.1:3001;
+                  proxy_set_header Cookie "";
+                  proxy_set_header Authorization "";
+                  proxy_hide_header Access-Control-Allow-Origin;
+                  proxy_hide_header Content-Type;
+                  add_header Content-Type application/octet-stream;
+                  add_header X-Content-Type-Options nosniff always;
+                  add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+                  add_header Cache-Control "no-store" always;
+              }
+
+              location /api/ { return 404; }
+              location / { try_files $$uri $$uri/ /index.html; }
+          }
+      }
