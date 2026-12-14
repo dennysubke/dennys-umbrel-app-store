@@ -18,3 +18,11 @@ const css = 'src/components/NewNote/EditBox/EditBox.module.scss'
 const source = readFileSync(css, 'utf8')
 assert.equal(source.match(/url\(\.\.\/\.\.\/assets\/icons\/corner_/g)?.length, 4)
 writeFileSync(css, source.replaceAll('url(../../assets/icons/corner_', 'url(../../../assets/icons/corner_'))
+
+// A delayed extension probe calls loginGuest() again up to four times.
+// Stop probing once the visitor has explicitly selected a sign-in method.
+const account = 'src/stores/accountStore.ts'
+const store = readFileSync(account, 'utf8')
+const retry = 'findActiveLogin(extensionAttempt + 1);'
+assert.equal(store.split(retry).length, 2)
+writeFileSync(account, store.replace(retry, "if (accountStore.loginType === 'guest') " + retry))

@@ -21,6 +21,8 @@ Browser storage holds local preferences, sessions and any connected wallet or si
 
 [Primal Web 3.0.134](https://github.com/PrimalHQ/primal-web-app/tree/17de99fb281ca56531604772763732c6ec189022) builds natively on AMD64 and ARM64. The [build recipe](hooks/build/Dockerfile) verifies the archive, uses the upstream npm lockfile with install scripts disabled and runs the production build offline. The preparation step moves a font preloader to a local script, records the source revision and fixes two relative editor icon paths.
 
+Primal checks for a browser extension during startup. The package stops these retries once you select a login method so that a delayed guest fallback cannot clear your public key.
+
 Only a non-root Nginx process runs in the read-only app container on a private Docker network behind Umbrel. It serves the client, the service worker and the upstream [MIT license](https://github.com/PrimalHQ/primal-web-app/blob/17de99fb281ca56531604772763732c6ec189022/LICENSE) at `/LICENSE.txt`. There is no local wallet server or user database.
 
 [Gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-primal) · [Package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

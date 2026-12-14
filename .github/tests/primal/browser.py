@@ -75,12 +75,15 @@ with sync_playwright() as pw:
     page.get_by_placeholder("npub1...").fill(npub)
     page.get_by_role("dialog").get_by_text("Login", exact=True).last.click()
     expect(page.get_by_placeholder("npub1...")).to_be_hidden()
+    # Primal polls for a browser extension four times, 500 ms apart.
+    # A late guest fallback must not undo an explicit read-only login.
+    page.wait_for_timeout(2400)
     assert page.evaluate("() => [localStorage.loginType, localStorage.pubkey]") == ["npub", "11" * 32]
     page.goto("/settings/network")
     expect(page.get_by_text(cache, exact=True).first).to_be_visible()
     page.reload()
     expect(page.get_by_text("Connected caching service", exact=True)).to_be_visible()
-    assert page.evaluate("localStorage.loginType") == "npub"
+    assert page.evaluate("() => [localStorage.loginType, localStorage.pubkey]") == ["npub", "11" * 32]
     page.goto("/search")
     expect(page.get_by_text("Search kind", exact=True)).to_be_visible()
     assert not errors, errors

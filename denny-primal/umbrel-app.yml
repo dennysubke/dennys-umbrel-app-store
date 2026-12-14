@@ -16,7 +16,7 @@ description: |-
 
   Installation builds Primal from source on your Umbrel and may take a few minutes.
 releaseNotes: |-
-  First community package of Primal Web 3.0.134 for AMD64 and ARM64. Includes local HTTPS access through Umbrel, direct links to feeds and articles, and the upstream security fixes from December 10, 2026.
+  First community package of Primal Web 3.0.134 for AMD64 and ARM64. Includes local HTTPS access through Umbrel, direct links to feeds and articles, and the upstream security fixes from December 10, 2026. A startup fix keeps an early Npub Login from being reset to guest mode.
 developer: Primal Systems Inc.
 website: https://primal.net
 repo: https://github.com/PrimalHQ/primal-web-app
