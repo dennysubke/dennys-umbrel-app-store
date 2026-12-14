@@ -1,0 +1,42 @@
+config_version = 1
+
+# Docker maps the selected LAN port to these two unprivileged listeners.
+[[listen]]
+proto = "udp"
+addr = "0.0.0.0:1053"
+
+[[listen]]
+proto = "tcp"
+addr = "0.0.0.0:1053"
+
+[access]
+allowed_networks = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"]
+
+[api]
+listen = "0.0.0.0:8053"
+
+[telemetry.metrics]
+listen = "127.0.0.1:9153"
+
+[telemetry.qlog]
+retention_days = 7
+
+# Use IP addresses for DNS bootstrap, even if the router points back here.
+[[upstream]]
+name = "cloudflare"
+url = "tls://1.1.1.1:853"
+tls_server_name = "cloudflare-dns.com"
+
+[[upstream]]
+name = "quad9"
+url = "tls://9.9.9.9:853"
+tls_server_name = "dns.quad9.net"
+
+[[upstream_group]]
+name = "default"
+members = ["cloudflare", "quad9"]
+strategy = "fastest"
+
+[[list]]
+name = "hagezi-pro"
+url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"

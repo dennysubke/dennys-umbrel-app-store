@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+umask 077
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L "$root/state" ]
+install -d -o 65532 -g 65532 -m 0700 -- "$root/state"
+
+# Decide once so a reboot cannot silently redirect clients to another port.
+if [ ! -e "$root/dns-port" ] && [ ! -L "$root/dns-port" ]; then
+    ip=${APP_DENNY_TELLTALEDNS_IP:?Private LAN IPv4 required}
+    port=53
+    # Ignore loopback-only stubs. A listener on either protocol takes precedence.
+    sockets=$(ss -H -lntu 'sport = :53')
+    if printf '%s\n' "$sockets" | awk -v ip="$ip" '
+        $5 == ip ":53" || $5 == "0.0.0.0:53" || $5 == "*:53" || $5 == "[::]:53" {busy=1}
+        END {exit !busy}'; then
+        port=5453
+    fi
+    tmp=$(mktemp "$root/.dns-port.XXXXXX")
+    printf '%s\n' "$port" > "$tmp"
+    mv -T -- "$tmp" "$root/dns-port"
+fi
+printf 'TelltaleDNS LAN endpoint: %s:%s (UDP and TCP)\n' "$APP_DENNY_TELLTALEDNS_IP" "$(head -c 6 "$root/dns-port")"
