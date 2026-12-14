@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-libre-closet_web_1
+      APP_PORT: 3000
+      # Protect the shared wardrobe, including photos and copied links.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/lazztech/libre-closet:0.6.0@sha256:65d1e30cab596ad2b1c4a163a7c8bde61cc7e39d724e302730f8dfdf3ef955ae
+    user: "1000:1000"
+    restart: unless-stopped
+    init: true
+    command: ["node", "--require", "./umbrel.cjs", "dist/main"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TZ: ${TZ:-Etc/UTC}
+      SITE_URL: https://${APP_DENNY_LIBRE_CLOSET_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      AUTH_ENABLED: "false"
+      DISABLE_REGISTRATION: "true"
+      ACCESS_TOKEN_SECRET: ${APP_SEED:?Missing Umbrel app seed}
+      PWA_ENABLED: "true"
+      SUPPORTER_PROMPT_ENABLED: "false"
+      DATABASE_TYPE: sqlite
+      FILE_STORAGE_TYPE: local
+      DATA_PATH: /app/data
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/data
+      - ${APP_DATA_DIR}/hooks/umbrel.cjs:/app/umbrel.cjs:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/wardrobe', {redirect:'error'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+# Only app_proxy bridges this network to Umbrel. Optional weather needs egress.
+networks:
+  frontend: {}
