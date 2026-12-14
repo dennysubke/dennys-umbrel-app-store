@@ -1,0 +1,108 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-spliit_web_1
+      APP_PORT: 3000
+      # There is no separate login in Spliit. Protect group links and exports.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/spliit-app/spliit:1.30.0@sha256:cfaf0f84ef4f11cd3e4c46329039a0f1f51a7d7bf8cc218bf7c1b366e58a99f1
+    user: "1000:1000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      HOME: /tmp
+      TZ: ${TZ:-Etc/UTC}
+      BASE_URL: https://${APP_DENNY_SPLIIT_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      DEFAULT_CURRENCY_CODE: EUR
+      POSTGRES_PRISMA_URL: postgresql://spliit:${APP_DENNY_SPLIIT_DB:?Missing database password}@db:5432/spliit
+      POSTGRES_URL_NON_POOLING: postgresql://spliit:${APP_DENNY_SPLIIT_DB:?Missing database password}@db:5432/spliit
+      ENABLE_GROUP_DELETION: "true"
+      CRON_SECRET: ${APP_DENNY_SPLIIT_CRON:?Missing cleanup key}
+      CHECKPOINT_DISABLE: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+      - /usr/app/.next/cache:rw,nosuid,nodev,noexec,size=64m,uid=1000,gid=1000,mode=0750
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    networks: [database]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_SPLIIT_ADMIN:?Missing PostgreSQL administrator password}
+      SPLIIT_PASSWORD: ${APP_DENNY_SPLIIT_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-spliit.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$SPLIIT_PASSWORD" psql -h 127.0.0.1 -U spliit -d spliit -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  # Only groups marked for deletion in Spliit and past the 30-day grace period qualify.
+  cleanup:
+    image: ghcr.io/spliit-app/spliit:1.30.0@sha256:cfaf0f84ef4f11cd3e4c46329039a0f1f51a7d7bf8cc218bf7c1b366e58a99f1
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    depends_on:
+      web: {condition: service_healthy}
+    environment:
+      CRON_SECRET: ${APP_DENNY_SPLIIT_CRON:?Missing cleanup key}
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        async function run() {
+          try {
+            const response = await fetch('http://web:3000/api/cron/purge-deleted-groups', {
+              headers: {authorization: 'Bearer ' + process.env.CRON_SECRET},
+              signal: AbortSignal.timeout(60000)
+            })
+            if (!response.ok) throw new Error('Cleanup failed')
+            const {purgedGroupIds} = await response.json()
+            console.log('Expired groups removed:', purgedGroupIds.length)
+            setTimeout(run, 86400000)
+          } catch {
+            console.error('Spliit cleanup failed. Retrying in one hour.')
+            setTimeout(run, 3600000)
+          }
+        }
+        run()
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+
+networks:
+  frontend: {internal: true}
+  database: {internal: true}
