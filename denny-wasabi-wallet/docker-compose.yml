@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-wasabi-wallet_web_1
+      APP_PORT: "5800"
+      PROXY_AUTH_ADD: "true"
+    networks: [default, desktop]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    networks: [desktop]
+    extra_hosts:
+      - "umbrel-node:host-gateway"
+    restart: unless-stopped
+    stop_grace_period: 2m
+    shm_size: 1gb
+    security_opt: [no-new-privileges:true]
+    ulimits:
+      core: 0
+    environment:
+      USER_ID: "1000"
+      GROUP_ID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+      DISPLAY_WIDTH: "1440"
+      DISPLAY_HEIGHT: "860"
+      KEEP_APP_RUNNING: "1"
+      SERVICES_GRACETIME: "90000"
+      VNC_LISTENING_PORT: "-1"
+      WEB_AUDIO: "0"
+      WEB_MICROPHONE: "0"
+      WEB_HOST_CLIPBOARD_SYNC: "0"
+      WEB_FILE_MANAGER: "0"
+      WEB_TERMINAL: "0"
+      WEB_NOTIFICATION: "0"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      DOTNET_EnableDiagnostics: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data:/config
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -u 1000 -x wassabee >/dev/null && curl -fsS --max-time 4 http://127.0.0.1:5800/ >/dev/null"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 90s
+      start_interval: 2s
+
+networks:
+  desktop: {}
