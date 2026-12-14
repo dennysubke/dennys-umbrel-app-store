@@ -63,13 +63,22 @@ api() { request -f -b "$fixture/cookies" -H "@$fixture/csrf" "$origin/api/v1/$1"
 days=7
 for phase in install restart settings; do
     echo "Checking HTTPS and container settings after $phase"
+    # Saving settings schedules a restart. The previous container can still answer
+    # HTTPS briefly, so first wait for the instance carrying the new retention.
+    ready=false
     for i in {1..75}; do
-        if request -f "$origin/api/v1/auth/status" 2>/dev/null | jq -e '.setupRequired == false' >/dev/null; then break; fi
+        if host docker inspect "$container" 2>/dev/null | jq -e --arg days "$days" '
+            .[0] | .State.Running and any(.Config.Env[]; . == ("TELLTALE_TELEMETRY_QLOG_RETENTION_DAYS=" + $days))' >/dev/null &&
+            request -f "$origin/api/v1/auth/status" 2>/dev/null | jq -e '.setupRequired == false' >/dev/null; then
+            ready=true
+            break
+        fi
         sleep 2
     done
+    [[ $ready == true ]]
     host docker exec "$container" /usr/local/bin/telltale health --url http://127.0.0.1:8053/readyz
-    host docker inspect "$container" | jq -e --arg ip "$ip" --arg port "$port" --arg days "$days" '.[0] |
-        any(.Config.Env[]; . == ("TELLTALE_TELEMETRY_QLOG_RETENTION_DAYS=" + $days)) and
+    host docker exec "$container" /usr/local/bin/telltale config check /etc/telltale/telltale.toml --print | grep -Fx "retention_days = $days"
+    host docker inspect "$container" | jq -e --arg ip "$ip" --arg port "$port" '.[0] |
         .Config.User=="65532:65532" and .HostConfig.ReadonlyRootfs and
         (.HostConfig.Privileged|not) and (.HostConfig.CapDrop|index("ALL")!=null) and
         .HostConfig.NetworkMode!="host" and
