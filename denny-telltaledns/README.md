@@ -26,10 +26,10 @@ To switch ports later, stop TelltaleDNS and verify the desired LAN port is free 
 
 ## Filtering and privacy
 
-The starter configuration uses the [HaGeZi Pro](https://github.com/hagezi/dns-blocklists) blocklist. For external names the default group races Cloudflare and Quad9 over DNS over TLS. Both providers can receive the same query. Allow outgoing TCP port 853 and HTTPS for blocklist downloads. DNS between LAN clients and Umbrel is ordinary unencrypted DNS. This package publishes IPv4 DNS only.
+The starter configuration uses the [HaGeZi Pro](https://github.com/hagezi/dns-blocklists) blocklist. For external names, TelltaleDNS asks Cloudflare and Quad9 in parallel using DNS over TLS. Both providers can receive the same query. Allow outgoing TCP port 853 and HTTPS for blocklist downloads. DNS between LAN clients and Umbrel is ordinary unencrypted DNS. This package publishes IPv4 DNS only.
 
 TelltaleDNS stores users, local records, filtering rules, downloaded lists and query history under `data/state`. The query log contains domain names and device addresses. Change the seven-day retention period in Umbrel’s app settings. Stop the app before a manual backup and keep the whole data directory private. The container runs as UID 65532 with a read-only root filesystem and no Linux capabilities. Docker bridge networking preserves individual LAN client IPs on direct connections, but host MAC discovery is limited. Avoid binding listeners to the host’s network interfaces in the app.
 
 [Release 0.11.0](https://github.com/paimonsoror/telltaledns/releases/tag/v0.11.0) · [Documentation](https://paimonsoror.github.io/telltaledns/) · [Gallery](https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-telltaledns)
 
-The icon and interface captures come from [TelltaleDNS](https://github.com/paimonsoror/telltaledns/tree/v0.11.0/site/assets) and show the project’s demo network. See the [upstream MIT license](https://github.com/paimonsoror/telltaledns/blob/v0.11.0/LICENSE-MIT).
+The icon and interface captures come from [TelltaleDNS](https://github.com/paimonsoror/telltaledns/tree/v0.11.0/site/assets) and show the project’s demo network. Copyright © 2026 The TelltaleDNS Authors. See the [upstream MIT license](https://github.com/paimonsoror/telltaledns/blob/v0.11.0/LICENSE-MIT).

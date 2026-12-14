@@ -60,14 +60,16 @@ umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate >"$fixture/
 origin=https://$domain:8996
 request() { curl --noproxy '*' --max-time 10 -sS --resolve "$domain:8996:127.0.0.1" --cacert "$fixture/ca.crt" -H "Origin: $origin" "$@"; }
 api() { request -f -b "$fixture/cookies" -H "@$fixture/csrf" "$origin/api/v1/$1" "${@:2}"; }
-for phase in install restart; do
+days=7
+for phase in install restart settings; do
     echo "Checking HTTPS and container settings after $phase"
     for i in {1..75}; do
         if request -f "$origin/api/v1/auth/status" 2>/dev/null | jq -e '.setupRequired == false' >/dev/null; then break; fi
         sleep 2
     done
     host docker exec "$container" /usr/local/bin/telltale health --url http://127.0.0.1:8053/readyz
-    host docker inspect "$container" | jq -e --arg ip "$ip" --arg port "$port" '.[0] |
+    host docker inspect "$container" | jq -e --arg ip "$ip" --arg port "$port" --arg days "$days" '.[0] |
+        any(.Config.Env[]; . == ("TELLTALE_TELEMETRY_QLOG_RETENTION_DAYS=" + $days)) and
         .Config.User=="65532:65532" and .HostConfig.ReadonlyRootfs and
         (.HostConfig.Privileged|not) and (.HostConfig.CapDrop|index("ALL")!=null) and
         .HostConfig.NetworkMode!="host" and
@@ -79,6 +81,7 @@ for phase in install restart; do
     [[ $(request -o /dev/null -w '%{http_code}' "$origin/api/v1/users") == 401 ]]
     request -f -c "$fixture/cookies" --json "@$fixture/login" "$origin/api/v1/auth/login" >"$fixture/session"
     jq -er 'select(.user.role=="admin") | "X-CSRF-Token: " + .csrfToken' "$fixture/session" >"$fixture/csrf"
+    awk '$6=="telltale_session" && $4=="TRUE" {secure=1} END {exit !secure}' "$fixture/cookies"
     api auth/me | jq -e '.username=="admin"' >/dev/null
     if [[ $phase == install ]]; then
         api records/nas.home.arpa -X PUT --json '{"records":[{"type":"A","value":"192.168.10.32"}]}' | jq -e .applied >/dev/null
@@ -87,11 +90,14 @@ for phase in install restart; do
         jq -c --rawfile pw "$fixture/new" '{currentPassword:.password,newPassword:($pw|rtrimstr("\n"))}' "$fixture/login" | api auth/password --json @- >/dev/null
         jq -cn --rawfile pw "$fixture/new" '{username:"admin",password:($pw|rtrimstr("\n"))}' >"$fixture/login"
     fi
-    echo 'Checking actual DNS replies through both published ports'
+    echo 'Checking actual DNS replies over UDP and TCP'
     python3 .github/tests/telltaledns/dns.py "$ip" "$port"
     if [[ $phase == install ]]; then
         umbrel apps.stop.mutate --appId "$app"
         umbrel apps.start.mutate --appId "$app"
+    elif [[ $phase == restart ]]; then
+        days=3
+        umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"TELLTALE_TELEMETRY_QLOG_RETENTION_DAYS","value":"3"}]' >/dev/null
     fi
 done
 echo 'Verified the DNS record, filter and changed password across an Umbrel restart'

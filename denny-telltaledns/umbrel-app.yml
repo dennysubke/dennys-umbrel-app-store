@@ -16,7 +16,7 @@ description: |-
 
   DNS uses TCP and UDP port 53 on the LAN address. If another resolver already uses that port at first start, TelltaleDNS uses 5453 instead. In that case you need a forwarder or client that accepts a custom DNS port. Keep DNS private and do not forward these ports from the internet.
 
-  The initial configuration uses HaGeZi Pro to block ads and trackers and sends upstream queries to Cloudflare and Quad9 over DNS over TLS. The local query log includes device addresses and domain names. Its default retention is seven days.
+  The initial configuration uses HaGeZi Pro to block ads and trackers and forwards queries to Cloudflare and Quad9 using DNS over TLS. The local query log includes device addresses and domain names. Its default retention is seven days.
 releaseNotes: |-
   First community release of TelltaleDNS 0.11.0 for AMD64 and ARM64. Includes the HTTPS dashboard, an Umbrel-generated admin password, persistent DNS rules and adjustable query log retention.
 developer: paimonsoror and the TelltaleDNS contributors
@@ -24,7 +24,7 @@ website: https://paimonsoror.github.io/telltaledns/
 repo: https://github.com/paimonsoror/telltaledns
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-telltaledns
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/253
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telltaledns/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telltaledns/2.webp
