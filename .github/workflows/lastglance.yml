@@ -39,6 +39,7 @@ jobs:
         if: failure()
         run: |
           docker exec lastglance-host docker ps -a --filter label=com.docker.compose.project=denny-lastglance
+          docker exec lastglance-host docker inspect --format '{{json .State.Error}}' denny-lastglance_web_1 || true
           docker exec lastglance-host docker logs --tail 60 denny-lastglance_web_1 || true
       - name: Remove disposable test host
         if: always()

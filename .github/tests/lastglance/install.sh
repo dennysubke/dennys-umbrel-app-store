@@ -80,7 +80,7 @@ for phase in install restart; do
     .Config.User == "101:101" and .HostConfig.ReadonlyRootfs and (.HostConfig.Privileged | not) and
     (.HostConfig.PortBindings // {} | length == 0) and .HostConfig.CapDrop == ["ALL"] and
     (.NetworkSettings.Networks | keys == ["denny-lastglance_frontend"])' >/dev/null
-  web nginx -t -e stderr -c /opt/lastglance/nginx.conf
+  web nginx -t -e stderr
   printf '%s' "$password" | python3 -u .github/tests/lastglance/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app"
