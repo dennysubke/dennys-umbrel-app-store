@@ -118,6 +118,9 @@ def check(browser, owner, guest):
         login(owner, password)
         guest.goto("/s/" + survey)
         expect(guest.get_by_text("What would you like to know?").first).to_be_visible()
+    private_image = image.replace("/public/", "/private/")
+    assert private_image != image
+    assert public.get(private_image, max_redirects=0).status in (401, 403)
     asset = public.get(image, max_redirects=0)
     assert asset.body() == pixel, asset.status
     owner.goto(f"/workspaces/{workspace}/surveys/{survey}/responses")

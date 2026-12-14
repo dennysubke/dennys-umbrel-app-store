@@ -12,7 +12,7 @@ description: |-
 
   Follow results as they arrive. Compare answers in the summary, read individual comments and export responses for further analysis.
 
-  Open Formbricks through Umbrel and create your administrator account. Use a password manager. Email verification and password reset by email are off because this installation has no mail server.
+  Open Formbricks through Umbrel and create your administrator account. Use a password manager. Email verification and password resets are off by default. To enable them, configure your outgoing mail server in the app settings first.
 
   People who can reach your Umbrel and trust its local HTTPS certificate can answer published surveys without your Umbrel login. Share the survey link, never your dashboard password. The default links work on your local network. Your surveys, responses and uploaded files are stored on your Umbrel.
 
@@ -36,6 +36,42 @@ defaultPassword: ""
 storage:
   dataRoot: data
 environment:
+  - name: WEBAPP_URL
+    services: [web]
+    note: Optional HTTPS origin for a reverse proxy. Leave unset for the local address. If set, use the same value for BETTER_AUTH_URL.
+  - name: BETTER_AUTH_URL
+    services: [web]
+    note: Optional HTTPS origin for sign-in. Match WEBAPP_URL exactly, with no trailing slash.
+  - name: SMTP_HOST
+    services: [web]
+    note: Optional outgoing mail server. Leave unset to run without email.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_USER
+    services: [web]
+    note: Account name supplied by your outgoing mail provider.
+  - name: SMTP_PASSWORD
+    services: [web]
+    note: Use a dedicated SMTP password for the sending account.
+  - name: MAIL_FROM
+    services: [web]
+    note: Sender email address verified with your provider.
+  - name: MAIL_FROM_NAME
+    services: [web]
+    default: Formbricks
+    note: Display name shown on outgoing messages.
+  - name: PASSWORD_RESET_DISABLED
+    services: [web]
+    default: "1"
+    options: ["1", "0"]
+    note: Set to 0 only after configuring and testing outgoing email.
+  - name: EMAIL_VERIFICATION_DISABLED
+    services: [web]
+    default: "1"
+    options: ["1", "0"]
+    note: Set to 0 to verify new accounts by email. This requires working SMTP.
   - name: PASSWORD_HIBP_CHECK_DISABLED
     services: [web]
     default: "0"

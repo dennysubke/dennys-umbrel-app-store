@@ -68,7 +68,11 @@ services:
       APP_PORT: 8080
       PROXY_AUTH_ADD: "true"
       # Allow respondents to open shared surveys. Keep setup and management private.
-      PROXY_AUTH_WHITELIST: /s/*,/c/*,/p/*,/api/v1/client/*,/api/v2/client/*,/storage/*/public/*,/formbricks,/formbricks/,/_next/static/*,/_next/image,/favicon/*,/favicon.ico,/js/*,/css/*,/fonts/*,/images/*,/icons/*,/animated-bgs/*,/logo-transparent.png
+      # Formbricks checks authorization on private reads and on deletes under /storage.
+      PROXY_AUTH_WHITELIST: >-
+        /s/*,/c/*,/p/*,/api/v1/client/*,/api/v2/client/*,/storage/*,/formbricks,
+        /_next/static/*,/_next/image,/favicon/*,/favicon.ico,/js/*,/css/*,
+        /fonts/*,/images/*,/icons/*,/animated-bgs/*,/logo-transparent.png
     networks: [default, frontend]
 
   gateway:
@@ -101,6 +105,9 @@ services:
       <<: *web-env
       PASSWORD_HIBP_CHECK_DISABLED: "0"
       SKIP_STARTUP_MIGRATION: "true"
+      SMTP_PORT: "587"
+      SMTP_REQUIRE_TLS: "1"
+      MAIL_FROM_NAME: Formbricks
     depends_on:
       authorize: {condition: service_completed_successfully}
       storage-init: {condition: service_completed_successfully}
