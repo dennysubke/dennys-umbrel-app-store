@@ -9,53 +9,68 @@ repo="$fixture/repositories/umbrel-apps.git"
 host() { docker exec bisq-host "$@"; }
 umbrel() { timeout --kill-after=5s 1100 docker exec bisq-host umbreld client "$@"; }
 web() { host docker exec "$container" "$@"; }
-commit_store() {
-  git -C "$repo" add .
-  git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "$1"
-}
-
-# Use a fresh profile in the actual preceding package. Never accept terms.
-mkdir -p "$repo/$app/data"
-cp umbrel-app-store.yml "$repo/"
-legacy=2f9140eb8b73d88fa81f681662025b71bdbdbc9d
-for file in docker-compose.yml umbrel-app.yml data/.gitkeep; do
-  curl -fsSL --retry 3 "https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/$legacy/$app/$file" -o "$repo/$app/$file"
-done
-git -C "$repo" init -q --initial-branch=main
-commit_store 'Install Bisq 1.10.4'
-npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
-node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
-server_pid=$!
-trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-for attempt in {1..100}; do
-  if [[ -s $fixture/url ]] && umbrel user.exists.query >/dev/null 2>&1; then break; fi
-  sleep 2
-done
-password=$(openssl rand -hex 18)
-umbrel user.register.mutate --name Owner --password "$password" >/dev/null
-umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-umbrel apps.install.mutate --appId "$app"
-for attempt in {1..90}; do
-  if web grep -q 'Using JavaFX' /config/Bisq/bisq.log 2>/dev/null; then break; fi
-  sleep 2
-done
-test "$(web cat /config/Bisq/version)" = 1.10.4
-key=/config/Bisq/btc_mainnet/keys/sig.key
-web test -s "$key"
-identity=$(web sha256sum "$key")
-
-cp -r "$app/." "$repo/$app/"
 version=$(yq -r '.version' "$app/umbrel-app.yml")
-commit_store "Offer Bisq $version"
-for attempt in {1..100}; do
-  if umbrel appStore.registry.query |
-    jq -e --arg id "$app" --arg v "$version" 'any(.[].apps[]; .id == $id and .version == $v)' >/dev/null; then break; fi
-  sleep 5
-done
-echo "Upgrading from Bisq 1.10.4 to $version"
-umbrel apps.update.mutate --appId "$app"
-umbrel apps.details.query --appId "$app" |
-  jq -e --arg v "$version" '.requiresHttps and .port == 8399 and .version == $v'
+key=/config/Bisq/btc_mainnet/keys/sig.key
+
+if [[ $1 == prepare ]]; then
+  commit_store() {
+    git -C "$repo" add .
+    git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "$1"
+  }
+
+  # Use a fresh profile in the actual preceding package. Never accept terms.
+  mkdir -p "$repo/$app/data"
+  cp umbrel-app-store.yml "$repo/"
+  legacy=2f9140eb8b73d88fa81f681662025b71bdbdbc9d
+  for file in docker-compose.yml umbrel-app.yml data/.gitkeep; do
+    curl -fsSL --retry 3 "https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/$legacy/$app/$file" -o "$repo/$app/$file"
+  done
+  git -C "$repo" init -q --initial-branch=main
+  commit_store 'Install Bisq 1.10.4'
+  npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
+  node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
+  server_pid=$!
+  trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+  for attempt in {1..100}; do
+    if [[ -s $fixture/url ]] && umbrel user.exists.query >/dev/null 2>&1; then break; fi
+    sleep 2
+  done
+  password=$(openssl rand -hex 18)
+  umbrel user.register.mutate --name Owner --password "$password" >/dev/null
+  umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+  umbrel apps.install.mutate --appId "$app"
+  for attempt in {1..90}; do
+    if web grep -q 'Using JavaFX' /config/Bisq/bisq.log 2>/dev/null; then break; fi
+    sleep 2
+  done
+  test "$(web cat /config/Bisq/version)" = 1.10.4
+  web test -s "$key"
+  web sha256sum "$key" > "$fixture/identity"
+  printf %s "$password" > "$fixture/login"
+
+  cp -r "$app/." "$repo/$app/"
+  commit_store "Offer Bisq $version"
+  # Refresh the local test repository immediately instead of waiting for the
+  # next scheduled repository sync. The app and its profile stay installed.
+  url=$(cat "$fixture/url")
+  umbrel appStore.removeRepository.mutate --url "$url" >/dev/null
+  umbrel appStore.addRepository.mutate --url "$url" >/dev/null
+  umbrel appStore.registry.query |
+    jq -e --arg id "$app" --arg v "$version" 'any(.[].apps[]; .id == $id and .version == $v)' >/dev/null
+  exit 0
+fi
+
+if [[ $1 == update ]]; then
+  echo "Upgrading from Bisq 1.10.4 to $version"
+  umbrel apps.update.mutate --appId "$app"
+  umbrel apps.details.query --appId "$app" |
+    jq -e --arg v "$version" '.requiresHttps and .port == 8399 and .version == $v'
+  exit 0
+fi
+
+[[ $1 == verify ]]
+identity=$(cat "$fixture/identity")
+password=$(cat "$fixture/login")
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null

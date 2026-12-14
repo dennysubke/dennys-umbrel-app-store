@@ -29,8 +29,15 @@ jobs:
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Update the 1.10.4 desktop and verify the stream, login and persistence
-        run: bash .github/tests/bisq/upgrade.sh
+      - name: Install 1.10.4 and refresh the disposable store
+        timeout-minutes: 7
+        run: bash .github/tests/bisq/upgrade.sh prepare
+      - name: Update the existing profile through umbrelOS
+        timeout-minutes: 14
+        run: bash .github/tests/bisq/upgrade.sh update
+      - name: Verify the stream, login and persistence after a restart
+        timeout-minutes: 6
+        run: bash .github/tests/bisq/upgrade.sh verify
       - name: Show test service state
         if: failure()
         run: |
