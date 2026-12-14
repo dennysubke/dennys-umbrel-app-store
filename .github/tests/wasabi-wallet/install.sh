@@ -64,7 +64,7 @@ fi
 certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n wasabi-wallet-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
 
 ready() {
-  for attempt in {1..200}; do
+  for attempt in {1..100}; do
     if host docker inspect "${app}_web_1" 2>/dev/null | jq -e '.[0].State.Health.Status == "healthy"' >/dev/null; then
       return
     fi
@@ -85,12 +85,14 @@ check_desktop() {
     (.Mounts | any(.Destination == "/config" and .RW)) and
     all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
   web pgrep -u 1000 -x wassabee >/dev/null
-  web test "$(web stat -c '%u:%a' "$profile")" = 1000:700
+  [[ $(web stat -c '%u:%a' "$profile") == 1000:700 ]]
+  [[ $(web stat -c '%u:%a' "$profile/Config.json") == 1000:600 ]]
   web jq -e '.UseTor == "Enabled" and (.JsonRpcServerEnabled | not) and
     (.DownloadNewVersion | not) and .BitcoinRpcEndPoint == ""' "$profile/Config.json" >/dev/null
-  web sh -ec 'test ! -e /var/tmp/nginx/term.conf && test ! -e /var/tmp/nginx/fmgr.conf
-    ! nc -z 127.0.0.1 5900
-    ! nc -z 127.0.0.1 37128'
+  web sh -ec 'test ! -e /var/tmp/nginx/term.conf && test ! -e /var/tmp/nginx/fmgr.conf'
+  web test -s /opt/wasabi/LICENSE.Wasabi
+  # Reject any listening VNC or wallet RPC socket on 5900 or 37128.
+  web awk '$4 == "0A" && $2 ~ /:(170C|9108)$/ {bad = 1} END {exit bad}' /proc/net/tcp /proc/net/tcp6
   [[ $(curl --noproxy '*' --cacert "$NODE_EXTRA_CA_CERTS" --max-time 10 -sS -o /dev/null -w '%{http_code}' "https://$domain:18277/") == 302 ]]
   printf '%s' "$password" | python3 -u .github/tests/wasabi-wallet/browser.py "$domain"
   for attempt in {1..35}; do
@@ -99,6 +101,7 @@ check_desktop() {
   done
   web pgrep -u 1000 -x tor >/dev/null
   web test -s "$profile/UiConfig.json"
+  web sh -ec 'test -z "$(find /config/Wasabi/Wallets -name "*.json" -print -quit)"'
 }
 check_desktop
 web jq -r .JsonRpcUser "$profile/Config.json" >"$fixture/id"
@@ -127,6 +130,7 @@ for attempt in {1..90}; do
   sleep 2
 done
 btc getblockchaininfo | jq -e '.chain == "regtest"' >/dev/null
+echo "Umbrel Bitcoin Node is ready on regtest."
 btc logging '["rpc"]' >/dev/null
 # Feed the temporary test credentials directly to jq. Never print them.
 host sh -ec '

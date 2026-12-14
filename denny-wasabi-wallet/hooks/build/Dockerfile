@@ -19,6 +19,7 @@ COPY --from=verify /opt/wasabi /opt/wasabi
 COPY --from=verify /opt/noVNC/app/images/icons/ /opt/noVNC/app/images/icons/
 COPY --chmod=0755 startapp.sh /startapp.sh
 COPY mainnet.json /etc/wasabi/mainnet.json
+COPY LICENSE.Wasabi /opt/wasabi/LICENSE.Wasabi
 COPY session.conf /etc/wasabi/session.conf
 RUN sed -i '/^location .*websockify/a\    include /etc/wasabi/session.conf;' /opt/base/etc/nginx/include/vnc.conf && \
     grep -q 'include /etc/wasabi/session.conf' /opt/base/etc/nginx/include/vnc.conf && \
