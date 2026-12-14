@@ -92,4 +92,17 @@ host test ! -f "$download/nzbget.conf"
 restart
 check restart
 test "$(host cat "$download/completed/Harbour/check.txt")" = 'NZBGet on Umbrel'
+# Choose a different folder in Umbrel and verify both the new location and the original.
+umbrel files.createDirectory.mutate --path /Home/Transfers >/dev/null
+umbrel apps.setSettings.mutate --appId "$app" \
+  --folderAccess '[{"id":"umbrel-downloads:NZBGet","sourcePath":"/Home/Transfers"}]' >/dev/null
+for attempt in {1..75}; do
+  if host test -d /home/umbrel/umbrel/home/Transfers/completed; then break; fi
+  sleep 2
+done
+ready
+host test -d /home/umbrel/umbrel/home/Transfers/nzb
+web sh -ec 'echo new > /downloads/NZBGet/completed/new.txt'
+test "$(host cat /home/umbrel/umbrel/home/Transfers/completed/new.txt)" = new
+test "$(host cat "$download/completed/Harbour/check.txt")" = 'NZBGet on Umbrel'
 echo "Verified NZBGet on $(uname -m)"

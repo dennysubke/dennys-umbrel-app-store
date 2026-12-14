@@ -36,7 +36,9 @@ services:
         - /usr/bin/python3
         - -IBc
         - |
-          import http.client, sys
+          import http.client, os, sys
+          if not os.access("/downloads/NZBGet", os.W_OK | os.X_OK):
+              sys.exit(1)
           conn = http.client.HTTPConnection("127.0.0.1", 6789, timeout=5)
           conn.request("GET", "/jsonrpc/version")
           sys.exit(conn.getresponse().status != 401)
