@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-nostos_web_1
+      APP_PORT: 8080
+      # SelfHosted has no accounts. Keep OPDS downloads behind login too.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, library]
+
+  web:
+    image: ghcr.io/christian-gennari/nostos:v2026.12.14@sha256:16b85810d53f2d86a4d2694f7fe10d841f3460340415835a79d1f59595bdde7f
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [library]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HOME: /tmp
+      TMPDIR: /tmp
+      # Buffer large multipart uploads on disk, outside the in-memory /tmp.
+      ASPNETCORE_TEMP: /data
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/data
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          grep -q '^HTTP/1[.]1 200 ' <&3
+      interval: 30s
+      timeout: 8s
+      start_period: 45s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+# Allow outbound book searches while keeping the app off the shared network.
+networks:
+  library: {}
