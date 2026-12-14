@@ -31,7 +31,24 @@ done
 password=$(openssl rand -hex 18)
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-umbrel apps.install.mutate --appId "$app"
+# Umbrel rolls back a failed image pull. Retry only transient registry
+# failures, never a migration, startup failure or timed-out CLI operation.
+for attempt in 1 2 3; do
+  echo "Installing $app on $(uname -m), attempt $attempt"
+  if umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1; then
+    break
+  else
+    status=$?
+  fi
+  cat "$fixture/install.log" >&2
+  if [[ $status != 1 || $attempt == 3 ]] ||
+     ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    exit "$status"
+  fi
+  echo 'Registry download interrupted. Retrying after a short delay.'
+  sleep "$((attempt * 15))"
+done
+echo "Umbrel installed $app"
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
 jq -e '.requiresHttps and .port == 18275' "$fixture/details.json" >/dev/null
 
@@ -57,6 +74,7 @@ ready() {
 }
 
 for phase in install restart; do
+  echo "Checking Formbricks after $phase"
   ready
   [[ $(web uname -m) == "$(uname -m)" ]]
   for service in web gateway postgres spicedb cache hub worker cube rustfs; do
