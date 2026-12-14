@@ -1,0 +1,85 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-castopod_web_1
+      APP_PORT: 8080
+      # Feed readers and ActivityPub clients cannot use the Umbrel login.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: castopod/castopod:1.15.7@sha256:9479cd65c4c933bb151838c8da784d284742d56b2fa74ce2cf0be4168f1dc6f0
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "/umbrel/start.sh"]
+    environment:
+      CP_BASEURL: https://${APP_DENNY_CASTOPOD_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      CP_ANALYTICS_SALT: ${APP_DENNY_CASTOPOD_SALT:?Missing analytics salt}
+      CP_DATABASE_PASSWORD: ${APP_DENNY_CASTOPOD_DB:?Missing database password}
+      CP_REDIS_PASSWORD: ${APP_DENNY_CASTOPOD_CACHE:?Missing cache password}
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+      CP_EMAIL_SMTP_PORT: "587"
+      CP_EMAIL_SMTP_CRYPTO: tls
+      PHP_UPLOAD_MAX_FILE_SIZE: 512M
+      PHP_POST_MAX_SIZE: 540M
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/app/public/media
+      - ${APP_DATA_DIR}/hooks/castopod:/umbrel:ro
+      - ${APP_DATA_DIR}/hooks/castopod/Caddyfile:/etc/frankenphp/Caddyfile:ro
+      - ${APP_DATA_DIR}/hooks/castopod/up:/etc/s6-overlay/s6-rc.d/bootstrap/up:ro
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS --max-time 8 http://127.0.0.1:8080/cp-auth/login | grep -q 'name=\"password\"'"]
+      interval: 15s
+      timeout: 10s
+      start_period: 90s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      MARIADB_DATABASE: castopod
+      MARIADB_USER: castopod
+      MARIADB_PASSWORD: ${APP_DENNY_CASTOPOD_DB:?Missing database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_CASTOPOD_ROOT:?Missing database root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      start_period: 30s
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging: *logs
+
+  cache:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_CASTOPOD_CACHE:?Missing cache password}
+    command: ["redis-server", "--requirepass", "${APP_DENNY_CASTOPOD_CACHE:?Missing cache password}", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    tmpfs: [/data]
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logs
+
+networks:
+  frontend: {}
+  backend: {internal: true}

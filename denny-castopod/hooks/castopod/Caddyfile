@@ -1,0 +1,25 @@
+{
+    admin off
+    auto_https off
+    frankenphp
+}
+
+:8080 {
+    root * /app/public
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+        -X-Powered-By
+    }
+    # Umbrel terminates TLS. Only the front controller should execute PHP.
+    route {
+        @private path_regexp private (?i)(^|/)(cp-install(/|$)|[.](env|git|ht))|[.]php
+        respond @private 404
+        request_header X-Forwarded-Proto https
+        php_server {
+            env HTTPS on
+        }
+    }
+}

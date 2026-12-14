@@ -1,0 +1,2 @@
+# s6 oneshot. start.sh has completed the setup before starting s6.
+/bin/test -s /app/.env
