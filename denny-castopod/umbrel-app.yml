@@ -1,0 +1,62 @@
+manifestVersion: "2.0"
+id: denny-castopod
+name: Castopod
+tagline: A podcast hosting platform with RSS feeds and listener analytics
+category: media
+version: "1.15.7"
+port: 8041
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-castopod/logo.png
+description: |-
+  Give each podcast its own website, audio player and RSS feed. Upload an episode, add chapters and a transcript, then publish it now or schedule it for later. Invite guests and editors to work on individual shows and see which episodes your listeners play.
+
+  Open Castopod and sign in as admin@castopod.invalid with the password shown in Umbrel. Change it under My account. For email login links, set your administrator email and SMTP details in Umbrel.
+
+  The default address works on your home network. Anyone who can reach the app can listen to published episodes without signing in. For public podcast apps and the Fediverse, set up a permanent HTTPS domain and enter it in Umbrel settings before creating or importing your first show. Use that address for administration too.
+releaseNotes: |-
+  First community release of Castopod 1.15.7 for AMD64 and ARM64. Includes MariaDB, Redis, scheduled tasks, persistent media and an individual administrator password.
+developer: Ad Aures
+website: https://castopod.org/
+repo: https://github.com/ad-aures/castopod
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/265
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-castopod/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-castopod/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-castopod/3.webp
+dependencies: []
+path: /cp-admin
+defaultUsername: admin@castopod.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: CASTOPOD_PUBLIC_HOST
+    services: [web]
+    note: Optional permanent HTTPS hostname, e.g. audio.example.org. Omit the scheme, path and port. Set it before creating any public podcasts.
+  - name: CASTOPOD_ADMIN_EMAIL
+    services: [web]
+    note: Optional new login address for the admin account. Save a working address before enabling email recovery. Leaving this blank keeps your current address.
+  - name: CP_EMAIL_SMTP_HOST
+    services: [web]
+    note: Outgoing SMTP server for invitations and login links. Leave empty to skip email setup.
+  - name: CP_EMAIL_FROM
+    services: [web]
+    note: Sender address authorized by your email provider.
+  - name: CP_EMAIL_SMTP_USERNAME
+    services: [web]
+    note: SMTP login name.
+  - name: CP_EMAIL_SMTP_PASSWORD
+    services: [web]
+    note: Dedicated password for SMTP delivery.
+  - name: CP_EMAIL_SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Usually 587 for STARTTLS or 465 for implicit TLS.
+  - name: CP_EMAIL_SMTP_CRYPTO
+    services: [web]
+    default: tls
+    options: [tls, ssl]
+    note: Choose tls for STARTTLS or ssl for implicit TLS.
