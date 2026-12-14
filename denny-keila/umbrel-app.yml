@@ -1,0 +1,61 @@
+manifestVersion: "2.0"
+id: denny-keila
+name: Keila
+tagline: A newsletter editor for email campaigns and subscriber lists
+category: social
+version: "0.40.2"
+port: 5102
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keila/logo.png
+description: |-
+  Write your newsletter in a visual editor, Markdown or plain text. Import contacts from a CSV file or invite readers to subscribe through a signup form. Group subscribers by their interests, schedule campaigns and choose whether to track opens and clicks.
+
+  Installation builds Keila from source and can take several minutes. Open Keila over HTTPS and sign in as admin@keila.invalid with the password under Default credentials in Umbrel. Change the password in your account. Public account registration is disabled.
+
+  Create a project and choose Manage Senders to connect your email provider. System email for password resets is configured separately in Umbrel settings. The initial address has no mailbox.
+
+  By default, signup forms, images and unsubscribe links only work on your local network. Before sending to external subscribers, set up a public HTTPS hostname with WebSocket support and configure it in Umbrel settings. Keila handles its own login so readers can unsubscribe without an Umbrel account.
+releaseNotes: |-
+  First community package for AMD64 and ARM64. Includes Keila 0.40.2 with Phoenix LiveView 1.1.35, PostgreSQL 17, persistent uploads and an individual administrator password.
+developer: Pentacent
+website: https://www.keila.io/
+repo: https://github.com/pentacent/keila
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/263
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keila/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keila/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keila/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin@keila.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: KEILA_PUBLIC_HOST
+    services: [web]
+    note: Optional public hostname such as news.example.org, without a scheme, port or path. Use this HTTPS address on port 443 to open the editor too.
+  - name: MAILER_SMTP_HOST
+    services: [web]
+    note: SMTP server for system email. Leave empty to disable delivery. Set the sender and password at the same time.
+  - name: MAILER_SMTP_FROM_EMAIL
+    services: [web]
+    note: Verified address for system email, such as account recovery.
+  - name: MAILER_SMTP_USER
+    services: [web]
+    note: SMTP username. Defaults to the sender address.
+  - name: MAILER_SMTP_PASSWORD
+    services: [web]
+    note: Dedicated SMTP password for system email.
+  - name: MAILER_SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: MAILER_SMTP_TLS_MODE
+    services: [web]
+    default: auto
+    options: [auto, starttls, tls]
+    note: Auto uses implicit TLS on port 465 and STARTTLS on other ports.
