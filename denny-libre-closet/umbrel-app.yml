@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-libre-closet
+name: Libre Closet
+tagline: A digital wardrobe for cataloging clothes and planning outfits
+category: files
+version: "0.6.0"
+port: 18274
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-libre-closet/logo.png
+description: |-
+  Photograph your clothes and find them by color, size or category. Keep care instructions with each piece, combine items into outfits and plan what to wear on the calendar. Mark an outfit as worn to look back at your choices.
+
+  Open Libre Closet with your Umbrel login. Everyone with access to the app can view and edit the same wardrobe. Keep Umbrel login enabled. There is no separate account to create.
+
+  Your photos, outfits and calendar are stored on your Umbrel. The installable web app can also keep copies on your device for offline viewing. Only use it on devices you trust.
+
+  The calendar works without location access. If you allow it, Libre Closet sends coordinates to Open-Meteo for forecasts and to OpenStreetMap's Nominatim service for place names when you open weather details.
+releaseNotes: |-
+  First community release of Libre Closet 0.6.0 for AMD64 and ARM64. This version adds weather forecasts to the outfit calendar, adds Danish translations and fixes a migration affecting saved outfits.
+developer: Lazztech LLC
+website: https://librecloset.lazz.tech
+repo: https://github.com/Lazztech/Libre-Closet
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/271
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-libre-closet/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-libre-closet/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-libre-closet/3.webp
+dependencies: []
+path: /wardrobe
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: PWA_ENABLED
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Enable the install prompt and offline cache. To remove existing offline copies, also clear the site's data in each browser.
