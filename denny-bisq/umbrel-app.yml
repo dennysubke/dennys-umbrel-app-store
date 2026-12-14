@@ -2,34 +2,23 @@ manifestVersion: 1
 id: denny-bisq
 name: Bisq
 tagline: A private peer-to-peer Bitcoin exchange
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-bisq/logo.png
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bisq/logo.png
 category: bitcoin
-version: "1.10.4"
+version: "1.10.13"
 port: 8399
-description: >-
-  🛡️ Bisq is a decentralized peer-to-peer exchange that lets you buy and sell Bitcoin directly with other people without handing custody of your funds to a centralized exchange.
+requiresHttps: true
+description: |-
+  Buy and sell Bitcoin directly with other people on Bisq 1. Open the full desktop app in your browser to browse offers, chat with a trading partner and manage deposits, payments and disputes. No separate Bitcoin node is required.
 
+  Bisq keeps running on Umbrel when you close the tab. Reopen it from the dashboard to return to the same session. Your wallet, payment accounts and trade history stay on your Umbrel. Access to the desktop requires Umbrel login.
 
-  🌐 The full Bisq desktop interface runs continuously on your Umbrel and is available through your browser. Offers, trade communication, Tor connectivity, the integrated wallet, payment accounts, and dispute handling remain accessible even when your computer is turned off.
+  For AMD64 / x86-64 only, including Umbrel Home. Raspberry Pi and other ARM64 devices are unsupported. We recommend at least 8 GB of RAM and four CPU cores. Installation downloads and verifies the official Bisq package and prepares a local Java cache. Tor and the initial Bitcoin and DAO sync can still take several minutes.
 
-
-  🔐 Wallet data, payment account information, trade history, and settings are stored locally on your Umbrel. The browser interface is protected by Umbrel authentication, and no VNC port is exposed directly.
-
-
-  ⚠️ Bisq contains a hot wallet. Only store the amount required for active trades and security deposits, and back up your wallet seed and Bisq data before funding it.
-
-
-  💻 This app is available only for amd64/x86-64 systems and is not compatible with Raspberry Pi or other ARM64 devices. Bisq is resource-intensive because it runs Java, a full desktop environment, Tor, wallet services, and large network datasets. At least 8 GB of RAM and 4 CPU cores are recommended, especially for the initial startup and DAO data import.
-
-
-  📖 For detailed installation guidance, system requirements, and further information, please refer to the README: 
-  
-  
-  https://github.com/dennysubke/dennys-umbrel-app-store/blob/master/denny-bisq/README.md
+  Bisq contains a hot wallet. Keep an offline copy of your recovery seed and a separate backup of your Bisq data. See the setup and update instructions at https://github.com/dennysubke/dennys-umbrel-app-store/blob/master/denny-bisq/README.md
 developer: Bisq Network
 website: https://bisq.network/
 submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/pull/
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/274
 repo: https://github.com/bisq-network/bisq
 support: https://bisq.wiki/
 gallery:
@@ -38,14 +27,13 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bisq/3.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bisq/4.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bisq/5.jpg
-releaseNotes: >-
-  Bisq 1.10.4 is an important security update that fixes several vulnerabilities identified during a recent security audit. Updating is required to continue trading, and BSQ Swaps have also been re-enabled.
+releaseNotes: |-
+  Bisq 1.10.13 is required for trading, BSQ and the DAO. It updates Tor, refreshes the bundled DAO and peer data, and strengthens checks for offers, swaps and payouts.
 
+  Back up your wallet and Bisq data first. Use Update in Umbrel and keep the existing installation. The app ID, port and data folder are unchanged. Open the app from the Umbrel dashboard after updating and sign in if prompted.
 
-  The release improves signature verification for DAO blocks, blind votes, dispute cases, and arbitrator witness data, while also strengthening the filtering of trusted network sources. Offers with a price of zero are now rejected, trusted seed nodes are preferred during startup, and BTC fees are routed correctly to the Burning Man distribution addresses.
-
-
-  In addition, alert authors can now remove all alerts they created, and legacy arbitrator data has been removed from trade and deposit workflows.
+  The first update prepares a Java class archive. Later launches reuse it and the browser draws a smaller desktop. The wallet and network still need to finish syncing before trading.
+dependencies: []
 path: ""
 defaultUsername: ""
 defaultPassword: ""
