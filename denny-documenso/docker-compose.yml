@@ -6,7 +6,9 @@ services:
     networks: [default, frontend]
 
   web:
-    image: ${APP_DENNY_DOCUMENSO_IMAGE:?Documenso requires AMD64 or ARM64}
+    extends:
+      file: ${APP_DATA_DIR}/hooks/images.yml
+      service: ${APP_DENNY_DOCUMENSO_PLATFORM:?Documenso requires AMD64 or ARM64}
     user: "1000:1000"
     restart: unless-stopped
     init: true

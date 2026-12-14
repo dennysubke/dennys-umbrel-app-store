@@ -41,7 +41,7 @@ Back up the entire app and keep your Umbrel recovery information private. Postgr
 
 ## Package details
 
-- [Documenso 2.23.0](https://github.com/documenso/documenso/releases/tag/v2.23.0) uses separate digest-pinned official [AMD64](https://hub.docker.com/r/documenso/documenso-amd64) and [ARM64](https://hub.docker.com/r/documenso/documenso-arm64) images. The platform selection in `exports.sh` avoids a missing combined tag. PostgreSQL 17.12 uses a pinned multi-platform image.
+- [Documenso 2.23.0](https://github.com/documenso/documenso/releases/tag/v2.23.0) uses separate digest-pinned official [AMD64](https://hub.docker.com/r/documenso/documenso-amd64) and [ARM64](https://hub.docker.com/r/documenso/documenso-arm64) images. Compose selects the matching image from `hooks/images.yml` using the host architecture provided by `exports.sh`. PostgreSQL 17.12 uses a pinned multi-platform image.
 - Only the Umbrel proxy joins the shared network. The database is on a private internal network. The app runs without root privileges and uses its own database role. Uploads and local jobs use PostgreSQL. There are no additional Umbrel app dependencies. Telemetry and public registration start disabled.
 - The package uses the upstream Prisma migrations and user creation helper. Only the reserved local account is initialized on a fresh instance. Check these interfaces when updating both image digests.
 - The installation checks in [GitHub Actions](https://github.com/dennysubke/dennys-umbrel-app-store/actions/workflows/documenso.yml) use disposable umbrelOS hosts. The browser test generates a synthetic document, uses a separate signing session, verifies the downloaded PDF and checks persistence after restart.

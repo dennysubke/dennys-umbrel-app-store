@@ -1,10 +1,10 @@
 # The 2.23.0 release has two official platform images but no combined index.
 case "$(uname -m)" in
   x86_64|amd64)
-    export APP_DENNY_DOCUMENSO_IMAGE="documenso/documenso-amd64:v2.23.0@sha256:2bed008b4b152d3adeabcc0d94ef2cf908b01aab361837856b232947c218d46f" ;;
+    export APP_DENNY_DOCUMENSO_PLATFORM="amd64" ;;
   aarch64|arm64)
-    export APP_DENNY_DOCUMENSO_IMAGE="documenso/documenso-arm64:v2.23.0@sha256:64d6b5affa735349acbb542f617586fbff4aa92bba5a0f2407f6dc5f5046ec6d" ;;
-  *) export APP_DENNY_DOCUMENSO_IMAGE="" ;;
+    export APP_DENNY_DOCUMENSO_PLATFORM="arm64" ;;
+  *) export APP_DENNY_DOCUMENSO_PLATFORM="" ;;
 esac
 
 # Use the host named in the LAN certificate, including any mDNS collision suffix.
