@@ -2,7 +2,6 @@
 import os
 import secrets
 import sys
-
 from pathlib import Path
 
 import requests
@@ -72,6 +71,7 @@ calls = http.get(origin + "/plugins/com.mattermost.calls/config",
 calls.raise_for_status()
 rtc = calls.json()
 assert rtc["UDPServerPort"] == rtc["TCPServerPort"] == 18446 and rtc["ICEHostOverride"]
+print("Server, database, file store, API and Calls ports verified", flush=True)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()

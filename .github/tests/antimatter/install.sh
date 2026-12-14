@@ -65,10 +65,18 @@ for phase in install restart; do
         (.HostConfig.PortBindings | keys)==["18446/tcp","18446/udp"] and
         (.Config.Env | all(test("^(INITIAL_PASSWORD|POSTGRES_PASSWORD)=") | not)) and
         (.NetworkSettings.Networks | keys)==["denny-antimatter_chat","denny-antimatter_database"]' >/dev/null
-    host docker inspect "${app}_storage_1" | jq -e '.[0] |
-        .HostConfig.NetworkMode=="none" and .HostConfig.ReadonlyRootfs and
-        .HostConfig.CapDrop==["ALL"] and .HostConfig.CapAdd==["CHOWN"] and
-        .State.ExitCode==0' >/dev/null
+    # Docker can report CHOWN as CAP_CHOWN. Keep an exact capability allowlist.
+    host docker inspect "${app}_storage_1" | jq '.[0] | {
+        exit: .State.ExitCode,
+        net: .HostConfig.NetworkMode,
+        readonly: .HostConfig.ReadonlyRootfs,
+        drop: .HostConfig.CapDrop,
+        add: .HostConfig.CapAdd
+    }' >"$fixture/storage.json"
+    cat "$fixture/storage.json"
+    jq -e 'def caps: map(ascii_upcase | sub("^CAP_"; "")) | sort;
+        .net=="none" and .readonly and .exit==0 and
+        (.drop | caps)==["ALL"] and (.add | caps)==["CHOWN"]' "$fixture/storage.json" >/dev/null
     host docker network inspect "${app}_database" | jq -e '.[0].Internal' >/dev/null
     host docker inspect "${app}_db_1" | jq -e '.[0] |
         (.HostConfig.PortBindings | length)==0 and
