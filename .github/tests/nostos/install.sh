@@ -41,8 +41,10 @@ request() { curl --noproxy '*' --cacert "$fixture/ca.crt" --max-time 30 -sS "$@"
 client() { request -f -b "$fixture/cookies" -H "Origin: $origin" "$@"; }
 api() { client "$origin/api/$1" "${@:2}"; }
 ready() {
+    local previous=${1:-}
     for _ in {1..75}; do
-        if host docker inspect "$web" 2>/dev/null | jq -e '.[0].State.Health.Status=="healthy"' >/dev/null &&
+        if host docker inspect "$web" 2>/dev/null |
+            jq -e --arg old "$previous" '.[0] | .Id!=$old and .State.Health.Status=="healthy"' >/dev/null &&
            client "$origin/health/ready" 2>/dev/null | jq -e '.status=="ok"' >/dev/null; then return; fi
         sleep 2
     done
@@ -96,9 +98,11 @@ echo 'Linking two optional, read-only folders in Umbrel Files'
 umbrel files.createDirectory.mutate --path /Home/Reading >/dev/null
 umbrel files.createDirectory.mutate --path /Home/Calibre >/dev/null
 docker exec -i --user 1000:1000 nostos-host sh -c 'cat > /home/umbrel/umbrel/home/Reading/Seabirds.pdf' <"$fixture/Ocean.pdf"
+# Saving folder settings returns before Umbrel replaces the running container.
+previous=$(host docker inspect -f '{{.Id}}' "$web")
 umbrel apps.setSettings.mutate --appId "$app" \
     --folderAccess '[{"id":"books","sourcePath":"/Home/Reading"},{"id":"calibre","sourcePath":"/Home/Calibre"}]' >/dev/null
-ready
+ready "$previous"
 host docker inspect "$web" | jq -e '.[0] |
     any(.Mounts[]; .Destination=="/external/media" and .RW==false) and
     any(.Mounts[]; .Destination=="/external/calibre" and .RW==false)' >/dev/null
