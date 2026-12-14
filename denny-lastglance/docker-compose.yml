@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-lastglance_web_1
+      APP_PORT: 8080
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/krelltunez/lastglance:3.4.0@sha256:1d95fed14fd84344eb499afe4cacb70c6969727e4d662d842ea4de375f7bfc11
+    restart: on-failure
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+
+        # The upstream image runs both services. Restart the pair if either exits.
+        node /app/server.js &
+        proxy=$$!
+        nginx -e stderr -g 'daemon off;' &
+        web=$$!
+        stop() {
+            kill "$$web" "$$proxy" 2>/dev/null || :
+            wait || :
+        }
+        trap 'stop; exit 0' TERM INT
+        wait -n || :
+        stop
+        exit 1
+    environment:
+      WEBDAV_PROXY_BLOCK_PRIVATE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,uid=101,gid=101,mode=0700,size=96m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/manifest.json"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
