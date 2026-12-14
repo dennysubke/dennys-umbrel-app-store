@@ -68,7 +68,7 @@ services:
       APP_PORT: 8080
       PROXY_AUTH_ADD: "true"
       # Allow respondents to open shared surveys. Keep setup and management private.
-      PROXY_AUTH_WHITELIST: /s/*,/c/*,/p/*,/api/v1/client/*,/api/v2/client/*,/storage/*/public/*,/formbricks,/formbricks/,/_next/static/*,/_next/image,/favicon/*,/favicon.ico,/fonts/*,/images/*,/icons/*,/animated-bgs/*,/logo-transparent.png
+      PROXY_AUTH_WHITELIST: /s/*,/c/*,/p/*,/api/v1/client/*,/api/v2/client/*,/storage/*/public/*,/formbricks,/formbricks/,/_next/static/*,/_next/image,/favicon/*,/favicon.ico,/js/*,/css/*,/fonts/*,/images/*,/icons/*,/animated-bgs/*,/logo-transparent.png
     networks: [default, frontend]
 
   gateway:

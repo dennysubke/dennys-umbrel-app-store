@@ -99,6 +99,8 @@ def check(browser, owner, guest):
     public = guest.context.request
     for private in ["/", "/setup/signup", "/api/v1/management/storage"]:
         assert public.get(private, max_redirects=0).status in (302, 303, 307, 308, 401, 403)
+    script = public.get("/js/surveys.umd.cjs?v=test", max_redirects=0)
+    assert script.ok and "javascript" in script.headers.get("content-type", ""), script.status
     assert public.get("/formbricks", max_redirects=0).status == 405
     assert admin.post(dashboard + "/trpc/user.login", data={"password": sys.stdin.read()},
                       headers={"Origin": dashboard}).ok
@@ -116,7 +118,8 @@ def check(browser, owner, guest):
         login(owner, password)
         guest.goto("/s/" + survey)
         expect(guest.get_by_text("What would you like to know?").first).to_be_visible()
-    assert public.get(image).body() == pixel
+    asset = public.get(image, max_redirects=0)
+    assert asset.body() == pixel, asset.status
     owner.goto(f"/workspaces/{workspace}/surveys/{survey}/responses")
     expect(owner.get_by_text("Weekend train", exact=False).first).to_be_visible()
     print("Response and file verified on", phase)
@@ -128,7 +131,9 @@ with sync_playwright() as pw:
     for p in pages:
         p.set_default_timeout(40000)
         p.on("response", lambda r: print("HTTP", r.status, urlsplit(r.url).path[:140])
-             if r.status >= 400 and r.request.resource_type in ("document", "xhr", "fetch") else None)
+             if r.status >= 400 and r.request.resource_type in ("document", "xhr", "fetch", "script") else None)
+    pages[1].on("response", lambda r: print("Respondent", r.status, urlsplit(r.url).path[:140])
+                if 300 <= r.status < 400 or "/client/" in r.url else None)
     try:
         check(chrome, *pages)
     except Exception:
