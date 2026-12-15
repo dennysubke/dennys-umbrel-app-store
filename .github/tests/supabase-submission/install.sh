@@ -79,10 +79,16 @@ verify_database() {
   [[ $(db "select decrypted_secret from vault.decrypted_secrets where name='integration'") == "vault check" ]]
 }
 verify_database
-db "$(cat ".github/tests/supabase/example.sql")"
+db "$(cat .github/tests/supabase/example.sql)"
 db "select 'public.sessions_list'::regclass::oid" > "$state/oid"
 for stage in first settings restart; do
   if [[ $stage == settings ]]; then
+    echo 'Changing the Auth redirect URL through Umbrel'
+    umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"GOTRUE_SITE_URL","value":"https://client.example.com"}]' >/dev/null
+    for attempt in {1..100}; do
+      if host docker inspect "${app}_auth_1" 2>/dev/null | jq -e '.[0].Config.Env | index("GOTRUE_SITE_URL=https://client.example.com") != null' >/dev/null 2>&1; then break; fi
+      sleep 2
+    done
     ready "${services[@]}"
     host docker inspect "${app}_auth_1" | jq -e '.[0].Config.Env | index("GOTRUE_SITE_URL=https://client.example.com") != null' >/dev/null
     verify_database
@@ -93,6 +99,7 @@ for stage in first settings restart; do
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"
     ready "${services[@]}"
+    host docker inspect "${app}_auth_1" | jq -e '.[0].Config.Env | index("GOTRUE_SITE_URL=https://client.example.com") != null' >/dev/null
     verify_database
   fi
   host docker inspect "${app}_studio_1" | jq '.[0].Config.Env | map(select(startswith("SUPABASE_")))' > "$state/env"

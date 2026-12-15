@@ -109,11 +109,5 @@ with sync_playwright() as pw:
             page.wait_for_timeout(1500)  # Let the schema layout and table canvas finish painting.
             assert not any(v in page.locator('body').inner_text() for v in [admin,env['SUPABASE_SERVICE_KEY'],credentials['password']])
             page.screenshot(path=str(state/'screens'/(name+'.png')))
-    if first:
-        saved = ctx.request.post(dashboard + '/trpc/apps.setSettings', timeout=180000,
-                                 data={'appId':'supabase', 'environment':[
-                                     {'name':'GOTRUE_SITE_URL', 'value':'https://client.example.com'}]},
-                                 headers={'Origin':dashboard})
-        assert saved.ok, saved.status
     chrome.close()
 print('Verified client and Studio',mode,stage)
