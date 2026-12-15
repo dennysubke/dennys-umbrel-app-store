@@ -1,0 +1,73 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-homelable_web_1
+      APP_PORT: 8080
+      # Homelable authenticates both the UI and API with the Umbrel app password.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/pouzor/homelable-frontend:3.8.0@sha256:629a18054f13b54e9c6dfbab059aca27bbf4bcc083a8366d43706d59aa5c6520
+    restart: unless-stopped
+    stop_grace_period: 15s
+    user: "101:101"
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [frontend, application]
+    depends_on:
+      backend: {condition: service_healthy}
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:uid=101,gid=101,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 20s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  backend:
+    image: ghcr.io/pouzor/homelable-backend:3.8.0@sha256:f4f8b8061af27084c793803614e0009f3440fbbf7cc12033438868a86452d60a
+    restart: unless-stopped
+    stop_grace_period: 45s
+    user: "1000:1000"
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [application]
+    command: ["python", "-B", "/opt/start.py"]
+    environment:
+      HOME: /tmp
+      TZ: ${TZ:-Etc/UTC}
+      AUTH_MODE: local
+      AUTH_USERNAME: admin
+      UMBREL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      SECRET_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      CORS_ORIGINS: '["https://${APP_DENNY_HOMELABLE_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}"]'
+      SQLITE_PATH: /app/data/homelab.db
+      SCANNER_RANGES: "[]"
+    volumes:
+      - ${APP_DATA_DIR}/hooks/start.py:/opt/start.py:ro
+      - ${APP_DATA_DIR}/data/homelable:/app/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {internal: true}
+  application: {}
