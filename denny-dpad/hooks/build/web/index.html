@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1425">
+  <title>Container Monitor · dpad</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/xterm.css">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/xterm.js"></script>
+  <script defer src="/addon-fit.js"></script>
+  <script defer src="/terminal.js"></script>
+</head>
+<body>
+  <header>
+    <img alt="" src="/icon.svg" width="34" height="34">
+    <strong>Container Monitor</strong>
+    <span id="state" role="status">Connecting</span>
+    <span class="space"></span>
+    <span id="mode"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Read only</span>
+    <div id="size"><button id="minus" aria-label="Decrease font size">−</button><button id="reset" aria-label="Reset font size">16</button><button id="plus" aria-label="Increase font size">+</button></div>
+    <button id="help" aria-label="Help and credits">?</button>
+  </header>
+  <main id="console" aria-label="dpad terminal"></main>
+  <nav aria-label="Touch controls">
+    <button data-key="esc">Esc</button><button data-key="tab">Tab</button><button data-key="up">↑</button><button data-key="down">↓</button>
+    <button data-key="enter">Enter</button><button data-key="space">Space</button><button data-key="d">Details</button><button data-key="/">Filter</button>
+    <button data-key="1">Containers</button><button data-key="3">Stats</button><button data-key="4">Projects</button><button data-key="5">Events</button>
+  </nav>
+  <div id="offline" hidden><p id="reason">Session ended.</p><button id="resume">Reconnect</button></div>
+  <dialog>
+    <button id="close" aria-label="Close">×</button>
+    <h2>Using the terminal</h2>
+    <p>Press a number to change tabs or click a tab. On mobile, swipe the bottom toolbar for more keys.</p>
+    <dl>
+      <dt>↑ ↓</dt><dd>Select a row</dd>
+      <dt>Enter</dt><dd>Follow container or project logs</dd>
+      <dt>3 / 4</dt><dd>View stats or Compose projects</dd>
+      <dt>d</dt><dd>View details</dd>
+      <dt>/</dt><dd>Filter rows or search logs</dd>
+      <dt>Esc</dt><dd>Go back or clear the filter</dd>
+      <dt>?</dt><dd>Show all upstream shortcuts</dd>
+    </dl>
+    <p>Docker access is read only. Some shortcuts in dpad, including controls, file access and shells, are unavailable here. Logs may contain secrets. Keep this screen private.</p>
+    <p class="credits">Based on dpad by Sandeep Parekh (<a href="https://github.com/spar/dpad" target="_blank" rel="noreferrer">https://github.com/spar/dpad</a>)</p>
+    <p class="credits"><a href="https://github.com/spar/dpad/tree/v0.42.0" target="_blank" rel="noreferrer">v0.42.0 source</a> · <a href="/NOTICE.txt" target="_blank">Notice</a> · <a href="/LICENSE.txt" target="_blank">GPLv3</a> · <a href="/credits.txt" target="_blank">Other licenses</a></p>
+  </dialog>
+</body>
+</html>
