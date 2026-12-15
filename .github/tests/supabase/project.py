@@ -99,16 +99,24 @@ with sync_playwright() as pw:
     views = [('table','editor/'+(state/'oid').read_text().strip()), ('schema','database/schemas'),
              ('users','auth/users'), ('storage','storage/buckets'), ('tables','database/tables'),
              ('policies','auth/policies'), ('extensions','database/extensions')]
+    ready_text = {
+        'table': 'sessions_list', 'schema': 'speakers', 'users': 'Email address',
+        'storage': 'conference-assets', 'tables': 'sessions_list',
+        'policies': 'sessions_list', 'extensions': 'uuid-ossp',
+    }
     for name, path in (views if first and mode=='fresh' else views[:1]):
         page.set_viewport_size({'width':1710, 'height':{'table':1210, 'schema':810}.get(name,1020)})
         page.goto(origin+'/project/default/'+path, wait_until='domcontentloaded', timeout=45000)
-        page.wait_for_timeout(3800)
+        # Wait for the project data itself. A cold Studio process can take
+        # several seconds to hydrate, especially after an ARM64 restart.
+        page.wait_for_function('(label) => document.body.innerText.includes(label)',
+                               arg=ready_text[name], timeout=45000)
         if page.get_by_role('button',name='Dismiss',exact=True).first.is_visible():
             page.get_by_role('button', name='Dismiss', exact=True).first.click()
         if first and mode == 'fresh':
+            page.evaluate('() => document.fonts.ready.then(() => true)')
+            page.wait_for_timeout(1500)  # Let the schema layout and table canvas finish painting.
             assert not any(v in page.locator('body').inner_text() for v in [admin,env['SUPABASE_SERVICE_KEY'],credentials['password']])
             page.screenshot(path=str(state/'screens'/(name+'.png')))
-        if name=='table':
-            assert 'sessions_list' in page.locator('body').inner_text()
     chrome.close()
 print('Verified client and Studio',mode,stage)
