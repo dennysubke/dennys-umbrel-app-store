@@ -108,12 +108,22 @@ check_app restart
 umbrel files.createDirectory.mutate --path /Home/Scans >/dev/null
 umbrel apps.setSettings.mutate --appId "$app" \
   --folderAccess '[{"id":"scans","sourcePath":"/Home/Scans"}]' >/dev/null
+# Saving settings schedules a restart. The previous container can still be healthy.
+for attempt in {1..75}; do
+  if host docker inspect "$container" 2>/dev/null | jq -e --arg data "$config" '.[0].Mounts |
+    any(.[]; .Destination == "/app/data" and .Source == $data) and
+    any(.[]; .Destination == "/scans" and .Source == "/home/umbrel/umbrel/home/Scans" and .RW)' >/dev/null; then
+    break
+  fi
+  if [[ $attempt == 75 ]]; then
+    host docker inspect "$container" | jq '.[0].Mounts | map({Destination,Source,RW})'
+    exit 1
+  fi
+  sleep 2
+done
 ready
-host docker inspect "$container" | jq -e --arg data "$config" '.[0].Mounts |
-  any(.[]; .Destination == "/app/data" and .Source == $data) and
-  any(.[]; .Destination == "/scans" and .Source == "/home/umbrel/umbrel/home/Scans" and .RW)' >/dev/null
 host docker exec -d "$container" node -e "$(cat .github/tests/paperless-ai/providers.cjs)"
-host sh -c 'echo "Scanner delivery confirmation. This is a second test document." > /home/umbrel/umbrel/home/Scans/delivery.txt'
+host sh -c 'umask 022; echo "Scanner delivery confirmation. This is a second test document." > /home/umbrel/umbrel/home/Scans/delivery.txt'
 check_app remount
 host sh -c 'test -s /home/umbrel/umbrel/home/Scans/.done/*/delivery.txt'
 echo "Verified Paperless-AI on $arch"
