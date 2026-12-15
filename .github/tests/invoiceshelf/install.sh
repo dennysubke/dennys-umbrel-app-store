@@ -66,7 +66,11 @@ host docker inspect "$container" | jq -e '.[0] |
   (.NetworkSettings.Networks | keys == ["denny-invoiceshelf_frontend"]) and
   any(.Mounts[]; .Destination == "/var/www/html/storage" and .RW)' >/dev/null
 [[ $(web uname -m) == "$(uname -m)" ]]
+host docker inspect "${app}_permissions_1" | jq -e '.[0] |
+  .State.Status == "exited" and .State.ExitCode == 0 and
+  .HostConfig.NetworkMode == "none" and .HostConfig.ReadonlyRootfs' >/dev/null
 [[ $(web id -u) == 82 ]]
+[[ $(web stat -c '%u:%g:%a' storage) == 82:82:700 ]]
 web test -w /var/www/html/Modules
 web test -s storage/app/database.sqlite
 web test -s storage/app/.app_key
@@ -76,7 +80,7 @@ check_ui() {
 }
 check_ui install
 web php artisan schedule:list | grep 'recurring-invoices:generate'
-web sh -ec 'ps | grep "[s]chedule:work" >/dev/null'
+web sh -ec 'ps w | grep "[s]chedule:work" >/dev/null'
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 ready

@@ -27,6 +27,6 @@ Stop InvoiceShelf before copying the complete app data directory. Keep hidden fi
 | `data/storage/` | Uploaded files, templates, local media and other application state |
 | `data/modules/` | Installed modules |
 
-Use Umbrel to update the pinned [official image](https://github.com/InvoiceShelf/docker). The installation wizard initializes the database. The web service runs as the image's unprivileged user on a separate network behind the HTTPS proxy. Its startup hook supplies the LAN origin to PHP and limits host-wide header changes. In 2.4.9 it also uses the PDF driver's raw output in the shared document response so a nested HTTP header cannot precede the PDF file.
+Use Umbrel to update the pinned [official image](https://github.com/InvoiceShelf/docker). The installation wizard initializes the database. A short-lived container without network access sets the owner and permissions on the two mount points before each start. The web service runs as the image's unprivileged user on a separate network behind the HTTPS proxy. Its startup hook supplies the LAN origin to PHP and limits host-wide header changes. In 2.4.9 it also uses the PDF driver's raw output in the shared document response so a nested HTTP header cannot precede the PDF file.
 
 [InvoiceShelf documentation](https://invoiceshelf.com/docs/v2/installation) · [Community package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

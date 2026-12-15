@@ -7,8 +7,28 @@ services:
       PROXY_AUTH_ADD: "true"
     networks: [default, frontend]
 
+  # Set ownership on the actual volume mounts after Umbrel prepares them.
+  # No recursion, network, host scripts or additional image are needed.
+  permissions:
+    image: &invoiceshelf invoiceshelf/invoiceshelf:2.4.9@sha256:d5675a24dba1ebf43ae4cdccb964d5d7599af5601feb96b7acea874dbfdd753f
+    user: "0:0"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    healthcheck: {disable: true}
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown 82:82 /storage /modules && chmod 0700 /storage /modules"]
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/storage
+      - ${APP_DATA_DIR}/data/modules:/modules
+
   web:
-    image: invoiceshelf/invoiceshelf:2.4.9@sha256:d5675a24dba1ebf43ae4cdccb964d5d7599af5601feb96b7acea874dbfdd753f
+    image: *invoiceshelf
+    depends_on:
+      permissions: {condition: service_completed_successfully}
     user: "82:82"
     restart: unless-stopped
     stop_grace_period: 1m
