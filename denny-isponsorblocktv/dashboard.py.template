@@ -1,0 +1,259 @@
+"""Umbrel dashboard for the bundled iSponsorBlockTV client. SPDX-License-Identifier: GPL-3.0-only"""
+import asyncio
+import copy
+import json
+import os
+import re
+import secrets
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
+from iSponsorBlockTV.api_helpers import ApiHelper
+from iSponsorBlockTV.constants import skip_categories
+from iSponsorBlockTV.helpers import Config
+
+ROOT = Path(__file__).parent
+DATA = ROOT / "data"
+CONFIG = DATA / "config.json"
+CATEGORIES = {code for _, code in skip_categories}
+SWITCHES = ("mute_ads", "skip_ads", "auto_play", "skip_count_tracking")
+ASSETS = {"": "text/html", "style.css": "text/css", "app.js": "text/javascript", "icon.svg": "image/svg+xml"}
+
+
+def default_config():
+    return dict(devices=[], skip_categories=["sponsor"], minimum_skip_length=1,
+                mute_ads=True, skip_ads=True, auto_play=True, skip_count_tracking=False,
+                join_name="iSponsorBlockTV", apikey="", channel_whitelist=[], use_proxy=False)
+
+
+def save(settings):
+    # Rename within the same mount. A failed write must never truncate the live file.
+    with tempfile.NamedTemporaryFile("w", dir=DATA, delete=False) as tmp:
+        path = Path(tmp.name)
+        try:
+            json.dump(settings, tmp, indent=2, allow_nan=False)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            tmp.close()
+            os.replace(path, CONFIG)
+        finally:
+            path.unlink(missing_ok=True)
+
+
+class Invalid(Exception):
+    pass
+
+
+def check(ok, message="Check the values and try again."):
+    if not ok:
+        raise Invalid(message)
+
+
+def label(value):
+    check(isinstance(value, str) and 1 <= len(value.strip()) <= 48 and value.isprintable(),
+          "Use a name with 1 to 48 characters.")
+    return value.strip()
+
+
+def remove_index(data, rows):
+    index = data.get("index")
+    check(type(index) is int and 0 <= index < len(rows))
+    return index
+
+
+class Dashboard:
+    def __init__(self):
+        self.lock = asyncio.Lock()
+        self.process = None
+        self.retry_at = self.pair_after = 0
+        self.revision = secrets.token_hex(16)
+        self.settings = default_config()
+        if CONFIG.exists():
+            self.settings.update(json.loads(CONFIG.read_text()))
+        else:
+            save(self.settings)
+
+    def state(self):
+        cfg = self.settings
+        running = self.process is not None and self.process.returncode is None
+        return dict(revision=self.revision,
+                    service="running" if running else ("retrying" if cfg["devices"] else "idle"),
+                    devices=[dict(name=d["name"], offset=d.get("offset", 0)) for d in cfg["devices"]],
+                    channels=[dict(id=c["id"], name=c["name"]) for c in cfg["channel_whitelist"]],
+                    has_key=bool(cfg["apikey"]),
+                    **{k: cfg[k] for k in (*SWITCHES, "skip_categories", "minimum_skip_length")})
+
+    async def stop(self):
+        if self.process is not None and self.process.returncode is None:
+            try:
+                self.process.terminate()
+                await asyncio.wait_for(self.process.wait(), 6)
+            except TimeoutError:
+                self.process.kill()
+                await self.process.wait()
+            except ProcessLookupError:
+                await self.process.wait()
+        self.process = None
+
+    async def start(self):
+        if not self.settings["devices"]:
+            return
+        # The upstream client logs private screen IDs and video IDs even at INFO level.
+        self.process = await asyncio.create_subprocess_exec(
+            sys.executable, "-Bu", str(ROOT / "main.pyc"), "--data", str(DATA), "start",
+            cwd=ROOT, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL)
+        self.retry_at = time.monotonic() + 30
+
+    async def supervise(self):
+        while True:
+            await asyncio.sleep(3)
+            async with self.lock:
+                if self.process and self.process.returncode is not None and time.monotonic() >= self.retry_at:
+                    print("Client stopped. Restarting the TV listener.")
+                    await self.start()
+
+    async def lifetime(self, app):
+        await self.start()
+        monitor = asyncio.create_task(self.supervise())
+        try:
+            yield
+        finally:
+            monitor.cancel()
+            await asyncio.gather(monitor, return_exceptions=True)
+            await self.stop()
+
+    async def pair(self, data, devices):
+        name = label(data.get("name"))
+        raw = data.get("code")
+        check(isinstance(raw, str), "Enter your TV code.")
+        code = raw.replace(" ", "").replace("-", "")
+        check(re.fullmatch(r"[0-9]{12}", code), "Enter all 12 digits shown on your TV.")
+        check(time.monotonic() >= self.pair_after, "Wait a few seconds before trying again.")
+        self.pair_after = time.monotonic() + 3
+        try:
+            async with ClientSession(timeout=ClientTimeout(total=15)) as session:
+                device = await ApiHelper(Config(str(DATA)), session).pair_with_code(code)
+        except (ClientError, TimeoutError, ValueError, AttributeError):
+            raise Invalid("Cannot reach YouTube. Check the connection and try a fresh code.") from None
+        check(device and isinstance(device.get("screen_id"), str) and device["screen_id"],
+              "YouTube declined this code. Open Link with TV code again for a new one.")
+        screen = device["screen_id"]
+        check(all(d["screen_id"] != screen for d in devices), "This TV is already linked.")
+        devices.append(dict(name=name, screen_id=screen, offset=0))
+
+    async def change(self, request):
+        if (request.content_type != "application/json" or request.headers.get("X-TV-Dashboard") != "1"
+                or request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"):
+            raise web.HTTPForbidden()
+        try:
+            data = await request.json()
+        except (ValueError, RecursionError, LookupError):
+            raise web.HTTPBadRequest() from None
+        if not isinstance(data, dict):
+            raise web.HTTPBadRequest()
+        async with self.lock:
+            if data.get("revision") != self.revision:
+                return web.json_response({"error": "Settings changed in another tab. Reload this page."}, status=409)
+            cfg = copy.deepcopy(self.settings)
+            try:
+                await self.edit(cfg, data)
+            except Invalid as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+            if cfg != self.settings:
+                try:
+                    save(cfg)
+                except OSError:
+                    return web.json_response({"error": "Could not save. Check the data volume."}, status=500)
+                self.settings = cfg
+                self.revision = secrets.token_hex(16)
+                await self.stop()
+                await self.start()
+            return web.json_response(self.state())
+
+    async def edit(self, cfg, data):
+        action = data.get("action")
+        devices, channels = cfg["devices"], cfg["channel_whitelist"]
+        if action == "pair":
+            await self.pair(data, devices)
+        elif action == "edit":
+            device = devices[remove_index(data, devices)]
+            offset = data.get("offset")
+            check(type(offset) is int and -5000 <= offset <= 5000,
+                  "Use a timing adjustment between −5000 and 5000 ms.")
+            device.update(name=label(data.get("name")), offset=offset)
+        elif action == "unlink":
+            devices.pop(remove_index(data, devices))
+        elif action == "rules":
+            cats, minimum = data.get("skip_categories"), data.get("minimum_skip_length")
+            check(isinstance(cats, list) and all(isinstance(s, str) and s in CATEGORIES for s in cats))
+            check(type(minimum) is int and 0 <= minimum <= 3600, "Enter 0 to 3600 whole seconds.")
+            cfg.update(skip_categories=list(dict.fromkeys(cats)), minimum_skip_length=minimum)
+        elif action == "playback":
+            for key in SWITCHES:
+                check(type(data.get(key)) is bool)
+                cfg[key] = data[key]
+        elif action == "channel":
+            cid, key = data.get("id"), data.get("key")
+            check(isinstance(cid, str) and re.fullmatch(r"UC[a-zA-Z0-9_-]{22}", cid),
+                  "Use the 24-character YouTube channel ID starting with UC.")
+            check(all(c["id"] != cid for c in channels), "This channel is already on the list.")
+            if key:
+                check(isinstance(key, str) and re.fullmatch(r"[a-zA-Z0-9_-]{20,128}", key),
+                      "Check the YouTube Data API key.")
+                cfg["apikey"] = key
+            check(cfg["apikey"], "Enter your YouTube Data API key.")
+            channels.append(dict(id=cid, name=label(data.get("name"))))
+        elif action == "remove-channel":
+            channels.pop(remove_index(data, channels))
+            if not channels:
+                cfg["apikey"] = ""
+        else:
+            raise Invalid("Unknown action.")
+
+
+@web.middleware
+async def headers(request, handler):
+    result = await handler(request)
+    result.headers.update({
+        "Content-Security-Policy": "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; "
+                                   "form-action 'none'; object-src 'none'",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+    })
+    return result
+
+
+async def asset(request):
+    name = request.match_info.get("name", "")
+    if name not in ASSETS:
+        raise web.HTTPNotFound()
+    return web.Response(body=(ROOT / (name or "index.html")).read_bytes(), content_type=ASSETS[name])
+
+
+def application():
+    dash = Dashboard()
+    app = web.Application(client_max_size=8192, middlewares=[headers])
+
+    async def state(request):
+        return web.json_response(dash.state())
+
+    async def health(request):
+        return web.Response(text="ok")
+
+    app.cleanup_ctx.append(dash.lifetime)
+    app.router.add_get("/health", health)
+    app.router.add_get("/api/state", state)
+    app.router.add_post("/api/change", dash.change)
+    app.router.add_get("/", asset)
+    app.router.add_get("/{name}", asset)
+    return app
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    web.run_app(application(), host="0.0.0.0", port=8080, access_log=None, print=None)

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111114">
+  <title>iSponsorBlockTV</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell top">
+      <div class="brand"><img src="/icon.svg" width="36" height="36" alt="">iSponsorBlock<span>TV</span></div>
+      <nav aria-label="Settings">
+        <button data-tab="tv"><i data-icon="tv"></i>TVs</button>
+        <button data-tab="rules"><i data-icon="skip"></i>Skip rules</button>
+        <button data-tab="playback"><i data-icon="play"></i>Playback</button>
+        <button data-tab="channels"><i data-icon="star"></i>Channels</button>
+      </nav>
+      <button id="help" class="plain" aria-label="Help" title="Help"><i data-icon="help"></i></button>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="loading" role="status">Loading your settings…</p>
+    <section id="tv" hidden>
+      <div class="heading" id="tvHeading">
+        <div><h1>Your TVs</h1><p>Manage the screens linked to iSponsorBlockTV.</p></div>
+        <button id="link" class="primary"><i data-icon="plus"></i>Link a TV</button>
+      </div>
+      <div id="devices"></div>
+      <article id="pairing" class="split">
+        <div class="art">
+          <div class="monitor" aria-hidden="true">
+            <svg class="scene" viewBox="0 0 580 330" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky" x2="0" y2="1">
+                  <stop stop-color="#661885"/><stop offset=".38" stop-color="#f44b63"/>
+                  <stop offset=".68" stop-color="#ffac59"/><stop offset="1" stop-color="#f14276"/>
+                </linearGradient>
+                <linearGradient id="sea" x2="0" y2="1">
+                  <stop stop-color="#ffb05e"/><stop offset=".5" stop-color="#ee5260"/>
+                  <stop offset="1" stop-color="#752154"/>
+                </linearGradient>
+                <linearGradient id="sun" x2="0" y2="1">
+                  <stop stop-color="#fff5c3"/><stop offset="1" stop-color="#ffc460"/>
+                </linearGradient>
+                <path id="pine" d="M0 0l-4 14 2-1-6 14 3-2-8 16 6-3-10 15 15-3v8h4v-8l15 3L7 38l6 3-8-16 3 2-6-14 2 1z"/>
+              </defs>
+              <path fill="url(#sky)" d="M0 0h580v330H0z"/>
+              <circle cx="327" cy="151" r="80" fill="url(#sun)"/>
+              <path fill="#ffb294" opacity=".58" d="M0 87l146 5-30 4 88 4H0zm339 42 122-4-20-4 128-7 11 18zM76 46l44 1 36 4H64z"/>
+              <path fill="#cb4260" d="M0 163l114-53 40 14 60 41 37-8 56 26 40-6 79-43 28 6 94-47 32-2v129H0z"/>
+              <path fill="#982455" d="M0 97l22 4 56 41 38-1 67 22 51 33 60 10h52l54-26 51-6 69-49 60-15v113H0z"/>
+              <path fill="url(#sea)" d="M0 206h580v124H0z"/>
+              <path fill="#ffe59a" d="M264 207h125l-22 4 16 3-89 3 61 3-92 2 83 4-55 2 99 3-116 5 61 3-37 3 51 4-61 1 56 8-47 2 39 5-45 3 58 8-37 2 21 5-40 1 15-6-53-5 43-6-26-4 9-7-26-4 16-6-49-5 26-4-14-6 39-2-42-5 33-5-17-2 28-4z" opacity=".85"/>
+              <path fill="#501449" d="M0 134l47 11 77 44 43 2 65 26H0zm580 11-71 28-23 23-68 5-61 11 223 3z"/>
+              <path fill="#35133e" d="M580 141l-75 38-34 40-97 15h206zM0 172l128 44 30 11 39 7 28 11-225 8z"/>
+              <g fill="#1e0e30">
+                <path d="M0 215l75 4 42 35 108 19 37 26 132-11 38-27 56-10 92-64v143H0z"/>
+                <g id="treeLine"></g>
+              </g>
+              <path stroke="#fff9eb" stroke-width="3" opacity=".55" d="M192 216h35m189 13h-55m-116 22h22m66 14h34m-82 21h49"/>
+              <g fill="#fff9e6"><circle cx="224" cy="49" r="1.7"/><circle cx="528" cy="42" r="2"/><circle cx="192" cy="73" r="1.4"/><circle cx="430" cy="72" r="1.5"/><path d="M174 21l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></g>
+              <g stroke="#321333" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M155 100q11-3 15 4 1-9 12-12m5-9q8-1 10 5 1-6 9-9m-85 30q6-2 10 3 2-6 8-8"/></g>
+              <g class="player"><rect width="522" height="5" x="29" y="286" rx="2.5" fill="#ffffff6b"/><rect width="176" height="5" x="29" y="286" rx="2.5" fill="#ff485d"/><circle cx="205" cy="288.5" r="7" fill="#ff485d"/><path stroke-width="5" stroke="#44eca4" d="M258 288.5h60m152 0h28"/><path stroke="#ffc51d" stroke-width="5" d="M330 288.5h20"/></g>
+            </svg>
+          </div>
+          <div class="remote" aria-hidden="true"><div class="power"></div><div class="pad"></div><div class="keys"></div></div>
+        </div>
+        <form id="pairForm" autocomplete="off">
+          <h1>Link a TV</h1>
+          <p>On your TV, open YouTube and go to <b>Settings</b> → <b>Link with TV code</b>.</p>
+          <label for="code">TV code</label>
+          <input id="code" inputmode="numeric" placeholder="000  000  000  000" required maxlength="24" autocomplete="off">
+          <label for="nickname">TV name</label>
+          <input id="nickname" placeholder="Living room" maxlength="48" required>
+          <div class="actions">
+            <button type="button" id="cancelPair" hidden>Cancel</button>
+            <button type="submit" class="primary"><i data-icon="link"></i>Link TV</button>
+          </div>
+        </form>
+      </article>
+    </section>
+    <section id="rules" hidden>
+      <form id="rulesForm">
+        <div class="heading">
+          <div><h1>Skip rules</h1><p>Choose which parts to skip on all your linked TVs.</p></div>
+          <button type="submit" class="primary">Save rules</button>
+        </div>
+        <div id="categories" class="grid"></div>
+        <div class="strip">
+          <label for="minimum">Skip segments longer than</label>
+          <input type="number" min="0" max="3600" required id="minimum"> seconds
+        </div>
+      </form>
+    </section>
+    <section id="playback" hidden>
+      <form id="playbackForm">
+        <div class="heading">
+          <div><h1>Playback</h1><p>Set how iSponsorBlockTV handles ads and the next video.</p></div>
+          <button type="submit" class="primary">Save settings</button>
+        </div>
+        <div id="controls" class="grid"></div>
+        <p class="note"><i data-icon="info"></i>Ads without a skip button still play. Muting depends on your TV’s audio output.</p>
+      </form>
+    </section>
+    <section id="channels" hidden>
+      <div class="heading">
+        <div><h1>Channel exceptions</h1><p>Keep all community-marked segments on these channels.</p></div>
+        <button class="primary" id="addChannel"><i data-icon="plus"></i>Add channel</button>
+      </div>
+      <div id="channelList"></div>
+      <p class="note"><i data-icon="info"></i>When the list has entries, your YouTube Data API key and video IDs go to Google for channel lookups. Ad settings still apply.</p>
+    </section>
+    <footer><span id="status"></span><span>iSponsorBlockTV 2.11.0</span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="heading"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="details"></div>
+    <form id="modalForm" autocomplete="off">
+      <div id="fields"></div>
+      <div class="actions"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div>
+    </form>
+    <p id="modalError" role="alert"></p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Enable JavaScript to manage the TV connection.</noscript>
+</body>
+</html>

@@ -1,0 +1,39 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-isponsorblocktv_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, dashboard]
+
+  web:
+    image: ghcr.io/dmunozv04/isponsorblocktv:v2.11.0@sha256:d1e876636754fb2b54490feebe3af4a321f7f2a932a2d57b67b2a667eea40823
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 20s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [dashboard]
+    entrypoint: ["python3", "-Bu", "/app/dashboard.py"]
+    volumes:
+      - ${APP_DATA_DIR}/dashboard.py:/app/dashboard.py:ro
+      - ${APP_DATA_DIR}/index.html:/app/index.html:ro
+      - ${APP_DATA_DIR}/style.css:/app/style.css:ro
+      - ${APP_DATA_DIR}/app.js:/app/app.js:ro
+      - ${APP_DATA_DIR}/icon.svg:/app/icon.svg:ro
+      - ${APP_DATA_DIR}/data/config:/app/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=16m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  dashboard: {}
