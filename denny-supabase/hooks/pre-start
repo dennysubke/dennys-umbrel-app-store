@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+mkdir -p "$APP_DATA_DIR/volumes"
+for path in cache db config functions storage snippets; do
+  mkdir -p "${APP_DATA_ROOT:-$APP_DATA_DIR/data}/state/$path"
+done

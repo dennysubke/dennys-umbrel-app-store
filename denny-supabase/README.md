@@ -1,27 +1,19 @@
+# Supabase on Umbrel
 
-# Supabase Self-Hosting Guide
+Supabase Self-Hosted 0.8.6 provides one local project. Open the app from Umbrel over HTTPS, then use the username `supabase` and the password displayed by Umbrel. The project URL is the same origin as Studio, normally `https://umbrel.local:53000`. The app uses the device's actual mDNS name.
 
-An open-source Firebase alternative
+## Updating from the 2025 release
 
-## Introduction
+Back up the stopped app, including its `volumes` directory and the Docker volume `denny-supabase_db-config` with its encryption key. Keep a separate logical database backup. Allow free space for another copy of the database, uploaded files and functions plus container images. Save local edits to exports and configuration before starting the update.
 
-This guide provides instructions for setting up and configuring a self-hosted Supabase installation on Umbrel.
+The update copies the stopped database, encryption configuration, objects and functions into `data/state`. It keeps PostgreSQL 15 for that database. New installations start on PostgreSQL 17. Missing database files or an absent legacy encryption key stop preparation. Preserve the old directory and Docker volume until you have verified your project and backups.
 
-## Initial Setup After Installation
+The old defaults were shared. Replace all API keys and saved database connections. Review access policies, accounts and customizations. Sign in again. Restore any custom mail and redirect settings through Umbrel. New user registration is disabled by default.
 
-After installing Supabase from the Umbrel app store, you need to configure the server's host information:
+## Connecting a client
 
-1. Open the Files app from the Umbrel dashboard
-2. Navigate to `apps` → `supabase`
-3. Locate and download the `exports.sh` file to your computer
-4. Open the file in a text editor and update the following line with your Umbrel's IP address:
+Use the project URL and publishable key from Studio. Keep secret and service-role keys server-side. Enable Row Level Security on exposed tables and create policies before sharing a key. The API routes use Supabase authorization independently of the Studio login. Keep the instance on a trusted network.
 
-```bash
-# Replace with your Umbrel's IP or host name
-export UMBREL_HOST="172.17.0.3" # your's might be different
-```
+## Sources
 
-5. Save the file and upload it back to the same location
-6. Restart the Supabase app from the Umbrel dashboard
-
-This configuration is essential for proper function of Supabase.
+Adapted from [Supabase Self-Hosted 0.8.6](https://github.com/supabase/supabase/tree/self-hosted/v0.8.6/docker) under [Apache 2.0](hooks/LICENSE). Original Umbrel package by Starfreck in [#7](https://github.com/dennysubke/dennys-umbrel-app-store/pull/7).

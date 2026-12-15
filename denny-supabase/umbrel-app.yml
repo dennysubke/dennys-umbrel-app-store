@@ -1,51 +1,69 @@
-manifestVersion: 1
+manifestVersion: "2.0"
 id: denny-supabase
-category: developer
 name: Supabase
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/logo.png
-tagline: An open-source Firebase alternative
-version: "2025.05.21"
+tagline: A Postgres backend with authentication, storage and realtime APIs
+category: developer
+version: "2026.11.30"
 port: 53000
-description: >-
-  🐊 Supabase is an open-source backend-as-a-service platform that provides developers with a powerful and scalable infrastructure for building modern web and mobile applications. It offers a suite of tools that combine the convenience of a traditional backend with the flexibility and control of an open-source stack. Built on top of PostgreSQL, Supabase adds real-time capabilities, instant APIs, and user authentication without requiring developers to write complex backend logic.
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/logo.png
+description: |-
+  Build an app around a Postgres database on your Umbrel. Use the table editor to add data, connect tables with foreign keys and run queries in the SQL editor. Give users accounts, store files in buckets and stream changes to connected clients.
 
+  Open Studio over HTTPS. Sign in to Umbrel, then enter supabase and the password shown in the app details. Use the same HTTPS address as your project URL. Only use the publishable key in client apps and enable Row Level Security before sharing data.
 
-  At its core, Supabase transforms a Postgres database into a complete backend solution. When a new table is created in the database, a RESTful and real-time API is automatically generated, making it easy to interact with the data from the frontend. This reduces development time and eliminates the need for repetitive backend code. Developers can manage their data, track changes in real time, and even subscribe to database events directly from the client.
+  This installation hosts one project. Public signups are off by default. Create users in Studio or configure email delivery and registration in Umbrel app settings. No separate database app or Supabase cloud account is required.
+releaseNotes: |-
+  Back up Supabase before updating. Allow enough free space for a second copy of the database, stored files and functions. The old files remain in place. The update keeps PostgreSQL 15 for existing projects and uses PostgreSQL 17 for new installations.
 
+  Supabase Self-Hosted 0.8.6 brings a new Studio and Envoy gateway. Open Studio with the credentials shown in Umbrel. Change your clients to the HTTPS address on port 53000 and replace all old API keys. Users must sign in again. Review signup, mail and redirect settings after the update.
 
-  Authentication is another essential part of Supabase. It includes a complete user management system with features such as email and password login, third-party OAuth providers, and magic links. All authentication events are integrated directly into the database, giving developers full control and visibility over user behavior and access rules.
-
-
-  Storage is handled with similar simplicity. Supabase offers a file storage solution that supports secure uploads and downloads, integrates with access policies, and can be managed entirely from the dashboard or through API calls. It is particularly useful for storing media files, documents, and other static assets related to an application.
-
-
-  The Supabase dashboard provides a user-friendly interface for managing every part of the backend. It allows developers to browse their database, run SQL queries, define authentication settings, manage file storage, and monitor real-time usage. It combines ease of use with deep functionality, making it accessible for beginners while remaining powerful enough for advanced users.
-
-
-  Overall, Supabase empowers developers to build production-ready applications faster by abstracting away the complexity of backend development while preserving the flexibility to customize and scale as needed.
-
-
-  ⚠️ Make sure to go through setup steps after installing Supabase:
-  https://github.com/dennysubke/dennys-umbrel-app-store/blob/master/denny-supabase/README.md
+  Removes the exposed analytics port and Docker socket access. See the migration guide before updating a customized installation.
+  https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-supabase
 developer: Supabase
 website: https://supabase.com
-submitter: Starfreck
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/7
 repo: https://github.com/supabase/supabase
-support: https://supabase.com/support
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/7
 gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/2.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/3.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/4.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/5.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/6.jpg
-releaseNotes: >-
-  This update brings a wave of new tutorials and tools, including a reusable Team component built with Next.js and Shadcn, a Grocery Tracker app using Vue and Supabase, and the new SupaWP plugin for seamless WordPress integration. You’ll also find deep dives into multi-tenancy with Clerk, building AI agents powered by n8n and Supabase, setting up custom SMTP for authentication, and using Supabase MCP in VSCode, Cursor, and Agno. 
- 
- 
-  On the platform side, Supabase now supports project-scoped roles for all Team plans, has released a new SOC 2 report, and published comprehensive documentation outlining its security practices.
-path: ""
-defaultUsername: "umbrel"
-defaultPassword: "umbrel"
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-supabase/3.webp
 dependencies: []
+path: ""
+defaultUsername: supabase
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: GOTRUE_SITE_URL
+    services: [auth]
+    note: Default redirect after sign-in. Use your client application's full URL.
+  - name: GOTRUE_URI_ALLOW_LIST
+    services: [auth]
+    note: Comma-separated list of additional trusted redirect URLs.
+  - name: GOTRUE_DISABLE_SIGNUP
+    services: [auth]
+    default: "true"
+    options: ["true", "false"]
+    note: Set to false to allow new registrations once your mail and access policies are ready.
+  - name: GOTRUE_SMTP_HOST
+    services: [auth]
+    note: SMTP server for invitations, confirmations and password resets.
+  - name: GOTRUE_SMTP_PORT
+    services: [auth]
+    note: Port supplied by your mail provider, usually 587.
+  - name: GOTRUE_SMTP_USER
+    services: [auth]
+    note: Account name for the outgoing mail server.
+  - name: GOTRUE_SMTP_PASS
+    services: [auth]
+    note: Dedicated password for that SMTP account.
+  - name: GOTRUE_SMTP_ADMIN_EMAIL
+    services: [auth]
+    note: Verified address to send authentication messages from.
+  - name: GOTRUE_SMTP_SENDER_NAME
+    services: [auth]
+    default: Supabase
+    note: Sender name for authentication messages.

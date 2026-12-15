@@ -1,101 +1,62 @@
-# Replace with your Umbrel's IP or host name
-export UMBREL_HOST="umbrel.local" # Example 172.17.0.2
+# Sourced by umbrelOS. Only the image choice reads persistent state.
+_supabase_entropy() {
+  derive_entropy "app-denny-supabase-seed-$1"
+}
 
-############
-# Secrets
-############
+_supabase_b64() {
+  openssl base64 -A | tr '+/' '-_' | tr -d '='
+}
 
-export POSTGRES_PASSWORD=your-super-secret-and-long-postgres-password
-export JWT_SECRET=yC8Zm5EaJ2wP9fLx7DvT6bK3qNuHgRs4kXpV8cAj
-export ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE
-export SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJzZXJ2aWNlX3JvbGUiLAogICAgImlzcyI6ICJzdXBhYmFzZS1kZW1vIiwKICAgICJpYXQiOiAxNjQxNzY5MjAwLAogICAgImV4cCI6IDE3OTk1MzU2MDAKfQ.DaYlNEoUrrEn2Ig7tqibS-PHK5vgusbcbo7X36XVt4Q
-export DASHBOARD_USERNAME=umbrel
-export DASHBOARD_PASSWORD=umbrel
-export SECRET_KEY_BASE=UpNVntn3cDxHJpq99YMc1T1AQgQpc8kfYTuRgBiYa15BLrx8etQoXz3gZv1/u2oq
-export VAULT_ENC_KEY=tF7dP2nL9cX4vB6sZ8mQ1aY3gK5hJ0rE
+_supabase_jwt() {
+  # Stable issuance/expiry, independent of the time this file is sourced.
+  local header payload signature
+  header=$(printf '%s' '{"alg":"HS256","typ":"JWT"}' | _supabase_b64)
+  payload=$(printf '{"role":"%s","iss":"supabase","iat":1793404800,"exp":2114380800}' "$1" | _supabase_b64)
+  signature=$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -binary -hmac "$APP_SUPABASE_JWT" | _supabase_b64)
+  printf '%s.%s.%s' "$header" "$payload" "$signature"
+}
 
-############
-# Database
-############
+_supabase_key() {
+  local prefix checksum
+  prefix="sb_${1}_$( _supabase_entropy "api-$1" | openssl dgst -sha256 -binary | _supabase_b64 | cut -c1-22 )"
+  checksum=$(printf 'supabase-self-hosted|%s' "$prefix" | openssl dgst -sha256 -binary | _supabase_b64 | cut -c1-8)
+  printf '%s_%s' "$prefix" "$checksum"
+}
 
-export POSTGRES_HOST=db
-export POSTGRES_DB=postgres
-export POSTGRES_PORT=5432
+_supabase_domain=$(busctl --timeout=2s call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn 2>/dev/null | sed -n 's/^s "\([A-Za-z0-9.-]*\)"$/\1/p' || true)
+export APP_SUPABASE_URL="https://${_supabase_domain:-${DEVICE_DOMAIN_NAME:-umbrel.local}}:53000"
 
-############
-# Supavisor
-############
+# Never start PG17 on a PG15 cluster. prepare also checks the on-disk major
+# inside the mount, including when a storage move or restore changed its path.
+_supabase_version=17
+for _supabase_path in "${EXPORTS_APP_DATA_DIR}/state/db/PG_VERSION" "${EXPORTS_APP_DIR}/volumes/db/data/PG_VERSION"; do
+  if [[ -f "$_supabase_path" ]]; then
+    _supabase_version=$(cat "$_supabase_path")
+    break
+  fi
+done
+case "$_supabase_version" in
+  15) APP_SUPABASE_PG_IMAGE=supabase/postgres:15.8.1.085@sha256:af083ef64d0408c8f098ee6f5c364a59b26f36fbc0f3a334a62c5c1d57362e9b ;;
+  *)  APP_SUPABASE_PG_IMAGE=supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00 ;;
+esac
+export APP_SUPABASE_PG_IMAGE
 
-export POOLER_PROXY_PORT_TRANSACTION=6543
-export POOLER_DEFAULT_POOL_SIZE=20
-export POOLER_MAX_CLIENT_CONN=100
-export POOLER_TENANT_ID=your-tenant-id
-
-############
-# API Proxy
-############
-
-export KONG_HTTP_PORT=58000
-export KONG_HTTPS_PORT=58443
-
-############
-# API
-############
-
-export PGRST_DB_SCHEMAS=public,storage,graphql_public
-
-############
-# Auth
-############
-
-export SITE_URL="http://${UMBREL_HOST}:53000"
-export ADDITIONAL_REDIRECT_URLS=
-export JWT_EXPIRY=3600
-export DISABLE_SIGNUP=false
-export API_EXTERNAL_URL="http://${UMBREL_HOST}:58000"
-
-export MAILER_URLPATHS_CONFIRMATION="/auth/v1/verify"
-export MAILER_URLPATHS_INVITE="/auth/v1/verify"
-export MAILER_URLPATHS_RECOVERY="/auth/v1/verify"
-export MAILER_URLPATHS_EMAIL_CHANGE="/auth/v1/verify"
-
-export ENABLE_EMAIL_SIGNUP=true
-export ENABLE_EMAIL_AUTOCONFIRM=false
-export SMTP_ADMIN_EMAIL=admin@example.com
-export SMTP_HOST=supabase-mail
-export SMTP_PORT=2500
-export SMTP_USER=fake_mail_user
-export SMTP_PASS=fake_mail_password
-export SMTP_SENDER_NAME=fake_sender
-export ENABLE_ANONYMOUS_USERS=false
-
-export ENABLE_PHONE_SIGNUP=true
-export ENABLE_PHONE_AUTOCONFIRM=true
-
-############
-# Studio
-############
-
-export STUDIO_DEFAULT_ORGANIZATION="Default Organization"
-export STUDIO_DEFAULT_PROJECT="Default Project"
-export STUDIO_PORT=53000
-export SUPABASE_PUBLIC_URL="http://${UMBREL_HOST}:58000"
-export IMGPROXY_ENABLE_WEBP_DETECTION=true
-export OPENAI_API_KEY=
-
-############
-# Functions
-############
-
-export FUNCTIONS_VERIFY_JWT=false
-
-############
-# Logs
-############
-
-export LOGFLARE_LOGGER_BACKEND_API_KEY=eV5pJ9yK4zF6bG2nM7xR1qL8dS3aT0wC
-export LOGFLARE_API_KEY=eV5pJ9yK4zF6bG2nM7xR1qL8dS3aT0wC
-
-export DOCKER_SOCKET_LOCATION=/var/run/docker.sock
-export GOOGLE_PROJECT_ID=GOOGLE_PROJECT_ID
-export GOOGLE_PROJECT_NUMBER=GOOGLE_PROJECT_NUMBER
+APP_SUPABASE_DB=$(_supabase_entropy database)
+APP_SUPABASE_JWT=$(_supabase_entropy jwt)
+APP_SUPABASE_ANON=$(_supabase_jwt anon)
+APP_SUPABASE_SERVICE=$(_supabase_jwt service_role)
+APP_SUPABASE_PUBLISHABLE=$(_supabase_key publishable)
+APP_SUPABASE_SECRET=$(_supabase_key secret)
+APP_SUPABASE_META=$(_supabase_entropy meta)
+APP_SUPABASE_REALTIME=$(_supabase_entropy realtime)
+APP_SUPABASE_CIPHER=$(_supabase_entropy realtime-cipher | cut -c1-16)
+APP_SUPABASE_POOL=$(_supabase_entropy pool)
+APP_SUPABASE_VAULT=$(_supabase_entropy pool-vault | cut -c1-32)
+APP_SUPABASE_S3_ID=$(_supabase_entropy s3-id | cut -c1-32)
+APP_SUPABASE_S3_KEY=$(_supabase_entropy s3-key)
+export APP_SUPABASE_DB APP_SUPABASE_JWT APP_SUPABASE_ANON APP_SUPABASE_SERVICE
+export APP_SUPABASE_PUBLISHABLE APP_SUPABASE_SECRET APP_SUPABASE_META
+export APP_SUPABASE_REALTIME APP_SUPABASE_CIPHER APP_SUPABASE_POOL APP_SUPABASE_VAULT
+export APP_SUPABASE_S3_ID APP_SUPABASE_S3_KEY
+unset _supabase_domain _supabase_path _supabase_version
+unset -f _supabase_entropy _supabase_b64 _supabase_jwt _supabase_key
