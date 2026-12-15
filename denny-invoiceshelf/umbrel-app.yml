@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-invoiceshelf
+name: InvoiceShelf
+tagline: An invoicing app for estimates, payments and expenses
+category: finance
+version: "2.4.9"
+port: 18285
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-invoiceshelf/logo.png
+description: |-
+  Turn an accepted estimate into an invoice without typing the line items again. Add your logo, set a due date and download a PDF. For regular work, schedule repeat invoices and record each payment as it arrives.
+
+  See which customers still owe you money, including the balance on partly paid invoices. Attach receipts to expenses and compare sales, payments and costs month by month.
+
+  Open InvoiceShelf from Umbrel and follow the setup wizard. Keep the suggested HTTPS address, SQLite path and domain with its port. Create your administrator account and check the company currency before confirming. To set up email later, choose mail and enter a sender name and address. Configure SMTP before sending messages.
+
+  Umbrel sign-in protects the entire app, including the customer portal and document links. Share downloaded PDFs with customers outside your Umbrel.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. InvoiceShelf 2.4.9 improves company data isolation and file upload handling. The package includes local SQLite storage, scheduled invoicing and a fix for extra HTTP headers in generated PDF files.
+developer: InvoiceShelf
+website: https://invoiceshelf.com
+repo: https://github.com/InvoiceShelf/InvoiceShelf
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/284
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-invoiceshelf/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-invoiceshelf/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-invoiceshelf/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
