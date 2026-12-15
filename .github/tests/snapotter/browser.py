@@ -39,7 +39,8 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(args=["--no-proxy-server"])
     page = browser.new_page(base_url=origin, viewport={"width": 1240, "height": 610},
                             device_scale_factor=1.5, locale="en-US", color_scheme="light")
-    api = page.request
+    api = pw.request.new_context(base_url=origin)
+    anonymous = pw.request.new_context(base_url=origin)
     assert api.get("/api/v1/health").json()["version"] == "2.4.0"
     assert api.get("/api/v1/readyz").ok
     assert api.get("/api/v1/config/auth").json()["authEnabled"] is True
@@ -62,15 +63,18 @@ with sync_playwright() as pw:
     expect(page.locator("[data-search-input]")).to_have_attribute("placeholder", re.compile("[1-9]"))
     headers = {"Authorization": "Bearer " + page.evaluate("localStorage.getItem('snapotter-token')")}
     assert api.get("/api/v1/admin/health", headers=headers).json()["database"] == "ok"
-    print("Verified browser login with changed password")
+    assert any(c["name"] == "snapotter-session" and c["secure"] and c["httpOnly"]
+               for c in page.context.cookies())
+    print("Verified browser login with changed password and secure session cookie")
     file_id = fixture / "file-id"
     if first:
         capture(page, "tools")
-        result = api.post("/api/v1/files/upload", headers=headers, multipart={"file": photo})
-        assert result.ok, result.status
+        result = api.post("/api/v1/files/upload", headers=headers, multipart={
+            "file": {"name": photo.name, "mimeType": "image/jpeg", "buffer": photo.read_bytes()}})
+        assert result.ok, (result.status, result.text()[:180])
         file_id.write_text(result.json()["files"][0]["id"])
     path = "/api/v1/files/" + file_id.read_text() + "/download"
-    assert api.get(path).status == 401
+    assert anonymous.get(path).status == 401
     assert api.get(path, headers=headers).body() == photo.read_bytes()
     print("Verified private library file byte for byte", sys.argv[2])
 
@@ -97,4 +101,6 @@ with sync_playwright() as pw:
         expect(page.get_by_text(re.compile("3 steps configured", re.I))).to_be_visible()
         capture(page, "pipeline")
         print("Verified the three-step pipeline editor")
+    api.dispose()
+    anonymous.dispose()
     browser.close()

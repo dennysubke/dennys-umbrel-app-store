@@ -27,6 +27,7 @@ services:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
     environment:
+      EXTERNAL_URL: https://${APP_DENNY_SNAPOTTER_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
       AUTH_ENABLED: "true"
       DEFAULT_USERNAME: admin
       DEFAULT_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
