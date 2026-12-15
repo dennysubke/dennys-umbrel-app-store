@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 import requests
 import websocket
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as BrowserTimeout, sync_playwright
 
 domain, location, mode, stage = sys.argv[1:]
 state = Path(location)
@@ -86,6 +86,7 @@ with sync_playwright() as pw:
     root = page.goto(origin+'/', wait_until='domcontentloaded', timeout=45000)
     assert root and root.ok, root.status if root else None
     page.wait_for_url('**/project/**', timeout=30000)
+    page.wait_for_load_state('load', timeout=45000)
     print('Studio is open', flush=True)
     views = [('table','editor/'+(state/'oid').read_text().strip()), ('schema','database/schemas'),
              ('users','auth/users'), ('storage','storage/buckets'), ('tables','database/tables'),
@@ -97,11 +98,19 @@ with sync_playwright() as pw:
     }
     for name, path in (views if first and mode=='fresh' else views[:1]):
         page.set_viewport_size({'width':1710, 'height':{'table':1210, 'schema':810}.get(name,1020)})
-        page.goto(origin+'/project/default/'+path, wait_until='domcontentloaded', timeout=45000)
-        # Wait for the project data itself. A cold Studio process can take
-        # several seconds to hydrate, especially after an ARM64 restart.
-        page.wait_for_function('(label) => document.body.innerText.includes(label)',
-                               arg=ready_text[name], timeout=45000)
+        print('Checking Studio view', name, stage, flush=True)
+        for attempt in range(2):
+            response = page.goto(origin+'/project/default/'+path, wait_until='load', timeout=60000)
+            assert response and response.ok, (name, response.status if response else None)
+            try:
+                # The Studio tables and schema diagram hydrate after the document loads.
+                page.wait_for_function('(label) => document.body.innerText.includes(label)',
+                                       arg=ready_text[name], timeout=45000)
+                break
+            except BrowserTimeout:
+                if attempt:
+                    raise
+                print('Reopening', name, 'after the first render timed out', flush=True)
         if page.get_by_role('button',name='Dismiss',exact=True).first.is_visible():
             page.get_by_role('button', name='Dismiss', exact=True).first.click()
         if first and mode == 'fresh':
