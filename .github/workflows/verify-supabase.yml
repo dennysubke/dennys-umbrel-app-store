@@ -1,0 +1,66 @@
+name: Verify the Supabase submission on Umbrel
+on:
+  push:
+    branches: [verify-supabase-submission]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check out the exact proposed package
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: dennysubke/umbrel-apps
+          ref: f200900b3ee3fe3fa1823af579580150399bcab9
+          path: candidate
+          persist-credentials: false
+      - name: Verify the package, checksums and image architectures
+        working-directory: candidate
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint:apps -- supabase --check-images
+          cd supabase/runtime-0.8.6
+          sha256sum --check ../runtime.sha256.template
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name supabase-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install browser and client dependencies
+        run: |
+          python3 -m pip install playwright==1.62.0 requests websocket-client
+          python3 -m playwright install --only-shell chromium
+      - name: Install, verify the project and restart
+        run: bash .github/tests/supabase-submission/install.sh
+      - name: Collect Studio views with synthetic data
+        if: always() && matrix.runner == 'ubuntu-24.04'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: supabase-studio
+          path: ${{ runner.temp }}/supabase/screens/*.png
+          retention-days: 2
+          if-no-files-found: ignore
+      - name: Show limited diagnostics for a failed test
+        if: failure()
+        run: |
+          runhost() { docker exec supabase-host docker "$@"; }
+          runhost ps -a --filter label=com.docker.compose.project=supabase
+          for svc in prepare db meta rest studio gateway realtime storage imgproxy functions auth supavisor; do
+            echo "Checking $svc"
+            runhost logs --tail 45 "supabase_${svc}_1" 2>&1 |
+              grep -Eiv 'password|secret|authorization|apikey|cookie|jwt|token|key=' |
+              sed -E 's/[A-Za-z0-9_-]{24,}/[redacted]/g' | cut -c1-200 | tail -15 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv supabase-host
