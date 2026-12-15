@@ -1,0 +1,279 @@
+"use strict";
+const byId = id => document.getElementById(id);
+const paths = {
+  tv: "M5 4h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M8 21h8M12 18v3",
+  skip: "M4 5l11 7-11 7zM19 5v14",
+  play: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M10 8l6 4-6 4z",
+  star: "M12 2l3 6.6 7 .9-5.2 5 1.4 7L12 18l-6.2 3.5 1.4-7-5.2-5 7-.9z",
+  help: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17v.1",
+  plus: "M12 4v16M4 12h16",
+  close: "M6 6l12 12M6 18L18 6",
+  info: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M12 11v5m0-9v.5",
+  link: "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
+  dollar: "M12 2v20M17 6.5Q16 5 12 5C5 5 5 12 12 12s7 7 0 7q-4 0-6-2",
+  bullhorn: "M3 9h5L20 4v15L8 14H3zM6 14l2 6h3l-2-5M8 9v5",
+  intro: "M5 5v14M20 5L9 12l11 7z",
+  heart: "M12 21L3.5 12A5.5 5.5 0 0 1 12 5.3 5.5 5.5 0 0 1 20.5 12z",
+  back: "M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l3 2",
+  music: "M9 18V6l12-3v12M9 10l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0",
+  dots: "M5 12v.1m7-.1v.1m7-.1v.1M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4",
+  wave: "M2 12h3l2-6 4 13 3-16 3 12 2-6 1 3h2",
+  mute: "M3 9h4l5-4v14l-5-4H3zM16 9l6 6M16 15l6-6",
+  chart: "M4 4v16h16M8 16v-6m5 6V4m5 12v-4",
+};
+const rules = [
+  ["sponsor", "Sponsors", "Paid promotions inside videos", "dollar", "mint"],
+  ["selfpromo", "Self-promotion", "Creators promoting their own products", "bullhorn", "gold"],
+  ["intro", "Intros", "Opening credits and title sequences", "intro", "purple"],
+  ["outro", "Outros", "End cards and closing credits", "skip", "blue"],
+  ["interaction", "Interaction reminders", "Requests to like, comment or subscribe", "heart", ""],
+  ["preview", "Previews & recaps", "Highlights and previously shown footage", "back", "aqua"],
+  ["music_offtopic", "Non-music sections", "Spoken scenes in music videos", "music", "pink"],
+  ["filler", "Filler", "Tangents and unrelated content", "dots", "lime"],
+  ["exclusive_access", "Exclusive access", "Unpaid product placements", "star", "peach"],
+  ["hook", "Hooks & greetings", "Opening teasers and greetings", "wave", "purple"],
+];
+const playback = [
+  ["mute_ads", "Mute ads", "Mute the sound during YouTube ads and restore it when the video resumes.", "mute", ""],
+  ["skip_ads", "Skip ads", "Press Skip Ad as soon as YouTube makes the button available on your TV.", "skip", "gold"],
+  ["auto_play", "Autoplay", "Allow YouTube to play the next video automatically when the current one ends.", "play", "blue"],
+  ["skip_count_tracking", "Share skip counts", "Send skipped segment IDs to SponsorBlock to give contributors credit for their work.", "chart", "mint"],
+];
+
+function icon(name) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[name] + '"/></svg>';
+}
+document.querySelectorAll("[data-icon]").forEach(node => { node.innerHTML = icon(node.dataset.icon); });
+for (let i = 0; i < 68; i++) {
+  const x = i < 34 ? i * 6 : 580 - (i - 34) * 5;
+  const edge = Math.min(x, 580 - x);
+  const height = 0.25 + (1 - edge / 215) * (0.45 + Math.sin(i * 42.12) ** 2 * 1.4);
+  const tree = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  tree.setAttribute("href", "#pine");
+  tree.setAttribute("transform", "translate(" + x + " " + (222 + edge / 3 - height * 54) + ") scale(" + height + ")");
+  byId("treeLine").append(tree);
+}
+function tiles(target, items) {
+  // Only strings from the two fixed lists above are used for markup.
+  byId(target).innerHTML = items.map(([id, name, description, glyph, tint]) =>
+    '<label class="tile"><i class="badge ' + tint + '">' + icon(glyph) + '</i>' +
+    '<span class="copy"><strong>' + name + '</strong><small>' + description + '</small></span>' +
+    '<input type="checkbox" role="switch" id="' + id + '" aria-label="' + name + '"></label>').join("");
+}
+tiles("categories", rules);
+tiles("controls", playback);
+
+let state, view = "tv", pairing = false, busy = false, timer, modalAction;
+const modal = byId("modal");
+const tabs = document.querySelectorAll("[data-tab]");
+function toast(message, error = false) {
+  const node = byId("toast");
+  clearTimeout(timer);
+  node.hidden = false;
+  node.classList.toggle("error", error);
+  node.textContent = message;
+  timer = setTimeout(() => { node.hidden = true; }, error ? 7000 : 3000);
+}
+
+function show(next) {
+  if (!state || busy) return;
+  view = next;
+  for (const tab of tabs) {
+    const current = tab.dataset.tab === view;
+    byId(tab.dataset.tab).hidden = !current;
+    if (current) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+  if (next !== "tv") {
+    byId("code").value = "";
+    pairing = false;
+  }
+  window.scrollTo(0, 0);
+  displayTVs();
+}
+for (const tab of tabs) tab.onclick = () => show(tab.dataset.tab);
+byId("link").onclick = () => {
+  pairing = true;
+  displayTVs();
+  byId("code").focus();
+};
+byId("cancelPair").onclick = () => {
+  pairing = false;
+  byId("pairForm").reset();
+  displayTVs();
+};
+
+function displayTVs() {
+  const adding = !state.devices.length || pairing;
+  byId("tvHeading").hidden = byId("devices").hidden = adding;
+  byId("pairing").hidden = !adding;
+  byId("cancelPair").hidden = !state.devices.length;
+}
+function actionButton(row, title, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = title;
+  button.onclick = action;
+  row.append(button);
+}
+function makeRow(list, glyph, title, sub) {
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = '<i class="badge">' + icon(glyph) + '</i><div><strong></strong><small></small></div>';
+  row.querySelector("strong").textContent = title;
+  row.querySelector("small").textContent = sub;
+  byId(list).append(row);
+  return row;
+}
+function statusText(service) {
+  byId("status").dataset.service = service;
+  byId("status").textContent = {idle: "No TV linked", running: "Listener running", retrying: "Listener restarting"}[service];
+}
+
+function render(updateForm) {
+  byId("loading").hidden = true;
+  byId("devices").replaceChildren();
+  state.devices.forEach((tv, index) => {
+    const row = makeRow("devices", "tv", tv.name, "Linked  ·  Timing adjustment " + tv.offset + " ms");
+    actionButton(row, "Edit", () => {
+      dialog("Edit TV", "A positive adjustment skips earlier. Use a negative value to skip later.", "Save", "edit", index);
+      field("name", "TV name", tv.name);
+      field("offset", "Timing adjustment (ms)", tv.offset, "number", {min:"-5000", max:"5000"});
+    });
+    actionButton(row, "Unlink", () => dialog("Unlink TV?", "Remove " + tv.name + " from this Umbrel? You’ll need a fresh TV code to link it again.", "Unlink TV", "unlink", index));
+  });
+  byId("channelList").replaceChildren();
+  if (!state.channels.length) makeRow("channelList", "star", "No exceptions yet", "Your skip rules apply to every channel.");
+  state.channels.forEach((ch, index) => {
+    const row = makeRow("channelList", "star", ch.name, ch.id);
+    actionButton(row, "Remove", () => dialog("Remove exception?", "Apply your rules to " + ch.name + " again?" +
+      (state.channels.length === 1 ? " This also clears your API key." : ""), "Remove", "remove-channel", index));
+  });
+  if (updateForm === "rules" || updateForm === "all") {
+    for (const [id] of rules) byId(id).checked = state.skip_categories.includes(id);
+    byId("minimum").value = state.minimum_skip_length;
+  }
+  if (updateForm === "playback" || updateForm === "all") {
+    for (const [id] of playback) byId(id).checked = state[id];
+  }
+  displayTVs();
+  statusText(state.service);
+}
+
+function field(name, title, value = "", type = "text", attrs = {}) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  label.textContent = title;
+  input.name = name;
+  input.id = label.htmlFor = "field-" + name;
+  input.type = type;
+  input.required = true;
+  input.value = value;
+  if (name === "name") input.maxLength = 48;
+  for (const [attr, val] of Object.entries(attrs)) input.setAttribute(attr, val);
+  byId("fields").append(label, input);
+}
+function dialog(title, text, submit, action, index) {
+  if (busy) return;
+  byId("modalTitle").textContent = title;
+  byId("details").textContent = text;
+  byId("fields").replaceChildren();
+  byId("modalError").textContent = "";
+  byId("submit").textContent = submit || "";
+  byId("modalForm").hidden = !action;
+  modalAction = {action, index};
+  modal.showModal();
+}
+modal.onclose = () => byId("fields").replaceChildren();
+modal.oncancel = event => { if (busy) event.preventDefault(); };
+byId("close").onclick = byId("cancel").onclick = () => { if (!busy) modal.close(); };
+byId("help").onclick = () => dialog("Using iSponsorBlockTV",
+  "Open YouTube on your TV and choose Settings → Link with TV code. Enter the 12 digits under TVs. You can close this page once linked. The listener runs on Umbrel, even when your TV is off. Skips depend on community submissions. If skipping stops, unlink the affected TV and pair it again using a new code.");
+byId("addChannel").onclick = () => {
+  if (busy) return;
+  dialog("Add channel", "Use a channel ID, not an @handle. Google checks the channel when a video plays. Removing the last exception clears your API key.", "Add channel", "channel");
+  field("name", "Channel name");
+  field("id", "Channel ID", "", "text", {placeholder: "UC…", maxlength: "24"});
+  field("key", state.has_key ? "Replace YouTube Data API key (optional)" : "YouTube Data API v3 key", "", "password", {autocomplete: "new-password"});
+  byId("field-key").required = !state.has_key;
+};
+
+async function change(data, message) {
+  if (busy || !state) return;
+  busy = true;
+  byId("toast").hidden = true;
+  byId("modalError").textContent = "";
+  const buttons = document.querySelectorAll("button, input");
+  buttons.forEach(el => { el.disabled = true; });
+  try {
+    const response = await fetch("/api/change", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-TV-Dashboard": "1"},
+      body: JSON.stringify({...data, revision: state.revision})
+    });
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("Open the app again from Umbrel.");
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not save your settings.");
+    state = result;
+    if (modal.open) modal.close();
+    if (data.action === "pair") {
+      byId("pairForm").reset();
+      pairing = false;
+    }
+    render(data.action);
+    toast(message);
+  } catch (error) {
+    if (modal.open) byId("modalError").textContent = error.message;
+    else toast(error.message, true);
+  } finally {
+    busy = false;
+    buttons.forEach(el => { el.disabled = false; });
+  }
+}
+byId("modalForm").onsubmit = event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  if ("offset" in data) data.offset = Number(data.offset);
+  const messages = {channel: "Channel added.", "remove-channel": "Exception removed.", edit: "TV updated.", unlink: "TV unlinked."};
+  change({...modalAction, ...data}, messages[modalAction.action]);
+};
+byId("pairForm").onsubmit = event => {
+  event.preventDefault();
+  const code = byId("code").value.replace(/[ -]/g, "");
+  if (!/^[0-9]{12}$/.test(code)) return toast("Enter all 12 digits shown on your TV.", true);
+  change({action: "pair", name: byId("nickname").value, code}, "TV linked.");
+};
+byId("rulesForm").onsubmit = event => {
+  event.preventDefault();
+  change({action: "rules", skip_categories: rules.map(item => item[0]).filter(id => byId(id).checked),
+          minimum_skip_length: Number(byId("minimum").value)}, "Skip rules saved.");
+};
+byId("playbackForm").onsubmit = event => {
+  event.preventDefault();
+  change({action: "playback", ...Object.fromEntries(playback.map(([id]) => [id, byId(id).checked]))}, "Playback settings saved.");
+};
+
+async function refresh() {
+  if (busy || document.hidden) return;
+  try {
+    const response = await fetch("/api/state");
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (busy) return;
+    if (!state) {
+      state = result;
+      render("all");
+      show("tv");
+    } else if (result.revision === state.revision) {
+      statusText(result.service);
+    } else {
+      byId("status").textContent = "Settings changed. Reload this page.";
+    }
+  } catch {
+    byId("status").textContent = "Reconnecting…";
+    if (!state) byId("loading").textContent = "Waiting for Umbrel. If this continues, reopen the app.";
+  }
+}
+refresh();
+document.addEventListener("visibilitychange", refresh);
+setInterval(refresh, 15000);
