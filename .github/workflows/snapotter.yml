@@ -1,0 +1,67 @@
+name: Verify SnapOtter on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-snapotter/**
+      - .github/tests/snapotter/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/snapotter.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Make room for the media image on the disposable runner
+        run: |
+          if [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -lt 28 ]; then
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          fi
+          df -h /
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name snapotter-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Fetch the CC0 coastal photograph used in SnapOtter tests
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --retry 3 -fsSL "https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/tests/fixtures/image/valid/sample-photo.jpg" -o coast.jpg
+          echo "4eda0de1008fd816d1412f7380a2eec96b3bfecec1bf787ea21771b33a74c6af  coast.jpg" | sha256sum --check
+      - name: Test password change, file library, image processing and restart over HTTPS
+        run: bash .github/tests/snapotter/install.sh
+      - name: Save SnapOtter example views
+        if: always() && runner.arch == 'X64'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: snapotter-example-views
+          path: ${{ runner.temp }}/snapotter/views/*.png
+          retention-days: 2
+          if-no-files-found: ignore
+      - name: Diagnose installation failure
+        if: failure()
+        run: |
+          docker exec snapotter-host docker ps -a --filter label=com.docker.compose.project=denny-snapotter
+          for part in db redis web; do
+            docker exec snapotter-host docker logs --tail 60 "denny-snapotter_${part}_1" 2>&1 |
+              sed -E 's#postgres://[^ ]+#postgres://[redacted]#g; s/[a-zA-Z0-9_-]{32,}/[redacted]/g' | cut -c1-300 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv snapotter-host

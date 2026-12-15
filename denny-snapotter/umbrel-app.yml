@@ -1,0 +1,53 @@
+manifestVersion: "2.0"
+id: denny-snapotter
+name: SnapOtter
+tagline: A toolkit for images, video, audio and PDFs
+category: files
+version: "2.4.0"
+port: 1349
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snapotter/logo.png
+description: |-
+  Shrink a folder of holiday photos, turn a screen recording into a GIF or merge scanned pages into one PDF. SnapOtter processes your files on your Umbrel. Open a tool in the browser, drop in a file and download the result or save it to your library.
+
+  For repeat jobs, build a pipeline once. You can resize photos, remove location data and convert them to WebP in a single pass. Save the steps for the next batch or run them from a script with an API key.
+
+  Sign in as admin with the password under Default credentials in Umbrel. SnapOtter will ask you to choose a new password. Save any results you want to keep in Files. Temporary results expire after 72 hours by default.
+
+  The first download is several gigabytes. Video and AI tools use the CPU. Optional AI models download separately and can take several gigabytes each. Product analytics and crash reporting are disabled.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. SnapOtter 2.4.0 adds PDF to Markdown, SVG optimisation and subtitle conversion. It also fixes access to batch, pipeline and PDF conversion results.
+developer: SnapOtter
+website: https://snapotter.com/
+repo: https://github.com/snapotter-hq/SnapOtter
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/293
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snapotter/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snapotter/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snapotter/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: CONCURRENT_JOBS
+    services: [web]
+    default: "1"
+    note: Parallel batch jobs. Keep 1 on a Raspberry Pi. Set 0 for automatic sizing.
+  - name: MAX_WORKER_THREADS
+    services: [web]
+    default: "2"
+    note: Worker threads for image processing. Set 0 for automatic sizing.
+  - name: MAX_UPLOAD_SIZE_MB
+    services: [web]
+    default: "500"
+    note: Maximum size of each upload in MB. Set 0 for no application limit.
+  - name: MAX_BATCH_SIZE
+    services: [web]
+    default: "50"
+    note: Maximum number of files per batch. Set 0 for no application limit.
