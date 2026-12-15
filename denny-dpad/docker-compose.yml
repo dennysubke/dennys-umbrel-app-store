@@ -1,0 +1,70 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-dpad_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  reader:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: reader
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 192m
+    environment:
+      GOMEMLIMIT: 128MiB
+      GOMAXPROCS: "2"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - monitor-socket:/bridge
+    healthcheck:
+      test: ["CMD", "/reader", "health"]
+      start_period: 10s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: web
+    depends_on:
+      reader: {condition: service_healthy}
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    pids_limit: 128
+    mem_limit: 384m
+    environment:
+      PUBLIC_ORIGIN: https://${DEVICE_DOMAIN_NAME:-umbrel.local}:18282
+      GOMAXPROCS: "2"
+    volumes:
+      - monitor-socket:/bridge:ro
+    healthcheck:
+      test: ["CMD", "/app/terminal", "health"]
+      start_period: 10s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  frontend:
+    internal: true
+
+volumes:
+  monitor-socket: {}
