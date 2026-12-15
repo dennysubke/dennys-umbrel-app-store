@@ -1,0 +1,82 @@
+name: Build portable Bitview binaries
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: bitcoinresearchkit/mono
+          ref: f488fc33780e04f6ccae5da0e8d0903722ba80a6 # v0.14.0
+          persist-credentials: false
+          path: source
+      - name: Compile the full server and its embedded website for generic CPUs
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          mkdir build
+          # Like upstream's Dockerfile, omit .cargo/config.toml (target-cpu=native) and .git.
+          git -C source archive HEAD Cargo.toml Cargo.lock rust-toolchain.toml crates examples website modules docs/CHANGELOG.md LICENSE | tar -xf - -C build
+          test ! -f build/.cargo/config.toml
+          test -f build/crates/bitview_website/website/modules/bitview-client/package.json
+          docker run --rm -v "$PWD/build:/app" -w /app \
+            -e CARGO_PROFILE_RELEASE_LTO=off -e CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+            rust:1.100.0-bookworm@sha256:75d26c23c24cc6ea1cdabf0714a6bff8fd7bf3248716043fd7ae86dac7f41b94 \
+            cargo build -j 4 --locked --release -p bitviewd
+          binary=bitviewd-linux-$ARCH
+          cp build/target/release/bitviewd "$binary"
+          docker run --rm --user 1000:1000 --read-only -v "$PWD/$binary:/bin/bitviewd:ro" \
+            node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 \
+            /bin/bitviewd --version | tee version
+          grep -F '0.14.0' version
+          gzip -n -6 "$binary"
+          sha256sum "$binary.gz" | tee "$binary.sha256"
+          cp build/LICENSE "LICENSE-$ARCH"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: bitview-${{ matrix.arch }}
+          compression-level: 0
+          retention-days: 10
+          path: |
+            bitviewd-linux-*
+            LICENSE-*
+  release:
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Publish both verified archives as a versioned dependency
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "bitview-$arch" -D .
+            sha256sum -c "bitviewd-linux-$arch.sha256"
+          done
+          cmp LICENSE-amd64 LICENSE-arm64
+          cp LICENSE-amd64 LICENSE
+          cat bitviewd-linux-*.sha256 | tee SHA256SUMS
+          if gh release view bitview-v0.14.0-1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download bitview-v0.14.0-1 --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -D published
+            diff -u published/SHA256SUMS SHA256SUMS
+            exit 0
+          fi
+          gh release create bitview-v0.14.0-1 --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest=false --title 'Bitview 0.14.0 for Umbrel (Linux AMD64 and ARM64)' \
+            --notes 'Portable community builds of bitviewd from bitcoinresearchkit/mono@f488fc33780e04f6ccae5da0e8d0903722ba80a6, including the website. Used by denny-bitview. MIT license included. Checksums cover the compressed files.' \
+            bitviewd-linux-*.gz LICENSE SHA256SUMS
