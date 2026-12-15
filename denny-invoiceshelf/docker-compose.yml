@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-invoiceshelf_web_1
+      APP_PORT: 8080
+      # Protect the first-run installer and all financial records with Umbrel sign-in.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: invoiceshelf/invoiceshelf:2.4.9@sha256:d5675a24dba1ebf43ae4cdccb964d5d7599af5601feb96b7acea874dbfdd753f
+    user: "82:82"
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [frontend]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${APP_DENNY_INVOICESHELF_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      SANCTUM_STATEFUL_DOMAINS: ${APP_DENNY_INVOICESHELF_HOST}:${APP_PROXY_PORT}
+      SESSION_DOMAIN: "null"
+      SESSION_COOKIE: __Host-denny-invoiceshelf
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_DRIVER: file
+      SESSION_LIFETIME: "240"
+      TRUSTED_PROXY: "off"
+      TRUSTED_PROXIES: "127.0.0.1"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/app/database.sqlite
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      DOMPDF_ENABLE_REMOTE: "false"
+      SCHEDULER_ENABLED: "true"
+      AUTORUN_ENABLED: "false"
+      APP_TIMEZONE: ${TZ:-Etc/UTC}
+      PHP_DATE_TIMEZONE: ${TZ:-Etc/UTC}
+      NGINX_ACCESS_LOG: /dev/null
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/var/www/html/storage
+      - ${APP_DATA_DIR}/data/modules:/var/www/html/Modules
+      - ${APP_DATA_DIR}/hooks/umbrel.sh:/etc/entrypoint.d/01-umbrel.sh:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "5", "http://127.0.0.1:8080/up"]
+      interval: 15s
+      timeout: 7s
+      start_period: 90s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}

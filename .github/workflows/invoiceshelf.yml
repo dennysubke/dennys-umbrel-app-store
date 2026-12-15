@@ -1,0 +1,46 @@
+name: Verify InvoiceShelf on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-invoiceshelf/**
+      - .github/tests/invoiceshelf/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/invoiceshelf.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name invoiceshelf-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test setup, invoices, partial payments, PDFs and restart
+        run: bash .github/tests/invoiceshelf/install.sh
+      - name: Diagnose installation failure
+        if: failure()
+        run: |
+          docker exec invoiceshelf-host docker ps -a --filter label=com.docker.compose.project=denny-invoiceshelf
+          docker exec invoiceshelf-host docker logs --tail 70 denny-invoiceshelf_web_1 2>&1 |
+            grep -Eiv 'password|secret|authorization|token' | sed -E 's/[a-zA-Z0-9_-]{32,}/[redacted]/g' | cut -c1-220 || true
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv invoiceshelf-host

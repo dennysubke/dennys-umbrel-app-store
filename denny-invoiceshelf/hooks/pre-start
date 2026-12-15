@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+# The upstream Alpine image runs as www-data (82). Only touch the mount roots.
+for path in storage modules; do
+  [ ! -L "$root/$path" ]
+  install -d -m 0700 -o 82 -g 82 -- "$root/$path"
+done
