@@ -1,0 +1,30 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-paperless-ai_web_1
+      APP_PORT: 3000
+      # Paperless-AI creates the administrator before listening and authenticates API clients.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: clusterzx/paperless-ai:4.11.0@sha256:f864b2e214fe2afa216fe249f6b90f8beb39536c5775be508048b9774dbfabce
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      HOME: /tmp
+      TRUST_PROXY: "1"
+      PAPERLESS_AI_ADMIN_USERNAME: admin
+      PAPERLESS_AI_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/app/data
+      - ${APP_DATA_DIR}/data/scans:/scans
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=512m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
