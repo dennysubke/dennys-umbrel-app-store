@@ -79,10 +79,12 @@ check install
 umbrel files.createDirectory.mutate --path /Home/Films >/dev/null
 umbrel files.createDirectory.mutate --path /Home/Transfers >/dev/null
 web ffmpeg -loglevel error -f lavfi -i testsrc2=size=480x270:rate=15 -t 5 \
-  -c:v libvpx -speed 4 -pix_fmt yuv420p /tmp/Harbour_trip.webm
+  -c:v libvpx -speed 4 -pix_fmt yuv420p /data/downloads/Harbour_trip.webm
 home=/home/umbrel/umbrel/home
-host docker cp "$container:/tmp/Harbour_trip.webm" "$home/Films/Harbour_trip.webm"
-host chmod 0644 "$home/Films/Harbour_trip.webm"
+web test -s /data/downloads/Harbour_trip.webm
+host mv "$home/Downloads/YTZero/Harbour_trip.webm" "$home/Films/Harbour_trip.webm"
+
+echo "Apply both folder choices through Umbrel"
 umbrel apps.setSettings.mutate --appId "$app" \
   --folderAccess '[{"id":"library","sourcePath":"/Home/Films"},{"id":"umbrel-downloads:YTZero","sourcePath":"/Home/Transfers"}]' >/dev/null
 for attempt in {1..90}; do
