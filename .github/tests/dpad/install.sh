@@ -78,9 +78,13 @@ host docker inspect "$container" | jq -e '.[0] | .Config.User == "1000:1000" and
 host docker network inspect "${app}_frontend" | jq -e '.[0].Internal' >/dev/null
 [[ "$(web /app/dpad --version)" == "dp version v0.42.0" ]]
 host docker run -d --name dpad-sample --network none --read-only --cap-drop ALL \
-    --label com.docker.compose.project=example --label com.docker.compose.service=sample \
+    --label test.hidden=keep-this-hidden --label com.docker.compose.project=example --label com.docker.compose.service=sample \
     -e PRIVATE_VALUE=keep-this-hidden busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec \
     sh -c 'while true; do echo "INFO sample ready"; sleep 3; done' >/dev/null
+sample=$(host docker inspect -f '{{.Id}}' dpad-sample)
+docker exec -i dpad-host docker run --rm -i --network none --cap-drop ALL --read-only --user 1000:1000 \
+  --volumes-from "$container:ro" python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86 \
+  python -IB - "$sample" < .github/tests/dpad/reader.py
 for stage in install restart; do
   if [[ $stage == restart ]]; then
     umbrel apps.stop.mutate --appId "$app"
