@@ -1,0 +1,69 @@
+x-runtime: &runtime
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [tunarr]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-tunarr_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: /iptv/${APP_DENNY_TUNARR_ROUTE:?Missing player route}/*
+    networks: [default, tunarr]
+
+  gateway:
+    <<: *runtime
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    user: "101:101"
+    read_only: true
+    depends_on:
+      web: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "/opt/links/start.sh"]
+    environment:
+      PLAYER_ROUTE: ${APP_DENNY_TUNARR_ROUTE:?Missing player route}
+      PLAYER_SECRET: ${APP_DENNY_TUNARR_PLAYER:?Missing player key}
+      PLAYER_LINK_VERSION: "1"
+    volumes:
+      - ${APP_DATA_DIR}/hooks/links:/opt/links:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/web/"]
+      interval: 30s
+      start_period: 45s
+      timeout: 8s
+      retries: 5
+
+  web:
+    <<: *runtime
+    extends:
+      file: ${APP_DATA_DIR}/hooks/images.yml
+      service: ${APP_DENNY_TUNARR_PLATFORM:?Tunarr requires AMD64 or ARM64}
+    user: "1000:1000"
+    init: true
+    stop_grace_period: 1m
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      TUNARR_SERVER_PORT: "8000"
+      TUNARR_SERVER_TRUST_PROXY: "true"
+      TUNARR_PROXY_ARTWORK: "true"
+      TUNARR_SEARCH_MAX_MEMORY: 512Mb
+      TUNARR_SEARCH_MAX_INDEXING_THREADS: "2"
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config/tunarr
+      - ${UMBREL_ROOT}/home/Downloads/Tunarr:/media:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://127.0.0.1:8000/web/"]
+      interval: 15s
+      timeout: 10s
+      start_period: 2m
+      retries: 8
+
+networks:
+  tunarr: {}

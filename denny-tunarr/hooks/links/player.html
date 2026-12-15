@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>Player links · Tunarr</title>
+  <style>
+    *{box-sizing:border-box}body{color-scheme:dark;margin:auto;padding:clamp(24px,6vw,72px) 24px;max-width:680px;background:#101114;color:#f6f7fa;font:17px/1.5 system-ui,sans-serif}
+    a{color:#47dbe9;text-decoration:none}h1{font-size:clamp(32px,6vw,44px);line-height:1.15;margin:36px 0 12px;letter-spacing:-.03em}
+    p{color:#c6cbd3;margin:10px 0 24px}label{display:block;font-weight:650;margin-top:24px}
+    div{display:flex;gap:8px;margin-top:6px}input,button{padding:12px;border-radius:10px;font-size:16px}
+    input{border:1px solid #474950;color:#eff3ff;background:#1a1d22;min-width:0;flex:1}
+    button{border:0;font-weight:700;color:#04232b;background:#36d2e0;cursor:pointer;min-width:92px}
+    aside{border-top:1px solid #35383d;margin-top:36px;padding:20px 0;font-size:15px;color:#c6cbd3}strong{color:#fff}
+  </style>
+</head>
+<body>
+  <a href="/web/guide">← Tunarr guide</a>
+  <h1>Private player links</h1>
+  <p>Add the playlist to your IPTV player after creating a channel. If it asks for a separate programme guide, use the XMLTV link. Your player must trust the Umbrel HTTPS certificate.</p>
+  <label for="playlist">M3U playlist</label>
+  <div><input id="playlist" readonly value="__BASE__/api/channels.m3u"><button aria-label="Copy playlist">Copy</button></div>
+  <label for="guide">XMLTV guide</label>
+  <div><input id="guide" readonly value="__BASE__/api/xmltv.xml"><button aria-label="Copy guide">Copy</button></div>
+  <aside><strong>Keep both links private.</strong> Anyone with either link can watch your channels and read the guide. To replace both links, set PLAYER_LINK_VERSION to a new value in Umbrel and save. Never reuse an earlier value.</aside>
+  <script>
+    for (const button of document.querySelectorAll('button')) {
+      button.onclick = async () => {
+        const input = button.previousElementSibling
+        input.select()
+        try {
+          await navigator.clipboard.writeText(input.value)
+          button.textContent = 'Copied'
+        } catch { button.textContent = 'Selected' }
+        setTimeout(() => { button.textContent = 'Copy' }, 1800)
+      }
+    }
+  </script>
+</body>
+</html>

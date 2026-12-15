@@ -1,0 +1,5 @@
+services:
+  amd64:
+    image: chrisbenincasa/tunarr:2026.12.0@sha256:8072c205234c0c383e50ddbf856c14f7738db7cbc0e18c6ec5abfeb6deeed817
+  arm64:
+    image: chrisbenincasa/tunarr:2026.12.0-arm64@sha256:6a9b3e94be5af6769e54ad3843f5a7e116bdb125b9a501563572305dbd71f7b3
