@@ -6,14 +6,14 @@
 
 Open Paperless-AI from the Umbrel dashboard, usually at `https://umbrel.local:2350`. Sign in as **admin** with the password under **Default credentials** in Umbrel. You can change it under **Settings → Account**. Umbrel continues to display the initial password.
 
-Choose an archive and an AI provider in the setup assistant. You can choose which documents to analyse, how to write titles and which language to use. Start with manual processing or a trigger tag if you want to test on a few files first.
+In the setup assistant, choose an archive, an AI provider and the language and format for titles. Start with a few sample files.
 
 | Archive | Getting started |
 | --- | --- |
 | Built-in archive | Name the first library, then add a file under **Inbox**. Paperless-AI stores originals, metadata and its search index on your Umbrel. |
 | Paperless-ngx | Enter its base URL and a dedicated user's API token from **Profile → API Auth Token**. For the official app on the same Umbrel, use its LAN address, for example `http://192.168.1.50:2349`. Replace the IP with your Umbrel's address. |
 
-Give the Paperless-ngx user view and change permissions for the documents, tags, correspondents, document types and custom fields you want to process. Test the connection before enabling automation. Changes can be written back to Paperless-ngx. Keep using its own consume folder for scans.
+Give the Paperless-ngx user view and change permissions for the documents, tags, correspondents, document types and custom fields you want to process. Test the connection and use a trigger tag to limit scheduled processing to a few files first. Changes can be written back to Paperless-ngx. Keep using its own consume folder for scans.
 
 ## Choose a model
 
@@ -21,6 +21,10 @@ Give the Paperless-ngx user view and change permissions for the documents, tags,
 - **Hosted** — Select a provider such as OpenAI or Anthropic, or enter an OpenAI-compatible endpoint. Supply your own credentials. Document text and prompts go to the selected service. Vision models can also receive page images. Check the provider's terms and costs before processing private files.
 
 No language model is bundled. For another machine, use a URL reachable from the container. `localhost` points to Paperless-AI itself.
+
+## Control what gets analysed
+
+**New files in the built-in archive can go straight to the selected AI provider even when scheduled processing is off.** For a web upload, select **Do not analyse with the AI** in the Inbox to skip classification. For a dedicated library folder, select **Store only** when adding it under **Libraries → Watch folders**. OCR and search indexing have separate provider settings. Use local OCR and local embeddings if the document must stay on your Umbrel.
 
 ## Optional scanner inbox
 

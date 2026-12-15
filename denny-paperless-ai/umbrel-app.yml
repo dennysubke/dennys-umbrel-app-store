@@ -8,11 +8,11 @@ port: 2350
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-paperless-ai/logo.png
 description: |-
-  How much did you pay for electricity last month? Ask Paperless-AI and open the bill it cites. It can read scanned pages, suggest titles and tags, identify senders and sort your documents. Review changes yourself or let it process new arrivals automatically.
+  How much did you pay for electricity last month? Ask Paperless-AI and open the bill it cites. It can read scanned pages, suggest titles and tags, identify senders and sort your documents. Review proposed changes or look back through the processing history.
 
-  Sign in as admin with the password under Default credentials in Umbrel. Choose the built-in archive to start with an empty library, or connect Paperless-ngx with its address and an API token. You can upload files in the Inbox. For a scanner, choose a dedicated folder in Umbrel and set /scans as the watch folder in Paperless-AI. The app removes imported files from that folder by default.
+  Sign in as admin with the password under Default credentials in Umbrel. Choose the built-in archive to start with an empty library, or connect Paperless-ngx with its address and an API token. For a scanner, choose a dedicated folder in Umbrel and set /scans as the watch folder in the built-in archive. The app removes imported files from that folder by default.
 
-  Choose your AI provider during setup. To keep analysis on your Umbrel, install Ollama separately, download a model and use http://ollama_ollama_1:11434. A hosted provider receives document content for analysis and may charge for usage.
+  For local analysis, install Ollama separately, download a model and use http://ollama_ollama_1:11434. A hosted AI provider receives document content and may charge for usage. New uploads and scans in the built-in archive can trigger analysis immediately, even when scheduled processing is off. In the Inbox, choose Do not analyse with the AI to skip classification.
 releaseNotes: |-
   First community release for AMD64 and ARM64. Paperless-AI 4.11.0 adds a tile view with document previews, more backup retention options and a sortable OCR list. You can also set the storage path for several documents at once.
 developer: clusterzx
