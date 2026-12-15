@@ -1,9 +1,15 @@
 #!/bin/bash
 set -Eeuo pipefail
+major=$(postgres --version | awk '{print $3}' | cut -d. -f1)
+if [[ -f "$PGDATA/PG_VERSION" && $(cat "$PGDATA/PG_VERSION") != "$major" ]]; then
+  echo "Refusing to start a different PostgreSQL major" >&2
+  exit 1
+fi
 if [[ -f "$PGDATA/.umbrel-rotate" ]]; then
   # Only the copied PG15 installation can reach this path. Use a private
   # Unix socket to rotate the old shared credentials in a single transaction.
   [[ $(cat "$PGDATA/PG_VERSION") == 15 ]] || exit 1
+  chown -R postgres:postgres "$PGDATA" /etc/postgresql-custom
   socket=$(mktemp -d)
   printf 'local all supabase_admin trust\n' > "$socket/pg_hba.conf"
   chown -R postgres:postgres "$socket"

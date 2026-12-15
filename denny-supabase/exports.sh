@@ -35,11 +35,14 @@ for _supabase_path in "${EXPORTS_APP_DATA_DIR}/state/db/PG_VERSION" "${EXPORTS_A
     break
   fi
 done
-case "$_supabase_version" in
-  15) APP_SUPABASE_PG_IMAGE=supabase/postgres:15.8.1.085@sha256:af083ef64d0408c8f098ee6f5c364a59b26f36fbc0f3a334a62c5c1d57362e9b ;;
-  *)  APP_SUPABASE_PG_IMAGE=supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00 ;;
-esac
-export APP_SUPABASE_PG_IMAGE
+# Umbrel pulls the raw image references before it resolves Compose variables.
+# Expose the two pinned images as mutually exclusive profiles in this app only.
+if [[ "$EXPORTS_APP_ID" == denny-supabase ]]; then
+  case "$_supabase_version" in
+    15) export COMPOSE_PROFILES=pg15 ;;
+    *)  export COMPOSE_PROFILES=pg17 ;;
+  esac
+fi
 
 APP_SUPABASE_DB=$(_supabase_entropy database)
 APP_SUPABASE_JWT=$(_supabase_entropy jwt)

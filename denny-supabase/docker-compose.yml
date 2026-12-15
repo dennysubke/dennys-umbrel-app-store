@@ -12,12 +12,12 @@ services:
     - default
     - backend
 
-  # The same immutable PG image is selected for preparation and startup.
-  # Both index digests are pinned in exports.sh.
   prepare:
-    image: ${APP_SUPABASE_PG_IMAGE:?Supabase exports missing}
+    image: supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
     restart: 'no'
     network_mode: none
+    environment:
+      DATABASE_PROFILE: ${COMPOSE_PROFILES:?Missing database selection}
     entrypoint:
     - /bin/bash
     - /prepare.sh
@@ -33,8 +33,10 @@ services:
         max-size: 10m
         max-file: '3'
 
+  # The two profiles share one private DNS name. Only one can run at a time.
   db:
-    image: ${APP_SUPABASE_PG_IMAGE:?Supabase exports missing}
+    profiles: [pg17]
+    image: supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
     restart: unless-stopped
     command:
     - postgres
@@ -85,6 +87,60 @@ services:
         max-size: 10m
         max-file: '3'
 
+  db15:
+    profiles: [pg15]
+    image: supabase/postgres:15.8.1.085@sha256:af083ef64d0408c8f098ee6f5c364a59b26f36fbc0f3a334a62c5c1d57362e9b
+    restart: unless-stopped
+    command:
+    - postgres
+    - -c
+    - config_file=/etc/postgresql/postgresql.conf
+    - -c
+    - log_min_messages=fatal
+    networks:
+      backend:
+        aliases: [db]
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    entrypoint:
+    - /bin/bash
+    - /opt/supabase-start.sh
+    stop_grace_period: 90s
+    volumes:
+    - ${APP_DATA_DIR}/hooks/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+    - ${APP_DATA_DIR}/hooks/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+    - ${APP_DATA_DIR}/hooks/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    - ${APP_DATA_DIR}/hooks/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+    - ${APP_DATA_DIR}/data/state/db:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/hooks/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+    - ${APP_DATA_DIR}/hooks/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
+    - ${APP_DATA_DIR}/hooks/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
+    - ${APP_DATA_DIR}/data/state/config:/etc/postgresql-custom
+    - ${APP_DATA_DIR}/hooks/db/start.sh:/opt/supabase-start.sh:ro
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: '5432'
+      POSTGRES_PORT: '5432'
+      PGPASSWORD: ${APP_SUPABASE_DB:?Supabase exports missing}
+      POSTGRES_PASSWORD: ${APP_SUPABASE_DB:?Supabase exports missing}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_EXP: '3600'
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -h 127.0.0.1 && test -s /etc/postgresql-custom/pgsodium_root.key && (test -e /etc/postgresql-custom/.started || touch /etc/postgresql-custom/.started)
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
   meta:
     image: supabase/postgres-meta:v0.100.1@sha256:fb86956e979d155e44db9ab3a410177de84030472f71ef9119969c2cd50cc025
     restart: unless-stopped
@@ -92,8 +148,8 @@ services:
     networks:
     - backend
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy, required: false}
+      db15: {condition: service_healthy, required: false}
     environment:
       PG_META_PORT: 8080
       PG_META_DB_HOST: db
@@ -124,8 +180,8 @@ services:
     networks:
     - backend
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy, required: false}
+      db15: {condition: service_healthy, required: false}
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
@@ -179,8 +235,8 @@ services:
     networks:
     - backend
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy, required: false}
+      db15: {condition: service_healthy, required: false}
     environment:
       PGRST_DB_URI: postgres://authenticator:${APP_SUPABASE_DB:?Supabase exports missing}@db:5432/postgres
       PGRST_DB_SCHEMAS: public,graphql_public
@@ -217,8 +273,8 @@ services:
     networks:
     - backend
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy, required: false}
+      db15: {condition: service_healthy, required: false}
     volumes:
     - ${APP_DATA_DIR}/hooks/realtime/docker-entrypoint.sh:/docker-entrypoint.sh:ro
     environment:
@@ -298,8 +354,8 @@ services:
     networks:
     - backend
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy, required: false}
+      db15: {condition: service_healthy, required: false}
       imgproxy:
         condition: service_started
     volumes:
@@ -395,8 +451,8 @@ services:
     networks:
     - backend
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy, required: false}
+      db15: {condition: service_healthy, required: false}
     volumes:
     - ${APP_DATA_DIR}/hooks/pooler/pooler.exs:/etc/pooler/pooler.exs:ro
     environment:

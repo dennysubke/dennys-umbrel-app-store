@@ -4,7 +4,11 @@
 set -Eeuo pipefail
 umask 077
 die() { echo "Supabase data check failed: $*" >&2; exit 1; }
-major=$(postgres --version | awk '{print $3}' | cut -d. -f1)
+case "$DATABASE_PROFILE" in
+  pg15) major=15 ;;
+  pg17) major=17 ;;
+  *) die 'Invalid PostgreSQL profile' ;;
+esac
 cd /state
 for directory in db config storage snippets functions; do
   [[ ! -L "$directory" ]] || die "unexpected link at $directory"
@@ -41,7 +45,7 @@ if [[ ! -e .prepared ]]; then
     printf '17\n' > .prepared.tmp
   fi
   if [[ ! -e functions/deno.jsonc ]]; then cp /defaults/deno.jsonc functions/; fi
-  chown -R postgres:postgres db config
+  if [[ $major == 17 ]]; then chown -R postgres:postgres db config; fi
   chmod 0700 db config
   chown 1000:1000 snippets functions
   chmod 0755 snippets functions

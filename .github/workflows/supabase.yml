@@ -48,7 +48,7 @@ jobs:
         run: |
           runhost() { docker exec supabase-host docker "$@"; }
           runhost ps -a --filter label=com.docker.compose.project=denny-supabase
-          for svc in prepare db meta rest studio gateway realtime storage imgproxy functions auth supavisor; do
+          for svc in prepare db db15 meta rest studio gateway realtime storage imgproxy functions auth supavisor; do
             echo "Checking $svc"
             runhost logs --tail 45 "denny-supabase_${svc}_1" 2>&1 |
               grep -Eiv 'password|secret|authorization|apikey|cookie|jwt|token|key=' |

@@ -4,13 +4,14 @@ trap 'printf "Supabase test failed at line %s\n" "$LINENO" >&2' ERR
 umask 077
 app=denny-supabase
 mode=$1
+database=db
 state="$RUNNER_TEMP/supabase"
 repo="$state/repositories/umbrel-apps.git"
 tests=.github/tests/supabase
 mkdir -p "$repo" "$state/screens"
 host() { docker exec supabase-host "$@"; }
 umbrel() { timeout --kill-after=5s 1100 docker exec supabase-host umbreld client "$@"; }
-db() { host docker exec "${app}_db_1" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "$1"; }
+db() { host docker exec "${app}_${database}_1" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "$1"; }
 commit_fixture() {
   git -C "$repo" add .
   git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "$1"
@@ -31,7 +32,7 @@ if git grep -nE '(^|[^[:alnum:]])53000([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.y
 cp umbrel-app-store.yml "$repo/"
 if [[ $mode == upgrade ]]; then
   base=00a5261aff8941747bffff451018ad4accd62879
-  git fetch -q --depth=1 origin "$base"
+  git fetch -q --depth=1 https://github.com/dennysubke/dennys-umbrel-app-store.git "$base"
   git archive "$base" "$app" | tar -xf - -C "$repo"
   # Exercise the released PG15 image, SQL and storage paths in isolation.
   # The old logger needs the host socket and the old Studio is unauthenticated.
@@ -72,6 +73,7 @@ if [[ $mode == upgrade ]]; then
   commit_fixture 'Upgrade Supabase'
   umbrel appStore.removeRepository.mutate --url "$url" >/dev/null
   umbrel appStore.addRepository.mutate --url "$url" >/dev/null
+  database=db15
   umbrel apps.update.mutate --appId "$app"
 fi
 umbrel apps.details.query --appId "$app" > "$state/details"
@@ -81,7 +83,7 @@ domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server G
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$state/ca.crt"
 export NODE_EXTRA_CA_CERTS="$state/ca.crt"
-services=(db meta rest auth studio gateway storage imgproxy realtime functions supavisor)
+services=("$database" meta rest auth studio gateway storage imgproxy realtime functions supavisor)
 ready "${services[@]}"
 case "$(uname -m)" in
   x86_64) arch=amd64 ;;
