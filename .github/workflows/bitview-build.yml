@@ -1,8 +1,5 @@
 name: Build portable Bitview binaries
 on:
-  push:
-    branches: [add-bitview-0-14-0]
-    paths: [.github/workflows/bitview-build.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -55,7 +52,7 @@ jobs:
             bitviewd-linux-*
             LICENSE-*
   release:
-    if: github.repository == 'dennysubke/dennys-umbrel-app-store' && (github.ref == 'refs/heads/add-bitview-0-14-0' || github.ref == 'refs/heads/master')
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store' && github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -74,6 +71,11 @@ jobs:
           cmp LICENSE-amd64 LICENSE-arm64
           cp LICENSE-amd64 LICENSE
           cat bitviewd-linux-*.sha256 | tee SHA256SUMS
+          if gh release view bitview-v0.14.0-1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download bitview-v0.14.0-1 --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -D published
+            diff -u published/SHA256SUMS SHA256SUMS
+            exit 0
+          fi
           gh release create bitview-v0.14.0-1 --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --latest=false --title 'Bitview 0.14.0 for Umbrel (Linux AMD64 and ARM64)' \
             --notes 'Portable community builds of bitviewd from bitcoinresearchkit/mono@f488fc33780e04f6ccae5da0e8d0903722ba80a6, including the website. Used by denny-bitview. MIT license included. Checksums cover the compressed files.' \

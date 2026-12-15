@@ -1,0 +1,58 @@
+manifestVersion: "2.0"
+id: denny-bitview
+name: Bitview
+tagline: A Bitcoin explorer and charting studio for your own node
+category: bitcoin
+version: "0.14.0"
+port: 3110
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitview/logo.png
+description: |-
+  Explore Bitcoin blocks, transactions and addresses using your own node. See which transactions are competing for space in the next block and how much they pay in fees.
+
+  Open Studio to compare price, supply and mining activity on one chart. Start with a preset or combine data series and formulas. Use Globe to see where mining pools are based, or query the local API for your own research.
+
+  Requires Bitcoin Node with pruning disabled and every block since genesis. Allow about 290 GiB of extra SSD space for the mainnet index, plus room for growth. The developers recommend 16 GB of RAM for the first sync. Building the index can take hours.
+
+  On first launch, Bitview downloads a verified community build from GitHub. Open the app to follow progress. The explorer and API use your Umbrel login. No wallet, Electrs or mempool app is required.
+releaseNotes: |-
+  First community release of Bitview for AMD64 and ARM64. Includes the Bitcoin Research Kit indexer, Studio, explorer, local API, a startup status page and a dashboard widget.
+developer: Bitcoin Research Kit
+website: https://bitview.space/
+repo: https://github.com/bitcoinresearchkit/mono
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/296
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitview/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitview/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitview/3.webp
+dependencies: [bitcoin]
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache
+  - data/index
+environment:
+  - name: BITVIEW_CACHE_MIB
+    services: [web]
+    default: "1024"
+    options: ["512", "1024", "2048"]
+    note: Shared vector cache in MiB. This is only part of Bitview's memory use.
+widgets:
+  - id: node
+    type: four-stats
+    refresh: 30s
+    endpoint: web:8080/_umbrel/widget
+    link: ""
+    example:
+      type: four-stats
+      link: ""
+      items:
+        - {title: Status, text: Ready, subtext: ""}
+        - {title: Block, text: "980327", subtext: ""}
+        - {title: Mempool, text: "2123", subtext: txs}
+        - {title: Series, text: "33568", subtext: ""}
