@@ -1,0 +1,98 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-miningpool-observer_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  db:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [database]
+    environment:
+      POSTGRES_PASSWORD: "${APP_DENNY_MININGPOOL_OBSERVER_ADMIN:?Missing database password}"
+      WRITER_PASSWORD: "${APP_DENNY_MININGPOOL_OBSERVER_WRITER:?Missing observer password}"
+      READER_PASSWORD: "${APP_DENNY_MININGPOOL_OBSERVER_READER:?Missing dashboard password}"
+      PGDATA: /var/lib/postgresql/data/${APP_BITCOIN_NETWORK:?Select a Bitcoin node}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-observer.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$READER_PASSWORD" psql -h 127.0.0.1 -U dashboard -d observations -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 36
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  daemon:
+    image: ghcr.io/dennysubke/miningpool-observer:56c21194@sha256:33cff8ef2449392dad14b01be42d0983921ebe33b878fe05a005662b7a9a8c20
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [default, database]
+    depends_on:
+      db: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "/config/daemon.sh"]
+    environment:
+      NETWORK_NAME: "${APP_BITCOIN_NETWORK:?Select a Bitcoin node}"
+      RPC_HOST: "${APP_BITCOIN_NODE_IP:?Install Bitcoin Node}"
+      RPC_PORT: "${APP_BITCOIN_RPC_PORT:?Missing Bitcoin RPC port}"
+      RPC_USER: "${APP_BITCOIN_RPC_USER:?Missing Bitcoin RPC user}"
+      RPC_PASSWORD: "${APP_BITCOIN_RPC_PASS:?Missing Bitcoin RPC password}"
+      PGPASSWORD: "${APP_DENNY_MININGPOOL_OBSERVER_WRITER:?Missing observer password}"
+    volumes:
+      - ${APP_DATA_DIR}/config/daemon.sh:/config/daemon.sh:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 http://127.0.0.1:23842/metrics | grep -Eq '^miningpoolobserver_daemon_runtime_requested_templates [1-9]'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 1m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  web:
+    image: ghcr.io/dennysubke/miningpool-observer:56c21194@sha256:33cff8ef2449392dad14b01be42d0983921ebe33b878fe05a005662b7a9a8c20
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "/config/web.sh"]
+    environment:
+      NETWORK_NAME: "${APP_BITCOIN_NETWORK:?Select a Bitcoin node}"
+      PGPASSWORD: "${APP_DENNY_MININGPOOL_OBSERVER_READER:?Missing dashboard password}"
+    volumes:
+      - ${APP_DATA_DIR}/config/web.sh:/config/web.sh:ro
+      - ${APP_DATA_DIR}/config/wait.pl:/config/wait.pl:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
