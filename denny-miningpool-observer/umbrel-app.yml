@@ -1,0 +1,35 @@
+manifestVersion: 1
+id: denny-miningpool-observer
+storage:
+  dataRoot: data
+category: bitcoin
+name: Miningpool Observer
+version: "56c21194-umbrel.1"
+tagline: Compare mined Bitcoin blocks with your node’s templates.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/logo.png
+description: |-
+  Which transactions did a mining pool include in the latest Bitcoin block? Miningpool Observer compares the block with a template from your own node. See which transactions both selected, which ones the pool left out and which ones it added.
+
+  Install Bitcoin Node or Bitcoin Knots on mainnet and let it sync. Open Templates & Blocks after the next block arrives. Your history starts when the observer begins collecting templates. It cannot reconstruct earlier comparisons or fill in gaps from downtime.
+
+  Filter by mining pool, compare fees, and inspect transactions that spend the same coins. A missing transaction alone does not prove that a pool filtered it. Your node and the pool may have seen different transactions.
+
+  Umbrel protects the dashboard with your usual login. Comparisons stay on your device. The observer fetches public pool and sanctions lists from GitHub and scans the unspent output set about every three hours. These scans can temporarily increase disk activity.
+releaseNotes: |-
+  First release in this store. Includes the original web interface, automatic Bitcoin RPC configuration and a private PostgreSQL database.
+developer: "0xB10C"
+website: https://miningpool.observer
+dependencies:
+  - bitcoin
+repo: https://github.com/0xB10C/miningpool-observer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 8349
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/299
