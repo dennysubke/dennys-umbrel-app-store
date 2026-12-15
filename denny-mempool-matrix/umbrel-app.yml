@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-mempool-matrix
+name: Mempool Matrix
+tagline: A live view of Bitcoin transactions as digital rain
+category: bitcoin
+version: "1.0.7"
+port: 3033
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mempool-matrix/logo.png
+description: |-
+  Watch Bitcoin transactions fall across the screen as streams of digits. Each transaction's fee rate changes its color, brightness and speed. Switch between digital rain, a constellation, a fee heatmap, a block race and a quiet full-screen view.
+
+  Select a transaction or paste its ID to inspect inputs, outputs, fees and confirmation status. Open the statistics page to see how the queue and fee estimates change over time. History builds up on your Umbrel from the first successful sample.
+
+  This app uses the mempool app on your Umbrel, which requires Bitcoin Node and Electrs. Wait for them to sync before expecting live data. The node explorer link opens your local mempool over the LAN. No wallet or Bitcoin RPC credentials are needed.
+
+  Use your Umbrel login to view the dashboard. The password under Default credentials unlocks data source settings only. If you choose a remote API, it receives your transaction lookups. Some controls are in Portuguese.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. Includes five visual modes, a transaction inspector and local history with 30 days of retention by default.
+developer: Miguel Medeiros
+website: https://github.com/MiguelMedeiros/mempool-matrix
+repo: https://github.com/MiguelMedeiros/mempool-matrix
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/295
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mempool-matrix/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mempool-matrix/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mempool-matrix/3.webp
+dependencies:
+  - mempool
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: MEMPOOL_HISTORY_RETENTION_DAYS
+    services: [web]
+    default: "30"
+    options: ["1", "7", "14", "30"]
+    note: Days of local statistics to keep. Reducing the period removes older samples.
