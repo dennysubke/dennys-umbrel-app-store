@@ -114,5 +114,15 @@ umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 check_app restart
 umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"PLAYER_LINK_VERSION","value":"2"}]' >/dev/null
+# setSettings returns before Umbrel has replaced the old gateway. Wait for
+# the requested configuration, not just the previous container's health.
+for attempt in {1..100}; do
+  if host docker inspect "${app}_gateway_1" 2>/dev/null | jq -e '.[0] |
+    .State.Health.Status=="healthy" and (.Config.Env | index("PLAYER_LINK_VERSION=2") != null)' >/dev/null; then
+    break
+  fi
+  sleep 2
+done
+host docker exec "${app}_gateway_1" printenv PLAYER_LINK_VERSION | grep -Fxq 2
 check_app rotate
 echo "Verified Tunarr on $(uname -m)"

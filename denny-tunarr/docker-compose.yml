@@ -35,6 +35,7 @@ services:
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/web/"]
       interval: 30s
+      start_period: 45s
       timeout: 8s
       retries: 5
 
