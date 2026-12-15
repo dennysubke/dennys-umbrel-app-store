@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-holyarrs
+name: HolyArrs
+tagline: A media manager for movies, TV shows and music
+category: media
+version: "1.4.1"
+port: 6262
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-holyarrs/logo.png
+description: |-
+  Pick a film for the weekend, follow a series or find a new album. HolyArrs keeps your library, upcoming releases and requests in one place. Give family members their own accounts and decide which requests need approval.
+
+  Connect a source and a separate downloader such as qBittorrent, Transmission or SABnzbd to automate imports. Choose the quality, language and size you prefer. HolyArrs can also find subtitles and notify Plex, Jellyfin or Emby when new files arrive.
+
+  Sign in as admin with the password under Default credentials in Umbrel. In the setup assistant, choose /downloads/movies, /downloads/shows and /downloads/music for the collections you want. HolyArrs has write access to Files → Downloads by default. You can change the shared folder in Umbrel.
+
+  Artwork and title searches use the HolyArrs metadata service by default. Change this under Settings → Metadata.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. Version 1.4.1 can import individual episodes as they finish downloading in a season pack, show playback activity from Jellyfin and Emby and handle large download queues more efficiently.
+developer: HolyArrs
+website: https://holyarrs.com
+repo: https://github.com/HolyArrs/HolyArrs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/288
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-holyarrs/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-holyarrs/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-holyarrs/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads
+    name: Downloads and media
+    note: Opens at /downloads in HolyArrs. The app creates movies, shows and music folders here. Give your downloader access to the same parent folder.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: false
+      - service: folders
+        targetPath: /downloads
+        readOnly: false

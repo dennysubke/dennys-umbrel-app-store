@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-holyarrs_web_1
+      APP_PORT: 6262
+      # HolyArrs provisions its owner before listening and authenticates members and API clients.
+      PROXY_AUTH_ADD: "false"
+
+  folders:
+    image: busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+    user: "1000:1000"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${UMBREL_ROOT}/home/Downloads:/downloads
+    # The wizard only accepts existing paths. Leave existing ownership and files alone.
+    command: ["mkdir", "-p", "/downloads/movies", "/downloads/shows", "/downloads/music"]
+
+  web:
+    image: holyarrs/holyarrs:1.4.1@sha256:1c88350d473885bf7a5f48a1e8bfa547baafd364ec6dea13ed6189791088a53b
+    user: "1000:1000"
+    depends_on:
+      folders:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      HOLYARRS__AUTH__INITIALUSERNAME: admin
+      HOLYARRS__AUTH__INITIALPASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      HOLYARRS_ALLOWED_HOSTS: ${APP_DENNY_HOLYARRS_HOST:?Missing LAN host},${APP_HIDDEN_SERVICE:-not-enabled.onion}
+      HOLYARRS_TRUSTED_PROXIES: ${GATEWAY_IP:?Missing Umbrel gateway address}/32
+      HOLYARRS_UPDATE_CHECK: "off"
+      HOLYARRS_IP_CHECK: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data:/config
+      - ${UMBREL_ROOT}/home/Downloads:/downloads
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=512m
+    healthcheck:
+      test: ["CMD", "/holyarrs", "-healthcheck"]
+      interval: 20s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
