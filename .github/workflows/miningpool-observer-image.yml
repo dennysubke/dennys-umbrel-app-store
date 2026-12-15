@@ -1,0 +1,54 @@
+name: Build Miningpool Observer image
+on:
+  push:
+    branches: [add-miningpool-observer]
+    paths:
+      - .github/build/miningpool-observer/Dockerfile
+      - .github/workflows/miningpool-observer-image.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+env:
+  IMAGE: ghcr.io/dennysubke/miningpool-observer
+  VERSION: "56c21194"
+jobs:
+  native:
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build from pinned source and run upstream tests
+        run: |
+          tag="$IMAGE:$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.arch }}"
+          docker build --progress plain --tag "$tag" .github/build/miningpool-observer
+          test "$(docker image inspect -f '{{.Architecture}}' "$tag")" = "${{ matrix.arch }}"
+          docker run --rm "$tag" sh -ec '
+            test -r /app/www/templates/index.html
+            test -x /app/web && test -x /app/daemon
+            ! ldd /app/web /app/daemon | grep "not found"
+          '
+      - name: Push the tested image to GitHub Packages
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.arch }}"
+  publish:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Publish one index for both platforms
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          prefix="$IMAGE:$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker buildx imagetools create -t "$IMAGE:$VERSION" "$prefix-amd64" "$prefix-arm64"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
