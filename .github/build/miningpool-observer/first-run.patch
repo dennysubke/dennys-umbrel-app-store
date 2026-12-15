@@ -1,0 +1,50 @@
+--- a/web/src/db.rs
++++ b/web/src/db.rs
+@@ -650,5 +650,5 @@
+ pub fn get_recent_sanctioned_utxo_scan_info(
+     conn: &mut PgConnection,
+-) -> Result<SanctionedUtxoScanInfo, diesel::result::Error> {
++) -> Result<Option<SanctionedUtxoScanInfo>, diesel::result::Error> {
+     use schema::sanctioned_utxo_scan_info::dsl::*;
+     sanctioned_utxo_scan_info
+@@ -656,4 +656,5 @@
+         .limit(1)
+         .first(conn)
++        .optional()
+ }
+ 
+--- a/www/templates/faq.html
++++ b/www/templates/faq.html
+@@ -190,5 +190,9 @@
+             {{ faq::question(id="sanctioned-tx-utxos", question="Which UTXOs are sanctioned by the OFAC sanction list?")}}
+             <dd class="col-12 mb-3 ms-md-4">
++                {% if recent_sanctioned_utxo_scan_info %}
+                 There are {{ recent_sanctioned_utxo_scan_info.utxo_count }} UTXOs with a total value of {{ recent_sanctioned_utxo_scan_info.utxo_amount / 100000000 }} BTC belonging to Sanctioned Addresses at height {{ recent_sanctioned_utxo_scan_info.end_height }} ({{ recent_sanctioned_utxo_scan_info.end_time | date(format="%Y-%m-%d %H:%M:%S UTC") }}).
++                {% else %}
++                No UTXO scan has finished yet. The observer checks the list on Bitcoin mainnet.
++                {% endif %}
+             
+                 The individual Sanctioned UTXOs can, for example, be retrieved via the <code>scantxoutset</code> RPC of Bitcoin Core.
+--- a/daemon/src/main.rs
++++ b/daemon/src/main.rs
+@@ -179,5 +179,8 @@
+ 
+     let rpc_client_utxo_set_scan = Client::from_jsonrpc(custom_timeout_rpc_client);
+-    start_sanctioned_utxos_scan_thread(rpc_client_utxo_set_scan, utxo_set_scan_conn_pool);
++    // The address list contains mainnet addresses only.
++    if config.pool_identification.network == bitcoin::Network::Bitcoin {
++        start_sanctioned_utxos_scan_thread(rpc_client_utxo_set_scan, utxo_set_scan_conn_pool);
++    }
+ 
+     // Retry pool identification for "Unkown" pools
+--- a/web/src/util.rs
++++ b/web/src/util.rs
+@@ -21,5 +21,7 @@
+ 
+ pub fn parse_block_hash_str(hash_str: &str) -> Result<Vec<u8>, Error> {
+-    if hash_str.len() != 64 || !hash_str.starts_with("000000") {
++    // Regtest blocks have very low difficulty and usually lack six leading zeros.
++    let regtest = std::env::var("NETWORK_NAME").as_deref() == Ok("regtest");
++    if hash_str.len() != 64 || (!regtest && !hash_str.starts_with("000000")) {
+         log::warn!(target: "web_handler", "parse_block_hash_str: invalid block height {}", hash_str);
+         return Err(error::ErrorNotFound(ERROR_INVALID_BLOCK_HASH));

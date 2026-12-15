@@ -3,6 +3,8 @@ WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev && rm -rf /var/lib/apt/lists/*
 ADD --checksum=sha256:80d588734b7817cac05fb8ea111211e8319dd999a079247323472893850cd122 https://codeload.github.com/0xB10C/miningpool-observer/tar.gz/56c211944278d14ef41ab7ce2dd8aebb0c77bae2 /tmp/upstream.tgz
 RUN tar xzf /tmp/upstream.tgz --strip-components=1
+COPY first-run.patch /tmp/first-run.patch
+RUN git apply /tmp/first-run.patch
 ENV CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_NET_GIT_FETCH_WITH_CLI=true CARGO_NET_RETRY=5
 RUN cargo build --locked --release --workspace && cargo test --locked --release --workspace
 

@@ -3,7 +3,7 @@ on:
   push:
     branches: [add-miningpool-observer]
     paths:
-      - .github/build/miningpool-observer/Dockerfile
+      - .github/build/miningpool-observer/**
       - .github/workflows/miningpool-observer-image.yml
   workflow_dispatch:
 permissions:
@@ -11,7 +11,7 @@ permissions:
   packages: write
 env:
   IMAGE: ghcr.io/dennysubke/miningpool-observer
-  VERSION: "56c21194"
+  VERSION: "56c21194-umbrel.1"
 jobs:
   native:
     if: github.repository == 'dennysubke/dennys-umbrel-app-store'
