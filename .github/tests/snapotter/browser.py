@@ -28,11 +28,10 @@ def upload(page):
 
 
 def capture(page, name):
-    if os.environ.get("RUNNER_ARCH") == "X64":
-        page.evaluate("document.fonts.ready")
-        page.mouse.move(1, 1)
-        page.wait_for_timeout(650)
-        page.screenshot(path=views / (name + ".png"), animations="disabled")
+    page.evaluate("document.fonts.ready")
+    page.mouse.move(1, 1)
+    page.wait_for_timeout(650)
+    page.screenshot(path=views / (name + ".png"), animations="disabled")
 
 
 with sync_playwright() as pw:
@@ -101,13 +100,26 @@ with sync_playwright() as pw:
 
         page.set_viewport_size({"width": 1270, "height": 720})
         page.goto("/automate")
-        for tool in ("Resize", "Compress", "Convert"):
-            page.get_by_role("button", name=re.compile(tool, re.I)).first.click()
+        page.get_by_role("button", name=re.compile("Resize", re.I)).first.click()
+        page.locator("#resize-width").fill("800")
+        page.get_by_role("button", name=re.compile("Compress", re.I)).first.click()
+        page.get_by_role("button", name="Quality", exact=True).click()
+        page.get_by_role("button", name=re.compile("Convert", re.I)).first.click()
+        page.locator("#convert-target-format").select_option("webp")
         upload(page)
         expect(page.get_by_text("coast.jpg", exact=True).first).to_be_visible()
         expect(page.get_by_text(re.compile("3 steps configured", re.I))).to_be_visible()
         capture(page, "pipeline")
-        print("Verified the three-step pipeline editor")
+        page.get_by_role("button", name="Save", exact=True).click()
+        page.get_by_placeholder("Pipeline name").fill("Coastal photos")
+        page.get_by_role("button", name="Save", exact=True).click()
+        expect(page.get_by_placeholder("Pipeline name")).not_to_be_visible()
+        page.get_by_role("button", name="Process", exact=True).click()
+        expect(page.get_by_role("slider", name="Before/after comparison slider")).to_be_visible(timeout=60000)
+        print("Saved and ran a three-step photo pipeline")
+    pipelines = api.get("/api/v1/pipeline/list", headers=headers).json()["pipelines"]
+    assert any(p["name"] == "Coastal photos" for p in pipelines)
+    print("Verified saved pipeline", sys.argv[2])
     api.dispose()
     anonymous.dispose()
     browser.close()

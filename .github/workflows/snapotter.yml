@@ -44,13 +44,13 @@ jobs:
           cd "$RUNNER_TEMP"
           curl --retry 3 -fsSL "https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/tests/fixtures/image/valid/sample-photo.jpg" -o coast.jpg
           echo "4eda0de1008fd816d1412f7380a2eec96b3bfecec1bf787ea21771b33a74c6af  coast.jpg" | sha256sum --check
-      - name: Test password change, file library, image processing and restart over HTTPS
+      - name: Test login, compression, saved pipelines and library persistence over HTTPS
         run: bash .github/tests/snapotter/install.sh
       - name: Save SnapOtter example views
-        if: always() && runner.arch == 'X64'
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: snapotter-example-views
+          name: snapotter-example-views-${{ runner.arch }}
           path: ${{ runner.temp }}/snapotter/views/*.png
           retention-days: 2
           if-no-files-found: ignore
