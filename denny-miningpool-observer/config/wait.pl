@@ -19,8 +19,11 @@ while (1) {
     if ($supported && time >= $next_check) {
         $next_check = time + 5;
         # Only run a static query, without any data from HTTP requests.
-        my $ready = qx{psql -XAtq -h db -U dashboard -d observations -c "SELECT 1 FROM node_info WHERE version <> '-'" 2>/dev/null};
-        last if $ready =~ /^1$/;
+        my $schema = qx{psql -XAtq -h db -U dashboard -d observations -c "SELECT to_regclass('public.node_info') IS NOT NULL" 2>/dev/null};
+        if ($schema =~ /^t$/) {
+            my $ready = qx{psql -XAtq -h db -U dashboard -d observations -c "SELECT 1 FROM node_info WHERE version <> '-'" 2>/dev/null};
+            last if $ready =~ /^1$/;
+        }
     }
     next unless $io->can_read(1);
     my $client = $listener->accept() or next;

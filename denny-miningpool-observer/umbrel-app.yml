@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Miningpool Observer
-version: "56c21194"
+version: "56c21194-umbrel.1"
 tagline: Compare mined Bitcoin blocks with your node’s templates.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/logo.png
 description: |-
