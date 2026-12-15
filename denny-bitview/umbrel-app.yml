@@ -3,7 +3,7 @@ id: denny-bitview
 name: Bitview
 tagline: A Bitcoin explorer and charting studio for your own node
 category: bitcoin
-version: "0.14.0"
+version: "0.14.0-umbrel.1"
 port: 3110
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitview/logo.png
@@ -16,7 +16,7 @@ description: |-
 
   On first launch, Bitview downloads a verified community build from GitHub. Open the app to follow progress. The explorer and API use your Umbrel login. No wallet, Electrs or mempool app is required.
 releaseNotes: |-
-  First community release of Bitview for AMD64 and ARM64. Includes the Bitcoin Research Kit indexer, Studio, explorer, local API, a startup status page and a dashboard widget.
+  Bitview now downloads its server from the dedicated bitview-umbrel repository. The server stays at 0.14.0. Your existing index, settings and verified download cache are preserved.
 developer: Bitcoin Research Kit
 website: https://bitview.space/
 repo: https://github.com/bitcoinresearchkit/mono
