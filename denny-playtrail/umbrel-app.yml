@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-playtrail
+name: Playtrail
+tagline: A music tracker with listening history, charts and yearly recaps
+category: media
+version: "0.4.5"
+port: 4110
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-playtrail/logo.png
+description: |-
+  Find the song you played last Friday or see which album you kept coming back to this year. Playtrail brings your listening history together on Umbrel. Explore your top artists, albums and tracks, see when you listen most and share a recap in December.
+
+  Import your history from Last.fm, ListenBrainz, Spotify, Maloja or Tidal. Connect a ListenBrainz-compatible app with a key from Settings → Connect → API keys. For services such as Apple Music, Spotify and Plex, you can run multi-scrobbler separately.
+
+  At first, enter just the password shown under Default credentials in Umbrel. After you add another listener, sign in as admin with that password. Each listener gets a separate history and keys. The login screen can show album covers from all accounts.
+
+  Playtrail looks up artwork and release years online by default. To keep artist and album names local, turn off ONLINE_METADATA in Umbrel before importing or connecting a player.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. Playtrail 0.4.5 adds an album cover wall to the login screen and improves its layout on phones. This package includes HTTPS, persistent SQLite storage and a switch for online artwork and release dates.
+developer: limcrfudeag51
+website: https://github.com/limcrfudeag51/playtrail
+repo: https://github.com/limcrfudeag51/playtrail
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/286
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-playtrail/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-playtrail/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-playtrail/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: ONLINE_METADATA
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Look up pictures and release years using Deezer, iTunes, MusicBrainz and Cover Art Archive. Set to false before importing to skip these requests.
