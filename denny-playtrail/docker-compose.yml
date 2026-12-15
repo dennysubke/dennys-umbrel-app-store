@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-playtrail_web_1
+      APP_PORT: 4110
+      # Playtrail signs users in and validates each scrobbler's own API key.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  permissions:
+    image: &playtrail ghcr.io/limcrfudeag51/playtrail:v0.4.5@sha256:9584c7211647cb2b0d54a07c39518d3aae4d358b40aa690be16aa6661ff75566
+    user: "0:0"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: [no-new-privileges:true]
+    healthcheck: {disable: true}
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown 10001:10001 /data && chmod 0700 /data"]
+    volumes:
+      - ${APP_DATA_DIR}/data/playtrail:/data
+
+  web:
+    image: *playtrail
+    depends_on:
+      permissions: {condition: service_completed_successfully}
+    user: "10001:10001"
+    networks: [frontend]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      PLAYTRAIL_USERNAME: admin
+      PLAYTRAIL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+      PLAYTRAIL_LOGIN_GATE: "true"
+      PLAYTRAIL_SECURE_COOKIES: "true"
+      PLAYTRAIL_DISABLE_UPDATES: "true"
+      PLAYTRAIL_TZ: ${TZ:-Etc/UTC}
+      ONLINE_METADATA: "true"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$$ONLINE_METADATA" != "true" ]; then
+          export PLAYTRAIL_DISABLE_DEEZER=true PLAYTRAIL_DISABLE_ITUNES=true
+          export PLAYTRAIL_DISABLE_COVER_ART_ARCHIVE=true PLAYTRAIL_DISABLE_MUSICBRAINZ=true
+        fi
+        exec playtrail serve
+    volumes:
+      - ${APP_DATA_DIR}/data/playtrail:/data
+    tmpfs:
+      - /tmp:uid=10001,gid=10001,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4110/healthz"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
