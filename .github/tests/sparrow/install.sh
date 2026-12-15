@@ -77,7 +77,9 @@ profile=/config/Sparrow
 check_desktop() {
   ready
   [[ $(web uname -m) == "$(uname -m)" ]]
-  [[ $(web /opt/sparrowwallet/bin/Sparrow --version) == "Sparrow Wallet 2.5.7" ]]
+  # The JRE can report cgroup warnings on stdout before the version.
+  web /opt/sparrowwallet/bin/Sparrow --version | tee "$fixture/version"
+  grep -Fxq "Sparrow Wallet 2.5.7" "$fixture/version"
   host docker inspect "$container" | jq -e '.[0] |
     .State.Health.Status == "healthy" and (.HostConfig.Privileged | not) and
     (.HostConfig.PortBindings // {} | length == 0) and
@@ -87,6 +89,7 @@ check_desktop() {
   web pgrep -u 1000 -f '^/opt/sparrowwallet/bin/Sparrow --dir /config/Sparrow$' >/dev/null
   [[ $(web stat -c '%u:%a' "$profile") == 1000:700 ]]
   [[ $(web stat -c '%u:%a' "$profile/config") == 1000:600 ]]
+  echo "Checking private Electrum defaults and profile permissions"
   web jq -e '.mode == "OFFLINE" and .serverType == "ELECTRUM_SERVER" and
     .electrumServer == "tcp://umbrel-node:50001" and .exchangeSource == "NONE" and
     .feeRatesSource == "ELECTRUM_SERVER" and (.checkNewVersions | not) and
@@ -94,17 +97,25 @@ check_desktop() {
   web sh -ec 'test ! -e /var/tmp/nginx/term.conf && test ! -e /var/tmp/nginx/fmgr.conf'
   web test -s /opt/sparrowwallet/share/doc/copyright
   web awk '$4 == "0A" && $2 ~ /:170C$/ {bad = 1} END {exit bad}' /proc/net/tcp /proc/net/tcp6
+  echo "Checking the HTTPS sign-in redirect and authenticated session"
   [[ $(curl --noproxy '*' --cacert "$NODE_EXTRA_CA_CERTS" --max-time 10 -sS -o /dev/null -w '%{http_code}' "https://$domain:18287/") == 302 ]]
   printf '%s' "$password" | python3 -u .github/tests/sparrow/browser.py "$domain"
   # Check that JavaFX has mapped the actual main window, not just a splash screen.
   for attempt in {1..30}; do
-    if web xwininfo -display :0 -root -tree 2>/dev/null | grep -q '"Sparrow"'; then
+    if host docker exec --user 1000:1000 "$container" sh -ec '
+      proc=$(pgrep -o -f "^/opt/sparrowwallet/bin/Sparrow ")
+      setting() { tr "\000" "\n" < "/proc/$proc/environ" | sed -n "s/^$1=//p"; }
+      export DISPLAY="$(setting DISPLAY)" HOME=/config
+      auth=$(setting XAUTHORITY)
+      if [ -n "$auth" ]; then export XAUTHORITY="$auth"; fi
+      xwininfo -root -tree
+    ' >"$fixture/windows" && grep -Fq '"Sparrow"' "$fixture/windows"; then
       echo "Sparrow desktop window is open"
       return 0
     fi
     sleep 1
   done
-  web xwininfo -display :0 -root -tree | head -40
+  head -40 "$fixture/windows"
   return 1
 }
 

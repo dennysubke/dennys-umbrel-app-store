@@ -41,7 +41,8 @@ jobs:
           host() { docker exec sparrow-host docker "$@"; }
           host ps -a --filter label=com.docker.compose.project=denny-sparrow
           host logs --tail 60 denny-sparrow_web_1 2>&1 | grep -Ei 'nginx|warn|error|fail|init|denied' | cut -c1-180 || true
-          host top denny-sparrow_web_1 -eo user,comm || true
+          host exec denny-sparrow_web_1 sh -c 'stat -c "%u:%a %n" /config/Sparrow /config/Sparrow/config; jq "{mode, serverType, exchangeSource, feeRatesSource, checkNewVersions, loadRecentWallets}" /config/Sparrow/config' || true
+          host top denny-sparrow_web_1 -eo pid,user,comm || true
           host exec denny-sparrow_web_1 sh -c 'grep -Ei "Exception|library|error|failed|not found" /config/Sparrow/sparrow.log | cut -c1-160 | tail -15' || true
       - name: Remove disposable test host
         if: always()

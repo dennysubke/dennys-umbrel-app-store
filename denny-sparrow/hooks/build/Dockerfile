@@ -24,4 +24,5 @@ RUN sed -i '/^location .*websockify/a\    include /etc/sparrow/session.conf;' /o
     grep -q 'include /etc/sparrow/session.conf' /opt/base/etc/nginx/include/vnc.conf && \
     sed -i '/^server {/a\    add_header X-Frame-Options SAMEORIGIN always;' /opt/base/etc/nginx/default_site.conf && \
     set-cont-env APP_NAME "Sparrow Wallet" && set-cont-env APP_VERSION "$SPARROW_VERSION" && \
-    test "$(/opt/sparrowwallet/bin/Sparrow --version)" = "Sparrow Wallet $SPARROW_VERSION"
+    /opt/sparrowwallet/bin/Sparrow --version > /tmp/sparrow-version && \
+    grep -Fxq "Sparrow Wallet $SPARROW_VERSION" /tmp/sparrow-version && rm /tmp/sparrow-version
