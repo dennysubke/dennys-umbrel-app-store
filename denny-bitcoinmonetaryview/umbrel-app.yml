@@ -1,0 +1,41 @@
+manifestVersion: 1
+id: denny-bitcoinmonetaryview
+storage:
+  dataRoot: data
+category: bitcoin
+name: Monetary View
+version: "0.3.15"
+tagline: A dashboard for measuring spam on your Bitcoin node
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitcoinmonetaryview/logo.png
+description: |-
+  How much space do inscriptions and other data take up on your Bitcoin node? Monetary View applies the Monetary Node project's rules to your blocks and estimates how much storage that node software could save. It leaves your blocks intact.
+
+  Connect automatically to Bitcoin Node or Bitcoin Knots on your Umbrel. Open a block by height or hash, compare months and see how long flagged outputs have remained unspent. Export your findings as CSV or JSON.
+
+  The first scan starts with recent blocks. On an SSD, a full mainnet scan in the default Eco mode can take two to four days and use about 4–8 GB of extra space. You can pause it or schedule it overnight. A pruned node can show only the blocks it retains. Exact figures for the unspent output set require the full chain.
+
+  Sign in with Umbrel. Analysis runs locally using read-only calls to your node. The dashboard is available in English, German, Spanish, French and Polish.
+releaseNotes: |-
+  First release in this store. Version 0.3.15 keeps the block height visible when scrolling tables on a phone and puts the history charts above the custom date range.
+developer: Mark Sierra
+website: https://github.com/MarkSierra/BitcoinMonetaryView
+dependencies:
+  - bitcoin
+repo: https://github.com/MarkSierra/BitcoinMonetaryView
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 8348
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitcoinmonetaryview/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitcoinmonetaryview/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitcoinmonetaryview/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/298
+backupIgnore:
+  - data/app/mainnet
+  - data/app/testnet3
+  - data/app/testnet4
+  - data/app/signet
+  - data/app/regtest

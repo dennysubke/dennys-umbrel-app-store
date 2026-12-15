@@ -1,0 +1,30 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-bitcoinmonetaryview_web_1
+      APP_PORT: 8338
+
+  web:
+    image: ghcr.io/marksierra/bitcoinmonetaryview:0.3.15@sha256:ac7038ee2898b571a736efdc721f71504cf26f8b2a53f092c43e12a1344834a8
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/data
+    environment:
+      BMV_MANAGED_BY: umbrel
+      BMV_DATA_DIR: /data
+      BMV_BIND: "0.0.0.0"
+      BMV_PORT: "8338"
+      BMV_RPC_URL: "http://${APP_BITCOIN_NODE_IP:?Install Bitcoin Node or Bitcoin Knots}:${APP_BITCOIN_RPC_PORT:?Missing Bitcoin RPC port}"
+      BMV_RPC_USER: "${APP_BITCOIN_RPC_USER:?Missing Bitcoin RPC user}"
+      BMV_RPC_PASSWORD: "${APP_BITCOIN_RPC_PASS:?Missing Bitcoin RPC password}"
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
