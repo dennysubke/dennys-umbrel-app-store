@@ -1,0 +1,103 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openathlete_web_1
+      APP_PORT: 80
+      # OpenAthlete authenticates its web and native clients, coaches and feeds.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/openathleteorg/openathlete-web:1.14.0@sha256:5d91f70055aefd0df9e34bd32773be770c4bf29376d81918992af704aa139c23
+    restart: unless-stopped
+    networks: [frontend, application]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      API_UPSTREAM: api:3000
+      API_PUBLIC_URL: /api
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://127.0.0.1/api/health | grep -q ''"status":"ok"''']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  api:
+    image: ghcr.io/openathleteorg/openathlete-api:1.14.0@sha256:828a2fcdf7aa76c59b24fbf019dbbdf1d8d3766472a3a810a30d78885fd16a55
+    restart: unless-stopped
+    stop_grace_period: 1m
+    init: true
+    security_opt: [no-new-privileges:true]
+    networks: [application, database]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    env_file:
+      - path: ${APP_DATA_DIR}/data/settings.env
+        required: false
+    environment:
+      ENV: production
+      NODE_ENV: production
+      PORT: "3000"
+      APP_URL: https://${APP_DENNY_OPENATHLETE_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      FRONTEND_URL: https://${APP_DENNY_OPENATHLETE_HOST}:${APP_PROXY_PORT}
+      DATABASE_URL: postgresql://openathlete:${APP_DENNY_OPENATHLETE_DB:?Missing database password}@postgres:5432/openathlete
+      REDIS_URL: redis://:${APP_DENNY_OPENATHLETE_REDIS:?Missing Redis password}@redis:6379/0
+      HASH_PEPPER: ${APP_DENNY_OPENATHLETE_PEPPER:?Missing password pepper}
+      JWT_SECRET_KEY: ${APP_DENNY_OPENATHLETE_JWT:?Missing JWT key}
+      SIGNUP_MODE: invite
+      ENABLE_ACTIVITY_IMPORT: "true"
+      ENABLE_ACTIVITY_PROCESSING: "true"
+      MASTRA_TELEMETRY_DISABLED: "1"
+      PRISMA_HIDE_UPDATE_MESSAGE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/imports:/tmp/openathlete-migration
+    logging: *logs
+
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_OPENATHLETE_PG_ADMIN:?Missing database administrator password}
+      OPENATHLETE_DB_PASSWORD: ${APP_DENNY_OPENATHLETE_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/hooks/init.sql:/docker-entrypoint-initdb.d/10-openathlete.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$OPENATHLETE_DB_PASSWORD" psql -h 127.0.0.1 -U openathlete -d openathlete -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging: *logs
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction", "--requirepass", "${APP_DENNY_OPENATHLETE_REDIS:?Missing Redis password}"]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_OPENATHLETE_REDIS:?Missing Redis password}
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging: *logs
+
+networks:
+  frontend: {internal: true}
+  application: {}
+  database: {internal: true}
