@@ -2,7 +2,6 @@
 import json
 import secrets
 import sys
-import time
 from pathlib import Path
 from urllib.parse import urlparse
 import requests
@@ -66,6 +65,14 @@ assert api('GET', '/storage/v1/object/conference-assets/schedule.txt', admin).te
 api('GET', '/functions/v1/hello', expected=(401, 403))
 if mode == 'fresh':
     assert 'Hello' in api('GET', '/functions/v1/hello', public).text
+else:
+    api('GET', '/rest/v1/sessions_list', (state/'previous-key').read_text(), expected=(401,403))
+    migrated = api('POST','/auth/v1/token?grant_type=password', public,
+                   json={'email':'previous@example.com', 'password':'Disposable-fixture-128!'}).json()
+    assert migrated['user']['email']=='previous@example.com'
+    assert api('GET','/storage/v1/object/previous-bucket/record.txt', admin).text=='Stored before the update'
+    assert api('GET','/functions/v1/demo', public).text=='Preserved function'
+    print('Previous user, private object and function verified. Prior API key rejected.', flush=True)
 print('Checking Realtime channel join', flush=True)
 ws = websocket.create_connection('wss://'+domain+':53000/realtime/v1/websocket?apikey='+public+'&vsn=1.0.0',
                                  timeout=15, sslopt={'ca_certs':ca}, origin=origin)
@@ -93,6 +100,7 @@ with sync_playwright() as pw:
              ('users','auth/users'), ('storage','storage/buckets'), ('tables','database/tables'),
              ('policies','auth/policies'), ('extensions','database/extensions')]
     for name, path in (views if first and mode=='fresh' else views[:1]):
+        page.set_viewport_size({'width':1710, 'height':{'table':1210, 'schema':810}.get(name,1020)})
         page.goto(origin+'/project/default/'+path, wait_until='domcontentloaded', timeout=45000)
         page.wait_for_timeout(3800)
         if page.get_by_role('button',name='Dismiss',exact=True).first.is_visible():

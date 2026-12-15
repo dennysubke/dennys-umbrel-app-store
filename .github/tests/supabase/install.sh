@@ -34,12 +34,23 @@ if [[ $mode == upgrade ]]; then
   base=00a5261aff8941747bffff451018ad4accd62879
   git fetch -q --depth=1 https://github.com/dennysubke/dennys-umbrel-app-store.git "$base"
   git archive "$base" "$app" | tar -xf - -C "$repo"
-  # Exercise the released PG15 image, SQL and storage paths in isolation.
-  # The old logger needs the host socket and the old Studio is unauthenticated.
-  # Neither is needed to prepare the fixture. Never publish their ports.
-  yq -i '.services |= pick(["db", "app_proxy"]) | del(.services.db.depends_on, .services.app_proxy.depends_on) |
-    .services.app_proxy.environment.PROXY_AUTH_ADD = "true" | .services.db.networks = ["fixture"] |
-    .networks.fixture.internal = true' "$repo/$app/docker-compose.yml"
+  # Run the old stateful services in isolation. Keep the old login, Docker
+  # socket integration and port-publishing analytics service out of the fixture.
+  yq -i '.services |= pick(["db", "app_proxy", "auth", "rest", "realtime", "storage", "imgproxy", "supavisor"]) |
+    del(.services.db.depends_on) | del(.services.app_proxy.depends_on) | del(.services[].depends_on.analytics) |
+    .services.app_proxy.environment.PROXY_AUTH_ADD = "true" |
+    .services.auth.environment.GOTRUE_MAILER_AUTOCONFIRM = "true" |
+    .services[].networks = ["fixture"] | .networks.fixture.internal = true' "$repo/$app/docker-compose.yml"
+  # Give this disposable project a working pair of keys instead of the
+  # mismatched sample tokens. These credentials exist only on the test host.
+  (
+    export EXPORTS_APP_ID=$app EXPORTS_APP_DIR="$repo/$app" EXPORTS_APP_DATA_DIR="$repo/$app/data"
+    derive_entropy() { openssl rand -hex 32; }
+    source "$app/exports.sh"
+    printf '\nexport JWT_SECRET=%s ANON_KEY=%s SERVICE_ROLE_KEY=%s POSTGRES_PASSWORD=%s\n' \
+      "$APP_SUPABASE_JWT" "$APP_SUPABASE_ANON" "$APP_SUPABASE_SERVICE" "$APP_SUPABASE_DB" >> "$repo/$app/exports.sh"
+    printf '%s' "$APP_SUPABASE_ANON" > "$state/previous-key"
+  )
 else
   cp -r "$app" "$repo/"
 fi
@@ -60,12 +71,13 @@ url=$(cat "$state/url")
 umbrel appStore.addRepository.mutate --url "$url" >/dev/null
 umbrel apps.install.mutate --appId "$app"
 if [[ $mode == upgrade ]]; then
-  ready db
+  ready db auth realtime storage supavisor
+  docker exec -i supabase-host docker exec -i "${app}_storage_1" node - < "$tests/previous.cjs"
   db "create table public.previous_project (value text); insert into public.previous_project values ('kept'); select vault.create_secret('vault check', 'migration');"
   old=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Source}}{{end}}{{end}}' "${app}_db_1")
   [[ $old == */volumes/db/data ]]
   legacy=${old%/db/data}
-  host sh -c 'mkdir -p "$1/storage" "$1/functions/demo"; echo stored > "$1/storage/check"; echo "// kept" > "$1/functions/demo/index.ts"' sh "$legacy"
+  host sh -c 'mkdir -p "$1/functions/demo"; echo "Deno.serve(() => new Response(\"Preserved function\"))" > "$1/functions/demo/index.ts"' sh "$legacy"
   umbrel apps.stop.mutate --appId "$app"
   checksum=$(host sha256sum "$old/global/pg_control")
   git -C "$repo" rm -qr "$app"
@@ -104,8 +116,7 @@ verify_database() {
     [[ $(db 'select value from public.previous_project') == kept ]]
     [[ $(db "select decrypted_secret from vault.decrypted_secrets where name='migration'") == "vault check" ]]
     [[ $(host sha256sum "$old/global/pg_control") == "$checksum" ]]
-    [[ $(host docker exec "${app}_storage_1" cat /var/lib/storage/check) == stored ]]
-    [[ $(host docker exec "${app}_studio_1" cat /app/edge-functions/demo/index.ts) == '// kept' ]]
+    host docker exec "${app}_studio_1" grep -q 'Preserved function' /app/edge-functions/demo/index.ts
   else
     [[ $(db 'show server_version_num') == 17* ]]
   fi

@@ -25,8 +25,8 @@ services:
     - ${APP_DATA_DIR}/data/state:/state
     - ${APP_DATA_DIR}/volumes:/legacy:ro
     - db-config:/old-config:ro
-    - ${APP_DATA_DIR}/hooks/prepare.sh:/prepare.sh:ro
-    - ${APP_DATA_DIR}/hooks/functions:/defaults:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/prepare.sh:/prepare.sh:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/functions:/defaults:ro
     logging:
       driver: json-file
       options:
@@ -37,7 +37,7 @@ services:
   db:
     profiles: [pg17]
     image: supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
-    restart: unless-stopped
+    restart: on-failure
     command:
     - postgres
     - -c
@@ -54,16 +54,16 @@ services:
     - /opt/supabase-start.sh
     stop_grace_period: 90s
     volumes:
-    - ${APP_DATA_DIR}/hooks/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
     - ${APP_DATA_DIR}/data/state/db:/var/lib/postgresql/data
-    - ${APP_DATA_DIR}/hooks/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
     - ${APP_DATA_DIR}/data/state/config:/etc/postgresql-custom
-    - ${APP_DATA_DIR}/hooks/db/start.sh:/opt/supabase-start.sh:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/start.sh:/opt/supabase-start.sh:ro
     environment:
       POSTGRES_HOST: /var/run/postgresql
       PGPORT: '5432'
@@ -90,7 +90,7 @@ services:
   db15:
     profiles: [pg15]
     image: supabase/postgres:15.8.1.085@sha256:af083ef64d0408c8f098ee6f5c364a59b26f36fbc0f3a334a62c5c1d57362e9b
-    restart: unless-stopped
+    restart: on-failure
     command:
     - postgres
     - -c
@@ -108,16 +108,16 @@ services:
     - /opt/supabase-start.sh
     stop_grace_period: 90s
     volumes:
-    - ${APP_DATA_DIR}/hooks/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
     - ${APP_DATA_DIR}/data/state/db:/var/lib/postgresql/data
-    - ${APP_DATA_DIR}/hooks/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
-    - ${APP_DATA_DIR}/hooks/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
     - ${APP_DATA_DIR}/data/state/config:/etc/postgresql-custom
-    - ${APP_DATA_DIR}/hooks/db/start.sh:/opt/supabase-start.sh:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/db/start.sh:/opt/supabase-start.sh:ro
     environment:
       POSTGRES_HOST: /var/run/postgresql
       PGPORT: '5432'
@@ -143,7 +143,7 @@ services:
 
   meta:
     image: supabase/postgres-meta:v0.100.1@sha256:fb86956e979d155e44db9ab3a410177de84030472f71ef9119969c2cd50cc025
-    restart: unless-stopped
+    restart: on-failure
     init: true
     networks:
     - backend
@@ -176,7 +176,7 @@ services:
 
   auth:
     image: supabase/gotrue:v2.199.0@sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f
-    restart: unless-stopped
+    restart: on-failure
     networks:
     - backend
     depends_on:
@@ -229,7 +229,7 @@ services:
 
   rest:
     image: postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf
-    restart: unless-stopped
+    restart: on-failure
     command:
     - postgrest
     networks:
@@ -264,7 +264,7 @@ services:
 
   realtime:
     image: supabase/realtime:v2.177.1@sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d
-    restart: unless-stopped
+    restart: on-failure
     entrypoint:
     - /bin/sh
     - /docker-entrypoint.sh
@@ -276,7 +276,7 @@ services:
       db: {condition: service_healthy, required: false}
       db15: {condition: service_healthy, required: false}
     volumes:
-    - ${APP_DATA_DIR}/hooks/realtime/docker-entrypoint.sh:/docker-entrypoint.sh:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/realtime/docker-entrypoint.sh:/docker-entrypoint.sh:ro
     environment:
       PORT: 4000
       DB_HOST: db
@@ -315,7 +315,7 @@ services:
 
   imgproxy:
     image: ghcr.io/imgproxy/imgproxy:v4.0.25@sha256:cad8bfc8031d75efaeab622454f62a3e10dd1fe3a21056d40ab67aed812388cb
-    restart: unless-stopped
+    restart: on-failure
     networks:
     - backend
     depends_on:
@@ -350,7 +350,7 @@ services:
 
   storage:
     image: supabase/storage-api:v1.98.7@sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f
-    restart: unless-stopped
+    restart: on-failure
     networks:
     - backend
     depends_on:
@@ -398,7 +398,7 @@ services:
 
   functions:
     image: supabase/edge-runtime:v1.79.2@sha256:24e7dcf98a5da18ee8bbb2f7ed9de8852bdc482a276d07a4a28312fc12b91deb
-    restart: unless-stopped
+    restart: on-failure
     mem_limit: 2g
     command:
     - start
@@ -416,7 +416,7 @@ services:
     volumes:
     - ${APP_DATA_DIR}/data/state/functions:/home/deno/functions:ro
     - ${APP_DATA_DIR}/data/state/cache:/root/.cache/deno
-    - ${APP_DATA_DIR}/hooks/functions/main:/home/deno/router:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/functions/main:/home/deno/router:ro
     environment:
       JWT_SECRET: ${APP_SUPABASE_JWT:?Supabase exports missing}
       SUPABASE_URL: http://api-gw:8000
@@ -443,7 +443,7 @@ services:
 
   supavisor:
     image: supabase/supavisor:2.10.2@sha256:f3b520dbbb6cac7963d82a59c853346e69d0fe1d1900128cfe104a1a0b0832cf
-    restart: unless-stopped
+    restart: on-failure
     command:
     - /bin/sh
     - -c
@@ -454,7 +454,7 @@ services:
       db: {condition: service_healthy, required: false}
       db15: {condition: service_healthy, required: false}
     volumes:
-    - ${APP_DATA_DIR}/hooks/pooler/pooler.exs:/etc/pooler/pooler.exs:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/pooler/pooler.exs:/etc/pooler/pooler.exs:ro
     environment:
       PORT: 4000
       POSTGRES_PORT: '5432'
@@ -495,7 +495,7 @@ services:
 
   studio:
     image: supabase/studio:2026.11.30-sha-2135b29@sha256:4f8a96d736c1bfb5a5459c4027961b40ea5d58c8326cf7ccdd161a8f9a818925
-    restart: unless-stopped
+    restart: on-failure
     init: true
     networks:
     - backend
@@ -547,7 +547,7 @@ services:
 
   gateway:
     image: envoyproxy/envoy:v1.39.6@sha256:1fde8efee875e4e4f6a39a90fe49d9338e1caacce5762034ef9fb4bbb9ad6aed
-    restart: unless-stopped
+    restart: on-failure
     dns_opt:
     - ndots:1
     dns_search: .
@@ -567,10 +567,10 @@ services:
       rest:
         condition: service_healthy
     volumes:
-    - ${APP_DATA_DIR}/hooks/api/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
-    - ${APP_DATA_DIR}/hooks/api/envoy/cds.yaml:/etc/envoy/cds.yaml:ro
-    - ${APP_DATA_DIR}/hooks/api/envoy/lds.template.yaml:/etc/envoy/lds.template.yaml:ro
-    - ${APP_DATA_DIR}/hooks/api/envoy/docker-entrypoint.sh:/docker-entrypoint.sh:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/api/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/api/envoy/cds.yaml:/etc/envoy/cds.yaml:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/api/envoy/lds.template.yaml:/etc/envoy/lds.template.yaml:ro
+    - ${APP_DATA_DIR}/runtime-0.8.6/api/envoy/docker-entrypoint.sh:/docker-entrypoint.sh:ro
     environment:
       ANON_KEY: ${APP_SUPABASE_ANON:?Supabase exports missing}
       SERVICE_ROLE_KEY: ${APP_SUPABASE_SERVICE:?Supabase exports missing}
