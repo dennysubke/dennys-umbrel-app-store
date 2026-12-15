@@ -1,0 +1,102 @@
+x-runtime: &runtime
+  restart: unless-stopped
+  stop_grace_period: 1m
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-snapotter_web_1
+      APP_PORT: 1349
+      # SnapOtter protects the library and supports its own API keys.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    <<: *runtime
+    image: snapotter/snapotter:2.4.0@sha256:98d34cf54e4063a475cd24f8b45d9948ea35e3cd96760124f698e3bd04f21819
+    user: "1000:1000"
+    networks: [frontend, backend]
+    pids_limit: 512
+    shm_size: 2gb
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      EXTERNAL_URL: https://${APP_DENNY_SNAPOTTER_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      AUTH_ENABLED: "true"
+      DEFAULT_USERNAME: admin
+      DEFAULT_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+      SKIP_MUST_CHANGE_PASSWORD: "false"
+      COOKIE_SECRET: ${APP_DENNY_SNAPOTTER_COOKIE:?Missing cookie key}
+      DATABASE_MIGRATION_URL: postgres://snapotter:${APP_DENNY_SNAPOTTER_OWNER:?Missing database owner password}@db:5432/snapotter
+      DATABASE_URL: postgres://snapotter_app:${APP_DENNY_SNAPOTTER_DB:?Missing database password}@db:5432/snapotter
+      REDIS_URL: redis://:${APP_DENNY_SNAPOTTER_REDIS:?Missing Redis password}@redis:6379
+      SNAPOTTER_TELEMETRY: "off"
+      SNAPOTTER_ANALYTICS_DEFAULT: "off"
+      CONCURRENT_JOBS: "1"
+      MAX_WORKER_THREADS: "2"
+      MAX_UPLOAD_SIZE_MB: "500"
+      MAX_BATCH_SIZE: "50"
+      MAX_WORKSPACE_SIZE_GB: "10"
+      FILE_MAX_AGE_HOURS: "72"
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/data
+      - ${APP_DATA_DIR}/data/workspace:/tmp/workspace
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://127.0.0.1:1349/api/v1/readyz"]
+      interval: 15s
+      timeout: 10s
+      start_period: 3m
+      retries: 6
+
+  db:
+    <<: *runtime
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    networks: [backend]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    environment:
+      POSTGRES_DB: snapotter
+      POSTGRES_USER: snapotter
+      POSTGRES_PASSWORD: ${APP_DENNY_SNAPOTTER_OWNER:?Missing database owner password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "snapotter", "-d", "snapotter"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    <<: *runtime
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    networks: [backend]
+    user: "1000:1000"
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_SNAPOTTER_REDIS:?Missing Redis password}
+    command:
+      - redis-server
+      - --requirepass
+      - ${APP_DENNY_SNAPOTTER_REDIS:?Missing Redis password}
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  frontend: {}
+  backend: {internal: true}
