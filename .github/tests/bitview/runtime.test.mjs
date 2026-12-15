@@ -51,10 +51,21 @@ test('progress only extracts heights and never exposes log text', () => {
 })
 test('both builds reject a substituted binary before decompression', async t => {
   const cache=resolve(tmp,'cache')
-  t.mock.method(globalThis,'fetch',async () => new Response('invalid'))
+  const downloads = []
+  t.mock.method(globalThis,'fetch',async url => {
+    downloads.push(url)
+    return new Response('invalid')
+  })
   for (const arch of ['x64','arm64']) {
     await assert.rejects(getBinary(cache,tmp,arch),/checksum/)
     assert.deepEqual(await readdir(cache),[])
   }
   await assert.rejects(getBinary(cache,tmp,'ia32'),/Unsupported CPU/)
+  assert.equal(downloads.length, 2)
+  for (const [i, arch] of ['amd64','arm64'].entries()) {
+    const url = new URL(downloads[i])
+    assert.equal(url.origin, 'https://github.com')
+    assert.ok(url.pathname.startsWith('/dennysubke/bitview-umbrel/releases/download/'))
+    assert.ok(url.pathname.endsWith('/bitviewd-linux-' + arch + '.gz'))
+  }
 })
