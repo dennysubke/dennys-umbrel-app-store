@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-may
+name: May
+tagline: A vehicle logbook for fuel, charging, costs and maintenance
+category: files
+version: "0.51.0"
+port: 18284
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-may/logo.png
+description: |-
+  How much does your car cost per kilometre? Log a fill-up or a charging session, attach a receipt and follow the cost of each vehicle over time. Filter expenses by vehicle, category or description to see what you spent on repairs, tyres or insurance.
+
+  Schedule your next service by date or mileage. Keep documents with each vehicle and download a PDF report when you need its history. You can share a garage with family members and give each person their own account.
+
+  Sign in as admin with the password under Default credentials in Umbrel. In Settings → Account & Security, change the password and replace the placeholder email address. Self-registration starts disabled. Use Manage Users in the same section to add other drivers.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. May 0.51.0 adds expense filters that also update vendor totals. The database, uploads and session key stay in Umbrel app storage.
+developer: Danny McClelland
+website: https://github.com/dannymcc/may
+repo: https://github.com/dannymcc/may
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/283
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-may/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-may/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-may/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
