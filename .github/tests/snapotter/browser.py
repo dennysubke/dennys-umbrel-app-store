@@ -81,7 +81,7 @@ with sync_playwright() as pw:
     if first:
         page.goto("/image/compress")
         upload(page)
-        page.get_by_role("button", name="Quality", exact=True).click()
+        page.locator("#compress-target-size").fill("72")
         page.get_by_test_id("compress-submit").click()
         slider = page.get_by_role("slider", name="Before/after comparison slider")
         expect(slider).to_be_visible()
@@ -91,8 +91,15 @@ with sync_playwright() as pw:
             .filter(img => img.complete && img.naturalWidth > 0).length >= 2""")
         assert images.nth(0).get_attribute("src") != images.nth(1).get_attribute("src")
         capture(page, "compression")
-        print("Verified compression and result preview")
+        size = images.nth(1).evaluate("""async img => {
+            const response = await fetch(img.currentSrc)
+            if (!response.ok || !img.naturalWidth) return 0
+            return (await response.blob()).size
+        }""")
+        assert 0 < size <= 72000 < photo.stat().st_size, size
+        print("Verified compression from", photo.stat().st_size, "to", size, "bytes and result preview")
 
+        page.set_viewport_size({"width": 1270, "height": 720})
         page.goto("/automate")
         for tool in ("Resize", "Compress", "Convert"):
             page.get_by_role("button", name=re.compile(tool, re.I)).first.click()

@@ -6,7 +6,7 @@ A toolkit for images, video, audio and PDFs
 
 1. Open SnapOtter from Umbrel. Use the hostname on your Umbrel HTTPS certificate, usually `https://umbrel.local:1349`.
 2. Log in as `admin` with the password under **Default credentials** in Umbrel. Choose a new password when prompted. Umbrel continues to display the original password.
-3. Pick **Compress Image**, upload a picture and choose **Quality**. Compare the result with your original before downloading it. Save results in **Files** if you need them later. Temporary job results expire after 72 hours by default.
+3. Pick **Compress Image**, upload a picture and set **Target Size** below the original file size. Compare the preview and file size before downloading. A fixed quality level can make an already compressed photo larger. Save results in **Files** if you need them later. Temporary job results expire after 72 hours by default.
 
 Use **Automate** to combine tools. For example, resize a folder of photos, strip metadata and convert them to WebP. Save the pipeline to reuse the same steps on the next folder.
 
