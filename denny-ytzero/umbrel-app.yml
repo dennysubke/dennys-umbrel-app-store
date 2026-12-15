@@ -1,0 +1,57 @@
+manifestVersion: "2.0"
+id: denny-ytzero
+name: YT Zero
+tagline: A chronological inbox for your YouTube subscriptions
+category: media
+version: "2026.12.7"
+port: 18283
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytzero/logo.png
+description: |-
+  See new videos from the YouTube channels you follow in one chronological feed. Open YT Zero from your Umbrel dashboard and choose Add channels or import your subscriptions from Google Takeout. You can follow public channels without a Google account or YouTube API key.
+
+  Save a video for tonight or the weekend, group channels with tags and build playlists. Each profile keeps its own viewing history and progress. You can also give YT Zero read-only access to a folder of your own videos and watch them as a local channel.
+
+  Downloads are off by default. If you enable the yt-dlp plugin, files go to Downloads/YTZero in Umbrel Files. Use a dedicated folder because retention rules can delete videos. YouTube feeds and online playback need internet access. Some videos may restrict embedding.
+
+  YT Zero is no longer under active development. The developer may still publish occasional fixes.
+releaseNotes: |-
+  First community release for AMD64 and ARM64 with Umbrel sign-in, a local SQLite database and configurable video folders. Version 2026.12.7 adds a per-profile choice between original and dubbed audio.
+developer: Pelski
+website: https://ytzero.app
+repo: https://github.com/Pelski/ytzero
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/282
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytzero/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytzero/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytzero/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:YTZero
+    name: Video downloads
+    note: Optional downloads go to Downloads/YTZero by default. Choose a dedicated writable folder. Retention rules can delete files. Changing this folder does not move existing videos.
+    mounts:
+      - service: web
+        targetPath: /data/downloads
+        readOnly: false
+  - id: library
+    name: Local videos
+    note: Choose an existing folder to share read-only. In YT Zero, choose Create local channel and enter /library or a subfolder such as /library/Courses.
+    mounts:
+      - service: web
+        targetPath: /library
+        readOnly: true
+backupIgnore:
+  - data/imgcache/*
+  - data/deno-cache/*
+  - data/hls-stream/*
+  - data/logs/*

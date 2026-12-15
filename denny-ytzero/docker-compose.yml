@@ -1,0 +1,34 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-ytzero_web_1
+      APP_PORT: 3001
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/pelski/ytzero:2026.12.7@sha256:3a1ed1a55410374f66f5f4cb076be7f4b960e9696ddf243544bafea882d4649b
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HOME: /data
+      TZ: ${TZ:-Etc/UTC}
+      # The private HTTP listener is not the user-facing Umbrel address.
+      YTZERO_DISCOVERY: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${UMBREL_ROOT}/home/Downloads/YTZero:/data/downloads
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
