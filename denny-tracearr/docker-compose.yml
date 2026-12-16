@@ -88,7 +88,7 @@ services:
       - -ec
       - |
         exec redis-server - --appendonly yes <<EOF
-        requirepass $REDISCLI_AUTH
+        requirepass $$REDISCLI_AUTH
         EOF
     volumes:
       - ${APP_DATA_DIR}/data/redis:/data
