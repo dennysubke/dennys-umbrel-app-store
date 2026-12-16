@@ -1,0 +1,72 @@
+name: Verify AudioMuse-AI on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-audiomuse-ai/**
+      - .github/tests/audiomuse-ai/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/audiomuse-ai.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the package with the Umbrel linter
+        run: |
+          tools="$RUNNER_TEMP/umbrel-lint"
+          mkdir -p "$tools/.tools"
+          for file in package.json package-lock.json .tools/lint-apps.mjs; do
+            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/getumbrel/umbrel-apps/89b8cb9745535b5b2a6cb1997555bf6c3dfcc931/$file" -o "$tools/$file"
+          done
+          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
+          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-audiomuse-ai --check-images
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name audiomuse-ai-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Install AudioMuse-AI from the community store on umbrelOS
+        timeout-minutes: 10
+        run: bash .github/tests/audiomuse-ai/install.sh install
+      - name: Connect Navidrome, analyze a FLAC and verify it after restart over HTTPS
+        timeout-minutes: 10
+        run: bash .github/tests/audiomuse-ai/install.sh verify
+      - name: Diagnose installation failure
+        if: failure()
+        timeout-minutes: 2
+        run: |
+          docker exec audiomuse-ai-host docker ps -a --filter label=com.docker.compose.project=denny-audiomuse-ai
+          for service in web worker db; do
+            docker exec audiomuse-ai-host docker logs --tail 45 "denny-audiomuse-ai_${service}_1" 2>&1 |
+              grep -Eiv 'password|secret|authorization|token|key|GET /|POST /|apiKey|credentials|[?&]p=' |
+              sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | cut -c1-220 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/audiomuse-ai/owner" "$RUNNER_TEMP/audiomuse-ai/details.json"
+          docker rm -fv audiomuse-ai-host
