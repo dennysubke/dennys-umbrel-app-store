@@ -1,0 +1,53 @@
+manifestVersion: 1
+id: denny-peer-lab
+storage:
+  dataRoot: data
+category: bitcoin
+name: Peer Lab
+version: "1.5.0"
+tagline: Map your Bitcoin peers and see who relays new blocks first.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peer-lab/logo.png
+description: |-
+  How does a new block reach your Bitcoin node? Peer Lab maps your connections and shows which peer most likely delivered each block first. Open a block to see the mining pool, the route to your node and whether Bitcoin Core had to request missing transactions.
+
+  Filter incoming, outgoing and manual connections by location or network operator. Inspect a peer’s traffic, software and behaviour. Labels are estimates. If several peers tie for a block, none gets credit.
+
+  Install the official Bitcoin Node app first. Umbrel connects it automatically. Block history starts with the next new block once your node is in sync. The home screen widget shows today’s traffic and the number of inbound and outbound peers.
+
+  Peer Lab can change live connections and Bitcoin Core’s manual peer list. Slot Fill can use up to eight manual connections to reach more regions and providers. Stratum Race compares how quickly pools send new mining jobs. Both features start turned off. Enabling Stratum Race connects directly to pools and reveals your public IP address to them, even if your node uses Tor.
+
+  Peer locations are looked up locally using DB-IP Lite data (https://db-ip.com, CC BY 4.0). Map data comes from Natural Earth.
+releaseNotes: |-
+  First release in this store. Peer Lab 1.5.0 adds a summary of your node’s contribution to the network and improves mining pool timing comparisons.
+developer: benunskilled
+website: https://github.com/benunskilled/peer-lab
+dependencies:
+  - bitcoin
+repo: https://github.com/benunskilled/peer-lab
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 8797
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peer-lab/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peer-lab/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peer-lab/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: traffic
+    type: three-stats
+    refresh: 60s
+    endpoint: dashboard:8788/api/widget/traffic
+    link: ""
+    example:
+      type: three-stats
+      link: ""
+      items:
+        - text: 8.4 GB
+          subtext: sent today
+        - text: 1.9 GB
+          subtext: received today
+        - text: 8 / 10
+          subtext: peers in / out
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/301
