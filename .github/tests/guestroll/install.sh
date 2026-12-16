@@ -59,10 +59,22 @@ jq -er '.credentials.password | select(length == 64)' "$fixture/details.json" > 
 origin="https://$domain:18482"
 
 for phase in install restart custom; do
+  # setSettings returns before Umbrel replaces the container. A healthy
+  # response from the previous instance cannot verify the new QR destination.
+  target=$origin
+  if [[ $phase == custom ]]; then target=https://photos.example.org; fi
+  ready=false
   for attempt in {1..75}; do
-    if curl --noproxy '*' -fs --max-time 4 --cacert "$fixture/ca.crt" "$origin/api/health" | jq -e '.status == "ok"' >/dev/null; then break; fi
+    if host docker inspect "$container" 2>/dev/null |
+         jq -e --arg url "$target" '.[0] | .State.Running and any(.Config.Env[]; . == ("PUBLIC_URL=" + $url))' >/dev/null &&
+       curl --noproxy '*' -fs --max-time 4 --cacert "$fixture/ca.crt" "$origin/api/health" |
+         jq -e '.status == "ok"' >/dev/null; then
+      ready=true
+      break
+    fi
     sleep 2
   done
+  if [[ $ready != true ]]; then echo "Timed out waiting for $phase with $target" >&2; exit 1; fi
   host docker inspect "$container" | jq -e '.[0] |
     .State.Running and .Config.User == "1000:1000" and
     .HostConfig.ReadonlyRootfs and (.HostConfig.Privileged | not) and
