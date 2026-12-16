@@ -1,0 +1,64 @@
+name: Verify the Canvix submission
+on:
+  push:
+    branches: [verify-canvix-submission]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          repository: dennysubke/umbrel-apps
+          ref: 1b660072a8ef216635d3837f187df092bcb74803
+      - name: Validate the package with the Umbrel linter
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint:apps -- canvix --check-images
+  install:
+    name: umbrelOS 2.1.0 (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/tests/verify-canvix
+      - name: Check out the exact submission
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dennysubke/umbrel-apps
+          ref: 1b660072a8ef216635d3837f187df092bcb74803
+          path: candidate
+          persist-credentials: false
+      - name: Match the submitted package
+        run: test "$(git -C candidate rev-parse HEAD:canvix)" = d98ceccbb14cd33bc53f5959d426969cbdf1ead1
+      - name: Boot a disposable umbrelOS 2.1.0 host
+        run: |
+          docker run -d --name canvix-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.0@sha256:ce968a0877d49e58ad3fc87fa9d4ce38ad7930cc4957c635c7f28046419b1a47 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test login, editing, export, persistence, administrator access and upload limits
+        working-directory: candidate
+        run: bash "$GITHUB_WORKSPACE/.github/tests/verify-canvix/install.sh"
+      - name: Inspect service status on failure
+        if: failure()
+        run: docker exec canvix-host docker ps -a --filter label=com.docker.compose.project=canvix
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv canvix-host
