@@ -21,7 +21,7 @@ def capture(page, name):
 
 def visit(url, name):
     ctx = browser.new_context(locale="en-US", color_scheme="light",
-                              viewport={"width": 1140, "height": 540}, device_scale_factor=2)
+                              viewport={"width": 1368, "height": 648}, device_scale_factor=2)
     ctx.set_default_timeout(35000)
     ctx.grant_permissions(["microphone", "camera"], origin=origin)
     page = ctx.new_page()
@@ -78,23 +78,45 @@ def check():
     send(friend, host, "Popcorn is here! Let's start with the short film.")
     print("Room created, six-digit code issued and three-way guest chat verified")
     capture(host, "chat")
-    for page in [host, guest]:
-        join = page.get_by_role("button", name="Join voice", exact=True).first
-        join.click()
-        page.locator(".c3-voice-room-row:visible").first.wait_for()
-    capture(host, "voice")
-    host.locator(".c3-room-invitation-entry > button:visible").first.click()
+    host.bring_to_front()
+    host.get_by_role("button", name="Invite to Movie night", exact=True).first.click()
     panel.locator(".c3-room-code input").wait_for()
     capture(host, "invitation")
     host.keyboard.press("Escape")
-    host.locator("#c3-start-sharing").click()
+    host.get_by_role("button", name="Start sharing", exact=True).first.click()
     host.locator(".c3-share-picker:visible").first.wait_for()
     capture(host, "sharing")
-    print("Both participants joined voice and the share picker opened")
+    host.keyboard.press("Escape")
+    print("Share picker opened")
+    for page in [host, guest]:
+        page.bring_to_front()
+        print("Browser audio input:", page.evaluate("""async () => {
+          const s = await navigator.mediaDevices.getUserMedia({audio:true});
+          const state = s.getAudioTracks()[0].readyState;
+          s.getTracks().forEach(track=>track.stop());
+          return state;
+        }"""))
+        session = page.context.new_cdp_session(page)
+        def report(event):
+            detail = event.get("data", {}).get("description", "").splitlines()
+            if detail:
+                print("Voice diagnostic:", re.sub(r"[a-zA-Z0-9_-]{20,}|https?://\S+", "[redacted]", " ".join(detail[:3]))[:320])
+            session.send("Debugger.resume")
+        session.on("Debugger.paused", report)
+        session.send("Debugger.enable")
+        session.send("Debugger.setPauseOnExceptions", {"state":"all"})
+        join = page.get_by_role("button", name="Join voice", exact=True).first
+        join.click()
+        page.locator(".c3-voice-room-row:visible").first.wait_for()
+        session.detach()
+    host.bring_to_front()
+    capture(host, "voice")
+    print("Both participants joined voice")
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=["--no-proxy-server", "--use-fake-device-for-media-stream"])
+    browser = pw.chromium.launch(args=["--no-proxy-server", "--use-fake-device-for-media-stream",
+                                        "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"])
     pages = []
     try:
         check()
