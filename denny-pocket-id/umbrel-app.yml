@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-pocket-id
+name: Pocket ID
+version: "3.1.0"
+category: networking
+tagline: An OpenID Connect provider for passwordless sign-in with passkeys
+port: 1411
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: APP_URL
+    services: [web]
+    note: Leave empty to use Umbrel’s local HTTPS address. A custom HTTPS origin needs a reverse proxy and a plan to register new passkeys. Read the package guide before changing hosts.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pocket-id/logo.png
+description: |-
+  Sign in to your self-hosted apps with a passkey on your phone, computer or security key. Connect apps that support OpenID Connect, such as Immich or Nextcloud, and choose which groups can use each one. Pin the apps you use most to your personal launch page.
+
+  Trust your Umbrel LAN certificate, sign in to Umbrel and open Pocket ID to create the first administrator. Add a passkey and a backup on a second device. There is no default password.
+
+  Use the same HTTPS hostname every time. Each browser and connected app server must be able to resolve it and trust its certificate. Changing the hostname requires new passkeys and updated client settings. The initial setup requires Umbrel authentication. Pocket ID handles subsequent sign-ins itself, so keep the service on a trusted network.
+releaseNotes: |-
+  The first community release packages Pocket ID 3.1.0 for AMD64 and ARM64. This version lets you load application images from a URL and include an app’s allowed groups in a token.
+developer: Pocket ID
+website: https://pocket-id.org
+repo: https://github.com/pocket-id/pocket-id
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pocket-id/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pocket-id/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pocket-id/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/322

@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-pocket-id_web_1
+      APP_PORT: 1411
+      # Pocket ID handles its own sessions and OIDC. Only the initial admin
+      # registration (both the page and its API) needs an Umbrel login.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/signup/setup,/signup/setup/*,/api/signup/setup,/api/signup/setup/*"
+    networks: [default, identity]
+
+  web:
+    image: ghcr.io/pocket-id/pocket-id:v3.1.0@sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [identity]
+    environment:
+      APP_URL: https://${APP_DENNY_POCKET_ID_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      ENCRYPTION_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      # The Umbrel gateway replaces incoming forwarded headers. There is no
+      # host port or shared Docker network on the application container.
+      TRUST_PROXY: "true"
+      ANALYTICS_DISABLED: "true"
+      VERSION_CHECK_DISABLED: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/pocket-id:/app/data
+    tmpfs:
+      - /app/cache:uid=1000,gid=1000,mode=0700,size=192m
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  identity: {}
