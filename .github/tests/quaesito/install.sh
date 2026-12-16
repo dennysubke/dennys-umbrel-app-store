@@ -58,6 +58,7 @@ umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$fixture
 jq -er '.credentials.password | select(length == 64)' "$fixture/details.json" > "$fixture/admin"
 origin="https://$domain:18483"
 printf '%s' "$password" > "$fixture/owner"
+export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
 mkdir -p "$HOME/.pki/nssdb"
 if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
   certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password

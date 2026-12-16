@@ -14,7 +14,7 @@ expect.set_options(timeout=30000)
 
 def login(page):
     page.goto(origin + "/admin")
-    page.wait_for_url("**/app-auth/**")
+    page.wait_for_url(re.compile(r"/app-auth/?[?]"))
     page.locator('input[type="password"]').fill((state / "owner").read_text().strip())
     page.get_by_role("button", name=re.compile("Open Quaesito", re.I)).click()
     page.wait_for_url(origin + "/admin")
@@ -81,7 +81,8 @@ def check(browser):
     expect(host.locator(".team-chip")).to_contain_text("Night Owls")
     host.get_by_role("button", name="Start the quiz").click()
     host.get_by_role("button", name="Next question").click()
-    phone.locator(".phone-answer").nth(1).click()
+    # Each team sees a different order. Choose Saturn by its fixed answer ID.
+    phone.locator(".phone-answer.a1").click()
     expect(phone.locator(".result.good")).to_contain_text("Correct!")
     assert frames
     expect(host.locator(".standing .score").first).to_have_text(re.compile("[1-9][0-9]*"))
