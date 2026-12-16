@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-quaesito
+name: Quaesito
+category: media
+version: "0.8.3"
+tagline: A live pub quiz that teams play on their phones
+port: 18483
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quaesito/logo.png
+description: |-
+  Put a question on the TV and let each team answer on a phone. Players scan a QR code or enter the six-digit game code. They can guess a number, match pairs, put events in order or drop a pin on a picture. Reveal the answers and see who takes the podium.
+
+  Open Quaesito from your Umbrel and sign in with the app password in Umbrel’s settings. Start the Demo quiz or pick questions from the built-in library. Use Test to rehearse with simulated phones before your guests arrive.
+
+  Use a trusted local network. Each phone needs to reach your Umbrel and trust its HTTPS certificate. Players do not need an Umbrel account. Keep the Umbrel login enabled to protect the host controls and imports.
+
+  The first launch downloads and verifies the Linux release from GitHub. You can play offline after that. Quizzes, media and games in progress stay on your Umbrel.
+releaseNotes: |-
+  This first community release includes eight question types, a sample quiz, a searchable question library and an offline guide. The host can import quizzes and add pictures, audio and video from the editor on the local network.
+developer: Gabriele Girelli
+website: https://ggirelli.github.io/quaesito/
+repo: https://github.com/ggirelli/quaesito
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/318
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quaesito/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quaesito/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quaesito/3.webp
+dependencies: []
+path: /admin
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: QUAESITO_PUBLIC_URL
+    services: [web]
+    note: Optional address for team links and QR codes. Use a trusted HTTPS origin reachable by all phones, including the port if needed. Leave blank for the local Umbrel address.
