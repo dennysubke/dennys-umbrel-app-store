@@ -34,8 +34,8 @@ store="/home/umbrel/umbrel/app-stores/getumbrel-umbrel-apps-github-53f74447"
 host mkdir -p "$store"
 tar -cf - "$app" | docker exec -i headscale-host tar -xf - -C "$store"
 host chown -R 1000:1000 "$store/$app"
-umbrel appStore.registry.query | jq -e 'any(.. | objects; .id == "headscale" and .version == "0.29.8")' >/dev/null
-echo "Found headscale in the disposable official store snapshot."
+host test -s "$store/$app/umbrel-app.yml"
+echo "Staged headscale in the disposable official store snapshot."
 case "$(uname -m)" in
   x86_64) arch=amd64; checksum=c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7 ;;
   aarch64) arch=arm64; checksum=76acc25127c51ea02241030e996e986144d8b9e1097140bba84bd37853ed0c28 ;;
@@ -86,7 +86,7 @@ if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
 fi
 certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n headscale-ci -i "$NODE_EXTRA_CA_CERTS"
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
-jq -e '.requiresHttps and .port == 37073 and .credentials.username == "admin" and (.credentials.password|length > 20)' "$fixture/details.json" >/dev/null
+jq -e '.id == "headscale" and .version == "0.29.8" and .path == "/admin/machines" and .requiresHttps and .port == 37073 and .credentials.username == "admin" and (.credentials.password|length > 20)' "$fixture/details.json" >/dev/null
 url=http://127.0.0.1:37072
 for phase in install restart custom reset; do
   echo "Testing $phase"
