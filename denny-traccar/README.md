@@ -28,7 +28,7 @@ The web interface, WebSocket and API require an Umbrel session by default. A nat
 
 ## Storage and maintenance
 
-The private MySQL service stores accounts, devices, positions, geofences and settings in `data/mysql`. Device uploads and images live in `data/media`. Umbrel derives separate root and application passwords from the installation seed. The tracking server receives only its application password.
+The private MySQL service stores accounts, devices, positions, geofences and settings in `data/mysql`. Device uploads and images live in `data/media`. Traccar keeps custom branding files in `data/override`. Umbrel derives separate root and application passwords from the installation seed. The tracking server receives only its application password.
 
 Stop Traccar in Umbrel before making a manual file backup. Copy the full data root with permissions intact, keep an encrypted copy off the device and save your Umbrel recovery information. Restore both directories together with matching database credentials. Back up before upgrades and monitor storage as trips accumulate.
 

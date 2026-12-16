@@ -73,6 +73,9 @@ ready() {
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null) == healthy ]]; then
       return 0
     fi
+    if [[ $(host docker inspect -f '{{.RestartCount}}' "$container" 2>/dev/null) -ge 5 ]]; then
+      break
+    fi
     sleep 2
   done
   echo 'Traccar did not become healthy' >&2
@@ -98,11 +101,12 @@ for phase in install restart; do
     (.HostConfig.PortBindings | keys == ["15001/tcp","15001/udp","15023/tcp","15027/tcp","15027/udp","15055/tcp"])' >/dev/null
   printf '%s\n' "$password" "$account_password" | python3 -u .github/tests/traccar/browser.py "$domain" "$phase"
   if [[ $phase == install ]]; then
-    host docker exec "$container" sh -ec 'echo fixture > /opt/traccar/media/ci-proof'
+    host docker exec "$container" sh -ec 'echo fixture > /opt/traccar/media/ci-proof; echo custom > /opt/traccar/override/ci-proof'
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"
   else
     test "$(host docker exec "$container" cat /opt/traccar/media/ci-proof)" = fixture
+    test "$(host docker exec "$container" cat /opt/traccar/override/ci-proof)" = custom
   fi
 done
 echo "Verified Traccar, GPS ingestion and persistent storage on $arch"

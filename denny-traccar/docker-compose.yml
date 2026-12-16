@@ -31,6 +31,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/config/traccar.xml:/opt/traccar/conf/traccar.xml:ro
       - ${APP_DATA_DIR}/data/media:/opt/traccar/media
+      - ${APP_DATA_DIR}/data/override:/opt/traccar/override
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8082/api/health"]
       interval: 15s
