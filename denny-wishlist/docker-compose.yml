@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-wishlist_web_1
+      APP_PORT: 3280
+      # Invitations, guest registries and family accounts use Wishlist's own login.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, wishlist]
+
+  web:
+    image: ghcr.io/cmintey/wishlist:v0.70.0@sha256:408453763d6a4aa5b7343d916490dfafa495d9eca638cfd1e3164dd6fff72f35
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [wishlist]
+    entrypoint: ["/bin/sh", "/umbrel/start.sh"]
+    environment:
+      ORIGIN: https://${APP_DENNY_WISHLIST_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel password}
+      ENABLE_SIGNUP: "false"
+      DEFAULT_CURRENCY: EUR
+      TOKEN_TIME: "72"
+      TZ: ${TZ:-Etc/UTC}
+      CHECKPOINT_DISABLE: "1"
+      HOME: /tmp
+      XDG_DATA_HOME: /tmp/data
+      XDG_CONFIG_HOME: /tmp/config
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/usr/src/app/data
+      - ${APP_DATA_DIR}/data/uploads:/usr/src/app/uploads
+      - ${APP_DATA_DIR}/config:/umbrel:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3280/login',{redirect:'manual'}).then(r=>process.exit([200,302,307].includes(r.status)?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      start_period: 90s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  wishlist: {}

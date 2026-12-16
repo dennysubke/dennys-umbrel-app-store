@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-wishlist
+storage:
+  dataRoot: data
+environment:
+  - name: DEFAULT_CURRENCY
+    services: [web]
+    default: EUR
+    note: Three-letter currency code for new wishes, such as EUR, USD or GBP. Existing prices keep their currency.
+  - name: ORIGIN
+    services: [web]
+    note: Leave unset for local HTTPS. If you already use a reverse proxy, enter its exact HTTPS origin without a trailing slash and open Wishlist at that address.
+category: social
+name: Wishlist
+version: "0.70.0"
+tagline: Share wish lists and avoid duplicate gifts.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wishlist/logo.png
+description: |-
+  Pick a gift from someone’s wish list and claim it so everyone else knows it’s taken. By default, the person receiving the gift can’t see who claimed it. Mark gifts as purchased to keep track of what you still need to buy.
+
+  Sign in as admin with the password shown in Umbrel. Update your name, email and password in your account settings. Invite friends and family to your group with a link. They use their own Wishlist accounts and never need your Umbrel password. Open registration is off.
+
+  Keep separate lists for birthdays, holidays and other occasions. Paste a product link or add a photo, price, quantity and notes yourself. Mark the gifts you want most. For a wedding or a baby shower, you can share a registry that lets guests claim items without an account.
+
+  Lists and photos are stored on your Umbrel. Product lookups contact the sites you enter. Links work for people who can reach your Umbrel and trust its HTTPS certificate. Only share public lists with people you trust.
+releaseNotes: |-
+  First community release of Wishlist 0.70.0 for AMD64 and ARM64. Includes local HTTPS, an initial administrator account, invitations without a mail server and a configurable currency. New wishes default to euros.
+developer: Carter Mintey
+website: https://github.com/cmintey/wishlist
+dependencies: []
+repo: https://github.com/cmintey/wishlist
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 3280
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wishlist/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wishlist/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wishlist/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/300
