@@ -1,0 +1,106 @@
+x-runtime: &runtime
+  user: "1000:1000"
+  stop_grace_period: 60s
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-tracearr_web_1
+      APP_PORT: 3000
+    networks: [default, tracearr]
+
+  web:
+    <<: *runtime
+    restart: on-failure
+    image: ghcr.io/connorgallopo/tracearr:3.3.3@sha256:9c5e8eda9bf4e7578b5d46fc88a2d33394ec33aec29115d7aed5d18fc38f01cb
+    init: true
+    networks: [tracearr, backend]
+    depends_on:
+      timescale: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      TZ: Etc/UTC
+      TRUST_PROXY: "true"
+      DATABASE_URL: "postgres://tracearr:${APP_DENNY_TRACEARR_DB:?Missing database password}@timescale:5432/tracearr"
+      REDIS_URL: "redis://:${APP_DENNY_TRACEARR_REDIS:?Missing Redis password}@redis:6379"
+      JWT_SECRET: "${APP_DENNY_TRACEARR_JWT:?Missing JWT key}"
+      COOKIE_SECRET: "${APP_DENNY_TRACEARR_COOKIE:?Missing cookie key}"
+      BETTER_AUTH_SECRET: "${APP_DENNY_TRACEARR_AUTH:?Missing session key}"
+      ENCRYPTION_KEY: "${APP_DENNY_TRACEARR_ENCRYPTION:?Missing encryption key}"
+    volumes:
+      - ${APP_DATA_DIR}/data/backup:/data/backup
+      - ${APP_DATA_DIR}/data/image-cache:/data/tracearr/image-cache
+    healthcheck:
+      # /health also returns HTTP 200 while database migrations are running.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>r.json()).then(h=>process.exit(h.status==='ok'?0:1))"]
+      interval: 20s
+      timeout: 8s
+      start_period: 2m
+      retries: 5
+
+  timescale:
+    <<: *runtime
+    restart: on-failure
+    image: timescale/timescaledb-ha:pg18.4-ts2.29.1@sha256:26a7598a17939878a388864a8faea56f4b90558163b28cfa0e73600091689c82
+    networks: [backend]
+    shm_size: 512mb
+    ulimits:
+      nofile: {soft: 65536, hard: 65536}
+    command:
+      - postgres
+      - -c
+      - timescaledb.license=timescale
+      - -c
+      - timescaledb.max_tuples_decompressed_per_dml_transaction=100000
+      - -c
+      - max_locks_per_transaction=4096
+      - -c
+      - timescaledb.telemetry_level=off
+      - -c
+      - max_connections=150
+    environment:
+      POSTGRES_USER: tracearr
+      POSTGRES_DB: tracearr
+      POSTGRES_PASSWORD: "${APP_DENNY_TRACEARR_DB:?Missing database password}"
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tracearr", "-d", "tracearr"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 8
+
+  redis:
+    <<: *runtime
+    restart: on-failure
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    networks: [backend]
+    environment:
+      REDISCLI_AUTH: "${APP_DENNY_TRACEARR_REDIS:?Missing Redis password}"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec redis-server - --appendonly yes <<EOF
+        requirepass $$REDISCLI_AUTH
+        EOF
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  tracearr: {}
+  backend:
+    internal: true

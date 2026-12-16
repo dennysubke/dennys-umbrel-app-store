@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-tracearr
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled tasks. Use an IANA name such as Europe/Berlin or America/New_York.
+backupIgnore:
+  - data/image-cache/*
+category: media
+name: Tracearr
+version: "3.3.3"
+tagline: Track live streams and watch history across media servers.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracearr/logo.png
+description: |-
+  See what’s playing right now on Plex, Jellyfin, Emby, tofa and Silo. Tracearr brings your servers together on one dashboard. Check whether a player is streaming directly or transcoding, compare bandwidth by day and see when your servers are busiest.
+
+  Browse titles across libraries, find duplicate copies and spot movies nobody has watched. Set up an alert when an account streams from several locations at once or when a server goes offline.
+
+  Choose your server type on first launch and create the owner account. Connect a server using its reachable address on your network. For Jellyfin or Emby, create a dedicated API key in the server’s dashboard. You can also skip this step and connect later under Settings → Servers → Connections.
+
+  Tracearr records viewing history, devices, IP addresses and approximate locations. Keep access private and let viewers know what you collect. The Umbrel login protects the web interface and API by default. Separate mobile clients cannot pass that login.
+releaseNotes: |-
+  First Tracearr release for this store. Version 3.3.3 fixes incorrect dates in Jellystat imports and adds server names to JSON webhook notifications.
+developer: Connor Gallopo
+website: https://tracearr.com
+dependencies: []
+repo: https://github.com/connorgallopo/Tracearr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 30293
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracearr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracearr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracearr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/312
