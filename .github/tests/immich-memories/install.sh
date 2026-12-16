@@ -131,8 +131,9 @@ for phase in install restart; do
       if [[ $attempt == 3 ]]; then exit 1; fi
       sleep 10
     done
+    # Demo JPEGs have no camera EXIF. Match the per-film option in Length and pictures.
     host docker exec "$container" immich-memories generate --from-album "Nordic summer" \
-      --include-photos --duration 15 --resolution 720p --quality low --format mp4 \
+      --include-photos --accept-any-provenance --duration 30 --resolution 720p --quality low --format mp4 \
       --no-upload-to-immich --output /app/output/holiday.mp4
   fi
   host docker exec "$container" sh -ec '

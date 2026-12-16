@@ -10,6 +10,8 @@ Make a short MP4 from photos and video clips already in Immich. [Immich Memories
 4. Paste the key and click **Test Connection**. Check the account name and click **Save Config**. A blank key field after saving is normal. If you change servers, enter the new key in the same step. To use browser links to Immich, set `immich.public_url` under **Settings → Configuration** to the address you open in your browser.
 5. On **Memory**, click **Download models** if shown. The first download requires internet access. Pick **Album**, choose 20–50 photos or short clips and try a length of **0.5 minutes**. Click **Cut**, review the shots, then **Render** and **Download film**. Keep uploads off for a read-only key.
 
+Before the first connection is saved, the Memory page may report **Immich unreachable**. Finish the setup in Settings and reopen Memory. If an album is visible but the cut is empty, check whether your files still contain camera information. The app normally skips photos with no camera in their EXIF metadata. For an album of exported or shared pictures, open **Length and pictures → Accept forwarded and downloaded media** for that film.
+
 ### Read permissions
 
 | Purpose | Permissions |

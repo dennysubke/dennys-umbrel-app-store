@@ -30,7 +30,7 @@ description: |-
 
   You need an existing Immich server and an API key. Sign in as admin with the password in Umbrel’s Default credentials. Open Settings → Immich Connection. For the official Immich app on the same Umbrel, enter http://immich_server_1:2283. For another server, use its address as seen from Umbrel. Paste your key, choose Test Connection and then Save Config.
 
-  Use a separate key with the ten read permissions listed in the package README. Leave uploads off to keep films on Umbrel. On the Memory page, select Download models if prompted. Try a small album of 20 to 50 photos and short clips for your first film.
+  Use a separate key with the ten read permissions listed in the package README. Leave uploads off to keep films on Umbrel. On the Memory page, select Download models if prompted. Try a small album of 20 to 50 photos and short clips for your first film. For photos without camera metadata, choose Length and pictures → Accept forwarded and downloaded media.
 
   The Basic version runs on CPU and exports up to 1080p. Allow two CPU cores and 4 GiB of RAM in addition to Immich. Plan for about 25 GB of app data plus 0.35 GB per 1,000 library items, the Docker image and your finished films.
 releaseNotes: |-
