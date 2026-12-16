@@ -32,7 +32,7 @@ password=$(openssl rand -hex 18)
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 store="/home/umbrel/umbrel/app-stores/getumbrel-umbrel-apps-github-53f74447"
 host mkdir -p "$store"
-docker cp "$app" "headscale-host:$store/"
+tar -cf - "$app" | docker exec -i headscale-host tar -xf - -C "$store"
 host chown -R 1000:1000 "$store/$app"
 umbrel appStore.registry.query | jq -e 'any(.. | objects; .id == "headscale" and .version == "0.29.8")' >/dev/null
 echo "Found headscale in the disposable official store snapshot."
