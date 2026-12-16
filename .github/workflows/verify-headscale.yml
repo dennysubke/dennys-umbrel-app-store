@@ -1,0 +1,63 @@
+name: Verify the official Headscale submission
+on:
+  push:
+    branches: [verify-headscale-submission]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          repository: dennysubke/umbrel-apps
+          ref: 2a92778779f7899d5b7d606bdb84a2f3fe6067e1
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run lint:apps -- headscale --check-images
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/tests/verify-headscale
+      - name: Check out the exact submission
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dennysubke/umbrel-apps
+          ref: 2a92778779f7899d5b7d606bdb84a2f3fe6067e1
+          sparse-checkout: headscale
+          path: candidate
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.0.1 host
+        run: |
+          docker run -d --name headscale-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.0.1@sha256:beced44fb3b31f44330785619d93b7ee34ceb6c8e638e765375f1d3ab406a299 /sbin/init
+      - name: Install Chromium and certificate tools
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test Headplane login, Tailscale enrollment, policy and persistence
+        working-directory: candidate
+        run: bash "$GITHUB_WORKSPACE/.github/tests/verify-headscale/install.sh" fresh
+      - name: Diagnose installation failure
+        if: failure()
+        run: |
+          docker exec headscale-host docker ps -a --filter label=com.docker.compose.project=headscale
+          for service in headscale gateway headplane provision; do
+            docker exec headscale-host docker logs --tail 35 "headscale_${service}_1" 2>&1 |
+              grep -Eiv 'password|secret|authorization|token|key|GET /|POST /|cookie|request"' |
+              sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | cut -c1-220 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv headscale-host
