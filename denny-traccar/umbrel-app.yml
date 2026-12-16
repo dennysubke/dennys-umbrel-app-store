@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-traccar
+name: Traccar
+category: files
+version: "6.18.1"
+tagline: A GPS tracker for live locations, trip history and geofence alerts
+port: 7938
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-traccar/logo.png
+description: |-
+  See your vehicles and phones on a live map, replay a trip and check where a driver stopped. Draw a geofence around a depot or a parking area and get notified when a device enters or leaves it.
+
+  Open Traccar from Umbrel over HTTPS. Register your first account to become the administrator. Add a device with the same identifier as in Traccar Client. On a trusted network, set the client's server URL to http://umbrel.local:15055 or use your Umbrel's LAN IP instead of umbrel.local.
+
+  This package also accepts GPS103 on port 15001, GT06 on 15023 and Teltonika on 15027. These device ports bypass Umbrel login and can carry unencrypted location data. Use a private VPN away from home. Keep the ports off the public internet and track only devices you have permission to monitor.
+
+  Your history stays in a local MySQL database. The browser requests map tiles from the selected map provider. Server usage reporting and reverse geocoding are off.
+releaseNotes: |-
+  First community release of Traccar 6.18.1 for AMD64 and ARM64. Includes persistent MySQL storage and dedicated ports for Traccar Client, GPS103, GT06 and Teltonika.
+developer: Anton Tananaev and the Traccar contributors
+website: https://www.traccar.org/
+repo: https://github.com/traccar/traccar
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-traccar/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-traccar/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-traccar/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/328
+storage:
+  dataRoot: data
