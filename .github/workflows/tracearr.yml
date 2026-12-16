@@ -1,0 +1,28 @@
+name: Check Tracearr upstream release
+on:
+  push:
+    branches: [add-tracearr-3-3-3]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check image indexes for both Umbrel architectures
+        run: |
+          for ref in ghcr.io/connorgallopo/tracearr:3.3.3 timescale/timescaledb-ha:pg18.4-ts2.29.1 redis:8-alpine; do
+            docker buildx imagetools inspect "$ref" | grep -E '^Name:|^Digest:|Platform:.*linux/(amd64|arm64)' || echo "Check $ref"
+          done
+      - name: Collect upstream preview candidates for the gallery
+        run: |
+          mkdir previews
+          for view in dashboard media-browse stats-activity stats-bandwidth library-quality media-overview; do
+            curl --fail --silent --show-error --retry 2 "https://tracearr.com/images/screenshots/$view.webp" -o "previews/$view.webp"
+            file "previews/$view.webp"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tracearr-previews
+          path: previews/*.webp
+          retention-days: 1
