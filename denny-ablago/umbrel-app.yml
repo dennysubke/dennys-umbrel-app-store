@@ -11,7 +11,7 @@ folderAccess:
         targetPath: /scanner
 category: files
 name: Ablago
-version: "0.352.0"
+version: "0.352.0-umbrel.1"
 tagline: Search scanned documents and track contract deadlines.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ablago/logo.png
 description: |-
@@ -22,13 +22,15 @@ description: |-
   Upload documents in the browser or select a dedicated scanner folder in Umbrel. Drop scans into the new Ablago-Inbox subfolder. By default, Ablago moves the originals to erledigt after import.
 
   Save the emergency sheet and keep a copy of your encrypted backups away from your Umbrel. You need the recovery information if you lose the device.
+
+  Watch short guides to setup, packages, filing mail and search at https://cdn.ablago.app/en/ or switch to German. The Ablago team answers questions in English and German through the support link.
 releaseNotes: |-
-  First community release of Ablago 0.352.0 for AMD64 and ARM64. Includes PostgreSQL 18, local HTTPS, Umbrel login and optional imports from Umbrel Files.
+  This packaging update keeps Ablago on the stable 0.352.0 release. It updates scanner configuration, lets Ablago detect file ownership and adds links to the developer’s videos and GitHub Issues. Your scanner folder and stored documents stay in place.
 developer: motom001
 website: https://ablago.app
 dependencies: []
 repo: https://github.com/motom001/dms
-support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+support: https://github.com/motom001/dms/issues
 port: 18478
 requiresHttps: true
 gallery:
