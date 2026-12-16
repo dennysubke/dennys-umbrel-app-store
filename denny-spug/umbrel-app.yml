@@ -19,7 +19,7 @@ description: |-
 
   Sign in to Umbrel, then use admin and the app password shown under Default credentials. Change that password in Spug before adding servers. On a private network you may see a warning because Spug cannot verify a public client IP. The interface is available in English and Simplified Chinese.
 
-  Spug stores server credentials and can run commands on the hosts you connect. Keep it on a trusted network and use dedicated SSH accounts with limited permissions. Host-to-host file distribution and the Data Transfer pipeline step require SSHFS and are unavailable in this package. Browser uploads and downloads are supported.
+  Spug stores server credentials and can run commands on the hosts you connect. Keep it on a trusted network and use dedicated SSH accounts with limited permissions. Host-to-host file distribution and the File Sync pipeline step require SSHFS and are unavailable in this package. Browser uploads and downloads are supported.
 releaseNotes: |-
   First community release for AMD64 and ARM64. Spug 4.1.2 improves terminal responsiveness when several SSH connections and live logs are open.
 developer: OpenSpug

@@ -33,7 +33,7 @@ jobs:
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Verify both logins, live notifications, configuration and restart persistence
+      - name: Verify logins, persistence, the web terminal and file transfers
         run: bash .github/tests/spug/install.sh
       - name: Diagnose installation failure
         if: failure()

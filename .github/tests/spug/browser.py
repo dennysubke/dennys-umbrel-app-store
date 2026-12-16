@@ -65,4 +65,45 @@ with sync_playwright() as pw:
                           data={"old_password": initial, "new_password": changed.read_text()})
         assert reply.ok and not reply.json()["error"]
         print("Changed the administrator password for the restart test")
+    else:
+        # Only the throwaway SSH container is enrolled. No runner or user hosts.
+        groups = api.get("/api/host/group/", headers=headers).json()["data"]
+        result = api.post("/api/host/", headers=headers, data={
+            "name": "Lab server", "hostname": "spug-lab", "port": 2222,
+            "username": "spugcheck", "pkey": (Path(fixture) / "lab-key").read_text(),
+            "group_ids": [groups["treeData"][0]["key"]],
+        }).json()
+        assert not result["error"] and result["data"]["is_verified"]
+        assert "pkey" not in result["data"]
+        host_id = result["data"]["id"]
+        page.goto("/host")
+        expect(page.get_by_text("Lab server", exact=True)).to_be_visible(timeout=20000)
+        print("Verified the SSH test host using an ephemeral key")
+        sample = secrets.token_hex(16).encode()
+        files = "/api/file/object/"
+        upload = api.post(files, headers=headers, multipart={
+            "id": str(host_id), "path": "/tmp", "token": secrets.token_hex(16),
+            "file": {"name": "sample.txt", "mimeType": "text/plain", "buffer": sample},
+        })
+        assert upload.ok and not upload.json()["error"]
+        download = api.get(files, params={"id": host_id, "file": "/tmp/sample.txt"}, headers=headers)
+        assert download.ok and download.body() == sample
+        print("Verified a file upload and byte-for-byte SFTP download")
+        # Read the uploaded, random marker through the same terminal channel as xterm.
+        assert page.evaluate(r"""([id, marker]) => new Promise(resolve => {
+            const ws = new WebSocket('wss://' + location.host + '/api/ws/ssh/' + id +
+                                     '/?x-token=' + localStorage.token);
+            let output = '';
+            const timeout = setTimeout(() => { ws.close(); resolve(false); }, 20000);
+            ws.onopen = () => ws.send(JSON.stringify({data: 'cat /tmp/sample.txt\r'}));
+            ws.onmessage = event => {
+                output += event.data;
+                if (output.includes(marker)) {
+                    clearTimeout(timeout);
+                    resolve(true);
+                    ws.close();
+                }
+            };
+        })""", [host_id, sample.decode()])
+        print("Verified the web terminal over WSS and SSH")
     browser.close()

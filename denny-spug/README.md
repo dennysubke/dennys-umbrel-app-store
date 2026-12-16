@@ -15,7 +15,7 @@ Spug manages Linux servers over SSH without an agent. This package runs the [Ope
 
 Under **Hosts**, create a group and add a machine you administer. Use an account with only the permissions needed for the work. Spug can store credentials and run commands. Treat its backups as sensitive and restrict access to the console. Installing the app does not enroll the Umbrel host.
 
-The browser terminal, file manager, scheduled jobs, deployments and monitoring use the bundled web interface. Host-to-host file distribution and the **Data Transfer** pipeline step need an SSHFS mount. This package omits the FUSE device, elevated mount privileges and the AppArmor exception. Use the file manager to download and upload individual files instead.
+The browser terminal, file manager, scheduled jobs, deployments and monitoring use the bundled web interface. Host-to-host file distribution and the **File Sync** pipeline step need an SSHFS mount. This package omits the FUSE device, elevated mount privileges and the AppArmor exception. Use the file manager to download and upload individual files instead.
 
 Both the UI and API sit behind Umbrel authentication. External clients and deployment webhooks cannot use a Spug token alone. The server has outbound network access to reach your hosts. MariaDB is on an internal network shared only with Spug. No service publishes a separate host port or mounts the Docker socket.
 

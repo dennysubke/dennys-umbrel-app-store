@@ -30,7 +30,24 @@ done
 password=$(openssl rand -hex 18)
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-umbrel apps.install.mutate --appId "$app"
+# Umbrel rolls back a failed image pull. Retry only transient registry
+# failures, never a migration, startup failure or timed-out CLI operation.
+for attempt in 1 2 3; do
+  echo "Installing $app on $(uname -m), attempt $attempt"
+  if umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1; then
+    break
+  else
+    status=$?
+  fi
+  tail -80 "$fixture/install.log" >&2
+  if [[ $status != 1 || $attempt == 3 ]] ||
+     ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    exit "$status"
+  fi
+  echo 'Registry download interrupted. Retrying after a short delay.'
+  sleep "$((attempt * 15))"
+done
+echo "Umbrel installed $app"
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
 jq -e '.requiresHttps and .port == 18288 and .credentials.username == "admin"' "$fixture/details.json" >/dev/null
 
@@ -66,6 +83,7 @@ check_service() {
 }
 
 for phase in install restart; do
+  echo "Checking Spug after $phase on $arch"
   check_service db
   check_service web
   host docker network inspect "${app}_backend" | jq -e '.[0].Internal' >/dev/null
@@ -79,12 +97,35 @@ for phase in install restart; do
   host docker exec "$container" supervisorctl -c /etc/supervisord.conf status | awk '
     $2 == "RUNNING" {n++} END {exit (n != 7)}'
   host docker exec "$container" sha256sum /data/spug/spug_api/spug/overrides.py > "$fixture/$phase.sha"
+  if [[ $phase == restart ]]; then
+    # Test target on this disposable Docker network only, with no host ports.
+    ssh-keygen -q -t rsa -b 3072 -m PEM -f "$fixture/lab-key" -N ''
+    host docker run -d --name spug-lab --network "${app}_frontend" \
+      -e PUID=1000 -e PGID=1000 -e USER_NAME=spugcheck -e SUDO_ACCESS=false \
+      -e PASSWORD_ACCESS=false -e PUBLIC_KEY="$(cat "$fixture/lab-key.pub")" \
+      linuxserver/openssh-server@sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210
+    host docker exec "$container" python3 -c '
+import socket, time
+for _ in range(40):
+    try:
+        with socket.create_connection(("spug-lab", 2222), timeout=3) as sock:
+            if sock.recv(32).startswith(b"SSH-"):
+                break
+    except OSError:
+        pass
+    time.sleep(1)
+else:
+    raise SystemExit("Local test host did not start")
+'
+  fi
   { printf '%s\n' "$password"
     jq -er '.credentials.password | select(length >= 10)' "$fixture/details.json"
   } | python3 -u .github/tests/spug/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"
+  else
+    host docker rm -fv spug-lab
   fi
 done
 cmp "$fixture/install.sha" "$fixture/restart.sha"
