@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-dispatcharr_web_1
+      APP_PORT: 9191
+      PROXY_AUTH_ADD: "true"
+      # Player requests use Dispatcharr XC credentials or a short-lived HLS token.
+      # Never exempt the plain /output, /hdhr, /proxy/ts or administration routes.
+      PROXY_AUTH_WHITELIST: "/player_api.php,/panel_api.php,/get.php,/xmltv.php,/live/*,/movie/*,/series/*,/timeshift/*,/streaming/timeshift.php,/proxy/hls/*"
+    networks: [default, dispatcharr]
+
+  web:
+    image: ghcr.io/dispatcharr/dispatcharr:0.34.1@sha256:3716ebb0aba133fe8b3d311505dc49966b7fddff742d9ab710ccd19d04658195
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    networks: [dispatcharr]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DISPATCHARR_ENV: aio
+      DISPATCHARR_PORT: "9191"
+      DISPATCHARR_LOG_LEVEL: info
+      DISPATCHARR_ENABLE_IP_LOOKUP: "false"
+      REDIS_HOST: "127.0.0.1"
+      CELERY_BROKER_URL: redis://127.0.0.1:6379/0
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+      # The image initializes PostgreSQL, then runs the app as this user.
+      PUID: "1000"
+      PGID: "1000"
+      UWSGI_WORKERS: "2"
+      CELERY_MIN_WORKERS: "1"
+      CELERY_MAX_WORKERS: "2"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/dispatcharr:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 8 http://127.0.0.1:9191/api/accounts/initialize-superuser/ | grep -q superuser_exists && redis-cli ping | grep -q PONG"]
+      interval: 20s
+      timeout: 12s
+      start_period: 3m
+      retries: 6
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  dispatcharr: {}

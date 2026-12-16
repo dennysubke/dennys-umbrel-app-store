@@ -1,0 +1,50 @@
+manifestVersion: "2.0"
+id: denny-dispatcharr
+storage:
+  dataRoot: data
+environment:
+  - name: UWSGI_WORKERS
+    services: [web]
+    default: "2"
+    options: ["1", "2", "3", "4"]
+    note: Web workers handle the interface and stream requests. More workers use more memory.
+  - name: CELERY_MAX_WORKERS
+    services: [web]
+    default: "2"
+    options: ["1", "2", "3", "4", "6"]
+    note: Maximum number of background workers for playlist and guide updates. Choose a lower value on smaller devices.
+backupIgnore:
+  - data/dispatcharr/cache/*
+  - data/dispatcharr/logs/*
+category: media
+name: Dispatcharr
+version: "0.34.1"
+tagline: An IPTV manager for channels, TV guides and recordings
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dispatcharr/logo.png
+description: |-
+  Put your favorite channels from different IPTV playlists into one TV guide. Give each channel a number and a logo, match it to the right schedule and add a backup stream in case the first one cuts out.
+
+  Open Dispatcharr on your home network and create your administrator account. In M3U & EPG Manager, add your own M3U playlist or Xtream Codes account and a guide source. Dispatcharr comes without channels, subscriptions or movies.
+
+  See what’s on now, schedule a single recording or record a whole series. Browse movies and shows on demand if your provider offers them. Recordings take up space on your Umbrel, so check your free storage regularly.
+
+  To connect an IPTV player, create a Streamer account under System → Users and set a separate XC Password under API & XC. Use the app’s HTTPS address and a player that trusts your Umbrel certificate. Keep your Umbrel password private.
+releaseNotes: |-
+  Dispatcharr 0.34.1 keeps uploaded files and plugin data during plugin updates and fixes network access for some plugin actions.
+developer: Dispatcharr
+website: https://dispatcharr.github.io/Dispatcharr-Docs/
+dependencies: []
+permissions: [GPU]
+repo: https://github.com/Dispatcharr/Dispatcharr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 9191
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dispatcharr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dispatcharr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dispatcharr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/320
