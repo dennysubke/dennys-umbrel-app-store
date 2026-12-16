@@ -138,6 +138,8 @@ check_app() {
     image=$(host docker inspect -f '{{.Image}}' "$name")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
     if [[ $s != db ]]; then
+      host docker image inspect "$image" | jq -e '.[0].Config.Labels["org.opencontainers.image.source"] ==
+        "https://github.com/dennysubke/miningpool-observer-umbrel"' >/dev/null
       host docker inspect "$name" | jq -e '.[0] | .HostConfig.ReadonlyRootfs and
         .Config.User == "1000:1000" and .HostConfig.CapDrop == ["ALL"]' >/dev/null
       host docker exec "$name" sh -ec 'test "$(stat -c %a /tmp/*.toml)" = 600'
@@ -147,7 +149,7 @@ check_app() {
   test "$(sql "SELECT has_table_privilege('dashboard', 'block', 'SELECT'), has_table_privilege('dashboard', 'block', 'INSERT'), has_table_privilege('dashboard', 'block', 'UPDATE')")" = 't|f|f'
   test "$(sql "SELECT encode(hash,'hex'),shared_tx,missing_tx,extra_tx FROM block WHERE height=103")" = "$block_hash|1|1|2"
   test "$(sql 'SELECT count(*) FROM conflicting_transactions')" = 1
-  echo "Verified $arch images, persistent transaction comparison, conflict and read-only web role."
+  echo "Verified $arch images, dedicated image source, persistent transaction comparison, conflict and read-only web role."
   printf '%s\n' "$password" | python3 -u .github/tests/miningpool-observer/browser.py "$domain" "$block_hash"
 }
 check_app

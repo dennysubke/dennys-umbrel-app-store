@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Miningpool Observer
-version: "56c21194-umbrel.1"
+version: "56c21194-umbrel.2"
 tagline: Compare mined Bitcoin blocks with your node’s templates.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/logo.png
 description: |-
@@ -16,7 +16,7 @@ description: |-
 
   Umbrel protects the dashboard with your usual login. Comparisons stay on your device. The observer fetches public pool and sanctions lists from GitHub and scans the unspent output set about every three hours. These scans can temporarily increase disk activity.
 releaseNotes: |-
-  First release in this store. Includes the original web interface, automatic Bitcoin RPC configuration and a private PostgreSQL database.
+  The AMD64 and ARM64 images now come from the dedicated miningpool-observer-umbrel repository. The upstream version, database and settings are unchanged.
 developer: "0xB10C"
 website: https://miningpool.observer
 dependencies:

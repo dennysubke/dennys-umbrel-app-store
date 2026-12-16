@@ -29,7 +29,7 @@ services:
       options: {max-size: "10m", max-file: "3"}
 
   daemon:
-    image: ghcr.io/dennysubke/miningpool-observer:56c21194-umbrel.1@sha256:cce708e5bad419cdf97e80fb68a62213447e7fa3e3f3fe12696255e330717302
+    image: ghcr.io/dennysubke/miningpool-observer:56c21194-umbrel.2@sha256:025e35003facaa7140d5980f10d122b8e5c08cfd004624f6678ea3917371bc01
     restart: unless-stopped
     init: true
     user: "1000:1000"
@@ -62,7 +62,7 @@ services:
       options: {max-size: "10m", max-file: "3"}
 
   web:
-    image: ghcr.io/dennysubke/miningpool-observer:56c21194-umbrel.1@sha256:cce708e5bad419cdf97e80fb68a62213447e7fa3e3f3fe12696255e330717302
+    image: ghcr.io/dennysubke/miningpool-observer:56c21194-umbrel.2@sha256:025e35003facaa7140d5980f10d122b8e5c08cfd004624f6678ea3917371bc01
     restart: unless-stopped
     init: true
     user: "1000:1000"
