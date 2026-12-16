@@ -1,0 +1,29 @@
+name: Check Metabase image tags and Umbrel port
+on:
+  push:
+    branches: [add-metabase]
+    paths: [.github/workflows/metabase-images.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check published images and native architectures
+        run: |
+          for ref in metabase/metabase:v0.66.1 metabase/metabase:v0.66.1.x postgres:17.12-bookworm; do
+            echo "Inspecting $ref"
+            docker buildx imagetools inspect "$ref" | grep -E '^(Name|Digest|MediaType| +Platform):' || true
+          done
+          curl -fsSL "https://hub.docker.com/v2/repositories/metabase/metabase/tags?page_size=10&name=v0.66.1" | jq -r '.results[] | [.name, .digest, (.images|map(.architecture)|join(","))] | @tsv' || true
+      - name: Check community and official manifests for port conflicts
+        run: |
+          git clone --quiet --depth=1 --branch master https://github.com/getumbrel/umbrel-apps.git "$RUNNER_TEMP/official"
+          for repo in . "$RUNNER_TEMP/official"; do
+            git -C "$repo" grep -nE '(^|[^[:alnum:]])18289([^[:alnum:]]|$)' -- '*/umbrel-app.yml' '*/docker-compose.yml' '*/exports.sh' || test "$?" -eq 1
+            git -C "$repo" grep -h '^category:' -- '*/umbrel-app.yml' | sort | uniq -c
+          done
