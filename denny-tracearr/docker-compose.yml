@@ -1,6 +1,5 @@
 x-runtime: &runtime
   user: "1000:1000"
-  restart: on-failure
   stop_grace_period: 60s
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -17,6 +16,7 @@ services:
 
   web:
     <<: *runtime
+    restart: on-failure
     image: ghcr.io/connorgallopo/tracearr:3.3.3@sha256:9c5e8eda9bf4e7578b5d46fc88a2d33394ec33aec29115d7aed5d18fc38f01cb
     init: true
     networks: [tracearr, backend]
@@ -47,6 +47,7 @@ services:
 
   timescale:
     <<: *runtime
+    restart: on-failure
     image: timescale/timescaledb-ha:pg18.4-ts2.29.1@sha256:26a7598a17939878a388864a8faea56f4b90558163b28cfa0e73600091689c82
     networks: [backend]
     shm_size: 512mb
@@ -79,6 +80,7 @@ services:
 
   redis:
     <<: *runtime
+    restart: on-failure
     image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     networks: [backend]
     environment:

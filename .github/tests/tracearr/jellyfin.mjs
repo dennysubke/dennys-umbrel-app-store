@@ -25,6 +25,10 @@ await call('/Startup/User', { Name: 'cinema', Password: password })
 await call('/Startup/Complete')
 const session = await call('/Users/AuthenticateByName', { Username: 'cinema', Pw: password })
 auth += ', Token="' + session.AccessToken + '"'
-const key = await call('/Auth/Keys?app=Tracearr')
+// Jellyfin 12.4 returns 204 on creation and lists the key in GET /Auth/Keys.
+await call('/Auth/Keys?app=Tracearr')
+const keys = await fetch(base + '/Auth/Keys', { headers: { Authorization: auth } })
+if (!keys.ok) throw new Error('Listing Jellyfin keys returned ' + keys.status)
+const key = (await keys.json()).Items.find(item => item.AppName === 'Tracearr')
 if (!key?.AccessToken) throw new Error('Jellyfin did not issue an API key')
 process.stdout.write(key.AccessToken)
