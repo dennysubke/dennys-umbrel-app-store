@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-passbolt
+name: Passbolt
+tagline: A password manager for sharing encrypted logins with your team
+category: files
+version: "5.19.0"
+port: 18479
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-passbolt/logo.png
+description: |-
+  Keep personal passwords private and share selected logins with your team. Give a colleague read access to a single password or let a group update a whole folder. Passbolt encrypts credentials in the browser using OpenPGP.
+
+  Use the browser extension to generate passwords, fill in logins and find your favorites. When someone joins a project, add them to the group that already has the access they need.
+
+  Start on a computer with a supported browser. Trust your Umbrel’s local HTTPS certificate, then open Passbolt from the dashboard. Use the password shown in Umbrel’s app settings as the setup code. Enter your own name and email, follow the extension setup and save your recovery kit offline. Choose a separate passphrase.
+
+  Configure SMTP in Passbolt before inviting others or using email recovery. Give teammates the local HTTPS address including port 18479. They sign in directly with Passbolt. Keep this service on a trusted network and keep the same Umbrel hostname.
+releaseNotes: |-
+  First Community Edition release for this store. Passbolt 5.19.0 improves memory use on large databases and warns administrators when outgoing email is stuck in the queue.
+developer: Passbolt SA
+website: https://www.passbolt.com/
+repo: https://github.com/passbolt/passbolt_api
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/314
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-passbolt/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-passbolt/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-passbolt/3.webp
+dependencies: []
+path: /umbrel-setup
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true

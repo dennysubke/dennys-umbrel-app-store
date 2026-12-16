@@ -1,0 +1,98 @@
+x-passbolt: &passbolt
+  image: passbolt/passbolt:5.19.0-1-ce-non-root@sha256:96054ab0417017cd929176a8abf2fc6d0e8bd19660e730d5523eca42e0d80b06
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-passbolt_web_1
+      APP_PORT: 8080
+      # Protect first use. Passbolt clients authenticate with their own keys.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/umbrel-setup,/umbrel-setup/*"
+    networks: [default, frontend]
+
+  permissions:
+    <<: *passbolt
+    user: "0:0"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_add: [CHOWN, FOWNER]
+    # Only the two bind mount roots need to change hands.
+    command: ["sh", "-ec", "chown 33:33 /keys/gpg /keys/jwt && chmod 700 /keys/gpg /keys/jwt"]
+    volumes:
+      - ${APP_DATA_DIR}/data/gpg:/keys/gpg
+      - ${APP_DATA_DIR}/data/jwt:/keys/jwt
+
+  web:
+    <<: *passbolt
+    user: "33:33"
+    restart: on-failure
+    stop_grace_period: 60s
+    networks: [frontend, database]
+    depends_on:
+      permissions: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+    command: ["bash", "/opt/umbrel/start.sh"]
+    extra_hosts:
+      - "${APP_DENNY_PASSBOLT_HOST:?Missing LAN host}:host-gateway"
+    environment:
+      APP_FULL_BASE_URL: https://${APP_DENNY_PASSBOLT_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      UMBREL_SETUP_PASSWORD: ${APP_PASSWORD:?Missing first-run code}
+      SECURITY_SALT: ${APP_DENNY_PASSBOLT_SALT:?Missing security salt}
+      DATASOURCES_DEFAULT_HOST: db
+      DATASOURCES_DEFAULT_DATABASE: passbolt
+      DATASOURCES_DEFAULT_USERNAME: passbolt
+      DATASOURCES_DEFAULT_PASSWORD: ${APP_DENNY_PASSBOLT_DB:?Missing database password}
+      PASSBOLT_SSL_FORCE: "true"
+      PASSBOLT_SECURITY_COOKIE_SECURE: "true"
+      PASSBOLT_SECURITY_FULLBASEURL_ENFORCE: "true"
+      PASSBOLT_SECURITY_PREVENT_EMAIL_ENUMERATION: "true"
+      PASSBOLT_KEY_NAME: Passbolt on Umbrel
+      PASSBOLT_KEY_EMAIL: passbolt@umbrel.local
+      DEBUG: "false"
+    volumes:
+      - ${APP_DATA_DIR}/umbrel:/opt/umbrel:ro
+      - ${APP_DATA_DIR}/data/gpg:/etc/passbolt/gpg
+      - ${APP_DATA_DIR}/data/jwt:/etc/passbolt/jwt
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 6 -H "Host: $${APP_FULL_BASE_URL#https://}"
+          -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/healthcheck/status.json
+          | php -r 'exit((json_decode(stream_get_contents(STDIN), true)["body"] ?? "") === "OK" ? 0 : 1);'
+      interval: 20s
+      timeout: 10s
+      start_period: 2m
+      retries: 5
+
+  db:
+    image: mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    environment:
+      MARIADB_DATABASE: passbolt
+      MARIADB_USER: passbolt
+      MARIADB_PASSWORD: ${APP_DENNY_PASSBOLT_DB:?Missing database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_PASSBOLT_ROOT:?Missing database root password}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      start_period: 1m
+      retries: 30
+
+networks:
+  frontend: {}
+  database:
+    internal: true
