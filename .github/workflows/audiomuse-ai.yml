@@ -49,10 +49,15 @@ jobs:
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Install AudioMuse-AI from the community store on umbrelOS
+        timeout-minutes: 10
+        run: bash .github/tests/audiomuse-ai/install.sh install
       - name: Connect Navidrome, analyze a FLAC and verify it after restart over HTTPS
-        run: bash .github/tests/audiomuse-ai/install.sh
+        timeout-minutes: 10
+        run: bash .github/tests/audiomuse-ai/install.sh verify
       - name: Diagnose installation failure
         if: failure()
+        timeout-minutes: 2
         run: |
           docker exec audiomuse-ai-host docker ps -a --filter label=com.docker.compose.project=denny-audiomuse-ai
           for service in web worker db; do
@@ -62,4 +67,6 @@ jobs:
           done
       - name: Remove disposable test host
         if: always()
-        run: docker rm -fv audiomuse-ai-host
+        run: |
+          rm -f "$RUNNER_TEMP/audiomuse-ai/owner" "$RUNNER_TEMP/audiomuse-ai/details.json"
+          docker rm -fv audiomuse-ai-host

@@ -8,49 +8,57 @@ fixture="$RUNNER_TEMP/audiomuse-ai"
 repo="$fixture/repositories/umbrel-apps.git"
 mkdir -p "$repo"
 host() { docker exec audiomuse-ai-host "$@"; }
-umbrel() { timeout --kill-after=5s 1050 docker exec audiomuse-ai-host umbreld client "$@"; }
+umbrel() { timeout --kill-after=5s 420 docker exec audiomuse-ai-host umbreld client "$@"; }
 
 if git grep -nE '(^|[^[:alnum:]])18008([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-audiomuse-ai/*'; then
   echo 'Port already referenced by another package' >&2
   exit 1
 fi
 
-cp -r "$app" umbrel-app-store.yml "$repo/"
-git -C "$repo" init -q --initial-branch=main
-git -C "$repo" add .
-git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install AudioMuse-AI'
-npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
-node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
-server_pid=$!
-trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-for attempt in {1..100}; do
-  if [[ -s $fixture/url ]] && umbrel user.exists.query >/dev/null 2>&1; then break; fi
-  sleep 2
-done
-password=$(openssl rand -hex 18)
-umbrel user.register.mutate --name Owner --password "$password" >/dev/null
-umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-# Umbrel rolls back a failed image pull. Retry only transient registry
-# failures, never a migration, startup failure or timed-out CLI operation.
-for attempt in 1 2 3; do
-  echo "Installing $app on $(uname -m), attempt $attempt"
-  if umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1; then
-    break
-  else
-    status=$?
-  fi
-  tail -80 "$fixture/install.log" >&2
-  if [[ $status != 1 || $attempt == 3 ]] ||
-     ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
-    exit "$status"
-  fi
-  echo 'Registry download interrupted. Retrying after a short delay.'
-  sleep "$((attempt * 15))"
-done
-echo "Umbrel installed $app"
-umbrel apps.details.query --appId "$app" > "$fixture/details.json"
-jq -e '.requiresHttps and .port == 18008 and .credentials.username == "admin"' "$fixture/details.json" >/dev/null
+if [[ $1 == install ]]; then
+  cp -r "$app" umbrel-app-store.yml "$repo/"
+  git -C "$repo" init -q --initial-branch=main
+  git -C "$repo" add .
+  git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install AudioMuse-AI'
+  npm install --fetch-retries=2 --fetch-timeout=30000 --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
+  node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
+  server_pid=$!
+  trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+  for attempt in {1..100}; do
+    if [[ -s $fixture/url ]] && timeout -k 2 12 docker exec audiomuse-ai-host umbreld client user.exists.query >/dev/null 2>&1; then break; fi
+    sleep 2
+  done
+  password=$(openssl rand -hex 18)
+  umbrel user.register.mutate --name Owner --password "$password" >/dev/null
+  umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+  # Umbrel rolls back a failed image pull. Retry only transient registry
+  # failures, never a migration, startup failure or timed-out CLI operation.
+  for attempt in 1 2 3; do
+    echo "Installing $app on $(uname -m), attempt $attempt"
+    if umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1; then
+      break
+    else
+      status=$?
+    fi
+    tail -80 "$fixture/install.log" >&2
+    if [[ $status != 1 || $attempt == 3 ]] ||
+       ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+      exit "$status"
+    fi
+    echo 'Registry download interrupted. Retrying after a short delay.'
+    sleep "$((attempt * 15))"
+  done
+  echo "Umbrel installed $app"
+  umbrel apps.details.query --appId "$app" > "$fixture/details.json"
+  jq -e '.requiresHttps and .port == 18008 and .credentials.username == "admin"' "$fixture/details.json" >/dev/null
+  # Only the disposable runner can read this temporary login.
+  printf '%s\n' "$password" > "$fixture/owner"
+  exit 0
+fi
 
+[[ $1 == verify ]]
+password=$(cat "$fixture/owner")
+rm "$fixture/owner"
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
 printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
@@ -102,7 +110,7 @@ host docker run -d --name navidrome_server_1 --network "$network" \
 nav_password=$(openssl rand -hex 21)
 curl -fsS --retry 30 --retry-all-errors --max-time 5 --retry-delay 2 http://127.0.0.1:14533/ping >/dev/null
 printf '{"username":"listener","password":"%s"}' "$nav_password" |
-  curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:14533/auth/createAdmin >/dev/null
+  curl -fsS --max-time 30 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:14533/auth/createAdmin >/dev/null
 
 # Wait for the first scan, which runs independently of the HTTP listener.
 for attempt in {1..45}; do
