@@ -70,4 +70,4 @@ sudo docker exec denny-headscale_headscale_1 /ko-app/headscale health
 sudo docker exec denny-headscale_headscale_1 /ko-app/headscale nodes list
 ```
 
-The [package tests](../.github/workflows/headscale.yml) exercise installation, an in-place update from 0.26.1, browser authentication, Tailscale enrollment and restart on AMD64 and ARM64. The app combines [Headscale](https://github.com/juanfont/headscale) with [Headplane](https://github.com/tale/headplane). Thanks to starfreck and dennysubke for the original community package.
+The [package tests](../.github/workflows/headscale.yml) exercise installation, an in-place update from 0.26.1, browser authentication, Tailscale enrollment and restart on AMD64 and ARM64. The app combines [Headscale](https://github.com/juanfont/headscale) with [Headplane](https://github.com/tale/headplane).
