@@ -17,7 +17,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     environment:
-      BASE_URL: "https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}"
+      BASE_URL: "https://${APP_DENNY_ZEROBYTE_HOST}:${APP_PROXY_PORT}"
       TRUST_PROXY: "true"
       APP_SECRET: "${APP_SEED:?Missing Umbrel app seed}"
       TZ: Etc/UTC

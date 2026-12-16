@@ -31,7 +31,7 @@ The default repository and restore folders live in Files outside the app’s pri
 
 ## Package details
 
-Umbrel handles HTTPS and authentication on port 4097. Its proxy reaches Zerobyte on port 4096 over a dedicated network. The public URL uses the device hostname and the manifest port. If you also use a different trusted HTTPS address, add its exact origin, including the port, to `TRUSTED_ORIGINS`. Keep the service off the public internet.
+Umbrel handles HTTPS and authentication on port 4097. Its proxy reaches Zerobyte on port 4096 over a dedicated network. The public URL uses the local name advertised by Umbrel and the manifest port. If you also use a different trusted HTTPS address, add its exact origin, including the port, to `TRUSTED_ORIGINS`. Keep the service off the public internet.
 
 The upstream image is pinned to its multi-platform digest. It runs as UID and GID 1000 with a read-only root filesystem. Umbrel supplies the installation-specific application secret. The database, settings and Restic cache live under `/var/lib/zerobyte` in the app data folder. Umbrel backups skip the disposable Restic cache.
 

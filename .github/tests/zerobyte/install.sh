@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-trap 'printf "Zerobyte check failed at line %s\n" "$LINENO" >&2' ERR
+trap 'printf "Zerobyte check failed at lines %s and %s\n" "$LINENO" "${BASH_LINENO[*]}" >&2' ERR
 umask 077
 app=denny-zerobyte
 container=${app}_web_1
@@ -69,12 +69,16 @@ host docker inspect "$container" | jq -e '.[0] |
   any(.Mounts[]; .Destination == "/restore" and .RW) and
   any(.Mounts[]; .Destination == "/var/lib/zerobyte" and .RW) and
   all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
+echo "Checking CPU architecture, time zone and HTTPS origin"
 [[ $(web uname -m) == "$(uname -m)" ]]
-web sh -ec 'test "$TZ" = Etc/UTC && test "${#APP_SECRET}" = 64 && test "$BASE_URL" = "$1"' sh "https://$domain:4097"
+web sh -ec 'test "${#APP_SECRET}" = 64'
+[[ $(web printenv TZ) == Etc/UTC ]]
+[[ $(web printenv BASE_URL) == "https://$domain:4097" ]]
 web test -d /source
 if web touch /source/forbidden 2>/dev/null; then echo 'Source is writable' >&2; exit 1; fi
 
 # Exercise app settings with a real folder selection, then wait for the replacement container.
+echo "Switching backup source and scheduler time zone"
 umbrel files.createDirectory.mutate --path /Home/Fieldwork >/dev/null
 host sh -ec 'printf "Before backup\n" > "$1"; chown 1000:1000 "$1"' sh "$home/Fieldwork/example.txt"
 umbrel apps.setSettings.mutate --appId "$app" \
@@ -85,11 +89,14 @@ for attempt in {1..90}; do
   sleep 2
 done
 ready
-web sh -ec 'test "$TZ" = Europe/Berlin && test -r /source/example.txt && test ! -w /source/example.txt'
+[[ $(web printenv TZ) == Europe/Berlin ]]
+web grep -qx 'Before backup' /source/example.txt
+host docker inspect "$container" | jq -e '.[0].Mounts | any(.[]; .Destination == "/source" and (.RW | not))' >/dev/null
 if web touch /source/forbidden 2>/dev/null; then echo 'Selected source is writable' >&2; exit 1; fi
 
 for phase in install restart; do
   ready
+  echo "Testing the HTTPS route after $phase"
   printf '%s\n%s\n' "$password" "$app_password" | python3 -u .github/tests/zerobyte/browser.py "$domain" "$phase"
   if [[ $phase == install ]]; then
     web sh -ec 'test -s /backups/*/config && test -s /backups/*/snapshots/*'
