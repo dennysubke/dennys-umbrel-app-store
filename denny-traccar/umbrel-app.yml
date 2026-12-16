@@ -31,6 +31,6 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-traccar
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/328
 storage:
   dataRoot: data
