@@ -40,7 +40,12 @@ with sync_playwright() as pw:
     assert page.goto("/").ok
     expect(page).to_have_title("Peer Lab")
     expect(page.locator("#block-height-number")).to_have_text("2", timeout=25000)
-    expect(page.locator("#map")).to_be_visible()
+    # The first visit starts with every dashboard section collapsed.
+    map_button = page.get_by_role("button", name="Map", exact=True)
+    expect(map_button).to_be_visible()
+    if map_button.get_attribute("aria-expanded") == "false":
+        map_button.click()
+    expect(page.locator("#map")).to_be_visible(timeout=15000)
     # Exercise a same-origin write without enabling pool or peer connections.
     response = page.evaluate("""async () => {
         const res = await fetch('/api/stratum/toggle', {

@@ -6,7 +6,7 @@
 
 1. Install the official **Bitcoin Node** app and let it sync. Umbrel supplies the RPC credentials, chain and ZMQ block notifications.
 2. Install **Peer Lab** and open it from Umbrel on port **8797**. Sign in through Umbrel. The dashboard has no separate password.
-3. Select a region on the map or expand a row in the peer list. Tor, I2P and CJDNS peers appear outside the map. Block history begins with the next new block. Older blocks are not imported.
+3. On first launch the sections are collapsed. Open **Map** to select a region, or expand **Inbound**, **Outbound** or **Manual** to inspect individual peers. Tor, I2P and CJDNS peers appear outside the map. Block history begins with the next new block. Older blocks are not imported.
 4. Add the **Traffic** widget to the Umbrel home screen for today's sent and received bytes and inbound and outbound peer counts.
 
 The original Peer Lab store package also uses port 8797. Run one copy at a time. Back up an existing installation before removing it. This package has its own data directory and does not import history from another store, Bitcoin Lab or Peer Map.
