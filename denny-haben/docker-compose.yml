@@ -1,0 +1,95 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-haben_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  db:
+    image: tristanteu/haben-db:0.18.0@sha256:f4051ce15d8bdb9d594de22accc7ddbda09b02c3610bb6c62750adf4ea255212
+    restart: on-failure
+    stop_grace_period: 2m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_USER: haben
+      POSTGRES_DB: haben
+      POSTGRES_PASSWORD: ${APP_DENNY_HABEN_OWNER:?Missing database owner password}
+      HABEN_DB_PASSWORD: ${APP_DENNY_HABEN_DB:?Missing application password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-haben.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$HABEN_DB_PASSWORD" psql -h 127.0.0.1 -U haben_app -d haben -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10m
+
+  web:
+    image: tristanteu/haben:0.18.0@sha256:f2e41a6686be8c015f77535a3337b6d55dbdf0079468e12daf1100cfae44a88c
+    depends_on:
+      db: {condition: service_healthy}
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend, database]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev
+    environment:
+      DATABASE_URL: postgres://haben_app:${APP_DENNY_HABEN_DB:?Missing application password}@db:5432/haben
+      MIGRATION_DATABASE_URL: postgres://haben:${APP_DENNY_HABEN_OWNER:?Missing database owner password}@db:5432/haben
+      BETTER_AUTH_URL: https://${APP_DENNY_HABEN_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      BETTER_AUTH_SECRET: ${APP_DENNY_HABEN_AUTH:?Missing signing key}
+      HABEN_ENCRYPTION_KEY: ${APP_DENNY_HABEN_KEY:?Missing encryption key}
+      HABEN_SETUP_CODE: ${APP_PASSWORD:?Missing setup code}
+      TZ: Europe/Berlin
+    volumes:
+      - ${APP_DATA_DIR}/data/belege:/var/lib/haben/belege
+      - ${APP_DATA_DIR}/data/eric:/var/lib/haben/eric
+      - ${APP_DATA_DIR}/data/eric-log:/var/lib/haben/eric-log
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 3m
+
+  backup:
+    image: tristanteu/haben-backup:0.18.0@sha256:dc07f0b8ab098d887d18bbd95b72654be28e2a2863f265b758a9fd55ffc25604
+    depends_on:
+      db: {condition: service_healthy}
+      web: {condition: service_healthy}
+    restart: on-failure
+    stop_grace_period: 2m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGHOST: db
+      PGUSER: haben
+      PGDATABASE: haben
+      PGPASSWORD: ${APP_DENNY_HABEN_OWNER:?Missing database owner password}
+      RESTIC_PASSWORD: ${APP_DENNY_HABEN_RESTIC:?Missing backup password}
+      RESTIC_REPOSITORY: /backups/restic
+      BACKUP_HOST: denny-haben
+      BACKUP_TIME: "03:15"
+      RESTORE_CHECK_DAYS: "7"
+      TZ: Europe/Berlin
+    volumes:
+      - ${APP_DATA_DIR}/data/belege:/belege:ro
+      - ${APP_DATA_DIR}/data/backups:/backups
+      - ${APP_DATA_DIR}/data/backup-state:/var/lib/haben-backup
+    healthcheck:
+      test: ["CMD", "backup-gesund"]
+      interval: 5m
+      timeout: 15s
+      retries: 2
+
+networks:
+  frontend: {}
+  database:
+    internal: true
