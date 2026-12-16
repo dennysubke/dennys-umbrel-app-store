@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-ablago
+storage:
+  dataRoot: data
+folderAccess:
+  - id: scanner
+    name: Scanner folder
+    note: Optional. Choose a dedicated, writable folder. Ablago creates and watches Ablago-Inbox inside it. By default, imported files move to the erledigt subfolder. Check your import settings before adding scans.
+    mounts:
+      - service: web
+        targetPath: /scanner
+category: files
+name: Ablago
+version: "0.352.0"
+tagline: Search scanned documents and track contract deadlines.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ablago/logo.png
+description: |-
+  Keep a contract, its invoices and the letters from your provider together. Ablago reads text in scanned documents so you can search for a word on the page. Add a reminder to review a renewal or cancel a contract on time.
+
+  On first launch, sign in to Umbrel and open the Ablago app settings. Under Advanced, select View logs and find “Einrichtungscode für Ablago”. Enter that one-time code in the setup wizard, name your household or business and create your administrator account. The interface is available in English and German.
+
+  Upload documents in the browser or select a dedicated scanner folder in Umbrel. Drop scans into the new Ablago-Inbox subfolder. By default, Ablago moves the originals to erledigt after import.
+
+  Save the emergency sheet and keep a copy of your encrypted backups away from your Umbrel. You need the recovery information if you lose the device.
+releaseNotes: |-
+  First community release of Ablago 0.352.0 for AMD64 and ARM64. Includes PostgreSQL 18, local HTTPS, Umbrel login and optional imports from Umbrel Files.
+developer: motom001
+website: https://ablago.app
+dependencies: []
+repo: https://github.com/motom001/dms
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18478
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ablago/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ablago/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ablago/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/311

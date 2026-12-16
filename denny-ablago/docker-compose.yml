@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-ablago_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, ablago]
+
+  web:
+    image: ghcr.io/motom001/dms-komplett:0.352.0@sha256:c24a3e68824e0c881df1cae930cdc12804d72991b143fbf7b275e9792de60de1
+    restart: on-failure
+    # The upstream supervisor stops Ablago before shutting down PostgreSQL.
+    stop_grace_period: 60s
+    security_opt: ["no-new-privileges:true"]
+    networks: [ablago]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      DMS_EINGANG: /scanner/Ablago-Inbox
+    # The optional Files share is absent until the owner selects a folder.
+    # An existing erledigt directory makes fresh installs keep processed scans.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ -d /scanner ]; then
+          test ! -L /scanner/Ablago-Inbox
+          test ! -L /scanner/Ablago-Inbox/erledigt
+          setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs -- mkdir -p /scanner/Ablago-Inbox/erledigt
+        fi
+        exec /usr/local/bin/dms-komplett
+    volumes:
+      - ${APP_DATA_DIR}/data/files:/data/files
+      - ${APP_DATA_DIR}/data/geheim:/data/geheim
+      - ${APP_DATA_DIR}/data/sicherung:/data/sicherung
+      - ${APP_DATA_DIR}/data/postgres:/data/postgres
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  ablago: {}
