@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-haben
+name: Haben
+category: finance
+version: "0.18.0"
+tagline: A bookkeeping app for German freelancers and small businesses
+port: 7936
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-haben/logo.png
+description: |-
+  Write invoices with a live PDF preview, collect receipts and match bank transactions to open invoices. Haben supports ZUGFeRD and XRechnung e-invoices, SKR03 and SKR04 accounts, and DATEV exports for your tax adviser. Review income, expenses and VAT in a German-language interface.
+
+  Trust your Umbrel LAN certificate, sign in to Umbrel and open Haben. Paste the password from Umbrel’s default credentials into Einrichtungscode. Enter your name, email and a new password for your Haben account. You can add a passkey or select Später to continue.
+
+  Haben is in beta. Check reports before filing and back up your data before updates. Daily encrypted backups stay on this device. Keep a separate copy and save your recovery keys as described in the package guide.
+
+  Direct ELSTER filing is off by default. On AMD64 it requires ERiC, your own manufacturer ID and a certificate. On ARM64 use Mein ELSTER separately. Simulated submissions never reach the tax office.
+releaseNotes: |-
+  First community release of Haben 0.18.0 for AMD64 and ARM64. Includes local HTTPS, separate PostgreSQL roles, daily encrypted backups of the database and receipts, and weekly restore checks.
+developer: Tristan Teufel and the Haben contributors
+website: https://haben.app/
+repo: https://github.com/Speicherstadt/haben
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-haben/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-haben/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-haben/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/326
+storage:
+  dataRoot: data
+environment:
+  - name: ELSTER_HERSTELLER_ID
+    services: [web]
+    note: Optional five-digit ELSTER manufacturer ID for ERiC on AMD64. Leave empty for manual filing.
+  - name: BACKUP_TIME
+    services: [backup]
+    default: "03:15"
+    options: ["01:15", "02:15", "03:15", "04:15", "05:15", "06:15", "12:15", "18:15", "22:15"]
+    note: Daily local backup time in Europe/Berlin.
