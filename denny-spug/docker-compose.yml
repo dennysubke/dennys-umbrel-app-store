@@ -1,0 +1,69 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-spug_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: openspug/spug:4.1.2@sha256:d60b06ca87e80bdf98a47aac0d1252d2c04ab47bc7f1256c96d763945f9482a9
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      TZ: Etc/UTC
+      SPUG_ADMIN_USER: admin
+      SPUG_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      MYSQL_HOST: db
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: spug
+      MYSQL_USER: spug
+      MYSQL_PASSWORD: ${APP_DENNY_SPUG_DB_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/spug:/data
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /var/log/nginx:rw,nosuid,nodev,noexec,size=32m,mode=0755
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1/api/account/login/"]
+      interval: 15s
+      timeout: 8s
+      start_period: 2m
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: mariadb:10.11.20@sha256:733515553577980834400aff5ed60d0596df4600f78f45b17323a14eeab9ef44
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: spug
+      MARIADB_USER: spug
+      MARIADB_PASSWORD: ${APP_DENNY_SPUG_DB_PASSWORD:?Missing database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_SPUG_DB_ROOT_PASSWORD:?Missing root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      start_period: 45s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
