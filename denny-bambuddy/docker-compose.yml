@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-bambuddy_web_1
+      APP_PORT: 8000
+      # Protect the setup wizard, live data and printer controls from first boot.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, printers]
+
+  web:
+    image: ghcr.io/maziggy/bambuddy:1.4.0@sha256:8dfabc059864b353b277927d2cea31f10722b465d849857468e0ffa0f7f018e2
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [printers]
+    read_only: true
+    cap_drop: [ALL]
+    # The upstream Python binary has cap_net_bind_service=ep. Keep it in
+    # the bounding set so Linux can execute it. No printer ports are published.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      HOST: 0.0.0.0
+      PORT: "8000"
+      DATA_DIR: /app/data
+      LOG_DIR: /app/logs
+      BAMBUDDY_EXTERNAL_ROOTS: /models
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/app/data
+      - ${APP_DATA_DIR}/data/logs:/app/logs
+      # Timelapse exports and large 3MF uploads need disk space.
+      - ${APP_DATA_DIR}/data/tmp:/tmp
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "5", "http://127.0.0.1:8000/health"]
+      start_period: 1m
+      interval: 20s
+      timeout: 7s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  printers: {}

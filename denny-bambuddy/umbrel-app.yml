@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-bambuddy
+storage:
+  dataRoot: data
+folderAccess:
+  - id: models
+    name: 3D models
+    note: Optional. Choose a folder with print files, then link /models as a read-only external folder in Bambuddy's File Manager.
+    mounts:
+      - service: web
+        targetPath: /models
+        readOnly: true
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the Bambuddy server. Use an IANA name such as Europe/Berlin.
+backupIgnore:
+  - data/logs/*
+  - data/tmp/*
+category: automation
+name: Bambuddy
+version: "1.4.0"
+tagline: A local dashboard for Bambu Lab 3D printers
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bambuddy/logo.png
+description: |-
+  Check how much time is left on a print, see which filament is loaded and queue the next job. Bambuddy saves completed prints with their settings so you can find a part and print it again. Group parts into projects and track how much material each one used.
+
+  Open Bambuddy through Umbrel and choose whether to enable a separate Bambuddy login. Under Printers, select Add Printer and enter the printer's IP address, serial number and LAN access code. Your Umbrel must be able to reach the printer on your network.
+
+  For full local control, enable LAN Only Mode and Developer Mode on supported printers. This disables Bambu Cloud features on the printer. This package uses manual setup and does not expose automatic discovery or virtual printer services to the LAN.
+
+  Already have a collection of 3D models? Choose a folder in Umbrel's app settings, then link /models in File Manager to browse it read-only.
+releaseNotes: |-
+  This first community release packages Bambuddy 1.4.0 for AMD64 and ARM64. It includes a local print archive, filament inventory and optional read-only access to a folder of models.
+developer: maziggy
+website: https://bambuddy.cool
+repo: https://github.com/maziggy/bambuddy
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+port: 7913
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bambuddy/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bambuddy/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bambuddy/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/324
