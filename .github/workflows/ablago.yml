@@ -7,10 +7,38 @@ on:
       - .github/tests/putzonaut/umbrel-git-server.cjs
       - .github/workflows/ablago.yml
   workflow_dispatch:
+  schedule:
+    - cron: '37 7 * * 6'
 permissions:
   contents: read
 jobs:
+  stable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Compare the pinned image with the numbered release and upstream stable channel
+        run: |
+          set -euo pipefail
+          repo=ghcr.io/motom001/dms-komplett
+          version=$(yq -er '.version' denny-ablago/umbrel-app.yml)
+          [[ "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-umbrel\.[0-9]+)?$ ]]
+          release=${BASH_REMATCH[1]}
+          image=$(yq -er '.services.web.image' denny-ablago/docker-compose.yml)
+          digest() {
+            docker buildx imagetools inspect "$repo:$1" --format '{{json .Manifest}}' | jq -er '.digest'
+          }
+          stable=$(digest stabil)
+          numbered=$(digest "$release")
+          echo "Ablago $release = $numbered, :stabil = $stable"
+          if [[ "$image" != "$repo:stabil@$stable" || "$numbered" != "$stable" ]]; then
+            echo "::error::Review the Ablago release and digest against ghcr.io/motom001/dms-komplett:stabil before updating."
+            exit 1
+          fi
   lint:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,7 +55,7 @@ jobs:
           npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
           node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-ablago --check-images
   install:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:

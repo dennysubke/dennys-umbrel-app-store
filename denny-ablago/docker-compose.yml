@@ -7,16 +7,15 @@ services:
     networks: [default, ablago]
 
   web:
-    image: ghcr.io/motom001/dms-komplett:0.352.0@sha256:c24a3e68824e0c881df1cae930cdc12804d72991b143fbf7b275e9792de60de1
+    # Pin the multi-platform index promoted by the maintainer to :stabil.
+    image: ghcr.io/motom001/dms-komplett:stabil@sha256:c24a3e68824e0c881df1cae930cdc12804d72991b143fbf7b275e9792de60de1
     restart: on-failure
     # The upstream supervisor stops Ablago before shutting down PostgreSQL.
     stop_grace_period: 60s
     security_opt: ["no-new-privileges:true"]
     networks: [ablago]
     environment:
-      PUID: "1000"
-      PGID: "1000"
-      DMS_EINGANG: /scanner/Ablago-Inbox
+      ABLAGO_EINGANG: /scanner/Ablago-Inbox
     # The optional Files share is absent until the owner selects a folder.
     # An existing erledigt directory makes fresh installs keep processed scans.
     command:
@@ -24,9 +23,13 @@ services:
       - -ec
       - |
         if [ -d /scanner ]; then
-          test ! -L /scanner/Ablago-Inbox
-          test ! -L /scanner/Ablago-Inbox/erledigt
-          setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs -- mkdir -p /scanner/Ablago-Inbox/erledigt
+          test ! -L "$${ABLAGO_EINGANG}"
+          test ! -L "$${ABLAGO_EINGANG}/erledigt"
+          setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs -- mkdir -p "$${ABLAGO_EINGANG}/erledigt"
+          # 0.352.0 still reads the old name. Both variables were renamed in 0.353.0.
+          if [ "$${DMS_VARIANTE:-}" = komplett ]; then
+            export DMS_EINGANG="$${ABLAGO_EINGANG}"
+          fi
         fi
         exec /usr/local/bin/dms-komplett
     volumes:

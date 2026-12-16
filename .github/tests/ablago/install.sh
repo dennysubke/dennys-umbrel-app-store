@@ -76,6 +76,8 @@ ready() {
   done
   host docker inspect "$container" | jq -e '.[0] |
     .State.Health.Status == "healthy" and
+    (.Config.Env | index("ABLAGO_EINGANG=/scanner/Ablago-Inbox") != null) and
+    all(.Config.Env[]; test("^(PUID|PGID|DMS_EINGANG)=") | not) and
     (.HostConfig.Privileged | not) and (.HostConfig.PortBindings // {} | length == 0) and
     (.HostConfig.CapAdd // [] | length == 0) and
     (.NetworkSettings.Networks | keys == ["denny-ablago_ablago"]) and
