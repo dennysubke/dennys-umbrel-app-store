@@ -38,4 +38,4 @@ defaultUsername: admin
 defaultPassword: ""
 deterministicPassword: true
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-spug
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/302

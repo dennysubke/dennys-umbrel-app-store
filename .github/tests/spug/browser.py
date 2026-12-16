@@ -39,13 +39,17 @@ with sync_playwright() as pw:
     page.wait_for_url(origin + "/home")
     expect(page.get_by_text("Workbench", exact=True).first).to_be_visible(timeout=20000)
     print("Verified administrator access through local HTTPS")
-    assert page.evaluate("""() => new Promise(resolve => {
+    socket_check = page.evaluate("""() => new Promise(resolve => {
         const ws = new WebSocket('wss://' + location.host + '/api/ws/notify/?x-token=' + localStorage.token);
         const done = value => { resolve(value); ws.close(); };
-        const timeout = setTimeout(() => done(false), 15000);
+        const timeout = setTimeout(() => done('timeout'), 15000);
         ws.onopen = () => ws.send('ping');
-        ws.onmessage = event => { clearTimeout(timeout); done(event.data === 'pong'); };
+        ws.onmessage = event => {
+            clearTimeout(timeout);
+            done(event.data === 'pong' ? 'pong' : (event.data.includes('IP') ? 'IP mismatch' : 'unexpected reply'));
+        };
     })""")
+    assert socket_check == "pong", socket_check
     print("Notification WebSocket answered through the Umbrel proxy")
     headers = {"X-Token": page.evaluate("localStorage.token"), "Origin": origin}
     if first:

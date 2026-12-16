@@ -7,7 +7,7 @@ Spug manages Linux servers over SSH without an agent. This package runs the [Ope
 1. Install Spug from Denny’s Umbrel App Store and open it from your dashboard. The first start creates the database and administrator account. Allow a couple of minutes.
 2. Use the local HTTPS address provided by Umbrel on port `18288`. Trust your Umbrel’s local certificate on the device you use to sign in.
 3. After the Umbrel login, sign in to Spug as `admin` with the app password under **Default credentials**. The language selector offers English and Simplified Chinese.
-4. Spug can display a client IP warning when it sees a private address behind the proxy. Its default IP checks remain enabled. Keep the service on a trusted network.
+4. Spug can display a client IP warning when it sees a private address behind the proxy. The built-in web server uses the Umbrel gateway address for both HTTP requests and WebSockets. Spug’s IP binding stays on, but it cannot distinguish clients behind that gateway. Keep the service on a trusted network.
 5. Change the Spug password from the account menu before adding any servers. Umbrel continues to show the initial password. Restarting Spug preserves the password you set.
 6. Set **TZ** in the app settings on Umbrel before creating scheduled jobs. The default is UTC. Use a time zone such as `Europe/Berlin` for local time with daylight saving.
 

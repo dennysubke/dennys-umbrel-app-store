@@ -25,7 +25,7 @@ services:
       MYSQL_PASSWORD: ${APP_DENNY_SPUG_DB_PASSWORD:?Missing database password}
     volumes:
       - ${APP_DATA_DIR}/data/spug:/data
-    # Spug includes session tokens in WebSocket URLs. Keep nginx access logs ephemeral.
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
     tmpfs:
       - /var/log/nginx:rw,nosuid,nodev,noexec,size=32m,mode=0755
     healthcheck:
