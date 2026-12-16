@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-btcmap
+name: BTC Map
+category: bitcoin
+version: "2026.12.16"
+tagline: A map of places where you can pay with Bitcoin
+port: 7935
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-btcmap/logo.png
+description: |-
+  Find a café, grocery store or hotel that accepts Bitcoin. Search for a place or move the map to your destination, then narrow the results by category. Open a listing to check its hours, payment methods and last verification date.
+
+  Explore local Bitcoin communities on a separate map. Add the BTC Map widget to your Umbrel home screen to follow worldwide merchant counts.
+
+  On first launch, Umbrel downloads and builds the web app. This can take several minutes. The local server opens directly on the map and uses your Umbrel login. No Bitcoin node, wallet or BTC Map account is needed to browse.
+
+  An internet connection is required. BTC Map and external map providers supply listings, search results and map tiles. Location access is optional. Submitting or verifying a place or community uses btcmap.org.
+releaseNotes: |-
+  First community release based on BTC Map's December 16, 2026 source. Includes the merchant map, community explorer and an Umbrel statistics widget. The local build omits the upstream analytics script.
+developer: BTC Map
+website: https://btcmap.org
+repo: https://github.com/teambtcmap/btcmap.org
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-btcmap/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-btcmap/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-btcmap/3.webp
+path: /map
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/325
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+widgets:
+  - id: adoption
+    type: four-stats
+    refresh: 15m
+    endpoint: web:3000/umbrel/widget
+    link: /dashboard
+    example:
+      type: four-stats
+      link: /dashboard
+      items:
+        - {title: Merchants, text: "27,646", subtext: ""}
+        - {title: Verified in 1y, text: "13,028", subtext: ""}
+        - {title: Exchanges, text: "2,361", subtext: ""}
+        - {title: Areas, text: "946", subtext: ""}

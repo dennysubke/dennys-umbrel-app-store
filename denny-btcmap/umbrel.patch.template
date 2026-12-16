@@ -1,0 +1,267 @@
+--- a/package.json
++++ b/package.json
+@@ -76,6 +76,7 @@
+ 		"@iconify/svelte": "^5.2.5",
+ 		"@playwright/test": "^1.66.0",
+ 		"@sveltejs/adapter-netlify": "^7.1.1",
++		"@sveltejs/adapter-node": "6.0.7",
+ 		"@sveltejs/kit": "^3.5.2",
+ 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+ 		"@tailwindcss/postcss": "^4.3.5",
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -120,6 +120,9 @@
+       '@sveltejs/adapter-netlify':
+         specifier: ^7.1.1
+         version: 7.1.1(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))
++      '@sveltejs/adapter-node':
++        specifier: 6.0.7
++        version: 6.0.7(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))
+       '@sveltejs/kit':
+         specifier: ^3.5.2
+         version: 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))
+@@ -1052,6 +1055,16 @@
+     peerDependencies:
+       '@sveltejs/kit': ^3.0.0-next.0
+ 
++  '@sveltejs/adapter-node@6.0.7':
++    resolution: {integrity: sha512-T4E5aqsTuo8905fydzwBGODbJeecSYprdXee0/zJiYtOWj8FVBQCa1urn6qnK9vvBQrsMofZD76Q6d6GUmLKAg==}
++    peerDependencies:
++      '@sveltejs/kit': ^3.0.0-next.0
++
++  '@sveltejs/adapter-server@0.2.0':
++    resolution: {integrity: sha512-ybwc7XrrTL5adVYQPoK5y/xiR3MNeRq5koAWfW+yPyi5fPzCFJ/kNDWWgp6JBACB8MV2ET6DhB97q7MMlEL+2A==}
++    peerDependencies:
++      vite: ^8.0.12
++
+   '@sveltejs/kit@3.5.2':
+     resolution: {integrity: sha512-NOUA60hur0QRbMbIRtBklUuhm6X4h3xi206E675OEiShd6X1rQvBgvmJm8ERpkV/DMt4hTGdqPgMklPAaH0gjw==}
+     engines: {node: '>=22.17'}
+@@ -2909,6 +2922,17 @@
+       '@sveltejs/kit': 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))
+       rolldown: 1.4.0
+ 
++  '@sveltejs/adapter-node@6.0.7(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))':
++    dependencies:
++      '@sveltejs/adapter-server': 0.2.0(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))
++      '@sveltejs/kit': 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))
++    transitivePeerDependencies:
++      - vite
++
++  '@sveltejs/adapter-server@0.2.0(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))':
++    dependencies:
++      vite: 8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)
++
+   '@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.27.4)(jiti@2.7.0)(yaml@2.9.1))':
+     dependencies:
+       '@jridgewell/trace-mapping': 0.3.31
+--- a/src/components/area/AreaMaintainSection.svelte
++++ b/src/components/area/AreaMaintainSection.svelte
+@@ -4,7 +4,6 @@
+ import { getAreaSectionContext } from "#lib/area/sectionContext.js";
+ import type { AreaPageProps } from "#lib/types.js";
+ import AreaTickets from "$components/area/AreaTickets.svelte";
+-import VerifyCommunityForm from "$components/area/VerifyCommunityForm.svelte";
+ import IssuesTable from "$components/IssuesTable.svelte";
+ 
+ let {
+@@ -29,6 +28,9 @@
+ 		id="verify-form"
+ 		class="mx-auto w-full max-w-[1000px] rounded-3xl border border-link/25 p-8 xl:w-[1000px]"
+ 	>
+-		<VerifyCommunityForm communityName={data.name} communityAlias={data.id} />
++		<a
++			href={`https://btcmap.org/community/${encodeURIComponent(String(data.id))}/maintain#verify-form`}
++			target="_blank" rel="noopener noreferrer" class="font-semibold text-link"
++		>{$_("area.verifyCommunity")} · btcmap.org ↗</a>
+ 	</div>
+ {/if}
+--- a/src/components/layout/Footer.svelte
++++ b/src/components/layout/Footer.svelte
+@@ -59,6 +59,7 @@
+ 			{/each}
+ 		</div>
+ 		<div class="flex flex-col items-center gap-y-2 xl:items-start">
++			<a href="https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-btcmap#source" target="_blank" rel="noopener noreferrer" class="text-sm text-link hover:text-hover dark:text-white/50">Umbrel source · AGPLv3</a>
+ 			{#each rightLinks as link (link.link)}
+ 				<a
+ 					href={link.link}
+--- a/src/routes/+layout.svelte
++++ b/src/routes/+layout.svelte
+@@ -16,7 +16,6 @@
+ import LoadingIndicator from "$components/LoadingIndicator.svelte";
+ import Header from "$components/layout/Header.svelte";
+ 
+-import { dev } from "$app/env";
+ import "#lib/icons/registerOfflineIcons.js";
+ import "tippy.js/dist/tippy.css";
+ import "../app.css";
+@@ -127,14 +126,6 @@
+ 	/>
+ 	<meta property="alby:image" content="/images/logo.svg" />
+ 	<meta property="alby:name" content="BTC Map" />
+-	<!-- Umami Analytics - privacy-focused, no cookies, production only -->
+-	{#if !dev}
+-		<script
+-			defer
+-			src="https://umami.btcmap.org/script.js"
+-			data-website-id="01d98748-38ef-4cda-b7d9-6eaece0f74bd"
+-		></script>
+-	{/if}
+ </svelte:head>
+ 
+ <!-- No locale file could load: no $_ either, so plain English and a reload button.
+--- /dev/null
++++ b/src/routes/communities/add/+page.server.ts
+@@ -0,0 +1,6 @@
++import { redirect } from "@sveltejs/kit";
++
++export const load = () =>
++	redirect(302, "https://btcmap.org/communities/add", {
++		external: ["https://btcmap.org"],
++	});
+--- a/src/routes/map/components/AddPlaceMode.svelte
++++ b/src/routes/map/components/AddPlaceMode.svelte
+@@ -17,6 +17,7 @@
+ import { calculateRadiusKmFromLngLatBounds } from "#lib/map/viewport.js";
+ import type { AddEntryMethod, NearbyPlace } from "#lib/placementMode.js";
+ import {
++	buildAddFormUrl,
+ 	clampDedupeRadiusKm,
+ 	fetchNearbyPlaceNames,
+ 	findNearbyPlaces,
+@@ -566,16 +567,34 @@
+ 		     desktop. Re-placing hides it instead of unmounting it, so the
+ 		     typed fields survive Move pin. -->
+ 		<div class={repositioning ? 'hidden' : 'contents'}>
+-			<AddPlaceFormPanel
+-				coords={formCoords}
+-				{prefillName}
+-				hidden={repositioning}
+-				onclose={closeForm}
+-				onmovepin={startMovePin}
+-				onaddanother={addAnother}
+-				onexit={exitToMap}
+-				{onsubmitted}
+-			/>
++			{#if import.meta.env.VITE_UMBREL}
++				<section class={SHEET_CLASS}>
++					<a
++						class="block rounded-xl bg-primary p-4 text-center text-lg font-semibold text-white dark:bg-link"
++						href={`https://btcmap.org${buildAddFormUrl(formCoords.lat, formCoords.long)}`}
++						target="_blank" rel="noopener noreferrer"
++					>{$_("addLocation.title")} · btcmap.org ↗</a>
++					<div class="mt-3 flex justify-around">
++						<button type="button" class="py-2 font-semibold text-link" onclick={startMovePin}>
++							{$_("addLocation.movePin")}
++						</button>
++						<button type="button" class="py-2 font-semibold text-link" onclick={exitToMap}>
++							{$_("map.placement.backToMap")}
++						</button>
++					</div>
++				</section>
++			{:else}
++				<AddPlaceFormPanel
++					coords={formCoords}
++					{prefillName}
++					hidden={repositioning}
++					onclose={closeForm}
++					onmovepin={startMovePin}
++					onaddanother={addAnother}
++					onexit={exitToMap}
++					{onsubmitted}
++				/>
++			{/if}
+ 		</div>
+ 	{/if}
+ 
+--- /dev/null
++++ b/src/routes/umbrel/widget/+server.ts
+@@ -0,0 +1,55 @@
++import { json } from "@sveltejs/kit";
++
++import { API_BASE } from "#lib/api-base.js";
++
++const fields = [
++	["Merchants", "total_merchants"],
++	["Verified in 1y", "verified_merchants_1y"],
++	["Exchanges", "total_exchanges"],
++	["Areas", "total_areas"],
++] as const;
++type Item = { title: string; text: string; subtext: string };
++let current: Item[] | undefined;
++let refresh: Promise<void> | undefined;
++let next = 0;
++
++async function update() {
++	try {
++		const response = await fetch(`${API_BASE}/v4/dashboard`, {
++			signal: AbortSignal.timeout(4500),
++			headers: { "User-Agent": "BTC Map on Umbrel" },
++		});
++		if (!response.ok) throw new Error("Dashboard unavailable");
++		const data: Record<string, number> = await response.json();
++		if (
++			!fields.every(
++				([, key]) => Number.isSafeInteger(data[key]) && data[key] >= 0,
++			)
++		)
++			throw new Error("Invalid statistics");
++		current = fields.map(([title, key]) => ({
++			title,
++			text: data[key].toLocaleString("en-US"),
++			subtext: "",
++		}));
++		next = Date.now() + 15 * 60_000;
++	} catch {
++		next = Date.now() + 60_000;
++		current = fields.map(([title], i) => ({
++			title,
++			text: current?.[i].text ?? "–",
++			subtext:
++				current?.[i].text && current[i].text !== "–" ? "Cached" : "Offline",
++		}));
++	}
++}
++
++export async function GET() {
++	if (Date.now() >= next) {
++		refresh ??= update().finally(() => {
++			refresh = undefined;
++		});
++		await refresh;
++	}
++	return json({ type: "four-stats", link: "/dashboard", items: current });
++}
+--- a/src/routes/verify-location/+page.server.ts
++++ b/src/routes/verify-location/+page.server.ts
+@@ -1,4 +1,4 @@
+-import { error, isHttpError } from "@sveltejs/kit";
++import { error, isHttpError, redirect } from "@sveltejs/kit";
+ 
+ import { API_BASE } from "#lib/api-base.js";
+ import { isValidPlaceId } from "#lib/utils.js";
+@@ -28,6 +28,15 @@
+ 	// Validate id parameter format (numeric or OSM-style type:id)
+ 	if (!isValidPlaceId(id)) {
+ 		error(404, "Merchant Not Found");
++	}
++
++	if (import.meta.env.VITE_UMBREL) {
++		const params = new URLSearchParams({ id });
++		const answer = url.searchParams.get("answer");
++		if (answer === "yes" || answer === "no") params.set("answer", answer);
++		redirect(302, `https://btcmap.org/verify-location?${params}`, {
++			external: ["https://btcmap.org"],
++		});
+ 	}
+ 
+ 	try {
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,4 +1,4 @@
+-import adapter from '@sveltejs/adapter-netlify';
++import adapter from '@sveltejs/adapter-node';
+ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+ import { sveltekit } from '@sveltejs/kit/vite';
+ import { defineConfig } from 'vite';

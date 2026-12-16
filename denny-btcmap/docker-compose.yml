@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-btcmap_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, btcmap]
+
+  web:
+    image: node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 35s
+    networks: [btcmap]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["node", "/opt/btcmap/start.mjs"]
+    working_dir: /data
+    environment:
+      HOME: /tmp
+      HOST: 0.0.0.0
+      PORT: "3000"
+      NODE_ENV: production
+    volumes:
+      - ${APP_DATA_DIR}/start.mjs:/opt/btcmap/start.mjs:ro
+      # Keep Svelte variables in the patch intact by reading the original template.
+      - ${APP_DATA_DIR}/umbrel.patch.template:/opt/btcmap/umbrel.patch:ro
+      - ${APP_DATA_DIR}/data/cache:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/map').then(async r=>process.exit(r.ok && (await r.text()).includes('<title>BTC Map</title>')?0:1)).catch(()=>process.exit(1))"]
+      start_period: 15m
+      interval: 20s
+      timeout: 7s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  btcmap: {}

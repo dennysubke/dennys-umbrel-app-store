@@ -1,0 +1,127 @@
+import {createHash} from 'node:crypto'
+import {createServer} from 'node:http'
+import {createWriteStream} from 'node:fs'
+import {mkdir, readFile, readdir, rename, rm, writeFile, access} from 'node:fs/promises'
+import {execFile} from 'node:child_process'
+import {dirname, join, resolve} from 'node:path'
+import {setTimeout as delay} from 'node:timers/promises'
+import {promisify} from 'node:util'
+import {pipeline} from 'node:stream/promises'
+import {pathToFileURL} from 'node:url'
+
+process.umask(0o077)
+const source = 'fa56f8586245af893fc681ec3c143a5667a063f6'
+const sourceHash = '7a5358c8b033752188bed3215f663782b3633fd1a094c4a1481cf5a6e46ad7a9'
+const pnpmHash = 'UhcFvOaJkk6scvWjWHEi82JonvZXHlW6gAdv1jfBETLs/62ib61Op5xIW/3b/T1aKlsFgFp36JPeceyKbMo7sQ=='
+const diffHash = 'svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw=='
+const patch = await readFile(new URL('umbrel.patch', import.meta.url), 'utf8')
+const key = createHash('sha256').update(source + patch + process.arch + process.version).digest('hex')
+const cache = resolve('.')
+const work = join(cache, 'building')
+const app = join(work, 'app')
+const output = join(cache, 'site-' + key)
+const run = promisify(execFile)
+const clear = path => rm(path, {force:true, recursive:true})
+let phase
+
+async function unpack(name, url, expected) {
+  const target = join(work, name)
+  const archive = target + '.tgz'
+  await mkdir(target, {recursive:true})
+  const response = await fetch(url, {signal:AbortSignal.timeout(180000)})
+  if (!response.ok) throw new Error(name + ' download failed, HTTP ' + response.status)
+  const sha = expected === sourceHash ? 'sha256' : 'sha512'
+  const hash = createHash(sha)
+  await pipeline(response.body, async function* (chunks) {
+    for await (const chunk of chunks) { hash.update(chunk); yield chunk }
+  }, createWriteStream(archive, {flags:'wx'}))
+  if (hash.digest(sha === 'sha256' ? 'hex' : 'base64') !== expected) {
+    throw new Error(name + ' checksum mismatch')
+  }
+  await run('tar', ['-xzf', archive, '--strip-components=1', '-C', target])
+  await rm(archive)
+}
+
+async function build() {
+  await clear(work)
+  await mkdir(work)
+  phase = 'Downloading and verifying BTC Map'
+  console.log(phase)
+  await unpack('app','https://codeload.github.com/teambtcmap/btcmap.org/tar.gz/' + source,sourceHash)
+  await unpack('pnpm','https://registry.npmjs.org/pnpm/-/pnpm-11.21.0.tgz',pnpmHash)
+  await unpack('diff','https://registry.npmjs.org/diff/-/diff-9.0.0.tgz',diffHash)
+  const {parsePatch,applyPatch} = await import(pathToFileURL(join(work, 'diff/libesm/index.js')))
+  for (const change of parsePatch(patch)) {
+    const path = resolve(app, change.newFileName.slice(2))
+    if (!path.startsWith(app + '/')) throw new Error('Invalid patch path')
+    const before = change.oldFileName === '/dev/null' ? '' : await readFile(path,'utf8')
+    const after = applyPatch(before, change)
+    if (after === false) throw new Error('Patch does not match ' + path)
+    await mkdir(dirname(path), {recursive:true})
+    await writeFile(path, after)
+  }
+  const opts = {
+    cwd: app, timeout: 900000, maxBuffer: 8*1024*1024,
+    env: {...process.env, HOME:work, XDG_CACHE_HOME:join(work,'cache'),
+      CI:'true', HUSKY:'0', VITE_UMBREL:'1', NODE_ENV:'development',
+      NODE_OPTIONS:'--max-old-space-size=3072', RAYON_NUM_THREADS:'2'}
+  }
+  const pnpm = (...args) => run(process.execPath, [join(work,'pnpm/bin/pnpm.mjs'), ...args], opts)
+  phase = 'Installing locked dependencies'
+  console.log(phase)
+  await pnpm('install','--frozen-lockfile','--ignore-scripts','--store-dir',join(work,'store'))
+  phase = 'Building the local map'
+  console.log(phase)
+  await run(process.execPath, ['node_modules/vite/bin/vite.js','build'], {
+    ...opts,env:{...opts.env,NODE_ENV:'production'}
+  })
+  phase = 'Preparing the server'
+  console.log(phase)
+  await clear(join(app, 'node_modules'))
+  await pnpm('install','--prod','--frozen-lockfile','--ignore-scripts','--offline','--store-dir',join(work,'store'))
+  const bundle = join(work,'dist')
+  await mkdir(bundle)
+  for (const name of ['build','node_modules','package.json','LICENSE']) {
+    await rename(join(app,name),join(bundle,name))
+  }
+  await run(process.execPath, ['--input-type=module','-e',"await import('./build/handler.js')"], {cwd:bundle,timeout:30000})
+  await clear(output)
+  await rename(bundle,output)
+  await clear(work)
+  for (const name of await readdir(cache)) {
+    if (/^site-[0-9a-f]{64}$/.test(name) && name !== 'site-' + key) await clear(join(cache,name))
+  }
+}
+
+async function installed() {
+  try {
+    await Promise.all(['build/index.js','build/handler.js','node_modules/axios/package.json'].map(file=>access(join(output,file))))
+    return true
+  } catch { return false }
+}
+
+if (!await installed()) {
+  const loading = createServer((req,res) => {
+    res.setHeader('Cache-Control','no-store')
+    if (req.url === '/umbrel/widget') {
+      res.setHeader('Content-Type','application/json')
+      return res.end(JSON.stringify({type:'four-stats',link:'/map',items:['BTC Map','Merchants','Exchanges','Areas'].map((title,i)=>({title, text:i?'–':'Setup',subtext:''}))}))
+    }
+    res.setHeader('Content-Type','text/html; charset=utf-8')
+    res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="6"><title>BTC Map · Setup</title><style>body{display:grid;place-items:center;min-height:90vh;background:#07232a;color:#ecffff;font:17px/1.5 system-ui}main{max-width:29em;padding:2em}h1,progress{color:#5ce4c7;accent-color:#5ce4c7}</style><main><h1>BTC Map</h1><progress></progress><h2>' + phase + '</h2><p>First launch can take several minutes. This page will refresh automatically. You can close it and return later.</p></main>')
+  })
+  phase = 'Preparing the first launch'
+  loading.listen(Number(process.env.PORT), process.env.HOST)
+  for (;;) {
+    try { await build(); break }
+    catch (error) {
+      console.error(error.message, error.stdout?.slice(-1600), error.stderr?.slice(-1600))
+      phase = 'Setup interrupted. Check internet access and free space. Retrying in a minute.'
+      await delay(60000)
+    }
+  }
+  await new Promise(done=>{loading.close(done); loading.closeIdleConnections()})
+}
+process.chdir(output)
+console.log('Starting BTC Map ' + source.slice(0,8))
+await import(pathToFileURL(join(output,'build/index.js')))
