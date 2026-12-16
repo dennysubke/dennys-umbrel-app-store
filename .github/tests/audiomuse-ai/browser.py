@@ -52,7 +52,6 @@ with sync_playwright() as pw:
                                   r.request.method == "POST", timeout=150000) as saved:
             page.locator("#ms-save-btn").click()
         assert saved.value.ok, saved.value.status
-        sweep = saved.value.json().get("sweep_task_id")
         print("Navidrome connection tested and saved")
 
     page.locator("#login-user").fill("admin")
@@ -66,8 +65,11 @@ with sync_playwright() as pw:
                for s in servers.json()["servers"])
     print("App login and saved default server verified after", stage)
     if stage == "install":
+        # Save server reloads the document immediately. Read the persisted
+        # task from the authenticated registry after the redirect to login.
+        sweep = servers.json().get("sweep_task")
         if sweep:
-            completed(api, sweep)
+            completed(api, sweep["task_id"])
         page.goto("/analysis")
         albums = page.locator("#config-num_recent_albums")
         expect(albums).to_have_value("0")
