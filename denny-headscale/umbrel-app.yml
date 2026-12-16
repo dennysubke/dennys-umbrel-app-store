@@ -1,16 +1,18 @@
 manifestVersion: "2.0"
 id: denny-headscale
+storage:
+  dataRoot: data
 name: Headscale
 tagline: Connect your devices with a self-hosted Tailscale control server.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/logo.png
 category: networking
-version: "0.29.8"
+version: "0.29.8-patch.1"
 port: 37071
 requiresHttps: true
 environment:
   - name: HEADSCALE_SERVER_URL
     services: [headscale, headplane]
-    note: Leave unset for the LAN address. For remote clients, enter the HTTPS address of your control server, such as https://vpn.example.org, without a path. Forward that domain to the client port 37070.
+    note: Set the control server address for Headscale and the enrollment commands in Headplane. For remote clients, enter an HTTPS address such as https://vpn.example.org without a path or trailing slash. Forward it to port 37070. Clear this setting to restore the saved server URL or the LAN default.
 description: |-
   Headscale coordinates Tailscale clients on your own server. Connect a laptop, phone or home server and manage which devices can reach each other. Connections use WireGuard, with relay servers available when a direct connection is unavailable.
 
@@ -18,9 +20,11 @@ description: |-
 
   The dashboard uses HTTPS on port 37071. Port 37070 is for Tailscale clients only. The default HTTP address is for testing on a trusted LAN. For remote access, configure your own HTTPS domain and reverse proxy with HTTP Upgrade support. Use Tailscale 1.80 or newer.
 releaseNotes: |-
-  Back up your app before updating. This release upgrades Headscale from 0.26.1 through 0.27.1 and 0.28.0 on a copy of the bundled SQLite database. The old lib directory remains available for recovery. Review custom configurations and tagged devices before updating.
+  Headplane now reads the dashboard port from Umbrel. Headscale and the enrollment commands share one client port. Both ports stay the same. Umbrel manages the app's data directory. Your existing database and server key stay in place.
 
-  Headplane 0.8.3 replaces both previous dashboards. Open the app again in Umbrel on port 37071 and use admin with the app password. Clients keep port 37070. Remove any public forwarding to the dashboard. Traefik and its Docker socket mount are gone.
+  Back up your app before updating. Upgrades from 0.26.1 run through 0.27.1 and 0.28.0 on a copy of the SQLite database. The old lib directory remains available for recovery. Review custom configurations and tagged devices before updating.
+
+  If you used 0.26.1, Headplane 0.8.3 replaces the previous dashboards. Open the app again in Umbrel on port 37071 and use admin with the app password. Clients keep port 37070. Remove any public forwarding to the dashboard. Traefik and its Docker socket mount are gone.
 developer: Juan Font and contributors
 website: https://headscale.net/
 submitter: starfreck & dennysubke
