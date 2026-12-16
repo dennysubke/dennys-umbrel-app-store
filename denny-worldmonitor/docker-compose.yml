@@ -1,0 +1,133 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-worldmonitor_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/koala73/worldmonitor-selfhosted:sha-a6fdc79@sha256:6e36d4ba84413e30d31d8dcaf005a15b1883b6448c525605ea2415728a7d2463
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend, backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      redis-rest: {condition: service_healthy}
+      relay: {condition: service_started}
+    environment:
+      LOCAL_API_MODE: docker
+      LOCAL_API_PORT: "46123"
+      LOCAL_API_CLOUD_FALLBACK: "false"
+      WORLDMONITOR_PUBLIC_HTTPS: "1"
+      WM_SESSION_SECRET: ${APP_DENNY_WORLDMONITOR_SESSION:?Missing session key}
+      INCIDENTS_CURSOR_SECRET: ${APP_DENNY_WORLDMONITOR_CURSOR:?Missing cursor key}
+      UPSTASH_REDIS_REST_URL: http://redis-rest:8080
+      UPSTASH_REDIS_REST_TOKEN: ${APP_DENNY_WORLDMONITOR_REST:?Missing Redis REST token}
+      WS_RELAY_URL: http://relay:3004
+      RELAY_SHARED_SECRET: ${APP_DENNY_WORLDMONITOR_RELAY:?Missing relay secret}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/api/sidecar-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  relay:
+    image: ghcr.io/koala73/worldmonitor-ais-relay:sha-a6fdc79@sha256:527675a66ab3ffdeda971d09953d2096198f894f31ae75c7a26c6e94376b4601
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      redis-rest: {condition: service_healthy}
+    environment:
+      PORT: "3004"
+      API_BASE_URL: http://web:8080
+      RELAY_SHARED_SECRET: ${APP_DENNY_WORLDMONITOR_RELAY:?Missing relay secret}
+      UPSTASH_REDIS_REST_URL: http://redis-rest:8080
+      UPSTASH_REDIS_REST_TOKEN: ${APP_DENNY_WORLDMONITOR_REST:?Missing Redis REST token}
+      UPSTASH_ALLOW_INSECURE_HTTP: "true"
+      MARKET_YAHOO_REFRESH_INTERVAL_MS: "900000"
+
+  seeders:
+    image: ghcr.io/koala73/worldmonitor-seeders:sha-a6fdc79@sha256:2333a35cbd6a6932f16f912fa9ac803c6087bfa1d1ccc5e2f00fa4936e0afa10
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      redis-rest: {condition: service_healthy}
+    environment:
+      UPSTASH_REDIS_REST_URL: http://redis-rest:8080
+      UPSTASH_REDIS_REST_TOKEN: ${APP_DENNY_WORLDMONITOR_REST:?Missing Redis REST token}
+      SEED_PROFILE: home
+      SEED_INTERVAL_SECONDS: "1800"
+    volumes:
+      - ${APP_DATA_DIR}/config/seed.sh:/app/umbrel-seed.sh:ro
+    command: ["/bin/sh", "/app/umbrel-seed.sh"]
+
+  redis-rest:
+    image: ghcr.io/koala73/worldmonitor-redis-rest:sha-a6fdc79@sha256:be6373d86f109f01b0a4a041e8ff230a640a90209846165be7ebb75b37b3f632
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [backend, database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    depends_on:
+      redis: {condition: service_healthy}
+    environment:
+      PORT: "8080"
+      SRH_TOKEN: ${APP_DENNY_WORLDMONITOR_REST:?Missing Redis REST token}
+      SRH_CONNECTION_STRING: redis://:${APP_DENNY_WORLDMONITOR_REDIS:?Missing Redis password}@redis:6379
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:8080/ping', {headers:{Authorization:'Bearer '+process.env.SRH_TOKEN}})
+          .then(r=>r.json()).then(v=>process.exit(v.result==='PONG'?0:1)).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_WORLDMONITOR_REDIS:?Missing Redis password}
+    command:
+      - redis-server
+      - --requirepass
+      - ${APP_DENNY_WORLDMONITOR_REDIS:?Missing Redis password}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+networks:
+  frontend: {}
+  backend: {}
+  database:
+    internal: true
