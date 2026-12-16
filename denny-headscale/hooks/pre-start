@@ -44,6 +44,8 @@ chown 1000:1000 "$work/config.yaml"
 # Work on a private copy. Never run historical binaries against a database
 # already used by the current release, even after an interrupted migration.
 if [[ ! -f "$root/current/.initialized" ]]; then
+  # Compose may have created an empty bind source after a failed first try.
+  if [[ -d "$root/current" ]]; then rmdir "$root/current" 2>/dev/null || true; fi
   [[ ! -e "$root/current" ]] || fail 'Incomplete data directory. Inspect data/current before retrying.'
   mkdir "$work/current"
   if [[ -d lib ]]; then
@@ -72,5 +74,9 @@ if [[ ! -f "$root/current/.initialized" ]]; then
   fi
   touch "$work/current/.initialized"
   mv -T "$work/current" "$root/current"
+elif [[ -e "$root/current/db.sqlite" && ! -s "$root/current/noise_private.key" ]]; then
+  fail 'Restore the matching Noise private key before restarting.'
+elif [[ -e "$root/current/noise_private.key" && ! -s "$root/current/db.sqlite" ]]; then
+  fail 'Restore the matching SQLite database before restarting.'
 fi
 mv -fT "$work/config.yaml" "$root/runtime/config.yaml"

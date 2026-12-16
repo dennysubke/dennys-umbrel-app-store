@@ -71,7 +71,9 @@ done
 
 enroll() {
   local name=$1 user_id=$2 server=$3 sock="$fixture/$1.sock"
-  hs preauthkeys create --user "$user_id" --expiration 5m > "$fixture/$name.auth"
+  if [[ $user_id != from-browser ]]; then
+    hs preauthkeys create --user "$user_id" --expiration 5m > "$fixture/$name.auth"
+  fi
   TS_NO_LOGS_NO_SUPPORT=true "$fixture/$ts/tailscaled" --tun=userspace-networking --socket="$sock" \
     --statedir="$fixture/$name-state" --port=0 > "$fixture/$name.log" 2>&1 &
   clients+=("$!")
@@ -101,6 +103,7 @@ if [[ $scenario == upgrade ]]; then
   host test -s "$state/lib/db.sqlite"
   test "$oldkey" = "$(host sha256sum "$state/data/current/noise_private.key" | cut -d' ' -f1)"
   hs nodes list -o json | jq -e 'any(.[]; .name == "studio-pc")' >/dev/null
+  host grep -Fxq 'server_url: http://127.0.0.1:37070' "$state/config/config.yaml"
   host docker inspect "${app}_headscale_1" | jq -e '.[0].Config.Env | index("HEADSCALE_SERVER_URL=http://127.0.0.1:37070") != null' >/dev/null
   echo "Verified original key, machine, custom URL and recovery copy"
 else
@@ -157,8 +160,12 @@ for phase in install restart; do
   hs apikeys list -o json | jq -e 'length == 1' >/dev/null
   printf '%s\n' "$password" | python3 -u .github/tests/headscale/browser.py "$domain" "$phase" "$fixture"
   if [[ "$phase" == install ]]; then
+    hs users list -o json | jq -e 'any(.[]; .name == "jamie")' >/dev/null
+    enroll travel-laptop from-browser "$url"
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" > "$fixture/install.log" 2>&1
+  else
+    hs nodes list -o json | jq -e 'any(.[]; .name == "travel-laptop")' >/dev/null
   fi
 done
 echo "Verified Headscale and Headplane after $scenario and a full restart on $arch"
