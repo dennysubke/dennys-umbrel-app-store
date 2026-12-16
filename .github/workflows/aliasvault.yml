@@ -51,6 +51,14 @@ jobs:
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Check HTTPS, invitations and vault persistence
         run: bash .github/tests/aliasvault/install.sh
+      - name: Save the disposable alias view with its local example message
+        if: success() && runner.arch == 'X64'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: aliasvault-browser
+          path: ${{ runner.temp }}/aliasvault/inbox.png
+          retention-days: 1
+          if-no-files-found: error
       - name: Inspect service status on failure
         if: failure()
         run: |

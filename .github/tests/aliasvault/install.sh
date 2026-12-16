@@ -66,7 +66,7 @@ origin="https://$domain:18481"
 admin=$(jq -er '.credentials.password | select(length == 64)' "$fixture/details.json")
 vault_password=$(openssl rand -hex 25)
 web() { host docker exec "$container" "$@"; }
-for phase in install restart; do
+for phase in install restart mail; do
   for attempt in {1..100}; do
     if [[ $(curl -fsS --noproxy '*' --cacert "$fixture/ca.crt" --max-time 4 "$origin/api" 2>/dev/null) == OK ]] &&
        web curl -fsS http://127.0.0.1/admin/user/login -o /dev/null 2>/dev/null; then break; fi
@@ -79,7 +79,15 @@ for phase in install restart; do
     (.HostConfig.PortBindings | keys == ["25/tcp","587/tcp"]) and
     ([.Mounts[] | select(.RW) | .Destination] | sort == ["/certificates","/database","/logs","/secrets"]) and
     all(.Config.Env[]; (startswith("INITIAL_PASSWORD=") | not))' >/dev/null
-  web sh -ec '! nc -z 127.0.0.1 25 && ! nc -z 127.0.0.1 587'
+  if [[ $phase == mail ]]; then
+    for attempt in {1..60}; do
+      if web sh -ec 'nc -z 127.0.0.1 25 && nc -z 127.0.0.1 587'; then break; fi
+      sleep 2
+    done
+    web sh -ec 'nc -z 127.0.0.1 25 && nc -z 127.0.0.1 587'
+  else
+    web sh -ec '! nc -z 127.0.0.1 25 && ! nc -z 127.0.0.1 587'
+  fi
   fingerprint=$(web sha256sum /secrets/{admin_password_hash,jwt_key,data_protection_cert_pass,postgres_password})
   if [[ $phase == install ]]; then initial=$fingerprint; else [[ $fingerprint == "$initial" ]]; fi
   printf '%s\n%s\n%s\n' "$password" "$admin" "$vault_password" |
@@ -87,6 +95,10 @@ for phase in install restart; do
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"
+  elif [[ $phase == restart ]]; then
+    # Reserved test names only. The message stays inside the disposable host.
+    umbrel apps.setSettings.mutate --appId "$app" --environment \
+      '[{"name":"PRIVATE_EMAIL_DOMAINS","value":"alias.example.org"},{"name":"SMTP_ADVERTISED_HOSTNAME","value":"mail.example.org"}]'
   fi
 done
 echo "Verified AliasVault on $(uname -m)"
