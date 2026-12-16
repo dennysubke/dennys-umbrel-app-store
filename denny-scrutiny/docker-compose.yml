@@ -1,0 +1,88 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-scrutiny_web_1
+      APP_PORT: 8080
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      influxdb: {condition: service_healthy}
+    networks: [frontend, metrics, database]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,size=64m
+    environment:
+      SCRUTINY_WEB_INFLUXDB_HOST: influxdb
+      SCRUTINY_WEB_INFLUXDB_TOKEN: ${APP_DENNY_SCRUTINY_TOKEN:?Missing InfluxDB token}
+      SCRUTINY_WEB_INFLUXDB_INIT_PASSWORD: ${APP_DENNY_SCRUTINY_PASSWORD:?Missing InfluxDB password}
+    volumes:
+      - ${APP_DATA_DIR}/data/web:/opt/scrutiny/config
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  influxdb:
+    image: influxdb:2.9.1@sha256:6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd
+    restart: on-failure
+    stop_grace_period: 2m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      INFLUXD_REPORTING_DISABLED: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/influxdb:/var/lib/influxdb2
+      - ${APP_DATA_DIR}/data/influx-config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8086/health"]
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  collector:
+    image: ghcr.io/analogj/scrutiny:v0.11.0-collector@sha256:1f7fdf5309fdf29f9c5acc9e93eb6e862f6b7a69052d4fbc871de82f1d6b2f78
+    # Only the collector inherits individual :r device mappings and the
+    # capabilities required by smartctl. No host /dev or Docker socket.
+    extends:
+      file: ${APP_DATA_DIR}/${APP_DENNY_SCRUTINY_ACCESS:-no-drives.yml}
+      service: drive_access
+    restart: on-failure
+    init: true
+    networks: [metrics]
+    depends_on:
+      web: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      COLLECTOR_API_ENDPOINT: http://web:8080
+    volumes:
+      - /run/udev/data:/run/udev/data:ro
+      - ${APP_DATA_DIR}/data/collector:/opt/scrutiny/config:ro
+    # Avoid a root cron daemon and writable crontab. Run at startup,
+    # then wait six hours after each pass. Do not overlap long scans.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        while true; do
+          timeout -k 30s 15m /opt/scrutiny/bin/scrutiny-collector-metrics run ||
+            echo "Collection failed. Check SMART support and device access." >&2
+          sleep 21600
+        done
+
+networks:
+  frontend: {}
+  metrics:
+    internal: true
+  database:
+    internal: true

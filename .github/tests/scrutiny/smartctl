@@ -1,0 +1,28 @@
+#!/bin/sh
+# Synthetic hardware boundary for the disposable CI machine only.
+case "$1" in
+  --scan)
+    echo '{"devices":[{"name":"/dev/nvme98","info_name":"/dev/nvme98","type":"nvme","protocol":"NVMe"}]}'
+    ;;
+  --info|--xall)
+    cat <<JSON
+{
+  "json_format_version":[1,0],
+  "smartctl":{"version":[7,5],"exit_status":0},
+  "device":{"name":"/dev/nvme98","info_name":"/dev/nvme98","type":"nvme","protocol":"NVMe"},
+  "model_name":"Scrutiny CI NVMe","serial_number":"TEST-ONLY-098","firmware_version":"1",
+  "user_capacity":{"blocks":2000409264,"bytes":1024209543168},
+  "logical_block_size":512,
+  "local_time":{"time_t":$(date +%s)},
+  "smart_status":{"passed":true,"nvme":{"value":0}},
+  "temperature":{"current":36},"power_on_time":{"hours":2401},"power_cycle_count":266,
+  "nvme_smart_health_information_log":{
+    "critical_warning":0,"temperature":36,"available_spare":100,"available_spare_threshold":10,
+    "percentage_used":2,"power_cycles":266,"power_on_hours":2401,"media_errors":0,
+    "data_units_read":9511859,"data_units_written":7773431
+  }
+}
+JSON
+    ;;
+  *) exit 1 ;;
+esac
