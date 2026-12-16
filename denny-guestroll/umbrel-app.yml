@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-guestroll
+name: Guestroll
+category: media
+version: "1.0.1"
+tagline: A shared photo album for weddings, parties and events
+port: 18482
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-guestroll/logo.png
+description: |-
+  Put a QR code on each table and collect the photos your guests take. They can open the camera or choose a picture on their phone without installing an app or creating an account. Show photos on a live wall, pick your favorites and download the album as a ZIP.
+
+  Open Guestroll and enter admin in the email field. Use the password in Umbrel’s app settings. Create an event and open QR & sharing to print invitations. Anyone with the link can contribute unless you set an event access code. Turn on moderation to review pictures before they appear.
+
+  The camera needs trusted HTTPS. On your home network, trust your Umbrel’s local certificate on every phone. For a venue outside your network, set up a reachable HTTPS address and enter it under PUBLIC_URL before printing codes. Test a scan and upload at the venue.
+releaseNotes: |-
+  Guestroll 1.0.1 improves the Spanish wording on guest pages, in galleries and in emails for speakers across Latin America.
+developer: achedon12
+website: https://achedon12.github.io/guestroll/
+repo: https://github.com/achedon12/guestroll
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/317
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-guestroll/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-guestroll/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-guestroll/3.webp
+dependencies: []
+path: /admin
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: PUBLIC_URL
+    services: [web]
+    note: Optional HTTPS address for QR codes and shared links, such as https://photos.example.org. Set up access first. Use the full origin without a path. Leave blank for local use.
+  - name: DEFAULT_CAPTURE_MODE
+    services: [web]
+    default: both
+    options: [both, camera, picker]
+    note: New events let guests take a photo or select one from the device. You can change this per event.
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for event schedules and statistics. Use a name such as Europe/Berlin.

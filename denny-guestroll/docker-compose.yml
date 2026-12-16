@@ -1,0 +1,40 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-guestroll_web_1
+      APP_PORT: 3000
+      # QR invitations use Guestroll’s guest sessions. Hosts sign in at /admin.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, guestroll]
+
+  web:
+    image: ghcr.io/achedon12/guestroll:1.0.1@sha256:e2c48b1ee509a76e3e62ba2b1884840f6955020de018acde3265e0d33d3ead47
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [guestroll]
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      DATA_DIR: /data
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      PUBLIC_URL: https://${APP_DENNY_GUESTROLL_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      TRUST_PROXY: "true"
+      SECURE_COOKIES: "true"
+      HOME_PAGE: minimal
+      DEFAULT_CAPTURE_MODE: both
+      TZ: Etc/UTC
+      IMAGE_QUEUE_CONCURRENCY: "2"
+      ANONYMOUS_STATS: "false"
+      UPDATE_CHECK: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/guestroll:/data
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+
+networks:
+  guestroll: {}
