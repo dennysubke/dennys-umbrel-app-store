@@ -31,7 +31,7 @@ path: /map
 defaultUsername: ""
 defaultPassword: ""
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-btcmap
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/325
 storage:
   dataRoot: data
 backupIgnore:
