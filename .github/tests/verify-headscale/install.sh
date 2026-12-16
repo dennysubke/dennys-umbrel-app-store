@@ -90,10 +90,25 @@ jq -e '.id == "headscale" and .version == "0.29.8" and .path == "/admin/machines
 url=http://127.0.0.1:37072
 for phase in install restart custom reset; do
   echo "Testing $phase"
+  if [[ "$phase" == custom || "$phase" == reset ]]; then
+    old_id=$(host docker inspect -f '{{.Id}}' headscale_headscale_1)
+  fi
   if [[ "$phase" == custom ]]; then
     umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"HEADSCALE_SERVER_URL","value":"https://vpn.example.org"}]' >/dev/null
   elif [[ "$phase" == reset ]]; then
     umbrel apps.setSettings.mutate --appId "$app" --environment '[]' >/dev/null
+  fi
+  # setSettings schedules a restart in the background. The old container
+  # can still be healthy when the setting mutation returns.
+  if [[ "$phase" == custom || "$phase" == reset ]]; then
+    for _ in {1..75}; do
+      new_id=$(host docker inspect -f '{{.Id}}' headscale_headscale_1 2>/dev/null || true)
+      if [[ -n "$new_id" && "$new_id" != "$old_id" ]] && umbrel apps.state.query --appId "$app" | jq -e '.state == "ready" or .state == "running"' >/dev/null; then break; fi
+      sleep 2
+    done
+    [[ -n "$new_id" && "$new_id" != "$old_id" ]]
+    umbrel apps.list.query | jq -e --arg phase "$phase" '.[] | select(.id == "headscale") | .environment.exposed[] | select(.name == "HEADSCALE_SERVER_URL") | if $phase == "custom" then .value == "https://vpn.example.org" else .value == null end' >/dev/null
+    echo "Verified automatic restart and saved app setting after $phase."
   fi
   for service in headscale gateway headplane; do
     container="${app}_${service}_1"
