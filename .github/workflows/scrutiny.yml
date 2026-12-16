@@ -1,0 +1,29 @@
+name: Inspect upstream Scrutiny images
+on:
+  push:
+    branches: [add-scrutiny-0-11-0]
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify the upstream multi-platform images
+        run: |
+          for ref in ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341 ghcr.io/analogj/scrutiny:v0.11.0-collector@sha256:1f7fdf5309fdf29f9c5acc9e93eb6e862f6b7a69052d4fbc871de82f1d6b2f78 influxdb:2.9.1@sha256:6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd; do
+            docker buildx imagetools inspect "$ref" | tee image-info
+            grep -q linux/amd64 image-info
+            grep -q linux/arm64 image-info
+          done
+      - name: Inspect the shipped web UI for gallery screenshots
+        run: |
+          id=$(docker create ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341)
+          docker cp "$id:/opt/scrutiny/web" web
+          docker rm "$id"
+          ls -la web | head -55
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scrutiny-frontend
+          path: web/
+          retention-days: 1
