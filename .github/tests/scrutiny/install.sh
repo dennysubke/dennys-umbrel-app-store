@@ -16,6 +16,9 @@ if git grep -nE '(^|[^[:alnum:]])(18485)([^[:alnum:]]|$)' -- 'denny-*/umbrel-app
 fi
 
 cp -r "$app" umbrel-app-store.yml "$repo/"
+# Ship a test executable only to this throwaway local Git fixture. Scrutiny
+# uses the real smartctl on startup and only the explicit CI run selects this.
+install -m 755 .github/tests/scrutiny/smartctl "$repo/$app/data/collector/test-smartctl"
 git -C "$repo" init -q --initial-branch=main
 git -C "$repo" add .
 git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install Scrutiny'
@@ -99,12 +102,9 @@ for phase in install restart; do
   if [[ $phase == install ]]; then
     # Feed only this one invocation simulated smartctl output. The real
     # collector handles discovery, registration and upload to the real API.
-    source_dir=$(host docker inspect "$collector" | jq -r '.[0].Mounts[] | select(.Destination == "/opt/scrutiny/config") | .Source')
-    docker cp .github/tests/scrutiny/smartctl "scrutiny-host:$source_dir/test-smartctl"
-    host chmod 755 "$source_dir/test-smartctl"
+    host docker exec "$collector" test -x /opt/scrutiny/config/test-smartctl
     host docker exec -e COLLECTOR_COMMANDS_METRICS_SMARTCTL_BIN=/opt/scrutiny/config/test-smartctl \
       "$collector" /opt/scrutiny/bin/scrutiny-collector-metrics run
-    host rm "$source_dir/test-smartctl"
   fi
   printf '%s\n' "$password" | python3 -u .github/tests/scrutiny/browser.py "$domain" "$phase"
   if [[ $phase == install ]]; then
