@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-piik
+name: Piik
+category: social
+version: "3.1.0"
+tagline: A place to share screens, talk and watch videos together
+port: 18480
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-piik/logo.png
+description: |-
+  Pick a video to watch together, show friends what you’re working on or hang out in voice chat. Several people can share their screens at once. Your Umbrel keeps the room and its chat history available after everyone closes their tabs.
+
+  Trust your Umbrel’s local HTTPS certificate on each device. Open Piik from the dashboard, create a room and choose Invite. Send a friend the link or give them the six-digit room code to enter on the same Piik server. Guests can use a browser without an account.
+
+  Keep Piik on a trusted network. Anyone who can reach the app can create an unlisted room. Joining someone else’s room requires an invitation. Browsers connect directly when possible and can use your Umbrel to forward media when needed.
+releaseNotes: |-
+  Piik 3.1.0 adds six-digit room codes, remembers your last room and brings chat, people and connection details together in the sidebar.
+developer: TNTcraftHIM
+website: https://piik.tv/
+repo: https://github.com/TNTcraftHIM/Piik
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-piik
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-piik/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-piik/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-piik/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: PIIK_SERVICE_TRANSIT
+    services: [web]
+    default: auto
+    options: [auto, "off", required]
+    note: Use your Umbrel as a fallback for screen, audio and file transfers. Choose off for direct transfers only, or required to always use the server. Room managers can disable forwarding.
+  - name: PIIK_INVITATION_ORIGIN
+    services: [web]
+    note: Optional second HTTPS origin for invitations, such as https://piik.example.org. Forward the same site and WebSockets to Piik first. Use an origin without a path.
+  - name: PIIK_UDP_PUBLIC_ADDRESS
+    services: [web]
+    note: By default Piik advertises your Umbrel’s LAN IPv4 address on UDP 18480. Override only with a reachable numeric IPv4 address and port, such as 192.168.1.12:18480.
+  - name: PIIK_ICE_SERVERS
+    services: [web]
+    default: "[]"
+    note: Optional WebRTC ICE servers as a JSON array. The default uses no external discovery servers. Treat TURN credentials as visible to participants.

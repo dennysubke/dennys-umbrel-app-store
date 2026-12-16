@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-piik_web_1
+      APP_PORT: 8787
+      # Room guests use Piik invitations and their own browser identities.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, piik]
+
+  web:
+    image: ghcr.io/tntcrafthim/piik:v3.1.0@sha256:9fe72ee535d35305c7dad1e4c27b82b7b611cc6ee7eb71421422172137647c65
+    restart: on-failure
+    stop_grace_period: 20s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [piik]
+    environment:
+      PIIK_BIND_ADDRESS: 0.0.0.0
+      PIIK_PORT: "8787"
+      PIIK_WEB_ORIGIN: https://${APP_DENNY_PIIK_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      PIIK_DATA_DIR: /home/nonroot
+      PIIK_OWNER_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      PIIK_HOSTING_MODE: hosted
+      PIIK_ROOM_CREATION_POLICY: invite_only
+      PIIK_STANDBY_SCOPE: room
+      PIIK_SERVICE_TRANSIT: auto
+      PIIK_ICE_SERVERS: "[]"
+      PIIK_UDP_BIND_ADDRESS: 0.0.0.0
+      PIIK_UDP_PORT: "18480"
+      PIIK_UDP_PUBLIC_ADDRESS: ${APP_DENNY_PIIK_LAN_IP:?Missing LAN IPv4 address}:18480
+    # Umbrel terminates HTTPS. WebRTC reaches Piik on the same number over UDP.
+    ports:
+      - "18480:18480/udp"
+    volumes:
+      - ${APP_DATA_DIR}/data/channel:/home/nonroot
+      - ${APP_DATA_DIR}/data/tmp:/tmp
+
+networks:
+  piik: {}
