@@ -1,0 +1,80 @@
+manifestVersion: "2.0"
+id: denny-worldmonitor
+name: World Monitor (Unofficial)
+category: media
+version: "2.11.11"
+tagline: A world map for news, weather alerts and market data
+port: 7937
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worldmonitor/logo.png
+description: |-
+  Pick a region on the map, zoom in on recent earthquakes or weather warnings and open the event details. Switch to the 3D globe for a wider view. Add panels for regional headlines, stock indices or cryptocurrencies and save the layout in your browser.
+
+  Sign in to Umbrel and open the app over HTTPS. Public feeds need no account or API key. The first imports take a few minutes. Some panels need extra credentials, a paid plan or data that is only available on the hosted service. Missing or delayed data can leave panels empty.
+
+  This unofficial community package runs the World Monitor dashboard, API, relay and cache on your Umbrel. Your device and browser still contact outside services for feeds, maps, media and analytics. You can turn off Product analytics under Settings → Display. Optional keys go in Umbrel's app settings. Keep the app private and check urgent alerts with the original source.
+releaseNotes: |-
+  First community release for AMD64 and ARM64. The home profile loads map and market data first. Choose full in Umbrel's app settings to run the complete upstream import cycle.
+developer: Elie Habib and the World Monitor contributors
+website: https://www.worldmonitor.app/
+repo: https://github.com/koala73/worldmonitor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worldmonitor/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worldmonitor/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worldmonitor/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/327
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/redis/*
+environment:
+  - name: SEED_PROFILE
+    services: [seeders]
+    default: home
+    options: [home, full]
+    note: Home prioritizes the map, climate and markets. Full runs all upstream import jobs and can use substantially more bandwidth, memory and CPU.
+  - name: SEED_INTERVAL_SECONDS
+    services: [seeders]
+    default: "1800"
+    options: ["1800", "3600", "7200"]
+    note: Minimum time between the start of two import cycles. A slow cycle finishes before the next one starts.
+  - name: NASA_FIRMS_API_KEY
+    services: [web, seeders]
+    note: Optional NASA FIRMS map key for satellite fire detections.
+  - name: FINNHUB_API_KEY
+    services: [web, relay, seeders]
+    note: Optional Finnhub key for market quotes.
+  - name: FRED_API_KEY
+    services: [web, seeders]
+    note: Optional FRED key for economic indicators and interest rates.
+  - name: EIA_API_KEY
+    services: [web, seeders]
+    note: Optional US Energy Information Administration key for energy statistics.
+  - name: AISSTREAM_API_KEY
+    services: [web, relay, seeders]
+    note: Optional AISStream key for live ship traffic. Enabling this can increase network usage.
+  - name: CLOUDFLARE_API_TOKEN
+    services: [web, seeders]
+    note: Optional read-only Cloudflare Radar token for internet outages.
+  - name: AVIATIONSTACK_API
+    services: [web, seeders]
+    note: Optional Aviationstack API key for additional flight data. Check your request quota.
+  - name: OPENROUTER_API_KEY
+    services: [web]
+    note: Optional OpenRouter key for AI features. Requests send content to the provider and may incur costs.
+  - name: LLM_API_URL
+    services: [web]
+    note: Optional OpenAI-compatible chat completions URL reachable from the web container. Set the model and key as well.
+  - name: LLM_MODEL
+    services: [web]
+    note: Model identifier for your chosen chat completions endpoint.
+  - name: LLM_API_KEY
+    services: [web]
+    note: API key for your chosen chat completions endpoint. Enter one only for an endpoint you trust.
