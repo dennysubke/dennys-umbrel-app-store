@@ -1,0 +1,58 @@
+manifestVersion: "2.0"
+id: denny-aliasvault
+storage:
+  dataRoot: data
+category: files
+name: AliasVault
+version: "0.32.0"
+tagline: A password manager with email aliases and passkeys
+port: 18481
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aliasvault/logo.png
+description: |-
+  Give each website a different email address, username and password. AliasVault keeps your logins, passkeys, two-factor codes and notes together in an end-to-end encrypted vault.
+
+  Start by trusting your Umbrel’s local HTTPS certificate on your computer. Open AliasVault and add /admin/ to the address. Sign in as admin with the password shown in Umbrel’s app settings. Under Users → Invites, create a single-use invitation and open the link in a new tab. Pick a separate username and master password for your personal vault. Public registration is off by default.
+
+  Use the web app or connect the browser extension to your server’s HTTPS address, including port 18481. The mobile apps require a publicly trusted TLS certificate.
+
+  By default, aliases use public SpamOK mailboxes. Anyone who knows a public address can read its messages. For sensitive mail, configure a domain you control and route mail to your Umbrel. See the package README for DNS and SMTP setup.
+releaseNotes: |-
+  AliasVault 0.32.0 adds passkey imports, merging of duplicate items, sorting by last use and the option to download messages as .eml files.
+developer: Leendert de Borst
+website: https://www.aliasvault.com/
+repo: https://github.com/aliasvault/aliasvault
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/316
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aliasvault/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aliasvault/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aliasvault/3.webp
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: PRIVATE_EMAIL_DOMAINS
+    services: [web]
+    note: Enter the domains or subdomains you control, separated by commas. Leave blank to keep SMTP off. For delivery, point the MX record at your mail host and forward TCP 25 to 25251 and TCP 587 to 25587.
+  - name: SMTP_ADVERTISED_HOSTNAME
+    services: [web]
+    note: Optional hostname for the SMTP greeting, such as mail.example.org. Use the hostname of your mail server.
+  - name: SMTP_TLS_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: For STARTTLS, first place a combined PEM certificate and private key for the mail host in data/certificates/smtp. If the certificate is missing or invalid, AliasVault falls back to plaintext SMTP.
+  - name: PUBLIC_REGISTRATION_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Leave off to require invitations. If enabled, anyone who can reach the app can register a vault.
+  - name: IP_LOGGING_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Record partially anonymized IP addresses for authentication attempts.

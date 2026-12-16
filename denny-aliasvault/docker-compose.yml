@@ -1,0 +1,84 @@
+x-aliasvault: &image ghcr.io/aliasvault/aliasvault:0.32.0@sha256:475ff604122b5395a24757d3c15966a1e188d37e522c5213cd75586ce2eb8c96
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-aliasvault_web_1
+      APP_PORT: 80
+      # Clients use AliasVault credentials. Require an Umbrel session for administration.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/admin,/admin/*"
+    networks: [default, vault]
+
+  # Use the upstream CLI and secret file format. Never pass the initial
+  # administrator password to the long-running vault or reset it on restart.
+  setup:
+    image: *image
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    user: "1000:1000"
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp, /database, /logs]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data/secrets:/secrets
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        file=/secrets/admin_password_hash
+        if [ -e "$$file" ]; then
+          test -s "$$file"
+          exit 0
+        fi
+        umask 077
+        hash="$$(/usr/local/bin/aliasvault-cli.sh hash-password "$$INITIAL_PASSWORD")"
+        test -n "$$hash"
+        printf '%s|%s\n' "$$hash" "$$(date -u +%FT%TZ)" > "$$file.tmp"
+        mv "$$file.tmp" "$$file"
+
+  web:
+    image: *image
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    networks: [vault]
+    environment:
+      FORCE_HTTPS_REDIRECT: "false"
+      PUBLIC_REGISTRATION_ENABLED: "false"
+      PRIVATE_EMAIL_DOMAINS: ""
+      SMTP_ADVERTISED_HOSTNAME: ""
+      SMTP_TLS_ENABLED: "false"
+      IP_LOGGING_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/database
+      - ${APP_DATA_DIR}/data/logs:/logs
+      - ${APP_DATA_DIR}/data/secrets:/secrets
+      - ${APP_DATA_DIR}/data/certificates:/certificates
+    ports:
+      - "25251:25/tcp"
+      - "25587:587/tcp"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        # Skip the SMTP listener until the owner configures private domains.
+        if [ -z "$$PRIVATE_EMAIL_DOMAINS" ]; then
+          rm -f /etc/s6-overlay/s6-rc.d/user/contents.d/smtp
+        fi
+
+        # Umbrel terminates TLS. Keep admin redirects, cookies and invitations
+        # on HTTPS while allowing the image's loopback health check.
+        conf=/etc/nginx/nginx-80-443.conf
+        if ! grep -Fq 'if ($$http_x_forwarded_proto = http)' "$$conf"; then
+          sed -i -e '/listen 80;/a\        if ($$http_x_forwarded_proto = http) { return 308 https://$$http_host$$request_uri; }' \
+            -e 's/X-Forwarded-Proto $$scheme;/X-Forwarded-Proto https;/g' "$$conf"
+        fi
+        exec /init
+
+networks:
+  vault: {}
