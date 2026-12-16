@@ -1,0 +1,80 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-quaesito_web_1
+      APP_PORT: 8080
+      # Phones need the join form, question media and their own live channel.
+      # Keep the host socket, admin API, quiz imports and exports behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/,/join,/join/*,/assets/*,/media/*,/api/game/*,/api/ws/player"
+    networks: [default, quiz]
+
+  web:
+    image: nginx:1.30.8@sha256:755983e0e0e568e4c86297cc91485d7a6f9fb73e42d8a19cdba3eac9e8b8cfc9
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [quiz]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      IP: 127.0.0.1
+      PORT: "8090"
+      QUAESITO_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      QUAESITO_PUBLIC_URL: https://${APP_DENNY_QUAESITO_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      QUAESITO_DATA_DIR: /data
+      QUAESITO_DOCS_DIR: /run/quaesito/docs
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/data/app:/data
+      - ${APP_DATA_DIR}/data/cache:/cache
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=1000,gid=1000,mode=0700
+      - /run/quaesito:rw,exec,nosuid,nodev,size=96m,uid=1000,gid=1000,mode=0700
+    entrypoint: ["/bin/bash", "-euc"]
+    command:
+      - |
+        umask 077
+        case "$$(uname -m)" in
+          x86_64) arch=x86_64; sha=cf4315f07e6b76bf43ef6bf3680ede3dae6b0cd38100a7cf7f33b1f840844566 ;;
+          aarch64) arch=arm64; sha=0dd134d111e316d4e577c4808109498b11e0281146e72223083e8d8831229162 ;;
+          *) echo 'Unsupported CPU' >&2; exit 1 ;;
+        esac
+        archive=/cache/quaesito.tar.gz
+        verify() { printf '%s  %s\n' "$$sha" "$$1" | sha256sum --check --status; }
+        if [[ ! -s "$$archive" ]] || ! verify "$$archive"; then
+          echo "Downloading Quaesito 0.8.3 for $$arch"
+          rm -f "$$archive.part"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 4 --connect-timeout 15 --max-time 180 \
+            -o "$$archive.part" "https://github.com/ggirelli/quaesito/releases/download/v0.8.3/quaesito-0.8.3-linux-$$arch.tar.gz"
+          verify "$$archive.part" || { echo 'Incorrect release checksum' >&2; exit 1; }
+          mv -f "$$archive.part" "$$archive"
+        fi
+        cd /run/quaesito
+        tar -xzf "$$archive" --strip-components=1 --no-same-owner
+        ./server &
+        quiz=$$!
+        unset QUAESITO_ADMIN_PASSWORD
+        nginx -e stderr -g 'daemon off;' &
+        proxy=$$!
+        stop() {
+          kill "$$proxy" "$$quiz" 2>/dev/null || true
+          wait || true
+        }
+        trap 'stop; exit 0' TERM INT
+        wait -n || true
+        stop
+        exit 1
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      start_period: 3m
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  quiz: {}
