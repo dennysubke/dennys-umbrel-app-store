@@ -1,69 +1,130 @@
-version: '3.7'
 services:
-
   app_proxy:
-    depends_on:
-      - traefik
     environment:
-      APP_HOST: denny-headscale_traefik_1
-      APP_PORT: 80
-      PROXY_AUTH_ADD: 'false'
+      APP_HOST: denny-headscale_gateway_1
+      APP_PORT: 8081
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
 
   headscale:
-    # https://github.com/juanfont/headscale/pkgs/container/headscale/versions
-    image: >-
-      ghcr.io/juanfont/headscale:0.26.1@sha256:ea9b5ee06274d757a4d52103de56cd11a9c393acb19d9a35f4b9fe52ada410de
+    image: ghcr.io/juanfont/headscale:0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
+    command: ["serve"]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 45s
+    cap_drop: [ALL]
+    read_only: true
+    networks: [control]
+    environment:
+      HEADSCALE_CONFIG: /etc/umbrel/config.yaml
+      HEADSCALE_SERVER_URL: "${APP_DENNY_HEADSCALE_URL:?Missing control URL}"
     volumes:
-      - '${APP_DATA_DIR}/config:/etc/headscale'
-      - '${APP_DATA_DIR}/lib:/var/lib/headscale'
-      - '${APP_DATA_DIR}/run:/var/run/headscale'
-    command: serve
-    restart: on-failure
-    labels:
-      - traefik.enable=true
-      - >-
-        traefik.http.routers.headscale-rtr.rule=Host(`${UMBREL_HOST}`) &&
-        PathPrefix(`/`)
-      - traefik.http.services.headscale-svc.loadbalancer.server.port=8080
+      - ${APP_DATA_DIR}/config:/etc/headscale:ro
+      - ${APP_DATA_ROOT}/runtime:/etc/umbrel:ro
+      - ${APP_DATA_ROOT}/current:/var/lib/headscale
+      - ${APP_DATA_ROOT}/socket:/var/run/headscale
+    healthcheck:
+      test: ["CMD", "/ko-app/headscale", "health"]
+      start_period: 40s
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
-  headscale_ui:
+  # Use only the local CLI socket to provision Headplane. The debug variant
+  # provides BusyBox for this one-shot job. It has no network or database mount.
+  provision:
+    image: ghcr.io/juanfont/headscale:0.29.8-debug@sha256:942e6abf4decda8ab7326c4666d89760084859ecbd5f18150b31f34b5a8e03e8
+    user: "1000:1000"
+    restart: "no"
+    network_mode: none
+    cap_drop: [ALL]
+    read_only: true
     depends_on:
-      - headscale
-    # https://github.com/gurucomputing/headscale-ui/pkgs/container/headscale-ui/versions
-    image: >-
-      ghcr.io/gurucomputing/headscale-ui:2025.05.22@sha256:d5c7d1522e08c04fde00108100602500cc7ed0b52d4adc3a0ef7cea4ffad3e55
-    restart: on-failure
-    labels:
-      - traefik.enable=true
-      - >-
-        traefik.http.routers.headscale-ui-rtr.rule=Host(`${UMBREL_HOST}`) &&
-        PathPrefix(`/web`)
-      - traefik.http.services.headscale-ui-svc.loadbalancer.server.port=8080
-
-  headscale_admin:
-    depends_on:
-      - headscale
-    # https://hub.docker.com/r/goodieshq/headscale-admin/tags
-    image: >-
-      goodieshq/headscale-admin:0.25.6@sha256:d57c1d0e160f5a8aa3082e819050a43c0cd81b572e71da9b1e0cd499d18b48c1
-    restart: on-failure
-    labels:
-      - traefik.enable=true
-      - >-
-        traefik.http.routers.headscale-admin-rtr.rule=Host(`${UMBREL_HOST}`) &&
-        PathPrefix(`/admin`)
-      - traefik.http.services.headscale-admin-svc.loadbalancer.server.port=80
-
-  traefik:
-    # https://hub.docker.com/_/traefik/tags
-    image: >-
-      traefik:v3.4.1@sha256:cd40ab7bc1f047731d5b22595203812343efcb6538014c4e93221cfc3a77217a
-    restart: on-failure
+      headscale: {condition: service_healthy}
+    volumes:
+      - ${APP_DATA_ROOT}/runtime:/etc/headscale:ro
+      - ${APP_DATA_ROOT}/socket:/var/run/headscale:ro
+      - ${APP_DATA_ROOT}/secret:/private
+    entrypoint: ["/busybox/sh", "-ec"]
     command:
-      - '--api.insecure=true'
-      - '--providers.docker'
-      - '--entrypoints.web.address=:80'
-      - '--entrypoints.websecure.address=:443'
-      - '--global.sendAnonymousUsage=false'
+      - |
+        umask 077
+        previous=""
+        if [ -s /private/api-key ]; then
+          previous=$$(/busybox/cut -c 11-22 /private/api-key)
+        fi
+        /ko-app/headscale apikeys create --expiration 365d > /private/api-key.new
+        /busybox/grep -Eq '^hskey-api-[A-Za-z0-9_-]{12}-[A-Za-z0-9_-]{64}$$' /private/api-key.new
+        /busybox/mv -f /private/api-key.new /private/api-key
+        if [ -n "$$previous" ]; then
+          /ko-app/headscale apikeys delete --prefix="$$previous" --force >/dev/null ||
+            echo "Previous Headplane key missing or already revoked." >&2
+        fi
+
+  gateway:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: on-failure
+    user: "1000:1000"
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp"]
+    networks: [frontend, control]
+    depends_on:
+      headscale: {condition: service_healthy}
+    ports:
+      - "37070:8080/tcp"
+    environment:
+      ADMIN_PASSWORD: "${APP_PASSWORD:?Missing app password}"
+      XDG_DATA_HOME: /tmp
+      XDG_CONFIG_HOME: /tmp
     volumes:
-      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ADMIN_HASH=$$(printf '%s' "$$ADMIN_PASSWORD" | caddy hash-password)
+        export ADMIN_HASH
+        unset ADMIN_PASSWORD
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      start_period: 15s
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  headplane:
+    image: ghcr.io/tale/headplane:0.8.3@sha256:47ce50f6e8fe91431166083a0f0b57310a111d0a76472b4a7ecb8a662fb0e6d6
+    user: "1000:1000"
+    restart: on-failure
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp"]
+    network_mode: service:gateway
+    depends_on:
+      gateway: {condition: service_started}
+      provision: {condition: service_completed_successfully}
+    volumes:
+      - ${APP_DATA_ROOT}/secret:/private:ro
+      - ${APP_DATA_ROOT}/headplane:/var/lib/headplane
+    environment:
+      HEADPLANE_SERVER__HOST: "127.0.0.1"
+      HEADPLANE_SERVER__PORT: "3000"
+      HEADPLANE_SERVER__BASE_URL: https://${APP_DENNY_HEADSCALE_HOST}:37071
+      HEADPLANE_SERVER__COOKIE_SECURE: "true"
+      HEADPLANE_SERVER__COOKIE_SECRET: "${APP_DENNY_HEADSCALE_COOKIE:?Missing session secret}"
+      HEADPLANE_SERVER__PROXY_AUTH__ENABLED: "true"
+      HEADPLANE_SERVER__PROXY_AUTH__USER_HEADER: Remote-User
+      HEADPLANE_HEADSCALE__API_KEY_PATH: /private/api-key
+      HEADPLANE_HEADSCALE__URL: http://headscale:8080
+      HEADSCALE_SERVER_URL: "${APP_DENNY_HEADSCALE_URL:?Missing control URL}"
+    # Share one Umbrel setting for the server and the enrollment commands.
+    command:
+      - "-e"
+      - |
+        process.env.HEADPLANE_HEADSCALE__PUBLIC_URL = process.env.HEADSCALE_SERVER_URL
+        import('/app/build/server/index.js')
+
+networks:
+  frontend: {}
+  control: {}

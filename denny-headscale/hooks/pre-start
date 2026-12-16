@@ -1,0 +1,82 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "${APP_DATA_DIR:?}"
+root="${APP_DATA_ROOT:-$APP_DATA_DIR/data}"
+src="$APP_DATA_DIR/config/config.yaml"
+fail() { echo "Headscale setup failed. $*" >&2; exit 1; }
+for dir in "$root" "$root/runtime" "$root/headplane" "$root/secret" "$root/socket" "$root/current" config lib; do
+  [[ ! -L "$dir" ]] || fail "Unexpected symlink at $dir"
+done
+install -d -m 0700 -o 1000 -g 1000 "$root"/{runtime,headplane,secret,socket}
+# Umbrel ignores a hook's exit code. Publish the required runtime config only
+# once setup has succeeded, so a failed import cannot open an empty database.
+rm -f -- "$root/runtime/config.yaml"
+[[ -s "$src" && ! -L "$src" ]] || fail 'Missing config/config.yaml'
+[[ $(yq '.database.type' "$src") == sqlite && $(yq '.database.sqlite.path' "$src") == /var/lib/headscale/db.sqlite ]] ||
+  fail 'The automatic upgrade requires the packaged SQLite path.'
+[[ $(yq '.noise.private_key_path' "$src") == /var/lib/headscale/noise_private.key ]] ||
+  fail 'Restore the packaged Noise key path before upgrading.'
+[[ $(yq '.randomize_client_port // false' "$src") == false ]] ||
+  fail 'Move randomize_client_port to randomizeClientPort in your policy first.'
+[[ $(yq '(.tls_cert_path // "") + (.tls_key_path // "") + (.tls_letsencrypt_hostname // "")' "$src") == "" ]] ||
+  fail 'Terminate HTTPS at your reverse proxy and disable built-in TLS first.'
+
+work=$(mktemp -d "$root/.prepare.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+# Preserve DNS, custom routes, DERP sources, OIDC and explicit ACL files.
+# The old empty file policy becomes an editable database policy.
+yq '
+  .listen_addr = "0.0.0.0:8080" |
+  .metrics_listen_addr = "127.0.0.1:9090" |
+  .grpc_listen_addr = "127.0.0.1:50443" |
+  .grpc_allow_insecure = false |
+  .unix_socket = "/var/run/headscale/headscale.sock" |
+  .unix_socket_permission = "0700" |
+  .disable_check_updates = true |
+  .node.ephemeral.inactivity_timeout = (.node.ephemeral.inactivity_timeout // .ephemeral_node_inactivity_timeout // "30m") |
+  (select(.oidc.expiry != null) | .node.expiry) = (.node.expiry // .oidc.expiry) |
+  (select(.policy.mode == "file" and (.policy.path // "") == "") | .policy.mode) = "database" |
+  del(.randomize_client_port, .ephemeral_node_inactivity_timeout, .oidc.expiry)
+' "$src" > "$work/config.yaml"
+chown 1000:1000 "$work/config.yaml"
+
+# Work on a private copy. Never run historical binaries against a database
+# already used by the current release, even after an interrupted migration.
+if [[ ! -f "$root/current/.initialized" ]]; then
+  # Compose may have created an empty bind source after a failed first try.
+  if [[ -d "$root/current" ]]; then rmdir "$root/current" 2>/dev/null || true; fi
+  [[ ! -e "$root/current" ]] || fail 'Incomplete data directory. Inspect data/current before retrying.'
+  mkdir "$work/current"
+  if [[ -d lib ]]; then
+    [[ -z $(find lib -mindepth 1 ! -type d ! -type f -print -quit) ]] || fail 'Unexpected file type in lib'
+    cp -a lib/. "$work/current/"
+  fi
+  chown -R 1000:1000 "$work/current"
+  chmod 0700 "$work/current"
+  if [[ -e "$work/current/db.sqlite" ]]; then
+    [[ -s "$work/current/db.sqlite" && -s "$work/current/noise_private.key" ]] ||
+      fail 'Restore both db.sqlite and noise_private.key before updating.'
+    # configtest opens and migrates SQLite without serving traffic. Include
+    # the WAL and auxiliary config files, and use the exact upstream sequence.
+    for image in \
+      0.27.1@sha256:cd37b30018575fd62f18419138d4e526bcf894e1d4e1aa1b08699cec1891ac23 \
+      0.28.0@sha256:51b1b9182bb6219e97374fa89af6b9320d6f87ecc739e328d5357ea4fa7a5ce3 \
+      0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
+    do
+      echo "Validating the Headscale database copy with ${image%@*}"
+      docker run --rm --network none --user 1000:1000 --cap-drop ALL --security-opt=no-new-privileges \
+        -v "$APP_DATA_DIR/config:/etc/headscale:ro" -v "$work/config.yaml:/etc/headscale/config.yaml:ro" \
+        -v "$work/current:/var/lib/headscale" "ghcr.io/juanfont/headscale:$image" configtest
+    done
+  elif [[ -e "$work/current/db.sqlite-wal" || -e "$work/current/db.sqlite-shm" ]]; then
+    fail 'The old SQLite database is missing.'
+  fi
+  touch "$work/current/.initialized"
+  mv -T "$work/current" "$root/current"
+elif [[ -e "$root/current/db.sqlite" && ! -s "$root/current/noise_private.key" ]]; then
+  fail 'Restore the matching Noise private key before restarting.'
+elif [[ -e "$root/current/noise_private.key" && ! -s "$root/current/db.sqlite" ]]; then
+  fail 'Restore the matching SQLite database before restarting.'
+fi
+mv -fT "$work/config.yaml" "$root/runtime/config.yaml"
