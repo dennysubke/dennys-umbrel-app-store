@@ -3,8 +3,6 @@ services:
     environment:
       APP_HOST: denny-headscale_gateway_1
       APP_PORT: 8081
-      PROXY_AUTH_ADD: "true"
-    networks: [default, frontend]
 
   headscale:
     image: ghcr.io/juanfont/headscale:0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
@@ -20,9 +18,9 @@ services:
       HEADSCALE_SERVER_URL: "${APP_DENNY_HEADSCALE_URL:?Missing control URL}"
     volumes:
       - ${APP_DATA_DIR}/config:/etc/headscale:ro
-      - ${APP_DATA_ROOT}/runtime:/etc/umbrel:ro
-      - ${APP_DATA_ROOT}/current:/var/lib/headscale
-      - ${APP_DATA_ROOT}/socket:/var/run/headscale
+      - ${APP_DATA_DIR}/data/runtime:/etc/umbrel:ro
+      - ${APP_DATA_DIR}/data/current:/var/lib/headscale
+      - ${APP_DATA_DIR}/data/socket:/var/run/headscale
     healthcheck:
       test: ["CMD", "/ko-app/headscale", "health"]
       start_period: 40s
@@ -42,9 +40,9 @@ services:
     depends_on:
       headscale: {condition: service_healthy}
     volumes:
-      - ${APP_DATA_ROOT}/runtime:/etc/headscale:ro
-      - ${APP_DATA_ROOT}/socket:/var/run/headscale:ro
-      - ${APP_DATA_ROOT}/secret:/private
+      - ${APP_DATA_DIR}/data/runtime:/etc/headscale:ro
+      - ${APP_DATA_DIR}/data/socket:/var/run/headscale:ro
+      - ${APP_DATA_DIR}/data/secret:/private
     entrypoint: ["/busybox/sh", "-ec"]
     command:
       - |
@@ -68,11 +66,11 @@ services:
     cap_drop: [ALL]
     read_only: true
     tmpfs: ["/tmp"]
-    networks: [frontend, control]
+    networks: [control]
     depends_on:
       headscale: {condition: service_healthy}
     ports:
-      - "37070:8080/tcp"
+      - "${APP_DENNY_HEADSCALE_CLIENT_PORT}:8080/tcp"
     environment:
       ADMIN_PASSWORD: "${APP_PASSWORD:?Missing app password}"
       XDG_DATA_HOME: /tmp
@@ -105,12 +103,12 @@ services:
       gateway: {condition: service_started}
       provision: {condition: service_completed_successfully}
     volumes:
-      - ${APP_DATA_ROOT}/secret:/private:ro
-      - ${APP_DATA_ROOT}/headplane:/var/lib/headplane
+      - ${APP_DATA_DIR}/data/secret:/private:ro
+      - ${APP_DATA_DIR}/data/headplane:/var/lib/headplane
     environment:
       HEADPLANE_SERVER__HOST: "127.0.0.1"
       HEADPLANE_SERVER__PORT: "3000"
-      HEADPLANE_SERVER__BASE_URL: https://${APP_DENNY_HEADSCALE_HOST}:37071
+      HEADPLANE_SERVER__BASE_URL: https://${APP_DENNY_HEADSCALE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing dashboard port}
       HEADPLANE_SERVER__COOKIE_SECURE: "true"
       HEADPLANE_SERVER__COOKIE_SECRET: "${APP_DENNY_HEADSCALE_COOKIE:?Missing session secret}"
       HEADPLANE_SERVER__PROXY_AUTH__ENABLED: "true"
@@ -125,6 +123,6 @@ services:
         process.env.HEADPLANE_HEADSCALE__PUBLIC_URL = process.env.HEADSCALE_SERVER_URL
         import('/app/build/server/index.js')
 
+# Keep the management API off the shared Umbrel network.
 networks:
-  frontend: {}
   control: {}

@@ -1,5 +1,6 @@
 """Check both login layers and render only synthetic CI accounts."""
 import json
+import os
 from pathlib import Path
 import sys
 from playwright.sync_api import expect, sync_playwright
@@ -59,6 +60,7 @@ with sync_playwright() as pw:
         page.screenshot(path=fixture / "screens" / "new-user.png", animations="disabled")
         page.get_by_role("button", name="Confirm").click()
         expect(page.get_by_text("Jamie Parker", exact=True).first).to_be_visible(timeout=20000)
+    if stage in ("install", "custom", "reset"):
         open_form("/admin/machines", "Add Device")
         page.get_by_text("Generate Pre-auth Key", exact=True).first.click()
         page.get_by_role("button", name="Create pre-auth key").click()
@@ -69,8 +71,9 @@ with sync_playwright() as pw:
         expect(page.get_by_text("Pre-auth key created", exact=True).first).to_be_visible(timeout=20000)
         key = page.locator("code").filter(has_text="hskey-auth-").all_text_contents()
         token = next(value for value in key if value.startswith("hskey-auth-"))
-        assert any(line.startswith("tailscale up --login-server=http://") and
-                   ":37070 " in line and token in line for line in key)
-        (fixture / "travel-laptop.auth").write_text(token)
-        print("Created a user and a one-time enrollment key through Headplane")
+        expected = "tailscale up --login-server=" + os.environ["EXPECTED_CONTROL"] + " "
+        assert any(line.startswith(expected) and token in line for line in key)
+        if stage == "install":
+            (fixture / "travel-laptop.auth").write_text(token)
+        print("Verified the exact server URL in a one-time enrollment command after " + stage)
     browser.close()

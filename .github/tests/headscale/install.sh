@@ -6,7 +6,14 @@ scenario=$1
 app=denny-headscale
 fixture="$RUNNER_TEMP/headscale"
 repo="$fixture/repositories/umbrel-apps.git"
-baseline=ab16a8733833f137bc53c63a2a6993080b5b1ca1
+case "$scenario" in
+  upgrade) baseline=ab16a8733833f137bc53c63a2a6993080b5b1ca1 ;; # 0.26.1
+  patch) baseline=3ae25e04414db08a6c973428cc29c73819f4fd4a ;; # 0.29.8
+  fresh) baseline= ;;
+  *) exit 2 ;;
+esac
+target_version=$(awk -F'"' '/^version:/ {print $2}' "$app/umbrel-app.yml")
+test -n "$target_version"
 state="/home/umbrel/umbrel/app-data/$app"
 host() { docker exec headscale-host "$@"; }
 umbrel() { timeout --kill-after=5s 600 docker exec headscale-host umbreld client "$@"; }
@@ -26,7 +33,7 @@ if git grep -nE '(^|[^0-9])3707[01]([^0-9]|$)' -- 'denny-*/umbrel-app.yml' 'denn
   echo 'Port already referenced by another package' >&2
   exit 1
 fi
-if [[ $scenario == upgrade ]]; then
+if [[ -n $baseline ]]; then
   git fetch -q --depth=1 origin "$baseline"
   git archive "$baseline" "$app" umbrel-app-store.yml | tar -xf - -C "$repo"
 else
@@ -86,26 +93,29 @@ enroll() {
   echo "Tailscale registered $name"
 }
 
-if [[ $scenario == upgrade ]]; then
+if [[ -n $baseline ]]; then
   for i in {1..80}; do if hs users list >/dev/null 2>&1; then break; fi; sleep 2; done
   hs users create alex >/dev/null
   oldip=$(host docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${app}_headscale_1")
   enroll studio-pc 1 "http://$oldip:8080"
-  oldkey=$(host sha256sum "$state/lib/noise_private.key" | cut -d' ' -f1)
+  olddir=lib
+  if [[ $scenario == patch ]]; then olddir=data/current; fi
+  oldkey=$(host sha256sum "$state/$olddir/noise_private.key" | cut -d' ' -f1)
   host sed -i 's|^server_url: .*|server_url: http://127.0.0.1:37070|' "$state/config/config.yaml"
   cp -R "$app/." "$repo/$app/"
   commit_fixture 'Offer the new Headscale version'
   umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
   umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
-  umbrel apps.updates.query | jq -e --arg id "$app" 'any(.[]; .id == $id and .version == "0.29.8")' >/dev/null
-  echo "Upgrading a real 0.26.1 database with a user and registered machine"
+  umbrel apps.updates.query | jq -e --arg id "$app" --arg version "$target_version" 'any(.[]; .id == $id and .version == $version)' >/dev/null
+  echo "Updating to $target_version with a user and registered machine"
   umbrel apps.update.mutate --appId "$app" > "$fixture/install.log" 2>&1
-  host test -s "$state/lib/db.sqlite"
+  if [[ $scenario == upgrade ]]; then host test -s "$state/lib/db.sqlite"; fi
+  host test -s "$state/data/current/db.sqlite"
   test "$oldkey" = "$(host sha256sum "$state/data/current/noise_private.key" | cut -d' ' -f1)"
   hs nodes list -o json | jq -e 'any(.[]; .name == "studio-pc")' >/dev/null
   host grep -Fxq 'server_url: http://127.0.0.1:37070' "$state/config/config.yaml"
   host docker inspect "${app}_headscale_1" | jq -e '.[0].Config.Env | index("HEADSCALE_SERVER_URL=http://127.0.0.1:37070") != null' >/dev/null
-  echo "Verified original key, machine, custom URL and recovery copy"
+  echo "Verified original server key, machine, database and custom URL"
 else
   hs users create alex --display-name "Alex Morgan" >/dev/null
 fi
@@ -121,9 +131,31 @@ if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
 fi
 certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n headscale-ci -i "$NODE_EXTRA_CA_CERTS"
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
-jq -e '.requiresHttps and .port == 37071 and .credentials.username == "admin" and (.credentials.password|length > 20)' "$fixture/details.json" >/dev/null
+jq -e --arg version "$target_version" '.id == "denny-headscale" and .version == $version and .path == "/admin/machines" and .requiresHttps and .port == 37071 and .credentials.username == "admin" and (.credentials.password|length > 20)' "$fixture/details.json" >/dev/null
+umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .appProxyAuth.enabled and (.environment.exposed | any(.[]; .name == "HEADSCALE_SERVER_URL" and (.services|sort) == ["headplane","headscale"])))' >/dev/null
 url=http://127.0.0.1:37070
-for phase in install restart; do
+for phase in install restart custom reset; do
+  echo "Testing $phase"
+  if [[ "$phase" == custom || "$phase" == reset ]]; then
+    old_id=$(host docker inspect -f '{{.Id}}' "${app}_headscale_1")
+  fi
+  if [[ "$phase" == custom ]]; then
+    umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"HEADSCALE_SERVER_URL","value":"https://vpn.example.org"}]' >/dev/null
+  elif [[ "$phase" == reset ]]; then
+    umbrel apps.setSettings.mutate --appId "$app" --environment '[]' >/dev/null
+  fi
+  # setSettings schedules a restart in the background. The old container
+  # can still be healthy when the setting mutation returns.
+  if [[ "$phase" == custom || "$phase" == reset ]]; then
+    for _ in {1..75}; do
+      new_id=$(host docker inspect -f '{{.Id}}' "${app}_headscale_1" 2>/dev/null || true)
+      if [[ -n "$new_id" && "$new_id" != "$old_id" ]] && umbrel apps.state.query --appId "$app" | jq -e '.state == "ready" or .state == "running"' >/dev/null; then break; fi
+      sleep 2
+    done
+    [[ -n "$new_id" && "$new_id" != "$old_id" ]]
+    umbrel apps.list.query | jq -e --arg phase "$phase" '.[] | select(.id == "denny-headscale") | .environment.exposed[] | select(.name == "HEADSCALE_SERVER_URL") | if $phase == "custom" then .value == "https://vpn.example.org" else .value == null end' >/dev/null
+    echo "Verified automatic restart and saved app setting after $phase."
+  fi
   for service in headscale gateway headplane; do
     container="${app}_${service}_1"
     for i in {1..60}; do
@@ -136,6 +168,20 @@ for phase in install restart; do
     image=$(host docker inspect -f '{{.Image}}' "$container")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
+  server=$(host docker inspect "${app}_headscale_1" | jq -er '.[0].Config.Env[] | select(startswith("HEADSCALE_SERVER_URL=")) | sub("^HEADSCALE_SERVER_URL=";"")')
+  if [[ $phase == custom ]]; then
+    test "$server" = https://vpn.example.org
+  else
+    [[ "$server" == http://*:37070 ]]
+    if [[ $phase == install ]]; then default_url=$server; fi
+    test "$server" = "$default_url"
+  fi
+  host docker inspect "${app}_headplane_1" | jq -e --arg url "$server" --arg base "https://$domain:37071" '.[0].Config.Env | index("HEADSCALE_SERVER_URL="+$url)!=null and index("HEADPLANE_SERVER__BASE_URL="+$base)!=null and any(.[]; test("^HEADPLANE_SERVER__COOKIE_SECRET=[a-f0-9]{32}$"))' >/dev/null
+  host docker inspect "${app}_headscale_1" | jq -e --arg root "$state/data" '
+    .[0] | (.Config.Env | index("HEADSCALE_CONFIG=/etc/umbrel/config.yaml") != null)
+      and any(.Mounts[]; .Destination == "/var/lib/headscale" and .Source == ($root+"/current"))
+      and any(.Mounts[]; .Destination == "/etc/umbrel" and .Source == ($root+"/runtime") and (.RW | not))' >/dev/null
+  echo "Verified control URL, HTTPS dashboard URL, port and session secret after $phase."
   for host_header in 127.0.0.1:37070 "$domain:37070" vpn.example.org; do
     curl -fsS --max-time 10 -H "Host: $host_header" "$url/health" >/dev/null
   done
@@ -158,6 +204,7 @@ for phase in install restart; do
   hs users list -o json | jq -e 'any(.[]; .name == "alex")' >/dev/null
   hs nodes list -o json | jq -e 'any(.[]; .name == "home-server")' >/dev/null
   hs apikeys list -o json | jq -e 'length == 1' >/dev/null
+  export EXPECTED_CONTROL="$server"
   printf '%s\n' "$password" | python3 -u .github/tests/headscale/browser.py "$domain" "$phase" "$fixture"
   if [[ "$phase" == install ]]; then
     hs users list -o json | jq -e 'any(.[]; .name == "jamie")' >/dev/null
