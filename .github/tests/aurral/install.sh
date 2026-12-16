@@ -110,7 +110,25 @@ umbrel files.createDirectory.mutate --path /Home/AurralSource >/dev/null
 umbrel files.createDirectory.mutate --path /Home/AurralDestination >/dev/null
 umbrel apps.setSettings.mutate --appId "$app" \
   --folderAccess '[{"id":"music","sourcePath":"/Home/AurralSource"},{"id":"umbrel-downloads:Aurral","sourcePath":"/Home/AurralDestination"}]' >/dev/null
-host docker inspect "$container" | jq -e '.[0] |
-  any(.Mounts[]; .Destination == "/data" and .RW and (.Source | endswith("/AurralDestination"))) and
-  any(.Mounts[]; .Destination == "/music" and (.RW | not) and (.Source | endswith("/AurralSource")))' >/dev/null
+# The settings call returns before Umbrel finishes replacing the container.
+selected() {
+  host docker inspect "$container" 2>/dev/null | jq -e '.[0] |
+    .State.Health.Status == "healthy" and
+    any(.Mounts[]; .Destination == "/data" and .RW and (.Source | endswith("/AurralDestination"))) and
+    any(.Mounts[]; .Destination == "/music" and (.RW | not) and (.Source | endswith("/AurralSource")))' >/dev/null
+}
+for attempt in {1..75}; do
+  if selected; then break; fi
+  sleep 2
+done
+host docker inspect "$container" | jq '.[0].Mounts | map({Source,Destination,RW})'
+selected
+home=/home/umbrel/umbrel/home
+host setpriv --reuid=1000 --regid=1000 --clear-groups touch "$home/AurralSource/selected"
+web test -f /music/selected
+if web touch /music/should-not-write 2>/dev/null; then exit 1; fi
+web sh -ec 'echo new > /data/second.txt'
+test "$(host cat "$home/AurralDestination/second.txt")" = new
+test "$(host cat "$home/Downloads/Aurral/saved.txt")" = proof
+host test -s "$home/Music/Harbor Signal.flac"
 echo "Verified Aurral and configurable folder access on $arch"
