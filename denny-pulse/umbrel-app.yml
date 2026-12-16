@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-pulse
+name: Pulse
+version: "6.10.0"
+category: networking
+tagline: A monitoring dashboard for Proxmox, Docker and Kubernetes
+port: 7655
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulse/logo.png
+description: |-
+  See which containers are using the most memory, check when your virtual machines were last backed up and get an alert when a service goes offline. Pulse keeps a local history so you can zoom in on a spike and compare CPU, storage and network activity.
+
+  Sign in as admin with the password under Default credentials in Umbrel. To monitor a website or a service, open Availability and add a check. For Proxmox or TrueNAS, open Settings → Infrastructure and connect the server through its API.
+
+  For Docker hosts, install the Pulse agent on each host you want to monitor. Agents must be able to reach your Umbrel and trust its HTTPS certificate. This installation does not access the Umbrel Docker socket or collect host metrics automatically. Pulse handles sign-in for the dashboard and authentication for agents.
+releaseNotes: |-
+  This first community release includes Pulse 6.10.0 for AMD64 and ARM64. Manage service checks on the Availability page, test DNS responses and zoom in on charts to investigate resource usage.
+developer: rcourtman
+website: https://pulserelay.pro
+repo: https://github.com/rcourtman/Pulse
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulse/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulse/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulse/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/323

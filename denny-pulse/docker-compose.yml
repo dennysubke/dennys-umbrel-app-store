@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-pulse_web_1
+      APP_PORT: 7655
+      # Remote agents need Pulse's API, downloads and WebSocket without an Umbrel cookie.
+      PROXY_AUTH_ADD: "false"
+
+  # Use only htpasswd from the httpd image. Run offline before Pulse starts.
+  # Pulse owns the resulting bcrypt file so later password changes survive updates.
+  setup:
+    image: httpd:2.4.72-alpine@sha256:5f1037c652aeef1cba075073b478cccb3427c3926acf939f838f3eba33425b34
+    user: "1000:1000"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data/pulse:/data
+    entrypoint: ["/bin/sh", "-eu", "-c"]
+    command:
+      - |
+        umask 077
+        if [ -e /data/.env ]; then
+          test -s /data/.env
+          exit 0
+        fi
+        entry="$$(printf '%s\n' "$$INITIAL_PASSWORD" | htpasswd -niBC 12 admin)"
+        hash="$${entry#admin:}"
+        test "$${#hash}" -eq 60
+        file=$$(mktemp /data/.env.XXXXXX)
+        printf "PULSE_AUTH_USER='admin'\nPULSE_AUTH_PASS='%s'\n" "$$hash" > "$$file"
+        mv "$$file" /data/.env
+
+  web:
+    image: rcourtman/pulse:v6.10.0@sha256:d5df06f9f4746e7262af5050fd72c54adbda4d0560f59f065e2c00e4c39b2ea2
+    user: "1000:1000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      PULSE_DEPLOYMENT_METHOD: docker_compose
+      PULSE_TRUSTED_PROXY_CIDRS: ${GATEWAY_IP:?Missing Umbrel gateway address}/32
+      PULSE_TELEMETRY: "false"
+      PULSE_DISABLE_AUTO_UPDATE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/pulse:/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    healthcheck:
+      test: ["CMD", "/docker-healthcheck.sh"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
