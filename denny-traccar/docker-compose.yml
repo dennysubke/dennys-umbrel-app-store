@@ -1,0 +1,65 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-traccar_web_1
+      APP_PORT: 8082
+    networks: [default, frontend]
+
+  web:
+    image: traccar/traccar:6.18.1@sha256:8fb8b477131f9f46987c53e10cc67be98e9d9757acb11402421feaeb39be8b34
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [frontend, database]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev
+    environment:
+      DATABASE_PASSWORD: ${APP_DENNY_TRACCAR_DB:?Missing Traccar database password}
+      JAVA_TOOL_OPTIONS: "-Xmx512m -Duser.timezone=UTC"
+    ports:
+      - "15055:15055/tcp" # Traccar Client (OsmAnd)
+      - "15001:15001/tcp" # GPS103
+      - "15001:15001/udp"
+      - "15023:15023/tcp" # GT06
+      - "15027:15027/tcp" # Teltonika
+      - "15027:15027/udp"
+    volumes:
+      - ${APP_DATA_DIR}/config/traccar.xml:/opt/traccar/conf/traccar.xml:ro
+      - ${APP_DATA_DIR}/data/media:/opt/traccar/media
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8082/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 3m
+
+  db:
+    image: mysql:8.4.13.1@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
+    restart: on-failure
+    stop_grace_period: 2m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_TRACCAR_ROOT:?Missing database root password}
+      MYSQL_DATABASE: traccar
+      MYSQL_USER: traccar
+      MYSQL_PASSWORD: ${APP_DENNY_TRACCAR_DB:?Missing Traccar database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -utraccar -D traccar -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 1m
+
+networks:
+  frontend: {}
+  database:
+    internal: true
