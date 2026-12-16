@@ -1,46 +1,37 @@
-manifestVersion: 1
+manifestVersion: "2.0"
 id: denny-headscale
 name: Headscale
-tagline: A self-hosted control server for Tailscale networks
+tagline: Connect your devices with a self-hosted Tailscale control server.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/logo.png
 category: networking
-version: "0.26.1"
-port: 37070
-description: >-
-  Headscale is an open-source, self-hosted VPN solution that empowers users to take full control over their private networks. Designed as a modern alternative to commercial VPN services, Headscale is built on the reliable and high-performance WireGuard protocol, which ensures fast, secure, and efficient connections between devices. Unlike traditional VPN services that rely on third-party infrastructure, Headscale allows you to host your own VPN server, giving you complete autonomy over your network’s privacy, security, and scalability.
+version: "0.29.8"
+port: 37071
+requiresHttps: true
+environment:
+  - name: HEADSCALE_SERVER_URL
+    services: [headscale, headplane]
+    note: Leave unset for the LAN address. For remote clients, enter the HTTPS address of your control server, such as https://vpn.example.org, without a path. Forward that domain to the client port 37070.
+description: |-
+  Headscale coordinates Tailscale clients on your own server. Connect a laptop, phone or home server and manage which devices can reach each other. Connections use WireGuard, with relay servers available when a direct connection is unavailable.
 
+  Open Headplane in Umbrel and sign in as admin with the password shown in the app details. Create a user, generate a one-time authentication key and follow the instructions to connect your first machine. The internal API key is configured automatically.
 
-  With Headscale, setting up and managing a secure private network becomes straightforward. It enables users to create secure, encrypted connections across devices, whether they’re on a local network or spread across the globe. Thanks to its compatibility with Tailscale, Headscale can integrate seamlessly with other devices and networks, offering a flexible and easy-to-manage solution for personal and organizational use.
+  The dashboard uses HTTPS on port 37071. Port 37070 is for Tailscale clients only. The default HTTP address is for testing on a trusted LAN. For remote access, configure your own HTTPS domain and reverse proxy with HTTP Upgrade support. Use Tailscale 1.80 or newer.
+releaseNotes: |-
+  Back up your app before updating. This release upgrades Headscale from 0.26.1 through 0.27.1 and 0.28.0 on a copy of the bundled SQLite database. The old lib directory remains available for recovery. Review custom configurations and tagged devices before updating.
 
-
-  One of the core advantages of Headscale is its ability to be fully customized. As an open-source project, it provides a high degree of flexibility, allowing users to configure the system according to their specific requirements. Whether you’re hosting it on a local server, in a cloud environment, or on a private machine, you retain complete control over your infrastructure. This is especially valuable for those looking to maintain privacy without sacrificing convenience or performance.
-
-
-  Headscale also simplifies network management with features such as easy device enrollment, simple access controls, and robust security mechanisms. It allows you to scale your network as needed, whether you're connecting just a few devices or managing hundreds, all while keeping the system secure and user-friendly.
-
-
-  In summary, Headscale offers a powerful and accessible way to set up and manage a self-hosted WireGuard VPN. It puts security and privacy back in the hands of the user, making it the ideal choice for anyone looking for a reliable, flexible, and fully self-hosted VPN solution. Whether you are an individual looking to secure personal connections or an organization in need of a scalable private network, Headscale provides the tools to get the job done with simplicity and efficiency.
-
-
-  ⚠️ Make sure to go through setup steps after installing Headscale:
-
-  
-  https://github.com/dennysubke/dennys-umbrel-app-store/blob/master/denny-headscale/README.md
-
-developer: Juan Font
+  Headplane 0.8.3 replaces both previous dashboards. Open the app again in Umbrel on port 37071 and use admin with the app password. Clients keep port 37070. Remove any public forwarding to the dashboard. Traefik and its Docker socket mount are gone.
+developer: Juan Font and contributors
 website: https://headscale.net/
-submitter: starfreck & dennysubke 
-submission: https://github.com/getumbrel/umbrel-apps/pull/
+submitter: starfreck & dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-headscale
 repo: https://github.com/juanfont/headscale
-support: https://github.com/juanfont/headscale/issues
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/2.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/3.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/4.jpg
-releaseNotes: >-
-  Version 0.26.1 includes a security fix that ensures nodes match both node key and machine key when connecting.
-dependencies:
-path: "/web"
-defaultUsername: ""
-defaultPassword: ""
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/3.webp
+dependencies: []
+path: /admin/machines
+defaultUsername: admin
+deterministicPassword: true
