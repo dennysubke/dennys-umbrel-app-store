@@ -1,0 +1,4 @@
+services:
+  drive_access:
+    devices: ${APP_DENNY_SCRUTINY_DEVICES}
+    cap_add: ${APP_DENNY_SCRUTINY_CAPS}

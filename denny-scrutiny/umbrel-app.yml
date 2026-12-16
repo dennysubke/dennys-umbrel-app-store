@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-scrutiny
+name: Scrutiny
+category: networking
+version: "0.11.0"
+tagline: A drive health dashboard with SMART alerts and temperature history
+port: 18485
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrutiny/logo.png
+description: |-
+  Check the health of your hard drives and SSDs from one dashboard. Compare temperatures, see how long each drive has been running and open a drive to inspect its SMART attributes. Scrutiny tracks changes over time and flags values associated with a higher risk of failure.
+
+  Open Scrutiny from Umbrel. The first scan starts automatically and repeats every six hours. Restart the app after connecting or removing drives. A USB enclosure or RAID controller must pass SMART commands through to the drive. SD cards and virtual disks generally provide no readings.
+
+  The local collector needs low-level access to supported disks and extra Linux privileges for NVMe controllers. Queries may wake sleeping drives. History stays on your Umbrel. You can configure notifications in scrutiny.yaml. Keep independent backups even when all drives pass.
+releaseNotes: |-
+  First community release of Scrutiny 0.11.0 for AMD64 and ARM64. Includes automatic SATA, SCSI and NVMe discovery at startup, local InfluxDB storage and an HTTPS dashboard behind Umbrel login.
+developer: AnalogJ and the Scrutiny contributors
+website: https://github.com/AnalogJ/scrutiny
+repo: https://github.com/AnalogJ/scrutiny
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrutiny/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrutiny/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scrutiny/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/329
+storage:
+  dataRoot: data
