@@ -1,0 +1,65 @@
+manifestVersion: "2.0"
+id: denny-zerobyte
+storage:
+  dataRoot: data
+folderAccess:
+  - id: source
+    name: Backup source
+    note: Choose the folder to protect. Zerobyte reads it at /source. The default is Home/Zerobyte/Source. Keep the backup and restore folders outside this folder.
+    mounts:
+      - service: web
+        targetPath: /source
+        readOnly: true
+  - id: backups
+    name: Local repositories
+    note: Zerobyte writes encrypted backups to /backups. Choose a separate drive before creating a local repository. Changing this setting does not move existing snapshots. The default is Home/Zerobyte/Backups.
+    mounts:
+      - service: web
+        targetPath: /backups
+  - id: restore
+    name: Restored files
+    note: Choose an empty folder for recovered files. In Zerobyte select Custom location and /restore. The default is Home/Zerobyte/Restore.
+    mounts:
+      - service: web
+        targetPath: /restore
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled backups. Enter an IANA name such as Europe/Berlin or America/New_York.
+  - name: TRUSTED_ORIGINS
+    services: [web]
+    note: Optional additional HTTPS addresses you trust for sign-in, including the port. Separate addresses with commas. Leave blank for the usual Umbrel address.
+backupIgnore:
+  - data/restic/cache/*
+category: files
+name: Zerobyte
+version: "0.46.0"
+tagline: Schedule encrypted backups and restore individual files.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zerobyte/logo.png
+description: |-
+  Back up your documents, photos or projects on a schedule. Zerobyte uses Restic to encrypt each backup and store only new or changed data. Browse a snapshot to recover a single file or a whole folder.
+
+  Create your Zerobyte administrator account on first launch. Download the recovery key and keep it somewhere safe outside your Umbrel. You need it to open your backups if you lose the app.
+
+  In Umbrel’s app settings, choose the folder you want to protect and set your time zone. Add /source as a Directory in Zerobyte. It is read-only. Choose a separate drive for local repositories at /backups or use a remote destination such as S3 or SFTP. A copy on the same drive cannot protect against drive failure.
+
+  By default the three folders are in Files under Home/Zerobyte. To recover files, choose Custom location and /restore. For network shares, connect them in Umbrel Files first and select them in the app settings.
+releaseNotes: |-
+  First community release of Zerobyte 0.46.0 for AMD64 and ARM64. Includes Umbrel HTTPS and login, three configurable folders and a time zone setting for scheduled backups.
+developer: nicotsx
+website: https://zerobyte.app
+dependencies: []
+repo: https://github.com/nicotsx/zerobyte
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 4097
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zerobyte/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zerobyte/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zerobyte/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/310

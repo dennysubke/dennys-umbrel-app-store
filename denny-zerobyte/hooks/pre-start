@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Keep repositories outside app data so removing the app leaves snapshots in Files.
+# Only prepare the defaults. Umbrel handles any replacement folders the user picks.
+base="${UMBREL_ROOT}/home/Zerobyte"
+for folder in "$base" "$base/Source" "$base/Backups" "$base/Restore"; do
+  [ ! -L "$folder" ] || { echo "Refusing a symbolic link at $folder" >&2; exit 1; }
+  setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$folder"
+done
