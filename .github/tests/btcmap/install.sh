@@ -81,12 +81,24 @@ wait_for_build() {
 wait_for_build 260
 image=$(host docker inspect -f '{{.Image}}' "$container")
 test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-host docker inspect "$container" | jq -e '.[0] |
-  .Config.User=="1000:1000" and .HostConfig.ReadonlyRootfs and
-  (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
-  .HostConfig.CapDrop==["ALL"] and any(.HostConfig.SecurityOpt[]; startswith("no-new-privileges")) and
-  (.NetworkSettings.Networks | keys)==["denny-btcmap_btcmap"] and
-  ([.Mounts[] | select(.RW) | .Destination] | sort)==["/data","/tmp"]' >/dev/null
+# Docker can report tmpfs mounts separately from regular mounts.
+host docker inspect "$container" | jq '.[0] | {
+  user: .Config.User, networks: (.NetworkSettings.Networks | keys),
+  security: (.HostConfig | {ReadonlyRootfs, Privileged, CapDrop, SecurityOpt, PortBindings}),
+  mounts: [.Mounts[] | {Type, Destination, RW}],
+  tmpfs: (.HostConfig.Tmpfs // {} | keys)
+}' > "$fixture/config.json"
+cat "$fixture/config.json"
+jq -e '
+  .user == "1000:1000" and .security.ReadonlyRootfs and
+  (.security.Privileged | not) and (.security.PortBindings | length == 0) and
+  (.security.CapDrop | map(ascii_upcase | sub("^CAP_"; ""))) == ["ALL"] and
+  any(.security.SecurityOpt[]; test("^no-new-privileges([:=]true)?$")) and
+  .networks == ["denny-btcmap_btcmap"] and
+  ([.mounts[] | select(.RW and .Type != "tmpfs") | .Destination] == ["/data"]) and
+  ((.tmpfs + [.mounts[] | select(.Type == "tmpfs") | .Destination]) | unique) == ["/tmp"] and
+  all(.mounts[]; .Destination != "/var/run/docker.sock")
+' "$fixture/config.json" >/dev/null
 
 web sh -ec 'test -s /data/site-*/build/index.js && test ! -e /data/building'
 stamp=$(web sh -c 'stat -c "%i:%Y" /data/site-*/build/adapter-node.js')
