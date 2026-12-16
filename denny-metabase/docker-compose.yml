@@ -1,0 +1,70 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-metabase_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    image: metabase/metabase:v0.66.1.1@sha256:2b831a247088e69134069729a6a0d22cce4ccda3611b68d891072a47d7ee392a
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      HOME: /tmp
+      JAVA_OPTS: "-Xms128m -Xmx1536m -Duser.home=/tmp"
+      JAVA_TIMEZONE: Etc/UTC
+      MB_SITE_URL: https://${APP_DENNY_METABASE_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: db
+      MB_DB_PORT: "5432"
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: "${APP_DENNY_METABASE_DB_PASSWORD:?Missing application database password}"
+      MB_ENCRYPTION_SECRET_KEY: "${APP_DENNY_METABASE_ENCRYPTION_KEY:?Missing encryption key}"
+      MB_ANON_TRACKING_ENABLED: "false"
+      MB_CHECK_FOR_UPDATES: "false"
+      MB_PLUGINS_DIR: /plugins
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      start_period: 5m
+      interval: 15s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:17.12-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: "${APP_DENNY_METABASE_PG_ADMIN:?Missing PostgreSQL administrator password}"
+      METABASE_PASSWORD: "${APP_DENNY_METABASE_DB_PASSWORD:?Missing application database password}"
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-metabase.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$METABASE_PASSWORD" psql -h 127.0.0.1 -U metabase -d metabase -c "SELECT 1" >/dev/null']
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 18
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
