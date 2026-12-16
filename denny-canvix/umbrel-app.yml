@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-canvix
+name: Canvix
+category: files
+version: "0.36.2"
+tagline: A graphic design editor for posters, slides and social posts
+port: 18484
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-canvix/logo.png
+description: |-
+  Make a poster for a gig, a slide deck for a pitch or a thumbnail for your next video. Pick one of 366 templates or start with a blank canvas. Drag in photos, adjust the lettering and arrange elements in layers. Download a PNG, print a PDF or keep editing your slides in PowerPoint.
+
+  Choose Start designing, open the account menu and select Create a free account. You only need a username and password. Sign in before you create a design to reserve editing rights for your account. Anyone with access to Canvix and a guest design’s link can edit it. The Umbrel login protects the whole app, including shared links.
+
+  Your projects, uploads and version history stay in a PostgreSQL database on your Umbrel. The editor works without API keys. Some fonts and the local background removal model download on first use. If you connect an AI provider, requests for those features go to that provider.
+releaseNotes: |-
+  Canvix 0.36.2 automatically selects the browser’s background removal tool when no image editing provider is configured. The first use downloads a model of about 40 MB. Your photo stays in the browser in this mode.
+developer: Ashiq Hussain Mir
+website: https://canvix.app/
+repo: https://github.com/mir-ashiq/canvix
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/319
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-canvix/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-canvix/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-canvix/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: CANVIX_ADMIN_USERS
+    services: [web]
+    note: Optional comma-separated list of administrator usernames. Create your Canvix account first. Only enter existing accounts you trust, then sign in again and open /admin.
+  - name: CANVIX_MAX_MEDIA_MB
+    services: [web]
+    default: "32"
+    options: ["16", "32", "64", "128"]
+    note: Maximum size of an individual upload in MB.
+  - name: CANVIX_UPLOAD_QUOTA_MB
+    services: [web]
+    default: "256"
+    options: ["128", "256", "512", "1024", "2048", "4096"]
+    note: Upload library allowance in MB per account or guest browser.
