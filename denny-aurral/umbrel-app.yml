@@ -1,0 +1,55 @@
+manifestVersion: "2.0"
+id: denny-aurral
+name: Aurral
+category: media
+version: "3.4.0"
+tagline: A music server with artist recommendations and smart playlists
+port: 18486
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aurral/logo.png
+description: |-
+  Pick a favorite artist, explore related albums and press play in your browser. Aurral builds recommendations from your listening history. You can import playlists from Spotify or YouTube Music and set up a Flow to refresh a mix on a schedule.
+
+  Open Aurral from Umbrel and choose a username and password for your first administrator. A local account works without signing up for a cloud service. To play music from Files → Home → Music, enter /music under “Music you already have” and choose “Read in place”. Leave “Library folder” set to /data. Aurral stores new music in Files → Home → Downloads → Aurral. You can change both folders in Umbrel’s app settings.
+
+  Subsonic players can connect over HTTPS with your Aurral credentials. Discovery, artwork and optional downloads use online services. Only download music you have permission to save.
+releaseNotes: |-
+  First community release of Aurral 3.4.0 for AMD64 and ARM64. Includes Umbrel sign-in for the web interface, Subsonic access, a read-only music source and a separate writable library.
+developer: lklynet and the Aurral contributors
+website: https://aurral.org
+repo: https://github.com/lklynet/aurral
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aurral/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aurral/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aurral/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/330
+storage:
+  dataRoot: data
+folderAccess:
+  - id: music
+    name: Existing music
+    note: Defaults to Home/Music. Enter /music in Aurral and choose Read in place to listen without copying files.
+    mounts:
+      - service: web
+        targetPath: /music
+        readOnly: true
+  - id: umbrel-downloads:Aurral
+    name: Aurral library
+    note: Defaults to Downloads/Aurral. Use a separate folder for files Aurral can write, rename or delete. Keep /data as the Library folder in Aurral.
+    mounts:
+      - service: web
+        targetPath: /data
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled playlists. Use an IANA name such as Europe/Berlin.
