@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-zerobyte_web_1
+      APP_PORT: 4096
+    networks: [default, zerobyte]
+
+  web:
+    image: ghcr.io/nicotsx/zerobyte:v0.46.0@sha256:6716f979d7bdc5116943304171a86cc2b6292d667ea7c4cdda31953fa5c3f96d
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 60s
+    networks: [zerobyte]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BASE_URL: "https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}"
+      TRUST_PROXY: "true"
+      APP_SECRET: "${APP_SEED:?Missing Umbrel app seed}"
+      TZ: Etc/UTC
+      RESTIC_HOSTNAME: "${DEVICE_HOSTNAME}"
+      HOME: /var/lib/zerobyte
+      RCLONE_CONFIG_DIR: /var/lib/zerobyte/rclone
+      ZEROBYTE_REPOSITORIES_DIR: /backups
+    volumes:
+      - ${APP_DATA_DIR}/data:/var/lib/zerobyte
+      - ${UMBREL_ROOT}/home/Zerobyte/Source:/source:ro
+      - ${UMBREL_ROOT}/home/Zerobyte/Backups:/backups
+      - ${UMBREL_ROOT}/home/Zerobyte/Restore:/restore
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:4096/api/healthcheck"]
+      interval: 20s
+      timeout: 7s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+# Keep setup and proxy headers isolated from other apps. Remote backup targets need outbound access.
+networks:
+  zerobyte: {}
