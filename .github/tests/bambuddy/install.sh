@@ -81,13 +81,22 @@ ready() {
 }
 for phase in install settings restart; do
   if [[ $phase == install ]]; then ready Etc/UTC; else ready Europe/Berlin; fi
-  host docker inspect "$container" | jq -e '.[0] |
+  # Docker reports the same capability with or without the CAP_ prefix.
+  host docker inspect "$container" | jq '.[0] | {
+    Config: {User: .Config.User},
+    HostConfig: (.HostConfig | {ReadonlyRootfs, Privileged, CapDrop, CapAdd, PortBindings, SecurityOpt}),
+    networks: (.NetworkSettings.Networks | keys),
+    Mounts: [.Mounts[] | {Destination, RW}]
+  }' > "$fixture/inspect.json"
+  cat "$fixture/inspect.json"
+  jq -e 'def caps: map(ascii_upcase | sub("^CAP_"; "")) | sort;
     .Config.User == "1000:1000" and .HostConfig.ReadonlyRootfs and
     (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
-    .HostConfig.CapDrop == ["ALL"] and (.HostConfig.CapAdd == ["NET_BIND_SERVICE"]) and
-    (.NetworkSettings.Networks | keys == ["denny-bambuddy_printers"]) and
+    (.HostConfig.CapDrop | caps) == ["ALL"] and (.HostConfig.CapAdd | caps) == ["NET_BIND_SERVICE"] and
+    any(.HostConfig.SecurityOpt[]; test("^no-new-privileges([:=]true)?$")) and
+    (.networks == ["denny-bambuddy_printers"]) and
     all(.Mounts[]; .Destination != "/var/run/docker.sock") and
-    ([.Mounts[] | select(.RW) | .Destination] | sort) == ["/app/data","/app/logs","/tmp"]' >/dev/null
+    ([.Mounts[] | select(.RW) | .Destination] | sort) == ["/app/data","/app/logs","/tmp"]' "$fixture/inspect.json" >/dev/null
   image=$(host docker inspect -f '{{.Image}}' "$container")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   web sh -ec 'test -s /app/data/bambuddy.db && test -w /app/logs && test -w /tmp'
