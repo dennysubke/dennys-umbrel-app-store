@@ -1,0 +1,39 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-pairdrop_web_1
+      APP_PORT: 3000
+    networks: [default, pairdrop]
+
+  web:
+    image: ghcr.io/schlagmichdoch/pairdrop:v1.11.3@sha256:14f2f9da12c7c26708b0077ca1c425a2bef799c333408baf0540ca4d7a9f0205
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    # Start the upstream application directly so npm needs no writable cache.
+    entrypoint: ["node", "server/index.js"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [pairdrop]
+    environment:
+      PORT: "3000"
+      RTC_CONFIG: /etc/pairdrop/rtc.json
+      WS_FALLBACK: "false"
+    volumes:
+      - ${APP_DATA_DIR}/config:/etc/pairdrop:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:3000/config"]
+      interval: 15s
+      timeout: 5s
+      start_period: 5s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+# Only Umbrel's ingress needs to reach the unauthenticated signaling service.
+networks:
+  pairdrop:
+    internal: true
