@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-audiomuse-ai
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web, worker, db]
+    default: Etc/UTC
+    note: Time zone for scheduled analyses. Use an IANA name such as Europe/Berlin.
+backupIgnore:
+  - data/web-temp/*
+  - data/worker-temp/*
+category: media
+name: AudioMuse-AI
+version: "3.8.2"
+tagline: Build playlists from the sound of your own music.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiomuse-ai/logo.png
+description: |-
+  Pick a favorite song and hear what else in your collection sounds like it. AudioMuse-AI analyzes your music locally. Search for a mood or instrument, explore related artists, or choose two tracks and let Song Path find the songs in between. Save the playlist back to your music server.
+
+  You need a music server with a library. The setup wizard supports Navidrome, Jellyfin, Emby, Plex, Lyrion and compatible OpenSubsonic servers. Under Music Servers, choose + Add server, enter your server details, select Test connection and then Save server. For the official Navidrome app on this Umbrel, use http://navidrome_server_1:4533. For Jellyfin, use http://jellyfin_server_1:8096.
+
+  When AudioMuse-AI asks you to sign in, use admin and the password shown in Umbrel’s Default credentials. Open Analysis and Clustering, set Number of Recent Albums to 1 and select Start Analysis. Set it to 0 for your whole collection.
+
+  Allow four CPU cores, 8 GB of RAM and NVMe storage. AMD64 processors need AVX2. The initial download exceeds 2 GB and analyzing a large library can take hours. The included models run on the CPU without a cloud account.
+releaseNotes: |-
+  First community release of AudioMuse-AI 3.8.2 for AMD64 and ARM64. Includes local HTTPS, an analysis worker and a persistent PostgreSQL database. Optional Whisper transcription is off by default to reduce CPU use.
+developer: NeptuneHub
+website: https://neptunehub.github.io/AudioMuse-AI/
+dependencies: []
+repo: https://github.com/NeptuneHub/AudioMuse-AI
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18008
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiomuse-ai/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiomuse-ai/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiomuse-ai/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/307

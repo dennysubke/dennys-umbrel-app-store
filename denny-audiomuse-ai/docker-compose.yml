@@ -1,0 +1,112 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-audiomuse-ai_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  db:
+    image: postgres:15.20-alpine@sha256:2e7e6344f4d7374d441fadcf75f78025c797f3cc96938d7af60b733f10b43fe4
+    restart: on-failure
+    stop_grace_period: 1m
+    shm_size: 256m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      POSTGRES_DB: audiomusedb
+      POSTGRES_USER: audiomuse
+      POSTGRES_PASSWORD: "${APP_DENNY_AUDIOMUSE_AI_DB_PASSWORD:?Missing database password}"
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "audiomuse", "-d", "audiomusedb"]
+      start_period: 30s
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  web:
+    image: ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 45s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVICE_TYPE: flask
+      TZ: Etc/UTC
+      HOME: /tmp
+      POSTGRES_HOST: denny-audiomuse-ai_db_1
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: audiomusedb
+      POSTGRES_USER: audiomuse
+      POSTGRES_PASSWORD: "${APP_DENNY_AUDIOMUSE_AI_DB_PASSWORD:?Missing database password}"
+      AUDIOMUSE_USER: admin
+      AUDIOMUSE_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+      AUTH_ENABLED: "true"
+      # Umbrel terminates HTTPS, including microphone access for recording search.
+      FLASK_BUILTIN_HTTPS: "false"
+      LYRICS_ASR_ENABLE: "false"
+      TEMP_DIR: /app/temp_audio
+      IVF_DISK_CACHE_DIR: /tmp/ivf_cache
+      CLAP_OTHER_FEATURES_CACHE_DIR: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/web-temp:/app/temp_audio
+      - ${APP_DATA_DIR}/data/web-plugins:/app/plugin/installed
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import json, urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8000/api/health', timeout=8))['status'] == 'ok'"]
+      start_period: 3m
+      interval: 15s
+      timeout: 10s
+      retries: 6
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  worker:
+    image: ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+      # Flask creates the schema and seeds the admin on a fresh install.
+      web:
+        condition: service_healthy
+    environment:
+      SERVICE_TYPE: worker
+      TZ: Etc/UTC
+      HOME: /tmp
+      POSTGRES_HOST: denny-audiomuse-ai_db_1
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: audiomusedb
+      POSTGRES_USER: audiomuse
+      POSTGRES_PASSWORD: "${APP_DENNY_AUDIOMUSE_AI_DB_PASSWORD:?Missing database password}"
+      LYRICS_ASR_ENABLE: "false"
+      TEMP_DIR: /app/temp_audio
+      IVF_DISK_CACHE_DIR: /tmp/ivf_cache
+      CLAP_OTHER_FEATURES_CACHE_DIR: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/worker-temp:/app/temp_audio
+      - ${APP_DATA_DIR}/data/worker-plugins:/app/plugin/installed
+    healthcheck:
+      test: ["CMD", "supervisorctl", "-c", "/etc/supervisor/conf.d/supervisord.conf", "status", "queue-worker-default", "queue-worker-high", "queue-maintenance", "config-restart-listener"]
+      start_period: 2m
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
