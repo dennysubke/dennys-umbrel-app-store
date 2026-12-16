@@ -57,6 +57,10 @@ jobs:
         if: failure()
         run: |
           docker exec worldmonitor-host docker ps -a --filter label=com.docker.compose.project=denny-worldmonitor
+          docker exec worldmonitor-host journalctl -u umbrel -u umbreld -u docker --no-pager -o cat -n 400 |
+            grep -Ei 'error|failed|denied|unable|invalid|unhealthy|depth|too many|not found|no such' |
+            grep -Eiv 'password|secret|token|key|auth|cookie|credential' |
+            sed -E 's#(redis://)[^ @]+@#\1[redacted]@#g; s/[a-fA-F0-9]{32,}/[redacted]/g' | cut -c1-300 | tail -35 || true
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv worldmonitor-host

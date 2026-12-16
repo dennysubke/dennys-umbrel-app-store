@@ -35,7 +35,8 @@ services:
       start_period: 30s
 
   relay:
-    image: ghcr.io/koala73/worldmonitor-ais-relay:sha-a6fdc79@sha256:527675a66ab3ffdeda971d09953d2096198f894f31ae75c7a26c6e94376b4601
+    # This release has 123 layers. The newer relay snapshot has 129, beyond overlay2 limits.
+    image: ghcr.io/koala73/worldmonitor-ais-relay:2.11.11@sha256:5a9ef494003187d52ca42e87e8b6fdb3f00f3d7fd7ce46c0ad536beb1abf012b
     restart: on-failure
     init: true
     stop_grace_period: 1m
