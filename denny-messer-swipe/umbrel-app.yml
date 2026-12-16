@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-messer-swipe
+storage:
+  dataRoot: data
+environment:
+  - name: ALLOW_PRIVATE_PROVIDER_URLS
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Allow users signed in through Umbrel to connect to media servers on your network. Turn this off if you only use TMDB.
+  - name: TMDB_DEFAULT_REGION
+    services: [web]
+    default: DE
+    note: Two-letter country code for streaming availability and age ratings, such as DE, US or GB.
+category: media
+name: Messer Swipe
+version: "2.7.0"
+tagline: A swipe deck for picking movies and shows together
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-messer-swipe/logo.png
+description: |-
+  Pick a movie for tonight without scrolling through the same list together. Swipe right on a title you want to watch and left to pass. Browse on your own or start a session and invite others with a link or a four-character code.
+
+  Decide whether two likes make a match or everyone has to agree. Narrow the deck by genre, year or running time, and set a match limit to keep the shortlist short.
+
+  On first launch, enter your Jellyfin server address and sign in, or choose TMDB and enter your own API Read Access Token and a display name. Plex and Emby support is experimental. Messer Swipe helps you choose what to watch. You still need access to the movie or show.
+
+  Use trusted devices on your home network. Each device needs to trust your Umbrel HTTPS certificate and sign in to Umbrel, even with an invitation. Keep your Umbrel password private. Local media server addresses are enabled by default.
+releaseNotes: |-
+  The first community release packages Messer Swipe 2.7.0 for AMD64 and ARM64. This version restores touch support for tooltips.
+developer: Messer Studios
+website: https://github.com/jakobbjelver/messer-swipe
+dependencies: []
+permissions: []
+repo: https://github.com/jakobbjelver/messer-swipe
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 14321
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-messer-swipe/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-messer-swipe/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-messer-swipe/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/321

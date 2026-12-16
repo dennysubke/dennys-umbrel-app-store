@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-messer-swipe_web_1
+      APP_PORT: 4321
+      # Keep provider selection and LAN requests behind Umbrel authentication.
+      PROXY_AUTH_ADD: "true"
+    networks: [default, swipe]
+
+  web:
+    image: ghcr.io/jakobbjelver/messer-swipe:2.7.0@sha256:420dc4998a8f615d6a6c4aaf0f62334493a634a6a710369c644227aaa7e383cc
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [swipe]
+    environment:
+      HOSTNAME: "0.0.0.0"
+      PORT: "4321"
+      APP_PUBLIC_URL: https://${APP_DENNY_MESSER_SWIPE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      AUTH_SECRET: ${APP_SEED:?Missing Umbrel app seed}
+      USE_SECURE_COOKIES: "true"
+      DATABASE_URL: file:/app/data/swiparr.db
+      PROVIDER: jellyfin
+      PROVIDER_LOCK: "false"
+      ALLOW_PRIVATE_PROVIDER_URLS: "true"
+      TMDB_DEFAULT_REGION: DE
+      USE_ANALYTICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/swipe:/app/data
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /app/.next/cache:size=128m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1:4321/api/health"]
+      interval: 20s
+      timeout: 8s
+      start_period: 45s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  swipe: {}
