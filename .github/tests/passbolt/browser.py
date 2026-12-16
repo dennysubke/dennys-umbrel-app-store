@@ -2,7 +2,8 @@
 from pathlib import Path
 import re
 import sys
-from urllib.parse import urlparse
+import subprocess
+from urllib.parse import unquote_plus, urlparse
 from playwright.sync_api import sync_playwright
 
 domain, phase, fixture = sys.argv[1:]
@@ -60,4 +61,36 @@ with sync_playwright() as pw:
     page = context.new_page()
     assert page.goto("/", wait_until="domcontentloaded").ok
     assert urlparse(page.url).netloc == f"{domain}:18479"
+
+    # Sign in like a separate team member, without the Umbrel login cookies.
+    vault = browser.new_context(base_url=origin, locale="en-US")
+    api = vault.request
+    server = api.get("/auth/verify.json").json()["body"]
+    assert re.fullmatch("[0-9A-Fa-f]{40}", server["fingerprint"])
+    assert not api.get("/auth/is-authenticated.json").ok
+
+    def gpg(*args, payload=None):
+        return subprocess.run(["gpg", "--batch", "--quiet", *args], input=payload, text=True,
+                              check=True, capture_output=True).stdout
+
+    gpg("--import", payload=server["keydata"])
+    fpr = next(row.split(":")[9] for row in gpg("--with-colons", "--list-secret-keys", email).splitlines()
+               if row.startswith("fpr:"))
+
+    def login(**fields):
+        return api.post("/auth/login.json", headers={"Origin": origin},
+                        data={"data": {"gpg_auth": {"keyid": fpr, **fields}}}, max_redirects=0)
+
+    challenge = login()
+    assert challenge.headers.get("x-gpgauth-progress") == "stage1", challenge.status
+    message = unquote_plus(challenge.headers["x-gpgauth-user-auth-token"].replace("\\", ""))
+    signed = subprocess.run(["gpg", "--batch", "--status-fd", "2", "--decrypt"], text=True,
+                            input=message, check=True, capture_output=True)
+    assert "[GNUPG:] VALIDSIG " + server["fingerprint"].upper() in signed.stderr
+    result = login(user_token_result=signed.stdout.strip())
+    assert result.headers.get("x-gpgauth-authenticated") == "true", result.status
+    assert api.get("/auth/is-authenticated.json").ok
+    assert api.get("/resources.json").json()["header"]["status"] == "success"
+    assert any(c["name"] == "passbolt_session" and c["secure"] and c["httpOnly"] for c in vault.cookies())
+    print("Verified the server signature, client login and authenticated vault access after", phase)
     browser.close()

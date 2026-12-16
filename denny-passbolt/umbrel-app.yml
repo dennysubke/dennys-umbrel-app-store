@@ -24,7 +24,7 @@ website: https://www.passbolt.com/
 repo: https://github.com/passbolt/passbolt_api
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/issues/6600
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/314
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-passbolt/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-passbolt/2.webp
