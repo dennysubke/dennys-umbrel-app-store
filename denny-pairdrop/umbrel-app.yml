@@ -9,7 +9,7 @@ environment:
 category: files
 name: PairDrop
 version: "1.11.3"
-tagline: Send files and text directly between your devices.
+tagline: A tool for sharing files and text directly between devices
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pairdrop/logo.png
 description: |-
   Move photos from your phone to your laptop or send a link back to your tablet. Open PairDrop on both devices, tap the other device’s name, choose a file and accept the transfer on the receiving screen. To send text, right-click the device or press and hold it on a touchscreen.

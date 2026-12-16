@@ -12,7 +12,7 @@ backupIgnore:
 category: media
 name: Tracearr
 version: "3.3.3"
-tagline: Track live streams and watch history across media servers.
+tagline: A dashboard for live streams and watch history across servers
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracearr/logo.png
 description: |-
   See what’s playing right now on Plex, Jellyfin, Emby, tofa and Silo. Tracearr brings your servers together on one dashboard. Check whether a player is streaming directly or transcoding, compare bandwidth by day and see when your servers are busiest.

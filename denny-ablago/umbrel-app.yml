@@ -12,7 +12,7 @@ folderAccess:
 category: files
 name: Ablago
 version: "0.352.0-umbrel.1"
-tagline: Search scanned documents and track contract deadlines.
+tagline: A searchable document archive with contract reminders
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ablago/logo.png
 description: |-
   Keep a contract, its invoices and the letters from your provider together. Ablago reads text in scanned documents so you can search for a word on the page. Add a reminder to review a renewal or cancel a contract on time.

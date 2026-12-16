@@ -13,7 +13,7 @@ backupIgnore:
 category: media
 name: AudioMuse-AI
 version: "3.8.2"
-tagline: Build playlists from the sound of your own music.
+tagline: An AI playlist generator that groups songs by sound
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiomuse-ai/logo.png
 description: |-
   Pick a favorite song and hear what else in your collection sounds like it. AudioMuse-AI analyzes your music locally. Search for a mood or instrument, explore related artists, or choose two tracks and let Song Path find the songs in between. Save the playlist back to your music server.

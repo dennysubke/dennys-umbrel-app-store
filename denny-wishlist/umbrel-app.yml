@@ -13,7 +13,7 @@ environment:
 category: social
 name: Wishlist
 version: "0.70.0"
-tagline: Share wish lists and avoid duplicate gifts.
+tagline: A shared wish list that helps prevent duplicate gifts
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wishlist/logo.png
 description: |-
   Pick a gift from someone’s wish list and claim it so everyone else knows it’s taken. By default, the person receiving the gift can’t see who claimed it. Mark gifts as purchased to keep track of what you still need to buy.

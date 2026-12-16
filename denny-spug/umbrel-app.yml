@@ -10,7 +10,7 @@ environment:
 category: developer
 name: Spug
 version: "4.1.2"
-tagline: Manage servers, schedule jobs and deploy apps over SSH.
+tagline: A dashboard for managing servers and deploying apps over SSH
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spug/logo.png
 description: |-
   Spug lets you manage Linux servers from your browser. Group hosts by project, open a terminal or run the same maintenance task on several machines. Spug connects over SSH, so you can get started without installing an agent on each server.

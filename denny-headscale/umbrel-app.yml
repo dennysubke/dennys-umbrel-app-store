@@ -3,7 +3,7 @@ id: denny-headscale
 storage:
   dataRoot: data
 name: Headscale
-tagline: Connect your devices with a self-hosted Tailscale control server.
+tagline: A self-hosted control server for Tailscale clients
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-headscale/logo.png
 category: networking
 version: "0.29.8-patch.1"

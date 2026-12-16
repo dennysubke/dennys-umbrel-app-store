@@ -3,7 +3,7 @@ id: denny-metabase
 name: Metabase
 version: "0.66.1.1"
 category: files
-tagline: Explore your data and build interactive dashboards.
+tagline: A data analysis tool for building interactive dashboards
 port: 18289
 requiresHttps: true
 storage:

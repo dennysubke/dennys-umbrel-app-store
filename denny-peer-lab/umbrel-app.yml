@@ -5,7 +5,7 @@ storage:
 category: bitcoin
 name: Peer Lab
 version: "1.5.0"
-tagline: Map your Bitcoin peers and see who relays new blocks first.
+tagline: A map of your Bitcoin peers and how blocks reach your node
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peer-lab/logo.png
 description: |-
   How does a new block reach your Bitcoin node? Peer Lab maps your connections and shows which peer most likely delivered each block first. Open a block to see the mining pool, the route to your node and whether Bitcoin Core had to request missing transactions.

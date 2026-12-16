@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-edentext
 name: EdenText
-tagline: Write, review and share Word and OpenDocument files
+tagline: A collaborative editor for Word and OpenDocument files
 category: files
 version: "0.16.0"
 port: 8867

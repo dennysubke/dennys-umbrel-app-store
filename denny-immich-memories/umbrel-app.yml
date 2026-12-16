@@ -23,7 +23,7 @@ backupIgnore:
 category: media
 name: Immich Memories
 version: "1.1.0"
-tagline: Turn your Immich photos and videos into short films.
+tagline: An app that turns Immich photos and videos into short films
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-memories/logo.png
 description: |-
   Pick a trip, a birthday or a whole year from your Immich library. Immich Memories turns photos and video clips into a short film with titles and music. Review the first cut, swap a shot or trim a clip, then download the finished MP4.

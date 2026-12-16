@@ -5,7 +5,7 @@ storage:
 category: bitcoin
 name: Miningpool Observer
 version: "56c21194-umbrel.2"
-tagline: Compare mined Bitcoin blocks with your node’s templates.
+tagline: A tool to compare Bitcoin blocks with your node’s templates
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miningpool-observer/logo.png
 description: |-
   Which transactions did a mining pool include in the latest Bitcoin block? Miningpool Observer compares the block with a template from your own node. See which transactions both selected, which ones the pool left out and which ones it added.

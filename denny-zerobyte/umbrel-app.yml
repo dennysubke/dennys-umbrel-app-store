@@ -35,7 +35,7 @@ backupIgnore:
 category: files
 name: Zerobyte
 version: "0.46.0"
-tagline: Schedule encrypted backups and restore individual files.
+tagline: A backup tool with encryption, scheduling and file recovery
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zerobyte/logo.png
 description: |-
   Back up your documents, photos or projects on a schedule. Zerobyte uses Restic to encrypt each backup and store only new or changed data. Browse a snapshot to recover a single file or a whole folder.
