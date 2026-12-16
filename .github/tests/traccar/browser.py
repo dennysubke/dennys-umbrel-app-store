@@ -58,5 +58,19 @@ with sync_playwright() as pw:
     assert abs(point["latitude"] - 51.5) < 1e-6 and abs(point["longitude"] + 0.12) < 1e-6
     page.reload(wait_until="domcontentloaded")
     expect(page.get_by_text("Test van", exact=True).first).to_be_visible(timeout=30000)
-    print("Verified HTTPS login, device and GPS position after", phase)
+    # Check that the HTTPS gateway also upgrades the authenticated live socket.
+    assert page.evaluate("""positionId => new Promise(resolve => {
+        const ws = new WebSocket('/api/socket');
+        const timer = setTimeout(() => { ws.close(); resolve(false); }, 15000);
+        ws.onmessage = event => {
+            const points = JSON.parse(event.data).positions || [];
+            if (points.some(p => p.id === positionId)) {
+                clearTimeout(timer);
+                ws.close();
+                resolve(true);
+            }
+        };
+        ws.onerror = () => { clearTimeout(timer); resolve(false); };
+    })""", point["id"])
+    print("Verified HTTPS login, device, GPS position and WebSocket after", phase)
     browser.close()
