@@ -82,7 +82,7 @@ for phase in install restart; do
     any(.Config.Env[]; startswith("PIIK_UDP_PUBLIC_ADDRESS=") and endswith(":18480")) and
     any(.Mounts[]; .Destination == "/home/nonroot" and .RW) and
     all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
-  # The single-use owner ticket never leaves the disposable test host's shell.
+  # Check the single-use owner link without printing or saving it.
   [[ $(web owner-link) == "$origin/#launch="?* ]]
   echo "HTTPS, owner command, storage and published UDP port verified ($phase)"
   python3 -u .github/tests/piik/browser.py "$origin" "$phase" "$fixture"

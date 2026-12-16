@@ -24,6 +24,23 @@ def visit(url, name):
                               viewport={"width": 1368, "height": 648}, device_scale_factor=2)
     ctx.set_default_timeout(35000)
     ctx.grant_permissions(["microphone", "camera"], origin=origin)
+    # Observe the real WebRTC counters without changing streams or signaling.
+    ctx.add_init_script("""{
+      const peers = [];
+      window.RTCPeerConnection = class extends RTCPeerConnection {
+        constructor(...args) { super(...args); peers.push(this); }
+      };
+      window.receives = async kind => {
+        for (const pc of peers) {
+          if (pc.connectionState !== 'connected') continue;
+          for (const row of (await pc.getStats()).values()) {
+            if (row.type === 'inbound-rtp' && row.kind === kind &&
+                (kind === 'video' ? row.framesDecoded > 0 : row.packetsReceived > 0)) return true;
+          }
+        }
+        return false;
+      };
+    }""")
     page = ctx.new_page()
     pages.append(page)
     assert page.goto(url, wait_until="domcontentloaded").ok
@@ -90,33 +107,32 @@ def check():
     print("Share picker opened")
     for page in [host, guest]:
         page.bring_to_front()
-        print("Browser audio input:", page.evaluate("""async () => {
+        assert page.evaluate("""async () => {
           const s = await navigator.mediaDevices.getUserMedia({audio:true});
           const state = s.getAudioTracks()[0].readyState;
           s.getTracks().forEach(track=>track.stop());
           return state;
-        }"""))
-        session = page.context.new_cdp_session(page)
-        def report(event):
-            detail = event.get("data", {}).get("description", "").splitlines()
-            if detail:
-                print("Voice diagnostic:", re.sub(r"[a-zA-Z0-9_-]{20,}|https?://\S+", "[redacted]", " ".join(detail[:3]))[:320])
-            session.send("Debugger.resume")
-        session.on("Debugger.paused", report)
-        session.send("Debugger.enable")
-        session.send("Debugger.setPauseOnExceptions", {"state":"all"})
+        }""") == "live"
         join = page.get_by_role("button", name="Join voice", exact=True).first
         join.click()
         page.locator(".c3-voice-room-row:visible").first.wait_for()
-        session.detach()
     host.bring_to_front()
+    for page in [host, guest]:
+        page.wait_for_function("() => window.receives('audio')", timeout=60000)
+    print("WebRTC audio packets received in both directions")
     capture(host, "voice")
-    print("Both participants joined voice")
+    host.get_by_role("button", name="Start sharing", exact=True).first.click()
+    host.get_by_role("button", name="Share a screen", exact=True).first.click()
+    guest.get_by_role("button", name="Watch", exact=True).first.click()
+    guest.wait_for_function("() => window.receives('video')", timeout=60000)
+    print("Guest decoded video frames from the shared screen")
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=["--no-proxy-server", "--use-fake-device-for-media-stream",
-                                        "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"])
+    browser = pw.chromium.launch(args=[
+        "--no-proxy-server", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+        "--allow-loopback-in-peer-connection", "--autoplay-policy=no-user-gesture-required",
+    ])
     pages = []
     try:
         check()

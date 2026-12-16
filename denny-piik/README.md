@@ -6,7 +6,7 @@
 
 1. Set up trust for your Umbrel’s local HTTPS certificate on each device. Open Piik from the dashboard using the local hostname, usually `https://umbrel.local:18480`. Use the same hostname on later visits so the browser can find your identity.
 2. Choose a nickname and select **Create your first room**. To give a new room a specific name, use the plus button beside **Rooms**.
-3. Choose **Invite**. Share the invitation link privately or ask a friend to open the same Piik server, select **Join a room** and enter the six-digit code. If you set a password, guests joining by code need it too.
+3. Choose **Invite**. Share the invitation link privately or ask a friend to open the same Piik server, select **Join a room** and enter the six-digit code.
 4. Choose **Join voice** to talk or **Start sharing** to show a browser tab, window or camera. Grant the relevant permissions when prompted. Native screen control and co-play require the compatible [Piik App](https://github.com/TNTcraftHIM/Piik/releases).
 
 ## Access and administration
@@ -29,7 +29,7 @@ The default ICE list is empty for LAN use. Screen, voice and file transfers pref
 
 For a second, controlled network, use the advanced app settings. Set `PIIK_INVITATION_ORIGIN` to an HTTPS origin that proxies the same site and WebSockets. The original local HTTPS address stays valid. For server forwarding across networks, configure a reachable `PIIK_UDP_PUBLIC_ADDRESS` and forward its UDP traffic to port 18480. A web tunnel alone does not carry UDP. Use `PIIK_ICE_SERVERS` for custom STUN or TURN servers. Keep access restricted to trusted participants.
 
-## Backup
+## Backups
 
 Back up the app through Umbrel. For a manual copy, stop Piik and preserve the complete `data/channel` directory, including its keys and databases. Use storage with Unix permissions and local socket support. Keep enough free space for backup and import staging under `data/tmp`. Browser identities should be kept separately.
 
