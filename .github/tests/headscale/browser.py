@@ -25,6 +25,20 @@ with sync_playwright() as pw:
                                   color_scheme="light", locale="en-US", viewport={"width": 1240, "height": 780},
                                   device_scale_factor=2)
     page = context.new_page()
+    page.on("pageerror", lambda err: print("Browser script error", err.name))
+    page.on("response", lambda r: print("Unexpected response", r.request.resource_type, r.status)
+            if r.status >= 400 else None)
+
+    def open_form(path, label):
+        page.goto(path, wait_until="load")
+        # React Router sends HTML before the client attaches event handlers.
+        page.wait_for_function("""label => [...document.querySelectorAll('button')].some(
+            node => node.innerText.trim() === label && Object.keys(node).some(
+                key => key.startsWith('__reactProps$')
+            )
+        )""", arg=label)
+        page.get_by_role("button", name=label, exact=True).first.click()
+
     for path, target in [("machines", "home-server"), ("users", "Sam Rivera"), ("acls", "Access")]:
         response = page.goto("/admin/" + path, wait_until="domcontentloaded")
         assert response.ok, (path, response.status)
@@ -37,8 +51,7 @@ with sync_playwright() as pw:
     if stage == "install":
         # Exercise the actual browser forms. No credentials or generated
         # keys are captured in the gallery or written to the workflow log.
-        page.goto("/admin/users", wait_until="domcontentloaded")
-        page.get_by_role("button", name="Add user").click()
+        open_form("/admin/users", "Add user")
         page.locator('input[name="username"]').fill("jamie")
         page.locator('input[name="display_name"]').fill("Jamie Parker")
         page.get_by_role("button", name="Confirm").focus()
@@ -46,8 +59,7 @@ with sync_playwright() as pw:
         page.screenshot(path=fixture / "screens" / "new-user.png", animations="disabled")
         page.get_by_role("button", name="Confirm").click()
         expect(page.get_by_text("Jamie Parker", exact=True).first).to_be_visible(timeout=20000)
-        page.goto("/admin/machines", wait_until="domcontentloaded")
-        page.get_by_text("Add Device", exact=True).first.click()
+        open_form("/admin/machines", "Add Device")
         page.get_by_text("Generate Pre-auth Key", exact=True).first.click()
         page.get_by_role("button", name="Create pre-auth key").click()
         expect(page.get_by_text("Generate auth key", exact=True).first).to_be_visible()
