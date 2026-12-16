@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-metabase
+name: Metabase
+version: "0.66.1.1"
+category: files
+tagline: Explore your data and build interactive dashboards.
+port: 18289
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: JAVA_TIMEZONE
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the Metabase server. Use an IANA name such as Europe/Berlin or America/New_York.
+  - name: MB_SITE_URL
+    services: [web]
+    note: Leave unset for the local Umbrel HTTPS address. Override only if you already use another HTTPS address for Metabase.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metabase/logo.png
+description: |-
+  How did sales change last month? Which products do customers order together? Connect a database to Metabase and answer questions like these by choosing columns, filters and calculations in a visual editor. You can also write SQL and see the results alongside your query.
+
+  Save a question as a chart or table and add it to a dashboard. A single date filter can update several charts at once. Click a data point to see the records behind it.
+
+  Open Metabase through Umbrel and create your first administrator account. Try the included sample data or connect your own database with a read-only account. The first start can take a few minutes.
+
+  A private PostgreSQL database stores your accounts, questions, dashboards and settings on Umbrel. Metabase encrypts saved database connection details. People following shared links also need access through Umbrel.
+releaseNotes: |-
+  First community release of Metabase Open Source 0.66.1.1 for AMD64 and ARM64. Includes local HTTPS, Umbrel authentication and a separate PostgreSQL 17 database. Anonymous usage reporting is disabled.
+developer: Metabase, Inc.
+website: https://www.metabase.com
+repo: https://github.com/metabase/metabase
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metabase/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metabase/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metabase/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/303
