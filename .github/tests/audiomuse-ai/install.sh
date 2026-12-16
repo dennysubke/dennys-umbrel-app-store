@@ -100,15 +100,29 @@ host docker run -d --name navidrome_server_1 --network "$network" \
   -p 127.0.0.1:14533:4533 -v /tmp/audiomuse-songs:/music:ro \
   deluan/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4
 nav_password=$(openssl rand -hex 21)
-curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:14533/ping >/dev/null
+curl -fsS --retry 30 --retry-all-errors --max-time 5 --retry-delay 2 http://127.0.0.1:14533/ping >/dev/null
 printf '{"username":"listener","password":"%s"}' "$nav_password" |
   curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:14533/auth/createAdmin >/dev/null
+
+# Wait for the first scan, which runs independently of the HTTP listener.
+for attempt in {1..45}; do
+  if curl -fsS --max-time 10 -G --data-urlencode "p=$nav_password" \
+    'http://127.0.0.1:14533/rest/getRandomSongs.view?u=listener&v=1.16.1&c=umbrel-ci&f=json&size=1' |
+    jq -e '."subsonic-response".randomSongs.song[0].title == "Umbrel Pulse"' >/dev/null; then
+    echo 'Navidrome indexed the FLAC'
+    break
+  fi
+  if [[ $attempt == 45 ]]; then echo 'Test library was not indexed' >&2; exit 1; fi
+  sleep 2
+done
 
 for phase in install restart; do
   for svc in db web worker; do check_service "$svc"; done
   for svc in web worker; do
     host docker exec "${app}_${svc}_1" sh -ec '
-      test "$(id -u)" = 1000 && test -w "$TEMP_DIR" && test -w /app/plugin/installed
+      test "$(id -u)" = 1000
+      test -w "$TEMP_DIR"
+      test -w /app/plugin/installed
       test ${#POSTGRES_PASSWORD} -ge 32
       test "$POSTGRES_PASSWORD" != "${AUDIOMUSE_PASSWORD:-}"'
   done
