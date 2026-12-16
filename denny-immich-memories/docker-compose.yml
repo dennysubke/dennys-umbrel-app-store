@@ -1,0 +1,38 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-immich-memories_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/sam-dumont/immich-memories:1.1.0@sha256:26a8c05d3031f2204ccf612f286b5b0caad3e880edadb9896fd87d97e858deb6
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 4g
+    environment:
+      TZ: Etc/UTC
+      IMMICH_MEMORIES_DEPLOYMENT_TIER: basic
+      IMMICH_MEMORIES_AUTH_USERNAME: admin
+      IMMICH_MEMORIES_AUTH_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+      IMMICH_MEMORIES_SERVER__SECURE_COOKIES: "true"
+      # Leave IMMICH_URL and IMMICH_API_KEY unset so Settings can save both.
+      IMMICH_MEMORIES_SECRET_KEY: "${APP_DENNY_IMMICH_MEMORIES_KEY:?Missing settings encryption key}"
+      IMMICH_MEMORIES_EDITORIAL__PREPARATION__DETECTOR_CACHE_DIR: /home/immich/.immich-memories/models/huggingface
+      IMMICH_MEMORIES_OUTPUT__DIRECTORY: /app/output
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/home/immich/.immich-memories
+      - ${APP_DATA_DIR}/data/output:/app/output
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=8).close()"]
+      start_period: 2m
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

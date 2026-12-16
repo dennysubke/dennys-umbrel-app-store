@@ -1,0 +1,54 @@
+manifestVersion: "2.0"
+id: denny-immich-memories
+storage:
+  dataRoot: data
+folderAccess:
+  - id: soundtrack
+    name: Soundtrack music
+    note: Optional. Choose a folder with tracks grouped by mood in subfolders such as calm, happy or tender. It appears at /home/immich/Music/Memories. Bundled tracks cover missing moods.
+    mounts:
+      - service: web
+        targetPath: /home/immich/Music/Memories
+        readOnly: true
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for daily schedules. Use an IANA name such as Europe/Berlin.
+backupIgnore:
+  - data/state/cache/scratch/*
+  - data/state/cache/thumbnails/*
+  - data/state/cache/video-cache/*
+  - data/state/cache/prepared-sources/*
+category: media
+name: Immich Memories
+version: "1.1.0"
+tagline: Turn your Immich photos and videos into short films.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-memories/logo.png
+description: |-
+  Pick a trip, a birthday or a whole year from your Immich library. Immich Memories turns photos and video clips into a short film with titles and music. Review the first cut, swap a shot or trim a clip, then download the finished MP4.
+
+  You need an existing Immich server and an API key. Sign in as admin with the password in Umbrel’s Default credentials. Open Settings → Immich Connection. For the official Immich app on the same Umbrel, enter http://immich_server_1:2283. For another server, use its address as seen from Umbrel. Paste your key, choose Test Connection and then Save Config.
+
+  Use a separate key with the ten read permissions listed in the package README. Leave uploads off to keep films on Umbrel. On the Memory page, select Download models if prompted. Try a small album of 20 to 50 photos and short clips for your first film.
+
+  The Basic version runs on CPU and exports up to 1080p. Allow two CPU cores and 4 GiB of RAM in addition to Immich. Plan for about 25 GB of app data plus 0.35 GB per 1,000 library items, the Docker image and your finished films.
+releaseNotes: |-
+  First community release of Immich Memories 1.1.0 for AMD64 and ARM64. Includes local HTTPS, encrypted storage for the Immich API key and optional read-only access to your own soundtrack folder.
+developer: Immich Memories Contributors
+website: https://sam-dumont.github.io/immich-memories/
+dependencies: []
+repo: https://github.com/sam-dumont/immich-memories
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 22830
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-memories/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-memories/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-memories/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/306
