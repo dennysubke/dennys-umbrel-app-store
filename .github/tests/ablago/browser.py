@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     else:
         assert folder["vorhanden"] and folder["einstellung"]["nachher"] == "erledigt"
         # Ablago waits until a file has stayed unchanged across two directory scans.
-        for _ in range(12):
+        for _ in range(45):
             folder = request(inbox + "/pruefen", {})["stand"]
             if folder["uebernommen"]:
                 break

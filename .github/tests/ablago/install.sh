@@ -111,8 +111,14 @@ for attempt in {1..90}; do
 done
 ready
 web test -d /scanner/Ablago-Inbox/erledigt
-docker cp "$fixture/scan.pdf" "ablago-host:$home/Ablago-Inbox/scan.pdf"
-host chown 1000:1000 "$home/Ablago-Inbox/scan.pdf"
+# Write from the disposable host's mount namespace. Docker cp on the outer
+# runner cannot see the data volume mounted by umbrelOS inside that host.
+web grep -qx untouched /scanner/outside.txt
+docker exec -i ablago-host sh -ec '
+  cat > "$1/.scan.tmp"
+  chown 1000:1000 "$1/.scan.tmp"
+  mv "$1/.scan.tmp" "$1/Ablago-Inbox/scan.pdf"
+' sh "$home" < "$fixture/scan.pdf"
 test_web import
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
