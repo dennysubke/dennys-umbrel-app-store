@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-openplan3d
+name: OpenPlan3D
+category: files
+version: "2026.12.16"
+tagline: A floor plan editor for drawing in 2D and exploring in 3D
+port: 13030
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openplan3d/logo.png
+description: |-
+  Will the dining table fit by the window? Draw the walls to scale, add doors and windows, then move furniture around until the layout works. Switch to 3D to walk through the rooms and check the view from the doorway.
+
+  Start with a blank plan, choose one of five furnished templates or import an Apple RoomPlan scan. Add floors, check room areas and export a PDF to print or a DXF for CAD software.
+
+  Your projects and version history live in this browser on this device. Use Download library backup before clearing site data or changing browsers. Umbrel backups do not include your designs.
+
+  The first launch needs internet access and may take a few minutes while Umbrel builds the editor. Sign in with Umbrel. No separate account or API key is required. Use a browser with WebGL 2 for 3D.
+releaseNotes: |-
+  First community package based on the December 16, 2026 source. Includes local 2D and 3D editing, project backups and file export. Analytics, cloud uploads and assistant sharing are disabled.
+developer: Laan Labs
+website: https://openplan3d.com/
+repo: https://github.com/laanlabs/openPlan3D
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/333
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openplan3d/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openplan3d/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openplan3d/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*

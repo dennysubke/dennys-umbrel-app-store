@@ -1,0 +1,93 @@
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { join, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+import { pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
+
+process.umask(0o077)
+const commit = '791cd8d9f3fd27c1b7ad2d3561efb947206ba3ca'
+const checksum = 'a01a555058f2df84c5da87ecfea857d901b8889400a35a51a7e4e7ef00ae4ee1'
+const root = resolve('.')
+const work = join(root, 'building')
+const src = join(work, 'source')
+const runtime = join(work, 'runtime')
+const cacheKey = createHash('sha256').update([checksum,process.arch,process.version,'1'].join(':')).digest('hex')
+const site = join(root, 'site-' + cacheKey)
+const run = promisify(execFile)
+const clear = path => rm(path, { recursive: true, force: true })
+let phase = 'Preparing the editor'
+
+function progress(message) {
+  phase = message
+  console.log(message)
+}
+
+async function verify(cwd) {
+  await run(process.execPath, ['--input-type=module', '-e',
+    "import {access} from 'node:fs/promises'; await access('build/index.js'); await access('build/client/favicon.svg'); await import('./build/handler.js'); await import('google-auth-library'); await import('three-gpu-pathtracer')"
+  ], { cwd, timeout: 30000 })
+}
+
+async function install() {
+  await clear(work)
+  await mkdir(src, {recursive: true})
+  progress('Downloading and checking OpenPlan3D')
+  const response = await fetch('https://codeload.github.com/laanlabs/openPlan3D/tar.gz/' + commit,
+    {signal: AbortSignal.timeout(180000)})
+  if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status)
+  const archive = Buffer.from(await response.arrayBuffer())
+  if (createHash('sha256').update(archive).digest('hex') !== checksum) throw new Error('Unexpected OpenPlan3D archive checksum')
+  const tar = execFile('tar', ['-xzf', '-', '--strip-components=1', '-C', src], {timeout: 60000})
+  await new Promise((resolve, reject) => {
+    tar.on('error', reject)
+    tar.stdin.on('error', reject)
+    tar.on('close', code => code === 0 ? resolve() : reject(new Error('Source extraction failed')))
+    tar.stdin.end(archive)
+  })
+  const options = {
+    cwd: src, timeout: 900000, maxBuffer: 8 * 1024 * 1024,
+    env: { ...process.env, HOME: work, npm_config_cache: join(work, 'npm'), CI: 'true',
+      NODE_ENV: 'production', NODE_OPTIONS: '--max-old-space-size=2048', RAYON_NUM_THREADS: '2' }
+  }
+  const installDeps = (...args) => run('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', ...args], options)
+  progress('Installing dependencies from the lockfile')
+  await installDeps('--include=dev')
+  progress('Building the 2D and 3D editors')
+  await run(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], options)
+  progress('Preparing the local server')
+  await installDeps('--omit=dev', '--offline')
+  await mkdir(runtime)
+  for (const name of ['build', 'node_modules', 'package.json', 'LICENSE']) {
+    await rename(join(src, name), join(runtime, name))
+  }
+  await verify(runtime)
+  await clear(site)
+  await rename(runtime, site)
+}
+
+if (!await verify(site).then(() => true, () => false)) {
+  const setup = createServer((req, res) => {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'})
+    res.end('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="5"><title>OpenPlan3D · Setup</title><style>body{display:grid;place-items:center;min-height:90vh;background:#162337;color:#eff6ff;font:17px/1.5 system-ui}main{max-width:28em;padding:2em}h1,progress{color:#93c5fd;accent-color:#60a5fa}</style><main><h1>OpenPlan3D</h1><progress aria-label="Setup"></progress><h2>' + phase + '</h2><p>The first build can take several minutes. This page refreshes automatically. You can close it and come back later.</p></main></html>')
+  })
+  setup.listen(Number(process.env.PORT), process.env.HOST)
+  for (;;) {
+    try { await install(); break }
+    catch (error) {
+      console.error(error.message, error.cause?.message, error.stderr?.slice(-1400))
+      progress('Setup interrupted. Check internet access and free space. Retrying in one minute.')
+      await delay(60000)
+    }
+  }
+  await new Promise(done => setup.close(done))
+}
+await clear(work)
+for (const name of await readdir(root)) {
+  if (/^site-[0-9a-f]{64}$/.test(name) && join(root, name) !== site) await clear(join(root, name))
+}
+process.chdir(site)
+console.log('Starting OpenPlan3D ' + commit.slice(0, 8))
+await import(pathToFileURL(join(site, 'build/index.js')))
