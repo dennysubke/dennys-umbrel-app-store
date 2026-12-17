@@ -1,0 +1,64 @@
+manifestVersion: "2.0"
+id: denny-fireshare
+name: Fireshare
+category: media
+version: "1.10.1"
+tagline: A media library for sharing game clips, videos and photos
+port: 18490
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fireshare/logo.png
+description: |-
+  Trim a long recording down to the winning play and send your friends a link. Fireshare plays clips in the browser, groups recordings by game and lets you build playlists from your favorite moments.
+
+  Open Fireshare over HTTPS and sign in as admin with the password shown by Umbrel. Upload videos and photos in the browser or select existing folders in Umbrel’s app settings. Fireshare can read those folders while your uploads stay in its own storage.
+
+  Fireshare handles sign-in so guests can open shared links without an Umbrel account. Browsing requires a Fireshare account and guest uploads are disabled. Private videos are unlisted. Anyone with the link can watch unless you add a video password. Private photos require sign-in.
+
+  Local links work for people who can reach your Umbrel. To share outside your network, set up a reachable HTTPS address first. CPU transcoding is available and starts with automatic conversion turned off.
+releaseNotes: |-
+  First community release of Fireshare 1.10.1 for AMD64 and ARM64. Includes password-protected video sharing, read-only access to optional media folders and persistent storage for uploads, settings and previews.
+developer: Shane Israel and the Fireshare contributors
+website: https://fireshare.net
+repo: https://github.com/fireshare-app/fireshare
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fireshare/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fireshare/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fireshare/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/335
+storage:
+  dataRoot: data
+folderAccess:
+  - id: video-library
+    name: Existing videos
+    note: Optional. Fireshare scans this folder as /videos/Library. Select only videos meant for this library. Keep uploads in the default uploads folder.
+    mounts:
+      - service: web
+        targetPath: /videos/Library
+        readOnly: true
+  - id: photo-library
+    name: Existing photos
+    note: Optional. Fireshare scans this folder as /images/Library. Select only photos meant for this library. Keep uploads in the default uploads folder.
+    mounts:
+      - service: web
+        targetPath: /images/Library
+        readOnly: true
+environment:
+  - name: DOMAIN
+    services: [web]
+    note: Optional hostname for link previews and notifications, such as clips.example.com. Omit the scheme and path. This does not set up remote access.
+  - name: STORAGE_LIMIT_GB
+    services: [web]
+    default: "0"
+    note: Library size limit in GiB for new uploads, including indexed media and generated files. Use 0 for no limit.
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for Fireshare. Use an IANA name such as Europe/Berlin.

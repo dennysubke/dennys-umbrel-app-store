@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-fireshare_web_1
+      APP_PORT: 80
+      # Watch links, embeds and upload tokens authenticate through Fireshare.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, fireshare]
+
+  web:
+    image: shaneisrael/fireshare:1.10.1-lite@sha256:74b67fa96495502c7ba773d7a72545e383fe593914c81252f0812c4bcb3e8450
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [fireshare]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # The image prepares nginx and the mounts before switching to appuser.
+      PUID: "1000"
+      PGID: "1000"
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      SECURE_COOKIES: "true"
+      REQUIRE_LOGIN_TO_BROWSE: "true"
+      ALLOW_PUBLIC_UPLOAD: "false"
+      ALLOW_PUBLIC_FOLDER_SELECTION: "false"
+      ALLOW_PUBLIC_GAME_TAG: "false"
+      VIDEO_DEFAULTS_PRIVATE: "true"
+      IMAGE_DEFAULTS_PRIVATE: "true"
+      ENABLE_TRANSCODING: "true"
+      AUTO_TRANSCODE_DEFAULT: "false"
+      TZ: Etc/UTC
+      STORAGE_LIMIT_GB: "0"
+      DOMAIN: ""
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/data
+      - ${APP_DATA_DIR}/data/processed:/processed
+      - ${APP_DATA_DIR}/data/videos:/videos
+      - ${APP_DATA_DIR}/data/images:/images
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import json, urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1/api/health', timeout=5))['status'] == 'ok'"]
+      start_period: 90s
+      interval: 20s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  fireshare: {}
