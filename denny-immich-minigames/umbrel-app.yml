@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-immich-minigames
+name: Immich Minigames
+category: media
+version: "1.2.1"
+tagline: A collection of seven games built around your Immich photos
+port: 22831
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-minigames/logo.png
+description: |-
+  How well do you remember your camera roll? Place a photo on a map, guess when you took it or put snapshots from different years in order. Compare album sizes, recognize familiar faces and race the clock in a quiz about your own library.
+
+  Install the official Immich app on this Umbrel first. In Immich, open Account Settings → API Keys and create a separate key with just user.read, asset.view and person.read. Paste it into IMMICH_API_KEY in the Umbrel settings for Immich Minigames. Open the game over HTTPS and sign in with the default credentials shown by Umbrel.
+
+  Start with Timeline or Dateguessr. Location games need GPS data. For people games, let Immich finish face recognition and name some people. The admin panel lets you invite players, set up daily challenges and adjust the rules.
+
+  All players share one library and can see photos, names, birthdays and locations. Invite only people you trust. This unofficial integration reads metadata directly from the local Immich database and fetches previews through the API. Map tiles come from OpenFreeMap.
+releaseNotes: |-
+  First community release of Immich Minigames 1.2.1 for AMD64 and ARM64. Includes a separate game database, support for Immich 3.4 on Umbrel and a setup screen that checks the API key.
+developer: Raimundo Rodríguez Bartolomé
+website: https://github.com/rairodrb/immich-minigames
+repo: https://github.com/rairodrb/immich-minigames
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: [immich]
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-minigames/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-minigames/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-minigames/3.webp
+path: ""
+defaultUsername: admin@example.com
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/332
+storage:
+  dataRoot: data
+environment:
+  - name: IMMICH_API_KEY
+    services: [backend]
+    note: Create a dedicated key in the local Immich account you want to play with. Grant exactly user.read, asset.view and person.read. Replacement keys must belong to the same account.
+  - name: TZ
+    services: [backend]
+    default: Etc/UTC
+    note: Time zone for daily challenges. Use an IANA name such as Europe/Berlin.
