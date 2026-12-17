@@ -1,0 +1,79 @@
+manifestVersion: "2.0"
+id: denny-handbrake
+name: HandBrake
+category: media
+version: "1.11.2"
+tagline: A video converter with presets, batch encoding and a watch folder
+port: 18491
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-handbrake/logo.png
+description: |-
+  Make a smaller copy of a recording for your phone or convert a folder of clips for your media server. HandBrake runs on your Umbrel. Choose a preset, preview the result and queue several versions with different resolutions, audio tracks or subtitles.
+
+  Open Files → Downloads → HandBrake. Put originals in Input, then choose Open Source in HandBrake and browse to /storage. Save your copy in /output to find it in the Output folder. You can also select an existing video library in Umbrel’s app settings. HandBrake opens that folder read-only.
+
+  For automatic conversion, copy a video to Watch. HandBrake writes an MP4 to Output and keeps the original. Use separate folders and unique filenames. Wait for jobs to finish before changing settings or restarting the app.
+
+  Open the app over HTTPS and keep the Umbrel login requirement enabled. Anyone with access shares the same desktop and can change files in Watch and Output.
+releaseNotes: |-
+  First community package with a browser desktop, automatic MP4 conversion and configurable folders. Includes HandBrake 1.11.2 from jlesage on AMD64 and HandBrake 1.11.0 from junkerderprovinz on ARM64.
+developer: HandBrake Team
+website: https://handbrake.fr/
+repo: https://github.com/jlesage/docker-handbrake
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+  - GPU
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-handbrake/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-handbrake/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-handbrake/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/337
+storage:
+  dataRoot: data
+folderAccess:
+  - id: input
+    name: Source videos
+    note: Open /storage in HandBrake. This read-only folder defaults to Downloads/HandBrake/Input.
+    mounts:
+      - service: web
+        targetPath: /storage
+        readOnly: true
+  - id: watch
+    name: Watch folder
+    note: Files placed here are converted automatically. Use a dedicated writable folder, separate from the output. Defaults to Downloads/HandBrake/Watch.
+    mounts:
+      - service: web
+        targetPath: /watch
+        readOnly: false
+  - id: output
+    name: Converted videos
+    note: Save to /output. Choose a writable folder outside the watch folder. Defaults to Downloads/HandBrake/Output.
+    mounts:
+      - service: web
+        targetPath: /output
+        readOnly: false
+environment:
+  - name: AUTOMATED_CONVERSION
+    services: [web]
+    default: "1"
+    options: ["1", "0"]
+    note: Set to 0 to pause the watch folder. The manual queue stays available.
+  - name: AUTOMATED_CONVERSION_PRESET
+    services: [web]
+    default: General/Very Fast 1080p30
+    options:
+      - General/Very Fast 1080p30
+      - General/Fast 1080p30
+      - General/Fast 720p30
+      - General/HQ 1080p30 Surround
+    note: Preset for new MP4 jobs in the watch folder. Choose a preset in the desktop for manual jobs.
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the desktop and logs, for example Europe/Berlin.

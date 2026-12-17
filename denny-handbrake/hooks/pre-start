@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Let Umbrel Files create the default folders before Docker can create them
+# as root. Do not change permissions or ownership on existing media.
+umask 077
+media="${UMBREL_ROOT}/home/Downloads/HandBrake"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- \
+  "$media/Input" "$media/Watch" "$media/Output"
