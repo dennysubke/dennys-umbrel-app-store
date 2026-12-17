@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openplan3d_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, openplan3d]
+
+  web:
+    image: node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 35s
+    networks: [openplan3d]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["node", "/opt/openplan3d/start.mjs"]
+    working_dir: /data
+    environment:
+      HOME: /tmp
+      HOST: 0.0.0.0
+      PORT: "3000"
+      NODE_ENV: production
+      PUBLIC_ENABLE_ANALYTICS: "false"
+      HANDOFF_UPLOADS_ENABLED: "false"
+      ASSISTANT_SHARES_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/start.mjs:/opt/openplan3d/start.mjs:ro
+      - ${APP_DATA_DIR}/data/cache:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(async r=>process.exit(r.ok && (await r.text()).includes('/_app/immutable/')?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 7s
+      start_period: 15m
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  openplan3d: {}
