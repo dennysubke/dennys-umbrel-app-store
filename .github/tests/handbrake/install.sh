@@ -88,7 +88,12 @@ case "$arch" in
   arm64) [[ $actual == junkerderprovinz/handbrake:* ]] ;;
 esac
 grep -Fqx "    image: $actual" "$app/images.yml.template"
-web HandBrakeCLI --version
+version=$(web HandBrakeCLI --version 2>&1 | grep -E "^HandBrake [0-9]")
+echo "$version"
+case "$arch" in
+  amd64) [[ $version == *"HandBrake 1.11.2"* ]] ;;
+  arm64) [[ $version == *"HandBrake 1.11.0"* ]] ;;
+esac
 host docker inspect "$container" | jq -e '.[0] |
   (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
   (.NetworkSettings.Networks | keys == ["denny-handbrake_handbrake"]) and

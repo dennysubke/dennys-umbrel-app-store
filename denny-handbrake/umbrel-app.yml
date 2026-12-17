@@ -16,7 +16,7 @@ description: |-
 
   Open the app over HTTPS and keep the Umbrel login requirement enabled. Anyone with access shares the same desktop and can change files in Watch and Output.
 releaseNotes: |-
-  First community package with a browser desktop, automatic MP4 conversion and configurable folders. Uses jlesage on AMD64 and a compatible HandBrake desktop from junkerderprovinz on ARM64.
+  First community package with a browser desktop, automatic MP4 conversion and configurable folders. Includes HandBrake 1.11.2 from jlesage on AMD64 and HandBrake 1.11.0 from junkerderprovinz on ARM64.
 developer: HandBrake Team
 website: https://handbrake.fr/
 repo: https://github.com/jlesage/docker-handbrake

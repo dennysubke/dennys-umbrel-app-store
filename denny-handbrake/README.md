@@ -28,7 +28,7 @@ Presets, preferences and conversion history live in the app’s persistent `/con
 The package selects a pinned image for your CPU. Both variants run the HandBrake desktop, use the same three folders and accept the same automatic conversion presets. The browser controls and some codec options differ.
 
 - **AMD64** uses [jlesage/handbrake v26.12.1](https://github.com/jlesage/docker-handbrake/releases/tag/v26.12.1) with HandBrake 1.11.2. The browser file manager can access the three media folders. Direct VNC is disabled.
-- **ARM64** uses [junkerderprovinz/handbrake 1.3.3](https://github.com/junkerderprovinz/handbrake) with a Selkies desktop. The sidebar file manager opens Watch. Use Umbrel Files to retrieve the results.
+- **ARM64** uses [junkerderprovinz/handbrake 1.3.3](https://github.com/junkerderprovinz/handbrake) with HandBrake 1.11.0 and a Selkies desktop. The sidebar file manager opens Watch. Use Umbrel Files to retrieve the results.
 
 The web terminal is disabled. Neither desktop publishes a separate host port. Umbrel supplies HTTPS and authentication on port 18491. The app requests GPU access for [Intel Quick Sync](https://github.com/jlesage/docker-handbrake#intel-quick-sync-video) on compatible AMD64 systems. Select an Intel QSV encoder under **Video** if offered. The default automatic preset uses the CPU and works without a GPU.
 
