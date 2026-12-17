@@ -48,9 +48,15 @@ with sync_playwright() as pw:
         assert result.status == 201, result.status
         game = result.json()
         current = game["rounds"][0]
+        # A cached preview used to leave the resumed round on its loading screen.
+        for _ in range(2):
+            page.goto("/dateguessr/daysToDate")
+            page.get_by_role("button", name="Continue").first.click(timeout=20000)
+            expect(page.locator("img[src*='/api/v1/assets/']").first).to_be_visible(timeout=20000)
         for _ in range(5):
             preview = api.get("/api/v1/assets/" + current["asset_ids"][0] + "/thumbnail")
             assert preview.ok and preview.headers["content-type"].startswith("image/") and preview.body()
+            assert "no-store" in preview.headers["cache-control"]
             response = api.post(f"/api/v1/games/{game['id']}/rounds/{current['id']}",
                                 data={"date": "2016-06-10"})
             assert response.ok, response.status

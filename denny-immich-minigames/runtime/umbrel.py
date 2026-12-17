@@ -118,4 +118,7 @@ async def require_library(request: Request, call_next):
 <a href="/">Check connection</a></main></html>""", headers={"Cache-Control": "no-store"})
     if problem:
         return JSONResponse({"detail": problem}, status_code=503)
-    return await call_next(request)
+    response = await call_next(request)
+    if path.endswith("/thumbnail"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response

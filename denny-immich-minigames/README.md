@@ -26,7 +26,7 @@ Use the admin panel to invite players, configure daily challenges and change gam
 
 ## What the app reads and stores
 
-The game uses the first successfully connected account. New rounds use online, active timeline items belonging to that account, its own albums and visible people with eligible cover photos. A hidden person can still appear in a normal photograph. Games and reports can retain details of earlier rounds. Browsers can cache thumbnails. Sign out and clear site data on a shared device.
+The game uses the first successfully connected account. New rounds use online, active timeline items belonging to that account, its own albums and visible people with eligible cover photos. A hidden person can still appear in a normal photograph. Games and reports can retain details of earlier rounds. The browser keeps some images in memory while playing. This package disables offline storage of game pages and previews. Sign out and clear site data on a shared device.
 
 The API key governs identity and previews. Metadata comes through a separate SQL connection. The package uses the internal service credentials from the official Umbrel Immich package for a PostgreSQL foreign server with updates and truncation disabled. Those upstream credentials have administrative privileges. Only the local database administrator has a mapping. The game role can select filtered views and write its game schema. It cannot change the linked owner or access the underlying foreign tables. The adapter maps Immich 3.4 person groups and album memberships to the fields the games expect. It creates no tables, roles or grants in Immich and mounts no Immich files.
 
