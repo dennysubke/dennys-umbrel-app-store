@@ -1,0 +1,108 @@
+x-logging: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-immich-minigames_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, games]
+
+  web:
+    image: ghcr.io/rairodrb/immich-minigames-frontend:1.2.1@sha256:6f9b70da36efbf965ae7699485d42eb7532792ebf5caf59ff94227fa9230055c
+    user: "101:101"
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    restart: on-failure
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [games]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - ${APP_DATA_DIR}/runtime/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/runtime/setup.css:/umbrel/setup.css:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      start_period: 30s
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    logging: *logs
+
+  backend:
+    image: ghcr.io/rairodrb/immich-minigames-backend:1.2.1@sha256:5d77c28ba35cf732c164a983d165f684eca898ee5ef405bf77813997123f7f51
+    user: "1000:1000"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        /app/.venv/bin/python -m alembic upgrade head
+        exec /app/.venv/bin/python -m uvicorn umbrel:app --host 0.0.0.0 --port 8000 --no-access-log
+    restart: on-failure
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [default, games]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - ${APP_DATA_DIR}/runtime/umbrel.py:/umbrel/umbrel.py:ro
+    environment:
+      PYTHONPATH: /umbrel:/app/src
+      PYTHONDONTWRITEBYTECODE: "1"
+      DB_HOST: denny-immich-minigames_db_1
+      DB_PORT: "5432"
+      # Both pools use this package's database. Only the minigames schema is writable.
+      DB_DATABASE_NAME: games
+      DB_APP_DATABASE_NAME: games
+      DB_APP_USERNAME: player
+      DB_APP_PASSWORD: ${APP_DENNY_IMMICH_MINIGAMES_PLAYER:?Missing game role password}
+      IMMICH_SERVER_URL: http://immich_server_1:2283
+      IMMICH_EXTERNAL_URL: ""
+      IMMICH_API_KEY: ""
+      ADMIN_EMAIL: admin@example.com
+      FIRST_PASSWORD: ${APP_PASSWORD:?Missing first login password}
+      INITIAL_INVITE_TOKEN: ${APP_DENNY_IMMICH_MINIGAMES_INVITE:?Missing registration token}
+      JWT_SECRET: ${APP_DENNY_IMMICH_MINIGAMES_JWT:?Missing signing secret}
+      COOKIE_SECURE: "true"
+      LOG_LEVEL: WARNING
+      TZ: Etc/UTC
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5).close()"]
+      start_period: 60s
+      interval: 10s
+      timeout: 7s
+      retries: 5
+    logging: *logs
+
+  db:
+    image: pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+    restart: on-failure
+    stop_grace_period: 1m
+    shm_size: 128m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: games
+      POSTGRES_PASSWORD: ${APP_DENNY_IMMICH_MINIGAMES_DB:?Missing database password}
+      PLAYER_PASSWORD: ${APP_DENNY_IMMICH_MINIGAMES_PLAYER:?Missing game role password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # Internal service value from getumbrel/umbrel-apps/immich/docker-compose.yml.
+      IMMICH_DB_PASSWORD: moneyprintergobrrr
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/runtime/init.sql:/docker-entrypoint-initdb.d/10-games.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$PLAYER_PASSWORD" psql -h 127.0.0.1 -U player -d games -c "SELECT owner_id FROM library" >/dev/null']
+      start_period: 45s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logs
+
+networks:
+  games:
+    internal: true

@@ -1,0 +1,7 @@
+body { margin: 0; background: #10121e; color: #f4f6ff; font: 17px/1.6 system-ui, sans-serif; }
+main { max-width: 35rem; margin: 5vh auto; padding: 1.5rem; }
+h1 { margin: 0; letter-spacing: -.04em; }
+li { margin-block: .8em; }
+code, a { color: #a4c4ff; }
+ol { padding-left: 1.3rem; }
+p { color: #c1c7d9; }
