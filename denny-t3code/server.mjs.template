@@ -1,0 +1,148 @@
+import {execFile, spawn} from 'node:child_process'
+import {createHash, timingSafeEqual} from 'node:crypto'
+import {mkdir, readFile, writeFile} from 'node:fs/promises'
+import {createServer, request} from 'node:http'
+import {join} from 'node:path'
+import {promisify} from 'node:util'
+import {setTimeout as delay} from 'node:timers/promises'
+import {installed, paths, tools} from './runtime.mjs'
+
+process.umask(0o077)
+const hash = value => createHash('sha256').update(value).digest()
+if (!process.env.PAIR_PASSWORD) throw Error('Missing Umbrel application password')
+const passwordHash = hash(process.env.PAIR_PASSWORD)
+delete process.env.PAIR_PASSWORD
+const env = process.env
+env.PATH = [...paths, env.HOME + '/.local/bin', env.PATH].join(':')
+const cli = join(tools,'t3/t3')
+const app = {hostname:'127.0.0.1', port:3773}
+const welcome = await readFile(new URL('welcome.html', import.meta.url))
+const run = promisify(execFile)
+const sessionURL = 'http://127.0.0.1:3773/api/auth/session'
+let ready = false
+let busy = false
+let retryAt = 0
+
+function reply(res, status, data, type='text/plain') {
+  res.writeHead(status, {'Content-Type':type + '; charset=utf-8','Cache-Control':'no-store',
+    'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+    'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
+  res.end(data)
+}
+
+// A browser must pass both the Umbrel login and the app password. Only give
+// the one-time pairing credential to that browser. Never log the CLI output.
+async function pair(req,res) {
+  if (req.method !== 'POST' || req.headers.origin !== 'https://' + req.headers.host ||
+      req.headers['content-type'] !== 'application/json' || req.headers['sec-fetch-site'] !== 'same-origin') {
+    return reply(res,403,'Use the setup page over Umbrel HTTPS.')
+  }
+  if (Number(req.headers['content-length'] || 0) > 1024) return reply(res,413,'Too large')
+  let data = ''
+  for await (const chunk of req) {
+    data += chunk
+    if (data.length > 1024) return reply(res,413,'Too large')
+  }
+  let password
+  try { password = JSON.parse(data).password } catch { return reply(res,400,'Invalid input') }
+  if (busy || Date.now() < retryAt) return reply(res,429,'Wait a moment and try again.')
+  retryAt = Date.now() + 1200
+  if (typeof password !== 'string' || !timingSafeEqual(hash(password),passwordHash)) {
+    return reply(res,401,'Check the app password in Umbrel.')
+  }
+  busy = true
+  try {
+    const {stdout} = await run(cli,['auth','pairing','create','--base-dir',env.T3CODE_HOME,
+      '--ttl','2m','--label','Umbrel browser','--json'], {timeout:30000})
+    const {credential} = JSON.parse(stdout)
+    if (!credential) throw Error('No pairing token')
+    reply(res,200,JSON.stringify({credential}),'application/json')
+  } finally { busy = false }
+}
+
+function cookies(req) {
+  return (req.headers.cookie || '').split(/;\s*/).filter(c => c.startsWith('t3_')).join('; ')
+}
+function headers(req) {
+  const values = {...req.headers, cookie:cookies(req)}
+  for (const key of ['proxy-authorization','proxy-connection','forwarded','x-forwarded-host','x-real-ip','x-forwarded-for']) delete values[key]
+  values['x-forwarded-proto'] = 'https'
+  return values
+}
+async function handle(req,res) {
+  if (!ready) {
+    if (req.url !== '/' || req.method !== 'GET') return reply(res,503,'Starting')
+    return reply(res,200,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="6"><title>Code Harbor</title><style>body{background:#0b1528;color:#edfaff;font:17px/1.6 system-ui;margin:16vh auto;padding:24px;max-width:28em}progress{accent-color:#58dad0}</style><h1>Preparing Code Harbor</h1><progress></progress><p>First launch downloads and verifies the coding tools. This may take several minutes. This page refreshes automatically.</p><p>If setup stalls, check internet access, free disk space and the install logs in Umbrel.</p>','text/html')
+  }
+  if (req.url === '/_harbor/connect') return pair(req,res)
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/_harbor')) {
+    const status = await fetch(sessionURL,{headers:{cookie:cookies(req)},signal:AbortSignal.timeout(6000)})
+    if (!(await status.json()).authenticated) return reply(res,200,welcome,'text/html')
+    if (req.url === '/_harbor') { res.writeHead(303, {location:'/'}); return res.end() }
+  }
+  const upstream = request({...app,method:req.method,path:req.url,headers:headers(req)},stream => {
+    res.writeHead(stream.statusCode,stream.headers)
+    stream.on('error',()=>res.destroy())
+    stream.pipe(res)
+  })
+  upstream.on('error',()=>res.headersSent ? res.destroy() : reply(res,502,'Workspace unavailable'))
+  res.on('close',()=>upstream.destroy())
+  req.pipe(upstream)
+}
+const server = createServer((req,res)=>handle(req,res).catch(()=>{
+  if (!res.headersSent) reply(res,503,'Workspace not ready. Try again.')
+  else res.destroy()
+}))
+server.on('upgrade',(req,socket,head)=>{
+  if (!ready || req.headers.upgrade?.toLowerCase() !== 'websocket' ||
+      req.headers.origin !== 'https://' + req.headers.host) return socket.destroy()
+  const upstream = request({...app,method:'GET',path:req.url,headers:headers(req)})
+  upstream.on('error',()=>socket.destroy())
+  upstream.on('response',response=>{response.resume();socket.destroy()})
+  upstream.on('upgrade',(response,peer,extra)=>{
+    socket.on('error',()=>peer.destroy())
+    peer.on('error',()=>socket.destroy())
+    socket.on('close',()=>peer.destroy())
+    peer.on('close',()=>socket.destroy())
+    socket.write('HTTP/1.1 101 Switching Protocols\r\n')
+    for (let i=0;i<response.rawHeaders.length;i+=2)
+      socket.write(response.rawHeaders[i]+': '+response.rawHeaders[i+1]+'\r\n')
+    socket.write('\r\n')
+    if (head.length) peer.write(head)
+    if (extra.length) socket.write(extra)
+    peer.pipe(socket).pipe(peer)
+  })
+  socket.on('error',()=>upstream.destroy())
+  upstream.end()
+})
+server.listen(8080,'0.0.0.0')
+while (!await installed()) await delay(2000)
+await mkdir(env.CODEX_HOME,{recursive:true})
+const state = join(env.T3CODE_HOME,'userdata')
+await mkdir(state,{recursive:true})
+await writeFile(join(state,'settings.json'),JSON.stringify({
+  addProjectBaseDirectory:'/workspace', defaultRuntimeMode:'approval-required'
+}),{flag:'wx'}).catch(error=>{ if (error.code !== 'EEXIST') throw error })
+
+// The CLI can emit a local pairing QR code during startup. Suppress both
+// streams, including crash diagnostics that might expose credentials.
+const child = spawn(cli,['serve','--host',app.hostname,'--port',String(app.port),'/workspace'],{stdio:'ignore'})
+let stopping = false
+for (const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>{
+  stopping = true
+  server.close()
+  child.kill('SIGTERM')
+})
+child.on('exit',(code,signal)=>{
+  console.log('Workspace stopped',code,signal)
+  process.exit(stopping ? 0 : 1)
+})
+for (let attempt=0;attempt<120;attempt++) {
+  try {
+    const status = await fetch(sessionURL,{signal:AbortSignal.timeout(2000)})
+    if (typeof (await status.json()).authenticated === 'boolean') { ready = true; break }
+  } catch {}
+  await delay(1000)
+}
+if (!ready) { child.kill('SIGTERM'); throw Error('Workspace startup timed out') }
+console.log('Code Harbor is ready')

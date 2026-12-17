@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pair this browser · Code Harbor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 2% 20%,#105264,transparent 58%),radial-gradient(ellipse at 96% 90%,#272052,transparent 56%),#080f20;color:#f5fbff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,450px);padding:clamp(22px,6vw,42px);border:1px solid #ffffff24;background:#0c182af2;border-radius:26px;box-shadow:0 24px 80px #04081855}
+header{display:flex;align-items:center;gap:12px;font-weight:650;font-size:19px}
+svg{width:39px;height:39px}
+h1{margin:30px 0 8px;line-height:1.13;font-size:29px;letter-spacing:-.8px}
+p{margin:0 0 24px;color:#bfccdf}
+label,button{font-weight:600}
+input,button{font-size:16px;border:1px solid #41506a;display:block;width:100%;margin:7px 0 14px;padding:13px;border-radius:11px;background:#0a1322;color:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #64e6d8;outline-offset:3px}
+button{color:#082430;background:#76eee0;cursor:pointer;border:none}
+button:disabled{opacity:.62}
+footer{padding-top:18px;border-top:1px solid #ffffff20;font-size:13px;color:#9eb0c7}
+output{display:block;color:#ffca9e;margin-bottom:16px;font-size:14px}
+</style>
+<main>
+<header><svg viewBox="0 0 84 84" fill="none" aria-hidden="true"><path d="M35 10 11 34l24 21M53 9l21 24-21 22" stroke="#92fff1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 69q15-9 33 0t35-1" stroke="#8ebcff" stroke-width="9" stroke-linecap="round"/></svg>Code Harbor</header>
+<h1>Pair this browser</h1>
+<p>Enter the app password shown in Umbrel under Default credentials. Only pair devices you trust. They can run commands and edit your projects.</p>
+<form>
+<label for="password">App password</label>
+<input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+<button>Pair this browser</button>
+<output role="alert"></output>
+</form>
+<footer>You can sign in to Codex or Claude after pairing. Never enter your provider password here. This independent installer runs T3 Code and is unaffiliated with T3 Tools, Inc.</footer>
+</main>
+<script>
+const button = document.querySelector('button')
+const input = document.querySelector('input')
+const message = document.querySelector('output')
+document.querySelector('form').addEventListener('submit',async e=>{
+  e.preventDefault()
+  button.disabled = true
+  message.textContent = 'Pairing…'
+  try {
+    const body = JSON.stringify({password:input.value})
+    input.value = ''
+    const result = await fetch('/_harbor/connect',{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'error'})
+    if (!result.ok) {
+      message.textContent = result.status === 401 ? 'Check the app password in Umbrel.' : 'Wait a moment and try again over HTTPS.'
+      return
+    }
+    const {credential} = await result.json()
+    location.replace('/pair#token=' + encodeURIComponent(credential))
+  } catch { message.textContent = 'Refresh the page and check your Umbrel login.' }
+  finally {button.disabled = false}
+})
+</script>
+</html>

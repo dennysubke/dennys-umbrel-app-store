@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-t3code
+name: Code Harbor
+category: developer
+version: "0.1.16"
+tagline: An unofficial T3 Code installer for Codex and Claude Code
+port: 3773
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-t3code/logo.png
+description: |-
+  Code Harbor installs the original T3 Code server on your Umbrel. This community package is independent of T3 Tools, Inc. and is not endorsed or maintained by them.
+
+  Give a coding agent a task, close your laptop and review the changes from your phone. Open a Git repository, run tests in the terminal and compare changes before you commit. Use separate worktrees to try two approaches without mixing edits.
+
+  Allow a few minutes for the first download. Open the app over HTTPS and pair your browser with the app password shown in Umbrel. Choose Set up next to Codex to sign in with ChatGPT using a device code. You can also connect Claude Code. Provider accounts and usage limits apply. GitHub access is optional and separate.
+
+  Store projects under /workspace. You can grant access to one more folder in Umbrel settings. Paired browsers and agents can run commands and change files. Only pair trusted devices and grant access to projects you are willing to share with your provider. Keep the app on a trusted network.
+releaseNotes: |-
+  First community package with T3 Code 0.1.16 for AMD64 and ARM64. Includes browser pairing, Codex, Claude Code, Git and GitHub CLI. Projects, sign-ins and thread history persist across restarts.
+developer: dennysubke
+website: https://t3.codes/
+repo: https://github.com/pingdotgg/t3code
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-t3code/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-t3code/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-t3code/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/336
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/tools/*
+folderAccess:
+  - id: existing-projects
+    name: Existing projects
+    note: Optional. Open /projects in the app to edit this folder. Agents and the terminal can change or delete files here. Choose a dedicated project folder and back it up separately.
+    mounts:
+      - service: web
+        targetPath: /projects
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled tasks. Enter an IANA name such as Europe/Berlin.
