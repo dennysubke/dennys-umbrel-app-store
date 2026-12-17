@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-terraink
+name: Terraink (Unofficial)
+category: files
+version: "0.5.1"
+tagline: A poster maker for turning favorite places into map art
+port: 17200
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraink/logo.png
+description: |-
+  Frame the streets where you grew up, mark the spot where you met or trace a favorite running route. Type a place and press Enter to choose a result. You can also set the coordinates yourself.
+
+  Pick a poster size, adjust the colors of the water and roads, then add a title and markers. Download the finished map as a PNG, a PDF or a layered SVG with raster images. Your browser stores recent places, preferences and saved themes. Keep a copy of your exports before clearing browser data.
+
+  This independent community package is based on Terraink. Sign in with Umbrel and use a browser with WebGL 2. First launch takes a few minutes to build the editor. No additional account or API key is required.
+
+  Your browser loads map tiles from OpenFreeMap. Umbrel sends submitted place searches and coordinate lookups to OpenStreetMap's Nominatim service by default. Avoid private addresses. Location access is optional.
+releaseNotes: |-
+  First community package based on Terraink 0.5.1. Includes a local editor, on-demand place searches, a configurable geocoder and an in-app source download. Analytics and ads are disabled.
+developer: Yousuf Amanuel
+website: https://terraink.app/
+repo: https://github.com/yousifamanuel/terraink
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-terraink
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraink/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraink/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-terraink/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+environment:
+  - name: NOMINATIM_URL
+    services: [web]
+    default: https://nominatim.openstreetmap.org
+    note: HTTPS base URL of a trusted Nominatim server. It receives place names and coordinates. Leave the default for occasional personal use.
