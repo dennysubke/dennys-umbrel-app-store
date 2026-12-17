@@ -1,0 +1,41 @@
+manifestVersion: 1
+id: denny-bitgauge
+name: BitGauge
+category: networking
+version: "0.1.2"
+tagline: A browser-based speed test for your LAN and VPN
+port: 18487
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitgauge/logo.png
+description: |-
+  How fast is the Wi-Fi at your desk? Open BitGauge on your phone or laptop and press Start test. It measures the connection from that device to your Umbrel. Try another room, plug in an Ethernet cable or connect over your VPN and compare the results.
+
+  Watch download and upload speeds on a live chart. BitGauge measures ping and jitter, then shows how much latency rises when the connection is busy. The bufferbloat grade helps explain why a video call might stutter during a large upload.
+
+  Sign in with Umbrel to get started. Your settings and test history stay in this browser. Add labels to your runs, compare them side by side or export your history as JSON or CSV. A test can move a lot of data, so set a data cap before testing over a metered connection.
+releaseNotes: |-
+  First community release of BitGauge 0.1.2 for AMD64 and ARM64. Includes Umbrel sign-in and configurable defaults for the server name and test preset.
+developer: Roberto Leinardi
+website: https://leinardi.github.io/bitgauge/
+repo: https://github.com/leinardi/bitgauge
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitgauge/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitgauge/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitgauge/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/331
+environment:
+  - name: BITGAUGE_SERVER__DISPLAY_NAME
+    services: [web]
+    default: Umbrel
+    note: Name of this test server in BitGauge. Use 1 to 64 printable characters.
+  - name: BITGAUGE_TEST_DEFAULTS__PRESET
+    services: [web]
+    default: standard
+    options: [quick, standard, extended]
+    note: Starting preset for new browsers. Settings saved in the browser take precedence.

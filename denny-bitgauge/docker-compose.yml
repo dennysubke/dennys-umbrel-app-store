@@ -1,0 +1,34 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-bitgauge_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, bitgauge]
+
+  web:
+    image: ghcr.io/leinardi/bitgauge:0.1.2@sha256:2637d0ac2d59ac4ff7c066f92d9fadcb48036887b2ea6b381c678b82a2878a5a
+    user: "65532:65532"
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [bitgauge]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BITGAUGE_SERVER__DISPLAY_NAME: Umbrel
+      BITGAUGE_TEST_DEFAULTS__PRESET: standard
+    healthcheck:
+      test: ["CMD", "/bitgauge", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+# Only Umbrel's authenticated gateway needs access to the test endpoints.
+networks:
+  bitgauge:
+    internal: true
