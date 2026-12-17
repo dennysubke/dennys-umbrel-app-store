@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-terraink_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, terraink]
+
+  web:
+    image: oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    networks: [terraink]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["bun", "--no-install", "/opt/terraink/start.mjs"]
+    working_dir: /data
+    environment:
+      HOME: /tmp
+      BUN_INSTALL_CACHE_DIR: /data/building/packages
+      DO_NOT_TRACK: "1"
+      NOMINATIM_URL: https://nominatim.openstreetmap.org
+    volumes:
+      - ${APP_DATA_DIR}/start.mjs:/opt/terraink/start.mjs:ro
+      - ${APP_DATA_DIR}/data/cache:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10m
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  terraink: {}
