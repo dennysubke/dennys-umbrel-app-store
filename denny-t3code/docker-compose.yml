@@ -1,0 +1,72 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-t3code_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, harbor]
+
+  # Only the installer can write to the tool cache. It never sees the projects,
+  # user home, app password or credentials. All four archives are pinned.
+  install:
+    image: node:24.24.0-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    networks: [harbor]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["node", "/opt/harbor/runtime.mjs", "install"]
+    volumes:
+      - ${APP_DATA_DIR}/runtime.mjs:/opt/harbor/runtime.mjs:ro
+      - ${APP_DATA_DIR}/data/tools:/tools
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: node:24.24.0-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    user: "1000:1000"
+    hostname: code-harbor
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on: [install]
+    networks: [harbor]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /workspace
+    entrypoint: ["node", "/opt/harbor/server.mjs"]
+    environment:
+      PAIR_PASSWORD: ${APP_PASSWORD:?Missing Umbrel application password}
+      HOME: /home/node
+      T3CODE_HOME: /home/node/.t3
+      CODEX_HOME: /home/node/.codex
+      T3CODE_TELEMETRY_ENABLED: "false"
+      T3CODE_ENVIRONMENT_LABEL: Umbrel
+      DISABLE_AUTOUPDATER: "1"
+      DO_NOT_TRACK: "1"
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/runtime.mjs:/opt/harbor/runtime.mjs:ro
+      - ${APP_DATA_DIR}/server.mjs:/opt/harbor/server.mjs:ro
+      - ${APP_DATA_DIR}/welcome.html:/opt/harbor/welcome.html:ro
+      - ${APP_DATA_DIR}/data/tools:/tools:ro
+      - ${APP_DATA_DIR}/data/home:/home/node
+      - ${APP_DATA_DIR}/data/projects:/workspace
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/auth/session').then(async r=>process.exit(typeof (await r.json()).authenticated==='boolean'?0:1))"]
+      start_period: 15m
+      interval: 20s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  harbor: {}
