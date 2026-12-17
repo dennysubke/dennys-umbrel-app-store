@@ -22,7 +22,7 @@ website: https://openplan3d.com/
 repo: https://github.com/laanlabs/openPlan3D
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-openplan3d
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/333
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openplan3d/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openplan3d/2.webp
