@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-had
+name: HAD - Home Assistant Dashboard
+category: automation
+version: "0.8.0"
+tagline: A room-by-room dashboard for Home Assistant
+port: 13037
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-had/logo.png
+description: |-
+  Check which lights are on, adjust a thermostat or start a scene from a wall tablet, phone or desktop. HAD groups your Home Assistant devices by room and floor. With compatible sensors, the Energy view shows how much power comes from your solar panels, battery and the grid.
+
+  Choose Explore Demo Dashboard to try the controls with sample data. For live devices, finish setting up Home Assistant first. HAD looks for it on this Umbrel at port 8123. If it runs elsewhere, set HASS_URL in HAD’s Umbrel settings before signing in. Use the full address, such as https://ha.example.org. Use HTTPS for connections across networks.
+
+  Open HAD through Umbrel over HTTPS. Leave the prefilled address ending in /ha in place. Sign in with Home Assistant or select Long-Lived Token and paste a token from your Home Assistant profile. Keep signed-in displays in trusted hands. They can control devices with your account’s permissions.
+
+  Layouts, uploaded images and energy history are stored on Umbrel. Optional RTSP camera feeds use go2rtc. Camera addresses may contain passwords, so protect your backups.
+releaseNotes: |-
+  First Community Store release of HAD 0.8.0 for AMD64 and ARM64. Includes an HTTPS connection through Umbrel, a configurable Home Assistant address and go2rtc 1.11.0 for cameras.
+developer: Samer Berjawi
+website: https://github.com/SamerBerjawi/HAD-HomeAssistantDashboard
+repo: https://github.com/SamerBerjawi/HAD-HomeAssistantDashboard
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/359
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-had/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-had/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-had/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: HASS_URL
+    services: [web, gateway]
+    default: ""
+    note: Leave blank for Home Assistant on this Umbrel. Otherwise enter its base URL, such as https://ha.example.org or http://192.168.1.40:8123 on a trusted LAN. Omit paths and credentials. Sign out of HAD before switching servers.
