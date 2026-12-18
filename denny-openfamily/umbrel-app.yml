@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-openfamily
+name: OpenFamily
+category: files
+version: "2.5.0"
+tagline: A shared family calendar with chores, meal plans and shopping lists
+port: 18492
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openfamily/logo.png
+description: |-
+  See who has football practice, what’s for dinner and which chores are still open. OpenFamily puts appointments, school timetables and tasks on a shared dashboard. Leave it on a kitchen tablet or open it on your phone.
+
+  Pick recipes for the week, add their ingredients to the shopping list and check off groceries together as you shop. Track what’s in the pantry and see how much you’ve spent this month.
+
+  Start on a trusted network. Create your own OpenFamily account, then set REGISTRATION_ENABLED to false in the app’s Umbrel settings. Until you do, anyone who can reach the app can create a separate household. Invite family members by link from the Family page. No mail server is required.
+
+  OpenFamily handles sign-in itself so its Android app, calendar feeds and API can connect directly. Use an HTTPS address your device trusts. Web push and installation on a phone’s home screen also need trusted HTTPS.
+releaseNotes: |-
+  OpenFamily 2.5.0 includes a four-week meal planner, transfers between budget accounts and native Android notifications. This package runs on AMD64 and ARM64 and keeps the database and keys on your Umbrel.
+developer: NexaFlow
+website: https://openfamily.fr/
+repo: https://github.com/NexaFlowFrance/OpenFamily
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openfamily/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openfamily/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openfamily/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/338
+storage:
+  dataRoot: data
+environment:
+  - name: REGISTRATION_ENABLED
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Set to false after creating your first account. Existing users and invitations still work.
+  - name: APP_PUBLIC_URL
+    services: [web]
+    note: By default, invitations use your Umbrel’s local HTTPS address. To share another reachable address, enter its HTTPS origin including any port, without a path.
+  - name: INTEGRATIONS_BLOCK_PRIVATE_IPS
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Keep enabled to block connections to private IPs from integrations, webhooks and AI. Disable only for trusted households that need a local service such as Home Assistant.
