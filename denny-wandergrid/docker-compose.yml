@@ -1,0 +1,78 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-wandergrid_web_1
+      APP_PORT: 3000
+      # Feed readers use a per-person secret link. Keep management behind Umbrel.
+      PROXY_AUTH_WHITELIST: /api/calendar/*
+      PROXY_AUTH_BLACKLIST: /api/calendar/token,/api/calendar/token/*,/api/calendar/prefs
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/samerberjawi/wandergrid:sha-069a4fc@sha256:99a1bae8d0daef6abe3f6fa35ee6f172b6558f2b7380ace689f96bbf9f506d48
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontend, database]
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TZ: ${TZ:-Etc/UTC}
+      DATABASE_URL: postgres://wandergrid:${APP_DENNY_WANDERGRID_DB_PASSWORD:?Missing database password}@db:5432/wandergrid
+      JWT_SECRET: ${APP_DENNY_WANDERGRID_JWT:?Missing signing secret}
+      ALLOW_SIGNUP: "false"
+      TRUST_PROXY: "1"
+      PUBLIC_URL: ""
+      SESSION_TTL: 24h
+      # /app/attachments contains server modules in this image. Keep uploads separate.
+      ATTACHMENTS_DIR: /data/attachments
+      MAP_AREAS_DIR: /data/areas
+    volumes:
+      - ${APP_DATA_DIR}/data/attachments:/data/attachments
+      - ${APP_DATA_DIR}/data/areas:/data/areas:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- -T 4 http://127.0.0.1:3000/api/health | grep -q '\"status\":\"ok\"'"]
+      interval: 15s
+      timeout: 6s
+      start_period: 45s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: wandergrid
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_WANDERGRID_DB_ADMIN:?Missing database administrator password}
+      WANDERGRID_DB_PASSWORD: ${APP_DENNY_WANDERGRID_DB_PASSWORD:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/scripts/init.sql:/docker-entrypoint-initdb.d/10-wandergrid.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "wandergrid"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 12
+    logging: *logs
+
+networks:
+  frontend: {}
+  database:
+    internal: true

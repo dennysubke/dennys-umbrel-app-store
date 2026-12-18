@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-wandergrid
+name: WanderGrid
+category: files
+version: "1.2-261215.2"
+tagline: A travel planner with a flight log and leave calendar
+port: 4921
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wandergrid/logo.png
+description: |-
+  How many days off would you need for a week in Lisbon? Put the trip on your calendar, check it against public holidays and see how much leave you have left. Add flights, stays and activities to each day, track costs against a budget and keep booking confirmations with the trip.
+
+  Open WanderGrid through Umbrel over HTTPS and choose Create administrator for your own account. Skip the demo for a real workspace. Public sign-up closes after setup. Add other travellers under Settings → Members.
+
+  Log past flights, follow routes on the map and build an atlas of countries you have visited. You can also subscribe to a personal calendar feed. Anyone with the secret link can read the events you include.
+
+  Your records and uploaded files are stored on Umbrel. Back up both together. WanderGrid’s JSON export omits the files. Maps, place searches, weather and flight lookups can send requests to external providers. Basic trip planning needs no API key.
+releaseNotes: |-
+  First community package for Umbrel. This pinned build from December 15, 2026 includes private attachments, calendar subscriptions and closed sign-up after initial setup. It runs on AMD64 and ARM64.
+developer: Samer Berjawi
+website: https://github.com/SamerBerjawi/WanderGrid
+repo: https://github.com/SamerBerjawi/WanderGrid
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/350
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wandergrid/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wandergrid/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wandergrid/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: PUBLIC_URL
+    services: [web]
+    default: ""
+    note: Optional HTTPS address for links back to trips and integration callbacks. Leave blank to use the request address.
+  - name: SESSION_TTL
+    services: [web]
+    default: 24h
+    options: ["4h", "12h", "24h", "7d", "30d"]
+    note: How long a new WanderGrid sign-in stays valid.

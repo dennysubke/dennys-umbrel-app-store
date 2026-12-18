@@ -1,0 +1,4 @@
+# Separate the database owner, the restricted app role and session signing.
+export APP_DENNY_WANDERGRID_DB_ADMIN="$(derive_entropy "app-${EXPORTS_APP_ID}-seed-postgres-admin")"
+export APP_DENNY_WANDERGRID_DB_PASSWORD="$(derive_entropy "app-${EXPORTS_APP_ID}-seed-postgres-password")"
+export APP_DENNY_WANDERGRID_JWT="$(derive_entropy "app-${EXPORTS_APP_ID}-seed-jwt-secret")"
