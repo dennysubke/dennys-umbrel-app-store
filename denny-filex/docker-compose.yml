@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-filex_web_1
+      APP_PORT: 5212
+      # filex authenticates its own users, desktop clients, WebDAV and share links.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, filex]
+
+  web:
+    image: ghcr.io/brf-tech/filex:full-v0.70.1@sha256:1dbbbc5c183338afb857b781bbcd2db858476bab4adbb87b607ec051d9380648
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [filex]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      FILEX_PUBLIC_URL: https://${APP_DENNY_FILEX_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      FILEX_TRUSTED_PROXIES: "auto, ${NETWORK_IP:?Missing Umbrel subnet}/16"
+      FILEX_ADMIN_EMAIL: admin@local
+      FILEX_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      FILEX_SECRET_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      FILEX_DEFAULT_STORAGE_DRIVER: local
+      FILEX_DEFAULT_STORAGE_NAME: Files
+      FILEX_DEFAULT_STORAGE_PATH: /srv/files
+      FILEX_DEFAULT_STORAGE_RBAC_ENABLED: "true"
+      FILEX_UPDATE_CHECK: "0"
+      FILEX_UPDATE_POLICY: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/filex:/data
+      - ${APP_DATA_DIR}/data/files:/srv/files
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:5212/healthz"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  filex: {}
