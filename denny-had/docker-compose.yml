@@ -1,0 +1,104 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-had_gateway_1
+      APP_PORT: 8080
+    networks: [default, frontend]
+
+  gateway:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: on-failure
+    networks: [frontend]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      web:
+        condition: service_healthy
+    extra_hosts: &host
+      - "${APP_DENNY_HAD_HOST}:host-gateway"
+    environment:
+      HAD_ORIGIN: https://${APP_DENNY_HAD_HOST}:${APP_PROXY_PORT:?Missing app port}
+      LOCAL_HA_URL: http://${APP_DENNY_HAD_HOST}:8123
+      HASS_URL: ""
+    entrypoint: ["/bin/sh", "/etc/had/start.sh", "gateway"]
+    volumes:
+      - ${APP_DATA_DIR}/config:/etc/had:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "-T", "4", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  web:
+    image: ghcr.io/samerberjawi/had-homeassistantdashboard:0.8.0@sha256:c2eeb4e1b172372752555289ddf61882f1fa2f7e6436586feef7330062f9f466
+    restart: on-failure
+    init: true
+    stop_grace_period: 20s
+    networks: [frontend, cameras]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    extra_hosts: *host
+    depends_on:
+      go2rtc:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /app/data
+      TRUST_PROXY: "2"
+      LOCAL_HA_URL: http://${APP_DENNY_HAD_HOST}:8123
+      HASS_URL: ""
+      GO2RTC_URL: http://go2rtc:1984
+    entrypoint: ["/bin/sh", "/etc/had/start.sh", "web"]
+    volumes:
+      - ${APP_DATA_DIR}/config:/etc/had:ro
+      - ${APP_DATA_DIR}/data:/app/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- -T 4 http://127.0.0.1:3000/api/health | grep -q '\"writable\":true'"]
+      interval: 15s
+      timeout: 6s
+      start_period: 20s
+      retries: 5
+    logging: *logs
+
+  go2rtc:
+    image: alexxit/go2rtc:1.11.0@sha256:9d36e11da12b098efae2342c50f11e4531874762f4b275151ddb23fe8f3e2a81
+    restart: on-failure
+    networks: [cameras]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Only WebRTC media. Keep the stream API on the private camera network.
+    ports:
+      - "18556:18556/tcp"
+      - "18556:18556/udp"
+    environment:
+      LAN_IP: ${APP_DENNY_HAD_LAN_IP:-}
+    command: ["go2rtc", "-config", "/config/streams.yaml", "-config", "/etc/go2rtc.yaml"]
+    volumes:
+      - ${APP_DATA_DIR}/config/go2rtc.yaml:/etc/go2rtc.yaml:ro
+    # HAD registers its saved RTSP sources again at startup.
+    tmpfs:
+      - /config:uid=1000,gid=1000,mode=0700,size=4m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "-T", "4", "http://127.0.0.1:1984/api/streams"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+    logging: *logs
+
+networks:
+  frontend: {}
+  cameras: {}

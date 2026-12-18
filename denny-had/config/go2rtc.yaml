@@ -1,0 +1,18 @@
+app:
+  modules: [api, rtsp, webrtc, hls]
+api:
+  listen: ":1984"
+  allow_paths:
+    - /api/streams
+    - /api/webrtc
+    - /api/stream.m3u8
+    - /api/hls/playlist.m3u8
+    - /api/hls/segment.ts
+    - /api/hls/init.mp4
+    - /api/hls/segment.m4s
+rtsp:
+  listen: ""
+webrtc:
+  listen: ":18556"
+  candidates: ["${LAN_IP}:18556"]
+  ice_servers: []
