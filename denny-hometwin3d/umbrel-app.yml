@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-hometwin3d
 name: HomeTwin3D
 category: automation
-version: "0.5.105"
+version: "0.5.105-umbrel.1"
 tagline: A 3D floor plan for controlling Home Assistant devices
 port: 13034
 requiresHttps: true
@@ -16,6 +16,8 @@ description: |-
 
   Your model stays in this browser until you publish it. To share it with other devices, use the app password shown by Umbrel as the write PIN under Shared version (LAN). Anyone with access to the app can view the published plan and location. Weather requests send coordinates to Open-Meteo.
 releaseNotes: |-
+  This packaging update filters cookies from Home Assistant camera and media responses and keeps expected checks for an unpublished model out of the error log.
+
   HomeTwin3D 0.5.105 brings smoother light falloff to desktop scenes. This first Umbrel package includes the simulator, local Home Assistant connection and shared models. The separate Supervisor calendar API, Immich and KALO services are unavailable.
 developer: Raza55
 website: https://github.com/Raza55/HomeTwin3D

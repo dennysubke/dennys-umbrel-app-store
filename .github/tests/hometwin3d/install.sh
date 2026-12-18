@@ -135,6 +135,8 @@ echo "Verified PIN, model and object storage, restart and deletion on $arch"
 # to this disposable machine's Docker bridge and use a virtual switch.
 gateway=$(web awk '$2 == "umbrel-host" {print $1;exit}' /etc/hosts)
 [[ $gateway =~ ^[0-9.]+$ ]]
+# Check both image routes with synthetic headers before starting HA.
+python3 .github/tests/hometwin3d/media.py "$fixture" "$domain" "$gateway"
 host mkdir -p /tmp/test-ha
 docker exec -i hometwin3d-host sh -c 'cat > /tmp/test-ha/configuration.yaml' <<CONFIG
 homeassistant:
