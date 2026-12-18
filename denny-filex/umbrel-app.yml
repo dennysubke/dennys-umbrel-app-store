@@ -1,0 +1,51 @@
+manifestVersion: "2.0"
+id: denny-filex
+name: filex
+category: files
+version: "0.70.1"
+tagline: A file manager for local and remote storage with PIN-protected sharing
+port: 18493
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filex/logo.png
+description: |-
+  Browse photos, search document contents and move files between your Umbrel, a NAS and cloud storage in one window. Connect S3, SFTP, WebDAV, FTP or SMB storage alongside the private Files folder.
+
+  Send a download link with a PIN, an expiry date or a download limit. Create an upload link to collect files from friends without giving them access to the rest of the folder.
+
+  Sign in as admin@local with the password shown by Umbrel. Open Files to upload your first document. To work with an existing Umbrel folder, choose it in the app settings, then add /srv/umbrel as a local storage in the filex admin panel.
+
+  filex uses its own login so other users, desktop clients and share links can reach it. Links use your Umbrel’s local HTTPS address by default. Recipients need access to that address and must trust its certificate.
+releaseNotes: |-
+  This first community package includes filex 0.70.1 with photo, video and PDF previews on AMD64 and ARM64. This version preserves content types when transferring files to S3 and WebDAV storage.
+developer: BRF-Tech
+website: https://filex.sh
+repo: https://github.com/BRF-Tech/filex
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filex/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filex/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filex/3.webp
+path: "/drive/"
+defaultUsername: admin@local
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/339
+storage:
+  dataRoot: data
+folderAccess:
+  - id: files
+    name: Umbrel folder
+    note: Optional. filex can read, change and delete files in this folder. Add a local storage with the path /srv/umbrel in Admin → Storages. The private Files folder stays available.
+    mounts:
+      - service: web
+        targetPath: /srv/umbrel
+        readOnly: false
+environment:
+  - name: FILEX_PUBLIC_URL
+    services: [web]
+    note: Share links use your Umbrel’s local HTTPS address by default. If you already have another reachable HTTPS address, enter it here with the port if required and no path.
+backupIgnore:
+  - data/filex/cache/*
+  - data/filex/thumbs/*
