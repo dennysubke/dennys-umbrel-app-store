@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-silentsuite
+name: SilentSuite
+category: files
+version: "0.5.26-beta"
+tagline: An encrypted calendar, task manager and address book
+port: 13042
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silentsuite/logo.png
+description: |-
+  Put work and personal events side by side, set due dates for tasks and find contacts in a private address book. SilentSuite encrypts your entries on your device before syncing them to your Umbrel. Import calendar events and tasks from ICS files, or bring in contacts from a vCard file.
+
+  Open the app over HTTPS and choose Sign up. Enter the app password shown by Umbrel in the Installation password field. Choose a separate password for your SilentSuite account and save it in a password manager. If you lose that password, SilentSuite cannot recover your encrypted data.
+
+  This self-hosted beta includes the web app and sync server. No paid plan or hosted SilentSuite account is required. You can enable experimental Markdown notes in Settings.
+releaseNotes: |-
+  First Community Store release of SilentSuite 0.5.26-beta. Includes local PostgreSQL storage, installation-password protection for signups and optional two-factor authentication on AMD64 and ARM64.
+developer: SilentSuite
+website: https://silentsuite.io
+repo: https://github.com/silentsuite-io/silentsuite
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/364
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silentsuite/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silentsuite/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silentsuite/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: ETEBASE_DISABLE_SIGNUP
+    services: [server]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true after creating your accounts to close registration. When false, new accounts still require the installation password.
+  - name: ETEBASE_MFA_ENROLLMENT_ENABLED
+    services: [server]
+    default: "false"
+    options: ["false", "true"]
+    note: Allow experimental two-factor setup in SilentSuite. Update sync clients first. Turning this off keeps existing second factors in force.
