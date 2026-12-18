@@ -1,0 +1,39 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-videola_web_1
+      APP_PORT: 7331
+      # Scripted clients authenticate with Videola's bearer token. Keep the
+      # editor, link downloads and publishing behind the Umbrel login.
+      PROXY_AUTH_WHITELIST: /api/health,/api/schema,/api/projects,/api/projects/*
+    networks: [default, videola]
+
+  web:
+    image: ghcr.io/fgilde/videola:1.0.9@sha256:1b8ee9f359f4f25b13c4c9b2564133f924e6c3310f809544653d04ed710080cc
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [videola]
+    environment:
+      VIDEOLA_TOKEN: ${APP_PASSWORD:?Missing Videola app password}
+      VIDEOLA_HOST: 0.0.0.0
+      VIDEOLA_PORT: 7331
+      VIDEOLA_STORAGE_ROOT: /data
+      VIDEOLA_MAX_FETCH_BYTES: "536870912"
+      VIDEOLA_LOCALE: en
+      XDG_CACHE_HOME: /tmp/cache
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/videola:/data
+      # yt-dlp and ffmpeg may temporarily need both streams and the merged file.
+      - ${APP_DATA_DIR}/data/tmp:/tmp
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  videola: {}
