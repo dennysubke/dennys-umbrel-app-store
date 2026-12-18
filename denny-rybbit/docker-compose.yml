@@ -25,9 +25,49 @@ services:
     tmpfs:
       - /data:uid=1000,gid=1000,mode=0700,size=8m
       - /config:uid=1000,gid=1000,mode=0700,size=8m
-    configs:
-      - source: router
-        target: /etc/caddy/Caddyfile
+    # Compose cannot copy inline configs into a read-only container filesystem.
+    # Caddy reads the same configuration directly from standard input.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec caddy run --config - --adapter caddyfile <<'CADDY'
+        {
+          admin off
+          persist_config off
+          auto_https off
+          servers {
+            trusted_proxies static private_ranges
+            trusted_proxies_strict
+          }
+        }
+
+        :8080 {
+          encode zstd gzip
+          request_body {
+            max_size 50MiB
+          }
+
+          # Umbrel matches path prefixes. Admit only the tracker's two /site routes.
+          @otherSite {
+            path /api/site/*
+            not path_regexp ^/api/site/(tracking-config/[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+/feature-flags/evaluate)$
+          }
+          @api path /api/* /.well-known/oauth-* /.well-known/openid-configuration*
+          route {
+            respond @otherSite 404
+            reverse_proxy @api backend:3001 {
+              header_up X-Forwarded-Proto https
+              header_up X-Real-IP {client_ip}
+              header_up X-Forwarded-For {client_ip}
+              header_up -CF-Connecting-IP
+            }
+            reverse_proxy client:3002 {
+              header_up X-Forwarded-Proto https
+            }
+          }
+        }
+        CADDY
     depends_on:
       client: {condition: service_started}
       backend: {condition: service_healthy}
@@ -50,8 +90,6 @@ services:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_BACKEND_URL: &origin https://${APP_DENNY_RYBBIT_HOST:?Missing local hostname}:${APP_PROXY_PORT:?Missing app port}
-    depends_on:
-      backend: {condition: service_healthy}
 
   backend:
     restart: on-failure
@@ -167,47 +205,9 @@ networks:
     internal: true
 
 configs:
-  router:
-    content: |
-      {
-        admin off
-        persist_config off
-        auto_https off
-        servers {
-          trusted_proxies static private_ranges
-          trusted_proxies_strict
-        }
-      }
-
-      :8080 {
-        encode zstd gzip
-        request_body {
-          max_size 50MiB
-        }
-
-        # Umbrel matches path prefixes. Admit only the tracker's two /site routes.
-        @otherSite {
-          path /api/site/*
-          not path_regexp ^/api/site/(tracking-config/[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+/feature-flags/evaluate)$
-        }
-        @api path /api/* /.well-known/oauth-* /.well-known/openid-configuration*
-        route {
-          respond @otherSite 404
-          reverse_proxy @api backend:3001 {
-            header_up X-Forwarded-Proto https
-            header_up X-Real-IP {client_ip}
-            header_up X-Forwarded-For {client_ip}
-            header_up -CF-Connecting-IP
-          }
-          reverse_proxy client:3002 {
-            header_up X-Forwarded-Proto https
-          }
-        }
-      }
   server:
     content: |
       <clickhouse>
-        <listen_host replace="replace">0.0.0.0</listen_host>
         <logger>
             <level>warning</level>
             <console>true</console>
