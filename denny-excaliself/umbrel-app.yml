@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-excaliself
+name: Excaliself
+category: files
+version: "0.19.0"
+tagline: An Excalidraw workspace with shared folders and live editing
+port: 13041
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excaliself/logo.png
+description: |-
+  Sketch a diagram in private or open a team drawing and work on it together. Excaliself saves your Excalidraw boards on your Umbrel. Organize them in folders, star the ones you use most and search for words inside a sketch.
+
+  Open Excaliself over HTTPS from your Umbrel dashboard. Enter your email and choose a password to create the first administrator account. Invite other people from Settings. The Umbrel login protects setup and shared links by default.
+
+  Import existing .excalidraw files, reuse shapes from a shared library and leave comments on the canvas. Accounts, images and drawings live in a local PostgreSQL database. This is a separate workspace from the standalone Excalidraw app.
+releaseNotes: |-
+  First Community Store release of Excaliself 0.19.0. Includes private drawings, live team spaces, comments and local PostgreSQL storage on AMD64 and ARM64.
+developer: Maciej Zygmunt
+website: https://excaliself.com
+repo: https://github.com/maciekzygmunt/excaliself
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/363
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excaliself/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excaliself/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excaliself/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: TRUSTED_ORIGINS
+    services: [web]
+    note: Leave empty for the local Umbrel address. To use additional addresses, enter exact HTTPS origins separated by commas. Include nonstandard ports and omit paths.
+  - name: IMAGE_UPLOADS_PER_MINUTE
+    services: [web]
+    default: "30"
+    note: Maximum image uploads per minute from one IP address in each live drawing. Use a positive whole number.
