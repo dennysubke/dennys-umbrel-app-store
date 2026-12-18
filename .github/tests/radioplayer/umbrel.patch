@@ -1,0 +1,479 @@
+diff --git a/index.html b/index.html
+index 6c46c0d..759663f 100644
+--- a/index.html
++++ b/index.html
+@@ -4,37 +4,13 @@
+ <head>
+     <meta charset="utf-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+-    <title>Radio Player HTML5 — Player de Rádio Online para Site | Icecast, Shoutcast, Zeno.FM</title>
+-    <meta name="description" content="Player de rádio HTML5 grátis para o seu site: música tocando agora com capa do álbum, letra da música, histórico, clipe do YouTube e app instalável (PWA). Compatível com Icecast, Shoutcast, Zeno.FM e Azuracast — sem chave de API.">
+-    <meta name="keywords" content="radio player, player de rádio, rádio online, html5 radio player, web radio, icecast, shoutcast, zeno fm, azuracast, streaming de rádio, now playing, pwa">
+-    <link rel="canonical" href="https://jailsonsb2.github.io/RadioPlayer/">
+-    <meta property="og:type" content="website">
+-    <meta property="og:title" content="Radio Player HTML5 — Player de Rádio Online para Site">
+-    <meta property="og:description" content="Player de rádio HTML5 grátis: now playing com capa, letra, histórico, clipe do YouTube e PWA. Icecast, Shoutcast, Zeno.FM e Azuracast.">
+-    <meta property="og:url" content="https://jailsonsb2.github.io/RadioPlayer/">
+-    <meta property="og:image" content="https://jailsonsb2.github.io/RadioPlayer/img/cover.png">
+-    <meta name="twitter:card" content="summary_large_image">
++    <title>RadioPlayer</title>
+     <meta name="theme-color" content="#0b0e13">
+-    <script type="application/ld+json">
+-    {
+-        "@context": "https://schema.org",
+-        "@type": "WebApplication",
+-        "name": "Radio Player HTML5",
+-        "url": "https://jailsonsb2.github.io/RadioPlayer/",
+-        "applicationCategory": "MultimediaApplication",
+-        "operatingSystem": "Web",
+-        "offers": { "@type": "Offer", "price": "0" },
+-        "description": "Player de rádio HTML5 para sites: now playing com capa do álbum, letra da música, histórico, clipe do YouTube e PWA. Compatível com Icecast, Shoutcast, Zeno.FM e Azuracast.",
+-        "author": { "@type": "Person", "name": "Jailson Bezerra", "url": "https://github.com/jailsonsb2" }
+-    }
+-    </script>
+-    <link rel="icon" type="image/png" href="img/cover.png" />
+-    <link rel="preconnect" href="https://fonts.googleapis.com">
+-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
++    <link rel="icon" type="image/png" href="img/cover.png">
+     <link rel="stylesheet" href="css/font-awesome.min.css">
+     <link rel="stylesheet" type="text/css" href="css/animate.css">
+     <link rel="stylesheet" href="css/style.css">
++    <link rel="stylesheet" href="css/umbrel.css">
+     <link rel="manifest" href="manifest.json">
+ </head>
+
+@@ -76,7 +52,7 @@
+                             </div>
+                         </div>
+
+-                        <button type="button" class="play-btn" onclick="togglePlay()" aria-label="Tocar ou pausar">
++                        <button type="button" class="play-btn" aria-label="Tocar ou pausar">
+                             <i id="playerButton" class="fa fa-play"></i>
+                         </button>
+
+@@ -90,33 +66,19 @@
+                     </div>
+                     <span id="buttonPlay" class="sr-only" aria-live="polite">PLAY</span>
+                 </div>
++                <p id="streamStatus" role="status"></p>
+             </div>
+         </section>
+
+         <section class="historic">
+             <h2 class="section-title">Tocadas recentemente</h2>
+-            <div class="history-list" id="historicSong">
+-                <article>
+-                    <div class="cover-historic"></div>
+-                    <div class="music-info">
+-                        <div class="song">Música</div>
+-                        <div class="artist">Artista</div>
+-                    </div>
+-                </article>
+-                <article>
+-                    <div class="cover-historic"></div>
+-                    <div class="music-info">
+-                        <div class="song">Música</div>
+-                        <div class="artist">Artista</div>
+-                    </div>
+-                </article>
+-            </div>
++            <div class="history-list" id="historicSong"></div>
+         </section>
+
+-        <footer class="partner">
+-            <a href="https://www.radios.com.br/aovivo/jalson-web-radio/290164" target="_blank" rel="noopener">
+-                <img src="img/radiosnet.png" alt="Ouça nossa rádio com RadiosNet — baixe agora o app" width="234" height="60">
+-            </a>
++        <footer class="credits">
++            RadioPlayer © 2024–2026 <a href="https://github.com/jailsonsb2/RadioPlayer" rel="noreferrer">Jailson Bezerra</a>
++            · <a href="LICENSE.txt">AGPL-3.0</a> · <a href="source.tar.gz" download id="source">Source code</a>
++            · <a href="https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/.github/tests/radioplayer" rel="noreferrer">Umbrel</a>
+         </footer>
+     </main>
+
+@@ -132,59 +94,9 @@
+         </div>
+     </div>
+
+-    <script type="text/javascript" src="config.js"></script>
+-    <script type="text/javascript" src="js/script.js"></script>
+-    <script>
+-        // Modal de letra (o script sinaliza que há letra disponível
+-        // colocando data-toggle no botão .lyrics)
+-        (function () {
+-            var modal = document.getElementById('modalLyrics');
+-            var openButton = document.querySelector('.lyrics');
+-
+-            function closeModal() {
+-                modal.style.display = 'none';
+-                modal.setAttribute('aria-hidden', 'true');
+-                document.body.classList.remove('modal-open');
+-            }
+-
+-            openButton.addEventListener('click', function (event) {
+-                event.preventDefault();
+-                if (!openButton.hasAttribute('data-toggle')) return; // sem letra disponível
+-                modal.style.display = 'flex';
+-                modal.setAttribute('aria-hidden', 'false');
+-                document.body.classList.add('modal-open');
+-            });
+-
+-            modal.addEventListener('click', function (event) {
+-                if (event.target === modal) closeModal();
+-            });
+-            modal.querySelector('.modal-close').addEventListener('click', closeModal);
+-            document.addEventListener('keydown', function (event) {
+-                if (event.key === 'Escape') closeModal();
+-            });
+-        })();
+-
+-        // Popover de volume (abre no clique do botão circular, fecha ao clicar fora)
+-        (function () {
+-            var wrap = document.querySelector('.volume-wrap');
+-            var toggle = document.querySelector('.volume-toggle');
+-            var popover = document.querySelector('.volume-popover');
+-            if (!wrap || !toggle || !popover) return;
+-
+-            toggle.addEventListener('click', function () {
+-                popover.hidden = !popover.hidden;
+-            });
+-            document.addEventListener('click', function (event) {
+-                if (!wrap.contains(event.target)) popover.hidden = true;
+-            });
+-        })();
+-
+-        if ('serviceWorker' in navigator) {
+-            window.addEventListener('load', function () {
+-                navigator.serviceWorker.register('service-worker.js');
+-            });
+-        }
+-    </script>
++    <script src="settings.js"></script>
++    <script src="js/station.js"></script>
++    <script src="js/script.js"></script>
++    <script src="js/ui.js"></script>
+ </body>
+-
+ </html>
+diff --git a/js/script.js b/js/script.js
+index d032fd0..de23cc0 100644
+--- a/js/script.js
++++ b/js/script.js
+@@ -1,22 +1,9 @@
+-// A configuração vem do config.js (que o Docker gera a partir das variáveis de
+-// ambiente). Os valores abaixo são o fallback usado quando não há config.js.
+-const CONFIG = window.RADIO_CONFIG || {};
+-
+-// RADIO NAME
+-const RADIO_NAME = CONFIG.RADIO_NAME || 'Jailson Web Rádio';
+-
+-// Change Stream URL Here, Supports, ICECAST, ZENO, SHOUTCAST, RADIOJAR and any other stream service.
+-const URL_STREAMING = CONFIG.URL_STREAMING || 'https://stream.zeno.fm/yn65fsaurfhvv';
+-
+-//API URL /
+-const API_URL = CONFIG.API_URL || 'https://api.twj.es/?url='+URL_STREAMING;
+-const FALLBACK_API_URL = CONFIG.FALLBACK_API_URL || 'https://api.twj.es/metadata/?url=' + URL_STREAMING;
+-
+-// Tema opcional (usado pelas variáveis de ambiente do Docker)
+-if (CONFIG.ACCENT_COLOR) document.documentElement.style.setProperty('--accent', CONFIG.ACCENT_COLOR);
+-if (CONFIG.BG_COLOR) document.documentElement.style.setProperty('--bg', CONFIG.BG_COLOR);
+-
+-let userInteracted = true;
++// RadioPlayer by Jailson Bezerra, adapted for Umbrel on 2026-12-18.
++// The external tracker is opt-in. The demo uses its own Zeno feed.
++const RADIO_NAME = stationName;
++const URL_STREAMING = stationUrl?.href;
++const API_URL = 'https://api.twj.es/?url=' + encodeURIComponent(URL_STREAMING);
++const FALLBACK_API_URL = 'https://api.twj.es/metadata/?url=' + encodeURIComponent(URL_STREAMING);
+
+ let musicaAtual = null;
+
+@@ -37,16 +24,9 @@ window.addEventListener('load', () => {
+     const radioName = document.getElementById('radioName');
+     if (radioName) radioName.textContent = RADIO_NAME;
+
+-    const player = new Player();
+-    player.play();
+-
+-    // Chama a função getStreamingData imediatamente quando a página carrega
+-    getStreamingData();
+-
+-    // Define o intervalo para atualizar os dados de streaming a cada 10 segundos
+-    const streamingInterval = setInterval(getStreamingData, 10000);
+-
+-    // A altura da capa é responsabilidade do CSS (aspect-ratio).
++    if (!stationUrl) return;
++    new Player().play();
++    startStation();
+ });
+
+ // Cache de letras: guarda a própria Promise (não só o resultado) para que
+@@ -60,19 +40,20 @@ function fetchLyrics(currentArtist, currentSong) {
+         return lyricsCache[cacheKey];
+     }
+
++    const lookup = url => fetch(url, {signal: AbortSignal.timeout?.(6000)});
+     const promise = (async function () {
+         // A API do Vagalume foi descontinuada — busca em lyrics.ovh e,
+         // se não encontrar, no LRCLIB (nenhuma exige chave de API).
+         let lyric = null;
+         try {
+-            const response = await fetch('https://api.lyrics.ovh/v1/' + encodeURIComponent(currentArtist) + '/' + encodeURIComponent(currentSong));
++            const response = await lookup('https://api.lyrics.ovh/v1/' + encodeURIComponent(currentArtist) + '/' + encodeURIComponent(currentSong));
+             const data = await response.json();
+             if (data && data.lyrics) lyric = data.lyrics;
+         } catch (error) {}
+
+         if (!lyric) {
+             try {
+-                const response = await fetch('https://lrclib.net/api/get?artist_name=' + encodeURIComponent(currentArtist) + '&track_name=' + encodeURIComponent(currentSong));
++                const response = await lookup('https://lrclib.net/api/get?artist_name=' + encodeURIComponent(currentArtist) + '&track_name=' + encodeURIComponent(currentSong));
+                 if (response.ok) {
+                     const data = await response.json();
+                     lyric = data.plainLyrics || data.syncedLyrics || null;
+@@ -82,7 +63,7 @@ function fetchLyrics(currentArtist, currentSong) {
+
+         if (!lyric) {
+             try {
+-                const response = await fetch('https://lrclib.net/api/search?track_name=' + encodeURIComponent(currentSong) + '&artist_name=' + encodeURIComponent(currentArtist));
++                const response = await lookup('https://lrclib.net/api/search?track_name=' + encodeURIComponent(currentSong) + '&artist_name=' + encodeURIComponent(currentArtist));
+                 if (response.ok) {
+                     const results = await response.json();
+                     const hit = Array.isArray(results) && results.find((r) => r.plainLyrics || r.syncedLyrics);
+@@ -236,10 +217,13 @@ class Page {
+             const openLyric = document.getElementsByClassName('lyrics')[0];
+             const modalLyric = document.getElementById('modalLyrics');
+
++            openLyric.removeAttribute('data-toggle');
++            document.getElementById('lyric').textContent = '';
+             const lyric = await fetchLyrics(currentArtist, currentSong);
++            if (musicaAtual !== JSON.stringify([currentArtist, currentSong])) return;
+
+             if (lyric) {
+-              document.getElementById('lyric').innerHTML = lyric.replace(/\n/g, '<br />');
++              document.getElementById('lyric').textContent = lyric;
+               openLyric.style.opacity = "1";
+               openLyric.setAttribute('data-toggle', 'modal');
+             } else {
+@@ -256,22 +240,21 @@ class Page {
+ }
+
+
+-async function getStreamingData() {
++async function getStreamingData(direct) {
++    if (!online) return;
+     try {
+-        let data = await fetchStreamingData(API_URL);
+-        if (!data) {
++        let data = direct || await fetchStreamingData(API_URL);
++        if (!data || data.error) {
+             data = await fetchStreamingData(FALLBACK_API_URL);
+         }
+
+-        if (data) {
++        if (data && !data.error) {
+             // Payload de carregamento: a API acabou de começar a monitorar
+             // esta rádio. É um ESTADO, não uma música — mostrar o aviso e
+             // NÃO buscar capa/letra de "Carregando...". musicaAtual fica
+             // intacto para o próximo poll com dados reais processar normal.
+             // (O teste da string cobre versões antigas da API sem a flag.)
+             if (data.loading || (!data.artist && /^carregando/i.test(data.songtitle || ""))) {
+-                document.getElementById("currentSong").textContent = "Carregando...";
+-                document.getElementById("currentArtist").textContent = RADIO_NAME;
+                 return;
+             }
+
+@@ -298,7 +281,10 @@ async function getStreamingData() {
+             const safeCurrentSong = (currentSong || "").replace(/'/g, "'").replace(/&/g, "&");
+             const safeCurrentArtist = (currentArtist || "").replace(/'/g, "'").replace(/&/g, "&");
+
+-            if (safeCurrentSong !== musicaAtual) {
++            if (!safeCurrentSong) return;
++            const key = JSON.stringify([safeCurrentArtist, safeCurrentSong]);
++            if (key !== musicaAtual) {
++                musicaAtual = key;
+                 document.title = `${safeCurrentSong} - ${safeCurrentArtist} | ${RADIO_NAME}`;
+
+                 page.refreshCover(safeCurrentSong, safeCurrentArtist, data.albumArt || data.art || null);
+@@ -340,14 +326,22 @@ async function getStreamingData() {
+                           <div class="artist"></div>
+                         </div>
+                       `;
+-                    article.querySelector(".song").textContent = songInfo.song || "Desconhecido";
+-                    article.querySelector(".artist").textContent = songInfo.artist || "Desconhecido";
++                    article.querySelector(".song").textContent = songInfo.song || unknown;
++                    article.querySelector(".artist").textContent = songInfo.artist || unknown;
+
+                     // Música com clipe conhecido: o card vira um atalho para
+                     // assistir o vídeo da música que já tocou
+-                    if (songInfo.youtubeId) {
++                    if (/^[a-zA-Z0-9_-]{11}$/.test(songInfo.youtubeId || '')) {
+                         article.classList.add("has-clip");
+-                        article.title = "Assistir o clipe de " + (songInfo.song || "");
++                        article.title = localize('Watch ', 'Video ansehen: ', 'Assistir o clipe de ') + (songInfo.song || '');
++                        article.tabIndex = 0;
++                        article.setAttribute('role', 'button');
++                        article.addEventListener('keydown', function (event) {
++                            if (event.key === 'Enter' || event.key === ' ') {
++                                event.preventDefault();
++                                article.click();
++                            }
++                        });
+                         article.addEventListener("click", function () {
+                             playHistoryClip(songInfo);
+                         });
+@@ -364,7 +358,6 @@ async function getStreamingData() {
+                         console.error("Error refreshing historic song:", error);
+                     }
+                 }
+-                musicaAtual = safeCurrentSong;
+             }
+
+             // Modo clipe — fora do guard de música nova: a API resolve o
+@@ -395,12 +388,13 @@ function clipModeOn() {
+ }
+
+ function handleClipTrack(data, song, artist) {
+-    const yt = data.youtubeId || data.youtube_id || '';
++    const videoId = data.youtubeId || data.youtube_id || '';
++    const yt = /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? videoId : '';
+     const np = data.now_playing || {};
+     clipTrack = yt ? { id: yt, song, artist, elapsed: np.elapsed || 0, duration: np.duration || 0, receivedAt: Date.now() } : null;
+
+     const btn = document.querySelector('.clip-toggle');
+-    if (btn && yt) btn.hidden = false; // a API suporta clipes: revela o botão
++    if (btn) btn.hidden = !yt && !clipModeOn();
+
+     // Um clipe do histórico está tocando: não troca o vídeo por baixo do
+     // usuário — quando ele terminar, o watcher volta para a programação
+@@ -448,7 +442,7 @@ function openClip(track) {
+     iframe.src = 'https://www.youtube-nocookie.com/embed/' + track.id + '?autoplay=1&enablejsapi=1' + (start ? '&start=' + start : '');
+     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+     iframe.allowFullscreen = true;
+-    iframe.title = 'Clipe: ' + (track.song || '');
++    iframe.title = localize('Video: ', 'Musikvideo: ', 'Clipe: ') + (track.song || '');
+     // handshake do widget: o player passa a emitir eventos de estado
+     iframe.addEventListener('load', function () {
+         iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'clip', channel: 'widget' }), '*');
+@@ -554,7 +548,7 @@ function normalizeText(text) {
+ // Função para buscar dados de streaming de uma API específica
+ async function fetchStreamingData(apiUrl) {
+   try {
+-    const response = await fetch(apiUrl);
++    const response = await fetch(apiUrl, {signal: AbortSignal.timeout?.(4500)});
+     if (!response.ok) {
+       throw new Error(`Erro na requisição da API: ${response.status} ${response.statusText}`);
+     }
+@@ -610,7 +604,7 @@ const getDataFromSearch = async (artist, title, defaultArt, defaultCover) => {
+
+ // Capa de uma música: tenta a API própria primeiro, iTunes como fallback
+ const getCoverData = async (artist, title, defaultArt, defaultCover) => {
+-  const fromSearch = await getDataFromSearch(artist, title, defaultArt, defaultCover);
++  const fromSearch = mode === 'public' && await getDataFromSearch(artist, title, defaultArt, defaultCover);
+   if (fromSearch) return fromSearch;
+   return getDataFromITunes(artist, title, defaultArt, defaultCover);
+ };
+@@ -671,7 +665,7 @@ const getDataFromITunes = async (artist, title, defaultArt, defaultCover) => {
+
+
+ // Variável global para armazenar as músicas
+-var audio = new Audio(URL_STREAMING);
++var audio = stationUrl ? new Audio(URL_STREAMING) : new Audio();
+
+ // Player control
+ class Player {
+@@ -695,7 +689,7 @@ class Player {
+             } else {
+                 audio.volume = intToDecimal(defaultVolume);
+             }
+-            document.getElementById('volIndicator').innerHTML = defaultVolume;
++            document.getElementById('volIndicator').textContent = defaultVolume;
+         };
+
+         this.pause = function () {
+@@ -708,7 +702,12 @@ function setPlayerIcon(iconClass, label) {
+     var botao = document.getElementById('playerButton');
+     var bplay = document.getElementById('buttonPlay');
+     botao.className = iconClass;
+-    bplay.firstChild.data = label;
++    bplay.firstChild.data = ({
++        PAUSAR: localize('Pause', 'Pause', 'Pausar'),
++        PLAY: localize('Play', 'Wiedergabe', 'Tocar'),
++        CARREGANDO: localize('Loading', 'Laden', 'Carregando'),
++        RECONECTANDO: localize('Reconnecting', 'Neu verbinden', 'Reconectando')
++    })[label] || label;
+ }
+
+ // On play, change the button to pause
+@@ -773,7 +772,7 @@ function handleConnectionDrop() {
+         reconnectAttempts = 0;
+         setPlayerIcon('fa fa-play', 'PLAY');
+
+-        var confirmacao = confirm('Stream Down / Network Error. \nClick OK to try again.');
++        var confirmacao = confirm(localize('Retry the stream?', 'Stream erneut verbinden?', 'Tentar de novo?'));
+         if (confirmacao) {
+             window.location.reload();
+         }
+@@ -842,6 +841,7 @@ function pauseYouTubeEmbeds() {
+ }
+
+ function togglePlay() {
++    if (!stationUrl) return;
+     if (!audio.paused) {
+         isIntentionalPause = true;
+         if (reconnectTimeout) clearTimeout(reconnectTimeout);
+@@ -856,7 +856,7 @@ function togglePlay() {
+         isIntentionalPause = false;
+         fadeIn();
+         audio.load();
+-        audio.play();
++        audio.play().catch(() => { errorLine.textContent = failed; });
+     }
+ }
+
+@@ -879,7 +879,7 @@ function playHistoryClip(songInfo) {
+
+ // Sai do modo clipe (persistindo a escolha e restaurando a capa)
+ function exitClipMode() {
+-    if (!clipModeOn()) return;
++    if (!clipModeOn() && !historyClipActive) return;
+     localStorage.setItem('clipMode', '0');
+     const btn = document.querySelector('.clip-toggle');
+     if (btn) btn.classList.remove('is-active');
+@@ -906,13 +906,13 @@ function volumeDown() {
+
+ function mute() {
+     if (!audio.muted) {
+-        document.getElementById('volIndicator').innerHTML = 0;
++        document.getElementById('volIndicator').textContent = 0;
+         document.getElementById('volume').value = 0;
+         audio.volume = 0;
+         audio.muted = true;
+     } else {
+-        var localVolume = localStorage.getItem('volume');
+-        document.getElementById('volIndicator').innerHTML = localVolume;
++        var localVolume = localStorage.getItem('volume') || 80;
++        document.getElementById('volIndicator').textContent = localVolume;
+         document.getElementById('volume').value = localVolume;
+         audio.volume = intToDecimal(localVolume);
+         audio.muted = false;
+@@ -920,6 +920,9 @@ function mute() {
+ }
+
+ document.addEventListener('keydown', function (event) {
++    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
++        document.body.classList.contains('modal-open') || event.target.matches?.('input') ||
++        (event.key === ' ' && event.target.matches?.('button, a'))) return;
+     var key = event.key;
+     var slideVolume = document.getElementById('volume');
+     var page = new Page();
+@@ -977,7 +980,7 @@ function intToDecimal(vol) {
+ }
+
+ function decimalToInt(vol) {
+-    return vol * 100;
++    return Math.round(vol * 100);
+ }
+
+ // Botão de instalar como PWA: só aparece quando o navegador sinaliza que a
