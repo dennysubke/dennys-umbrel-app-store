@@ -1,0 +1,60 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-excaliself_web_1
+      APP_PORT: 3000
+    networks: [default, excaliself]
+
+  web:
+    image: ghcr.io/maciekzygmunt/excaliself:0.19.0@sha256:e8b09f4e25f492f0d67238df95c5792ff4aeaa7ea4e9d049e8724f283f708016
+    restart: on-failure
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [excaliself, database]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BASE_URL: https://${APP_DENNY_EXCALISELF_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      BETTER_AUTH_SECRET: ${APP_DENNY_EXCALISELF_AUTH:?Missing signing key}
+      DATABASE_URL: postgresql://excaliself:${APP_DENNY_EXCALISELF_DB:?Missing database password}@db:5432/excaliself
+      IMAGE_UPLOADS_PER_MINUTE: "30"
+      PREVIEW_MODE: "false"
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  db:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "70:70"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_EXCALISELF_ADMIN:?Missing PostgreSQL administrator password}
+      EXCALISELF_PASSWORD: ${APP_DENNY_EXCALISELF_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-excaliself.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$EXCALISELF_PASSWORD" psql -h 127.0.0.1 -U excaliself -d excaliself -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  excaliself: {}
+  database:
+    internal: true

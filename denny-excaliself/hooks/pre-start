@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+dir="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/postgres"
+[ ! -L "$dir" ] || exit 1
+# The Alpine image runs PostgreSQL as UID 70.
+install -d -m 0700 -o 70 -g 70 -- "$dir"
