@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+umask 077
+[ ! -L "$root/config" ]
+install -d -m 0700 -o 1000 -g 1000 -- "$root/config"
+
+# Create the default destinations as the Files user. Never change permissions
+# or ownership on existing books or a user-selected library.
+dest="${UMBREL_ROOT}/home/Downloads/Shelfmark"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$dest/Books" "$dest/Audiobooks"

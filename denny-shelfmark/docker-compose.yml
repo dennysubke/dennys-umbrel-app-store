@@ -1,0 +1,33 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-shelfmark_web_1
+      APP_PORT: 8084
+      PROXY_AUTH_ADD: "true"
+    networks: [default, shelfmark]
+
+  web:
+    image: ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [shelfmark]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: "512m"
+    environment:
+      TZ: Etc/UTC
+      SESSION_COOKIE_SECURE: "true"
+      DESTINATION_AUDIOBOOK: /audiobooks
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/home/Downloads/Shelfmark/Books:/books
+      - ${UMBREL_ROOT}/home/Downloads/Shelfmark/Audiobooks:/audiobooks
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+# Shelfmark has no local login on first launch. Only the authenticated
+# Umbrel proxy shares its network. Outbound provider access stays available.
+networks:
+  shelfmark: {}
