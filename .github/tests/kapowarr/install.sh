@@ -109,6 +109,14 @@ with ZipFile(result) as archive:
 PYTHON
     web sh -ec 'echo library > /comics/test.txt; echo partial > /app/temp_downloads/test.txt'
     umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"TZ","value":"Europe/Berlin"}]' >/dev/null
+    # Umbrel applies settings asynchronously. Wait for the new container,
+    # since a healthy response can still come from the old instance.
+    for attempt in {1..90}; do
+      if [[ $(web printenv TZ 2>/dev/null || true) == Europe/Berlin ]]; then break; fi
+      sleep 2
+    done
+    [[ $(web printenv TZ) == Europe/Berlin ]]
+    ready
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"
   else
@@ -119,14 +127,22 @@ PYTHON
       test "$TZ" = Europe/Berlin
     '
     umbrel files.createDirectory.mutate --path "/Home/ComicShelf" >/dev/null
+    umbrel files.createDirectory.mutate --path "/Home/ComicShelf/selected" >/dev/null
     umbrel apps.setSettings.mutate --appId "$app" \
       --folderAccess '[{"id":"comics","sourcePath":"/Home/ComicShelf"}]' \
       --environment '[{"name":"TZ","value":"Europe/Berlin"}]' >/dev/null
+    for attempt in {1..90}; do
+      if web test -d /comics/selected 2>/dev/null; then break; fi
+      sleep 2
+    done
+    web test -d /comics/selected
     ready
     host docker inspect "$container" | jq -e 'any(.[0].Mounts[];
       .Destination == "/comics" and (.Source | endswith("/ComicShelf")) and .RW)' >/dev/null
     web sh -ec 'test ! -e /comics/test.txt && echo custom > /comics/custom.txt'
     host test -s /home/umbrel/umbrel/home/Downloads/Kapowarr/Comics/test.txt
+    umbrel files.list.query --path /Home/ComicShelf |
+      jq -e 'any(.. | objects; .name? == "custom.txt")' >/dev/null
   fi
 done
 echo "Verified Kapowarr on $(uname -m)"
