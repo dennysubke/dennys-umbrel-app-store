@@ -112,6 +112,18 @@ for phase in install restart; do
   web sh -ec '/tools/release-*/orca/bin/orca-ide repo list --json | grep -q tidal-station'
   printf '%s' "$password" | python3 -u .github/tests/orca/browser.py "$domain" "$phase" "$fixture"
   web sh -ec '/tools/release-*/orca/bin/orca-ide pair devices --json' | jq -e 'any(.result.devices[]; .scope=="runtime" and .pairedAt!=null)' >/dev/null
+  # Run by name inside a real Orca PTY, where a login shell can reset PATH.
+  marker="/workspace/terminal-$phase"
+  command='test -z "$PAIR_PASSWORD" && git --version && codex --version && claude --version && gh --version && command -v orca-ide'
+  web sh -ec '/tools/release-*/orca/bin/orca-ide terminal create --worktree path:/workspace/tidal-station --command "$1" --json >/dev/null' sh \
+    "{ $command; } >$marker.log 2>&1 && touch $marker"
+  for attempt in {1..45}; do
+    if web test -f "$marker"; then break; fi
+    sleep 1
+  done
+  web cat "$marker.log"
+  web test -f "$marker"
+  echo "Git, Codex, Claude Code, GitHub CLI and Orca CLI available in an Orca terminal after $phase"
   if [[ $phase == install ]]; then
     web sh -ec 'echo saved > /workspace/check; echo settings > "$CODEX_HOME/check"'
     umbrel files.createDirectory.mutate --path "/Home/Projects" >/dev/null

@@ -13,7 +13,8 @@ if (!process.env.PAIR_PASSWORD) throw Error('Missing Umbrel application password
 const passwordHash = hash(process.env.PAIR_PASSWORD)
 delete process.env.PAIR_PASSWORD
 const env = process.env
-env.PATH = [...paths, env.HOME + '/.local/bin', env.PATH].join(':')
+env.UMBREL_ORCA_TOOLS = [...paths, env.HOME + '/.local/bin'].join(':')
+env.PATH = env.UMBREL_ORCA_TOOLS + ':' + env.PATH
 const cli = join(tools,'orca/bin/orca-ide')
 const app = {hostname:'127.0.0.1', port:6768}
 const welcome = await readFile(new URL('welcome.html', import.meta.url))

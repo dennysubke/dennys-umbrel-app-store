@@ -55,6 +55,7 @@ services:
       - ${APP_DATA_DIR}/runtime.mjs:/opt/orca/runtime.mjs:ro
       - ${APP_DATA_DIR}/server.mjs:/opt/orca/server.mjs:ro
       - ${APP_DATA_DIR}/welcome.html:/opt/orca/welcome.html:ro
+      - ${APP_DATA_DIR}/profile.sh:/etc/profile.d/orca.sh:ro
       - ${APP_DATA_DIR}/data/tools:/tools:ro
       - ${APP_DATA_DIR}/data/home:/home/node
       - ${APP_DATA_DIR}/data/projects:/workspace
