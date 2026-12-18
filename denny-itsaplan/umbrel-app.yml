@@ -3,7 +3,7 @@ id: denny-itsaplan
 name: It's a Plan
 category: files
 version: "2.0.0"
-tagline: Plan projects with boards, timelines and shared notes
+tagline: A project tracker with boards, timelines and shared notes
 port: 3476
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-itsaplan/logo.png
