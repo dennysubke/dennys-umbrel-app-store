@@ -12,7 +12,7 @@ description: |-
 
   Choose Explore Demo Dashboard to try the controls with sample data. For live devices, finish setting up Home Assistant first. HAD looks for it on this Umbrel at port 8123. If it runs elsewhere, set HASS_URL in HAD’s Umbrel settings before signing in. Use the full address, such as https://ha.example.org. Use HTTPS for connections across networks.
 
-  Open HAD through Umbrel over HTTPS. Leave the prefilled address ending in /ha in place. Sign in with Home Assistant or select Long-Lived Token and paste a token from your Home Assistant profile. Keep signed-in displays in trusted hands. They can control devices with your account’s permissions.
+  Open HAD through Umbrel over HTTPS. Leave the prefilled address ending in /api/ha in place. Sign in with Home Assistant or select Long-Lived Token and paste a token from your Home Assistant profile. Keep signed-in displays in trusted hands. They can control devices with your account’s permissions.
 
   Layouts, uploaded images and energy history are stored on Umbrel. Optional RTSP camera feeds use go2rtc. Camera addresses may contain passwords, so protect your backups.
 releaseNotes: |-

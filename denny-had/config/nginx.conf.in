@@ -25,21 +25,22 @@ http {
 
     # Keep browser REST and WebSocket traffic on Umbrel HTTPS even when
     # Home Assistant listens on plain HTTP on the same host.
+    # /api is excluded from the PWA navigation fallback, including OAuth redirects.
     location = /api/public-config {
       default_type application/json;
       add_header Cache-Control no-store;
-      return 200 '{"haUrl":"${HAD_ORIGIN}/ha"}';
+      return 200 '{"haUrl":"${HAD_ORIGIN}/api/ha"}';
     }
 
-    location = /ha/auth/authorize {
+    location = /api/ha/auth/authorize {
       return 302 ${HASS_URL}/auth/authorize$is_args$args;
     }
 
     # Relay only the endpoints the HAD client uses. Home Assistant performs
     # its own authentication. Never forward Umbrel cookies or proxy headers.
-    location ~ ^/ha/(auth/token|api/(|websocket|history/period/[^/]+|(camera_proxy|media_player_proxy|image_proxy)/[a-zA-Z0-9_.-]+))$ {
+    location ~ ^/api/ha/(auth/token|api/(|websocket|history/period/[^/]+|(camera_proxy|media_player_proxy|image_proxy)/[a-zA-Z0-9_.-]+))$ {
       limit_except GET POST { deny all; }
-      rewrite ^/ha/(.*)$ /$1 break;
+      rewrite ^/api/ha/(.*)$ /$1 break;
       proxy_pass ${HASS_URL};
       proxy_ssl_server_name on;
       proxy_ssl_verify on;
@@ -57,7 +58,7 @@ http {
       add_header X-Content-Type-Options nosniff always;
       add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'" always;
     }
-    location /ha/ { return 404; }
+    location /api/ha/ { return 404; }
 
     location / {
       proxy_pass http://web:3000;
