@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-kapowarr
+name: Kapowarr
+category: media
+version: "1.3.2"
+tagline: A comic book library manager that tracks missing issues
+port: 13039
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kapowarr/logo.png
+description: |-
+  Browse your comics by cover and see which issues are missing from each volume. Import a collection you already own, check the suggested matches and preview file names before you rename a series. You can also follow new issues and schedule library scans and database backups.
+
+  Open Kapowarr from Umbrel and enter your free ComicVine API key under Settings → General → Comic Vine API Key. Save the settings. Kapowarr uses ComicVine to look up series, covers and issue details.
+
+  Your library is ready at /comics. In Umbrel Files, open Downloads → Kapowarr → Comics and copy in a few comics to try Volumes → Library Import. You can choose a different folder in Umbrel’s app settings. Back up your collection first, as Kapowarr can move, rename and delete files in that folder.
+
+  Use a separate reader such as Komga to read your comics. Searches and downloads contact external services. Only download material you have permission to use. On ARM64, conversions that require the bundled RAR tool are unavailable.
+releaseNotes: |-
+  First Community Store release of Kapowarr 1.3.2 for AMD64 and ARM64. Includes a preconfigured library in Umbrel Files, a private download workspace and local browser assets. Version 1.3.2 adds custom task schedules, database backups and a system status page.
+developer: Casvt
+website: https://casvt.github.io/Kapowarr/
+repo: https://github.com/Casvt/Kapowarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/361
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kapowarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kapowarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kapowarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: comics
+    name: Comics
+    note: Kapowarr manages files here. Defaults to Downloads/Kapowarr/Comics. Choose a dedicated library and keep /comics as the path in Kapowarr.
+    mounts:
+      - service: web
+        targetPath: /comics
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled tasks and logs, for example Europe/Berlin.

@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-kapowarr_web_1
+      APP_PORT: 5656
+      PROXY_AUTH_ADD: "true"
+    networks: [default, kapowarr]
+
+  web:
+    image: mrcas/kapowarr:v1.3.2@sha256:cd3f004caff59636dde73b06df5b2f8068b485b47ff5fe82f6129562c0f2ac3b
+    user: "1000:1000"
+    entrypoint: ["python3", "/app/umbrel.py"]
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [kapowarr]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /opt/umbrel:/app
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/app/db
+      - ${APP_DATA_DIR}/data/temp_downloads:/app/temp_downloads
+      - ${UMBREL_ROOT}/home/Downloads/Kapowarr/Comics:/comics
+      - ${APP_DATA_DIR}/config/start.py:/app/umbrel.py:ro
+      - ${APP_DATA_DIR}/config/sitecustomize.py:/opt/umbrel/sitecustomize.py:ro
+      - ${APP_DATA_DIR}/config/base.html:/app/frontend/templates/base.html:ro
+      - ${APP_DATA_DIR}/config/auth.js:/app/frontend/static/js/auth.js:ro
+      - ${APP_DATA_DIR}/config/socket.io.min.js:/app/frontend/static/js/socket.io.min.js:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+      - /app/logs:uid=1000,gid=1000,mode=0700,size=8m
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5656/api/public', timeout=4).read()"]
+      interval: 30s
+      timeout: 8s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+# Only Umbrel's authenticated gateway joins both networks.
+networks:
+  kapowarr: {}
