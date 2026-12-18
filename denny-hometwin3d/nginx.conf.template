@@ -1,0 +1,121 @@
+# Adapted from HomeTwin3D 0.5.105, 3dash-addon/nginx.conf (Apache-2.0).
+# Umbrel authenticates reads. Keep the project's extra write check and
+# expose only the three Home Assistant routes used by the dashboard.
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log stderr warn;
+events { worker_connections 512; }
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    access_log off;
+    sendfile on;
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+
+    map ${APP_DENNY_HOMETWIN3D_DOLLAR}http_x_hometwin_pin ${APP_DENNY_HOMETWIN3D_DOLLAR}pin_ok {
+        default 0;
+        include /tmp/pin.map;
+    }
+    map ${APP_DENNY_HOMETWIN3D_DOLLAR}request_method ${APP_DENNY_HOMETWIN3D_DOLLAR}write_key {
+        default "";
+        PUT ${APP_DENNY_HOMETWIN3D_DOLLAR}binary_remote_addr;
+        DELETE ${APP_DENNY_HOMETWIN3D_DOLLAR}binary_remote_addr;
+    }
+    limit_req_zone ${APP_DENNY_HOMETWIN3D_DOLLAR}binary_remote_addr zone=pin:1m rate=10r/m;
+    limit_req_zone ${APP_DENNY_HOMETWIN3D_DOLLAR}write_key zone=writes:1m rate=60r/m;
+    limit_req_status 429;
+
+    server {
+        listen 8099;
+        root /var/www/html;
+        index index.html;
+        gzip_static on;
+        gzip_vary on;
+        add_header Cache-Control no-cache;
+
+        location /assets/ {
+            try_files ${APP_DENNY_HOMETWIN3D_DOLLAR}uri =404;
+            add_header Cache-Control "public, max-age=31536000, immutable";
+        }
+        location = /version.json { add_header Cache-Control no-store; }
+        location / { try_files ${APP_DENNY_HOMETWIN3D_DOLLAR}uri ${APP_DENNY_HOMETWIN3D_DOLLAR}uri/ =404; }
+
+        # HA on the same Umbrel uses host networking. Do not forward
+        # Umbrel cookies, forwarded headers or arbitrary request headers.
+        proxy_pass_request_headers off;
+        proxy_hide_header Set-Cookie;
+        proxy_redirect off;
+        location = /ha-ws {
+            if (${APP_DENNY_HOMETWIN3D_DOLLAR}http_sec_fetch_site = cross-site) { return 403; }
+            if (${APP_DENNY_HOMETWIN3D_DOLLAR}http_upgrade !~* ^websocket$) { return 400; }
+            limit_except GET { deny all; }
+            proxy_pass http://umbrel-host:8123/api/websocket;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade websocket;
+            proxy_set_header Connection upgrade;
+            proxy_set_header Sec-WebSocket-Key ${APP_DENNY_HOMETWIN3D_DOLLAR}http_sec_websocket_key;
+            proxy_set_header Sec-WebSocket-Version 13;
+            proxy_read_timeout 1d;
+            proxy_send_timeout 1d;
+        }
+        location ~ ^/ha-(media/media_player|camera/camera)\.[a-z0-9_]+$ {
+            limit_except GET { deny all; }
+            rewrite ^/ha-media/(.*)$ /api/media_player_proxy/$1 break;
+            rewrite ^/ha-camera/(.*)$ /api/camera_proxy/$1 break;
+            proxy_pass http://umbrel-host:8123;
+            proxy_read_timeout 15s;
+            error_log /dev/null crit;
+            proxy_hide_header Cache-Control;
+            add_header Cache-Control no-store always;
+            add_header X-Content-Type-Options nosniff always;
+            add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+        }
+
+        # try_files runs after nginx's rate limiter. An early return would
+        # allow unlimited guesses on PIN checks or on the write path.
+        location = /shared/check-pin {
+            limit_req zone=pin burst=5 nodelay;
+            try_files /.no-such-file /.pin/${APP_DENNY_HOMETWIN3D_DOLLAR}pin_ok;
+        }
+        location = /.pin/1 {
+            internal;
+            add_header Cache-Control no-store always;
+            return 204;
+        }
+        location = /.pin/0 {
+            internal;
+            client_max_body_size 512m;
+            add_header Cache-Control no-store always;
+            return 403;
+        }
+        location = /.denied {
+            internal;
+            client_max_body_size 512m;
+            limit_req zone=pin burst=5 nodelay;
+            try_files /.no-such-file /.pin/0;
+        }
+        location ~ "^/shared/(state\.json|model\.glb|objects/[A-Za-z0-9_-]{1,80}\.[a-z0-9]{1,8})$" {
+            root /data;
+            limit_req zone=writes burst=200 nodelay;
+            set ${APP_DENNY_HOMETWIN3D_DOLLAR}authorized 1;
+            if (${APP_DENNY_HOMETWIN3D_DOLLAR}request_method ~ ^(PUT|DELETE)$) { set ${APP_DENNY_HOMETWIN3D_DOLLAR}authorized ${APP_DENNY_HOMETWIN3D_DOLLAR}pin_ok; }
+            if (${APP_DENNY_HOMETWIN3D_DOLLAR}authorized = 0) { rewrite ^ /.denied last; }
+            limit_except GET PUT DELETE { deny all; }
+            client_max_body_size 512m;
+            client_body_temp_path /data/shared-tmp;
+            dav_methods PUT DELETE;
+            dav_access user:rw;
+            types { application/json json; model/gltf-binary glb; }
+            add_header Cache-Control no-store always;
+            add_header X-Content-Type-Options nosniff always;
+            add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+        }
+        location /shared/ { return 404; }
+    }
+}

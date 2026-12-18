@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-hometwin3d_web_1
+      APP_PORT: 8099
+      PROXY_AUTH_ADD: "true"
+    networks: [default, hometwin3d]
+
+  web:
+    extends:
+      file: ${APP_DATA_DIR}/images.yml
+      service: ${APP_DENNY_HOMETWIN3D_ARCH:?HomeTwin3D requires AMD64 or ARM64}
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [hometwin3d]
+    extra_hosts:
+      - "umbrel-host:host-gateway"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /tmp
+    environment:
+      WRITE_PIN: ${APP_PASSWORD:?Missing Umbrel app password}
+    # Use the packaged production assets and nginx without the HA Supervisor.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        mkdir -p /data/shared/objects /data/shared-tmp
+        printf '%s\n' "$$WRITE_PIN" | grep -Eq '^[0-9a-f]{64}$$'
+        printf '~^%s$$ 1;\n' "$$WRITE_PIN" > /tmp/pin.map
+        unset WRITE_PIN
+        exec /usr/sbin/nginx -e stderr -c /etc/nginx/nginx.conf -g 'daemon off;'
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/data/published:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=0700,uid=1000,gid=1000
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8099/ | grep -q '<title>HomeTwin3D</title>'"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  hometwin3d: {}

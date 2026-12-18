@@ -1,0 +1,6 @@
+# Selected by Compose after Umbrel has loaded exports.sh.
+services:
+  amd64:
+    image: ghcr.io/raza55/amd64-addon-hometwin3d:0.5.105@sha256:b2ad4993afd9f92b05a2ec040c4479107f2c2efadabad0518de9933598d2df06
+  arm64:
+    image: ghcr.io/raza55/aarch64-addon-hometwin3d:0.5.105@sha256:fde979d4c868365e988a53cbc847708590234bf1024fa3781831e68d2d16c9c4
