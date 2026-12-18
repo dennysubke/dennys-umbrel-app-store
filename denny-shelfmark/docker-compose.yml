@@ -1,3 +1,9 @@
+x-shelfmark: &shelfmark
+  image: ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
+  user: "1000:1000"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   app_proxy:
     environment:
@@ -6,14 +12,27 @@ services:
       PROXY_AUTH_ADD: "true"
     networks: [default, shelfmark]
 
+  setup:
+    <<: *shelfmark
+    network_mode: none
+    restart: "no"
+    command: ["/app/.venv/bin/python", "/opt/initialize.py"]
+    healthcheck:
+      disable: true
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/config/initialize.py:/opt/initialize.py:ro
+      - ${APP_DATA_DIR}/data/config:/config
+
   web:
-    image: ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
-    user: "1000:1000"
+    <<: *shelfmark
     restart: on-failure
     stop_grace_period: 1m
     networks: [shelfmark]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     shm_size: "512m"
     environment:
       TZ: Etc/UTC
@@ -27,7 +46,6 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
 
-# Shelfmark has no local login on first launch. Only the authenticated
-# Umbrel proxy shares its network. Outbound provider access stays available.
+# Only Umbrel's authenticated proxy shares the web service's network.
 networks:
   shelfmark: {}

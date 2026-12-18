@@ -10,13 +10,13 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Search for a book by title or author, compare editions and choose an ebook or audiobook. With reader accounts, everyone can suggest a title and you can approve requests in the Activity panel. Shelfmark can also check Calibre or Audiobookshelf for books you already own.
 
-  Open Shelfmark from your Umbrel dashboard. In the setup wizard, select Universal and choose Open Library or the German National Library (DNB) to search without an API key. To download a book, connect a source you have permission to use. No books, download services or subscriptions are included.
+  Open Shelfmark from your Umbrel dashboard. Sign in as admin with the app password shown by Umbrel. In the setup wizard, select Universal and choose Open Library or the German National Library (DNB) to search without an API key. To download a book, connect a source you have permission to use. No books, download services or subscriptions are included.
 
   Find finished files under Downloads/Shelfmark in Umbrel Files. You can change the Books and Audiobooks folders in the app’s Umbrel settings. If you use an external download client, connect its completed downloads folder there too.
 
   Searches go to the providers you select. Keep at least 2 GB of RAM available if you use the built-in browser for direct downloads.
 releaseNotes: |-
-  First Community Store release of Shelfmark 1.8.0 for AMD64 and ARM64. Includes the original web app, Umbrel login, persistent settings and separate output folders for ebooks and audiobooks.
+  First Community Store release of Shelfmark 1.8.0 for AMD64 and ARM64. Includes a local administrator with an individual Umbrel app password, reader requests, persistent settings and separate folders for ebooks and audiobooks.
 developer: CaliBrain
 website: https://github.com/calibrain/shelfmark
 repo: https://github.com/calibrain/shelfmark
@@ -30,8 +30,9 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shelfmark/2.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shelfmark/3.webp
 path: ""
-defaultUsername: ""
+defaultUsername: admin
 defaultPassword: ""
+deterministicPassword: true
 storage:
   dataRoot: data
 folderAccess:

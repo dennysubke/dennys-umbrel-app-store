@@ -57,6 +57,7 @@ jobs:
         if: failure()
         run: |
           docker exec shelfmark-host docker ps -a --filter label=com.docker.compose.project=denny-shelfmark
+          docker exec shelfmark-host docker logs --tail 12 denny-shelfmark_setup_1 || true
           docker exec shelfmark-host docker logs --tail 10 denny-shelfmark_web_1 || true
       - name: Remove disposable test host
         if: always()

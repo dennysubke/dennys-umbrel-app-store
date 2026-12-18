@@ -1,9 +1,15 @@
 """Exercise the actual Umbrel proxy and Shelfmark wizard without download credentials."""
+import json
+from pathlib import Path
+import secrets
 import sys
 from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
-host, phase = sys.argv[1:]
+host, phase, fixture = sys.argv[1:]
+initial = json.loads(Path(fixture, "details.json").read_text())["credentials"]["password"]
+changed = Path(fixture, "changed")
+owner = sys.stdin.read()
 base = 'https://' + host
 origin = base + ':13036'
 expect.set_options(timeout=45000)
@@ -14,8 +20,11 @@ with sync_playwright() as pw:
     for path in ('/', '/api/config', '/api/onboarding', '/socket.io/?EIO=4&transport=polling'):
         response = client.get(path, max_redirects=0)
         assert response.status in (302, 303, 307, 308, 401, 403), (path, response.status)
-    assert client.post(base + '/trpc/user.login', data={'password': sys.stdin.read()},
+    assert client.post(base + '/trpc/user.login', data={'password': owner},
                        headers={'Origin': base}).ok
+    auth = client.get('/api/auth/check').json()
+    assert auth['auth_mode'] == 'builtin' and not auth['authenticated']
+    assert client.get('/api/admin/users').status == 401
     page = ctx.new_page()
     received = []
 
@@ -39,6 +48,13 @@ with sync_playwright() as pw:
     page.on('pageerror', report_error)
     page.goto('/', wait_until='domcontentloaded')
     assert page.evaluate('window.isSecureContext')
+    page.locator('input[name="username"]').fill('admin')
+    page.locator('input[name="password"]').fill(initial if phase == 'install' else changed.read_text())
+    with page.expect_response(lambda r: r.url == origin + '/api/auth/login') as login:
+        page.locator('button[type="submit"]').click()
+    assert login.value.ok
+    assert client.get('/api/auth/check').json()['is_admin']
+    print('Local administrator login passed after', phase)
     if phase == 'install':
         assert client.get('/api/onboarding').json()['complete'] is False
         expect(page.get_by_text('Welcome to Shelfmark', exact=True)).to_be_visible()
@@ -59,9 +75,29 @@ with sync_playwright() as pw:
     assert client.get('/api/onboarding').json()['complete'] is True
     provider = client.get('/api/metadata/config').json()
     assert provider['provider'] == 'openlibrary' and provider['enabled']
-    for path in ('/api/status', '/api/settings', '/api/admin/users', '/api/activity/snapshot'):
+    for path in ('/api/status', '/api/settings', '/api/admin/users', '/api/activity/snapshot', '/api/request-policy'):
         response = client.get(path)
         assert response.ok, (path, response.status)
+    if phase == 'install':
+        # Use a second authenticated browser session for a reader with no admin privileges.
+        credentials = {'username': 'reader', 'password': secrets.token_hex(18)}
+        assert client.post('/api/admin/users', data={**credentials, 'role': 'user'}).status == 201
+        reader = pw.request.new_context(base_url=origin)
+        assert reader.post(base + '/trpc/user.login', data={'password': owner},
+                           headers={'Origin': base}).ok
+        assert reader.post('/api/auth/login', data=credentials).ok
+        assert reader.get('/api/admin/users').status == 403
+        assert reader.get('/api/request-policy').json()['requests_enabled']
+        req = reader.post('/api/requests', data={
+            'book_data': {'title': 'A Christmas Carol', 'author': 'Charles Dickens',
+                          'content_type': 'ebook', 'provider': 'openlibrary', 'provider_id': 'OL71004W'},
+            'context': {'source': '*', 'content_type': 'ebook', 'request_level': 'book'},
+        })
+        assert req.status == 201 and req.json()['status'] == 'pending', req.status
+        reader.dispose()
+    pending = client.get('/api/admin/requests?status=pending').json()
+    assert len(pending) == 1 and pending[0]['book_data']['title'] == 'A Christmas Carol'
+    print('Reader request in the administrator queue after', phase)
     if phase == 'restart':
         # One anonymous metadata lookup. Do not fetch a release or any book files.
         result = client.get('/api/metadata/search', params={'query': 'Pride and Prejudice', 'limit': 3},
@@ -77,5 +113,11 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
     assert received, 'No authenticated WebSocket frames'
     print('Umbrel login, Shelfmark search UI, metadata settings, activity API and WebSocket passed after', phase)
-    browser.close()
     assert not errors, errors
+    page.close()
+    if phase == 'install':
+        admin = next(u for u in client.get('/api/admin/users').json() if u['username'] == 'admin')
+        changed.write_text(secrets.token_hex(18))
+        assert client.put('/api/admin/users/' + str(admin['id']), data={'password': changed.read_text()}).ok
+        print('Changed the administrator password before restarting')
+    browser.close()

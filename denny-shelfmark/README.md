@@ -4,10 +4,10 @@
 
 ## First launch
 
-1. Open Shelfmark from your Umbrel dashboard over HTTPS. Sign in to Umbrel if prompted. There is no separate Shelfmark password on a fresh install.
+1. Open Shelfmark from your Umbrel dashboard over HTTPS. After Umbrel login, sign in to Shelfmark as `admin` with the app password shown by Umbrel. You can change this password in Shelfmark. The initial password will no longer work after you change it.
 2. In the setup wizard, select **Universal**. Choose **Open Library** or **DNB** for a catalog search without an API key. DNB is a good starting point for German editions. You can finish setup without selecting a release source.
 3. Search by title or author. Metadata providers receive your searches. A catalog entry describes a book. File delivery requires a source you configure separately. Use only material you are entitled to access.
-4. To manage requests for individual readers, create a local administrator under **Settings → Users & Requests** before enabling local login under **Security**. Umbrel login still protects the whole app. Keep your Umbrel credentials private.
+4. Add reader accounts under **Settings → Users & Requests**. Readers can request books and audiobooks. Review them under **Activity** and adjust the rules in Settings. Local login is required for requests. Umbrel also protects access to the app, so use reader accounts on authorized devices and keep your Umbrel credentials private.
 
 ## Files and integrations
 
@@ -24,6 +24,8 @@ Use the app settings in Umbrel to choose different output folders or change the 
 - **Library import** — A dedicated import folder such as Grimmory’s BookDrop can serve as the Books destination. Importers may move or delete files they process. Do not select the root of a managed Calibre library as an inbox.
 - **Other services** — Use a reachable LAN address and the service’s own credentials. Shelfmark runs on a separate container network. Other apps’ Docker names and Umbrel browser sessions are unavailable to it.
 - **Direct downloads** — Optional and off by default. Allow at least 2 GB of available RAM when using the bundled browser. This package runs as UID/GID 1000 with all Linux capabilities dropped. It does not configure a VPN or Tor for outgoing traffic.
+
+A one-time setup service uses Shelfmark’s own account and settings functions to create the local administrator. It has no network access. Only the setup service receives the initial password. Restarts preserve password and policy changes.
 
 The web service listens on port 8084 internally. Only Umbrel’s authenticated app proxy is exposed on port 13036. For live progress, a reverse proxy in front of Umbrel must pass WebSocket upgrades and preserve the original host and scheme.
 

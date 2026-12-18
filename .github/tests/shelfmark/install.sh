@@ -50,7 +50,7 @@ for attempt in 1 2 3; do
 done
 echo "Umbrel installed $app"
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
-jq -e '.requiresHttps and .port == 13036' "$fixture/details.json" >/dev/null
+jq -e '.requiresHttps and .port == 13036 and (.credentials.password | length >= 20)' "$fixture/details.json" >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
@@ -85,12 +85,13 @@ for phase in install restart; do
     all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
   web sh -ec '
     test "$(id -u):$(id -g)" = 1000:1000
+    test -z "${INITIAL_PASSWORD:-}"
     test "$RELEASE_VERSION" = v1.8.0
     test -s /config/.flask_secret
     test "$DESTINATION_AUDIOBOOK" = /audiobooks
     curl -fsS http://127.0.0.1:8084/api/health >/dev/null
   '
-  printf '%s' "$password" | python3 -u .github/tests/shelfmark/browser.py "$domain" "$phase"
+  printf '%s' "$password" | python3 -u .github/tests/shelfmark/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     host docker inspect "$container" | jq -e '.[0].Mounts |
       any(.[]; .Destination == "/books" and (.Source | endswith("/Downloads/Shelfmark/Books")) and .RW) and
