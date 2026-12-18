@@ -12,15 +12,15 @@ function usingApiKey(redirect = true) {
 async function authenticatePage(redirect) {
     const token = await readTabSession();
     if (token) {
-        const check = await fetch(`${url_base}/api/auth/check?api_key=${encodeURIComponent(token)}`,
+        const check = await fetch(`/api/auth/check?api_key=${encodeURIComponent(token)}`,
             {method: 'POST', cache: 'no-store'});
         if (check.ok) return token;
         sessionStorage.removeItem(tabSession);
     }
-    const info = await fetch(`${url_base}/api/public`, {cache: 'no-store'});
+    const info = await fetch('/api/public', {cache: 'no-store'});
     if (!info.ok) throw new Error('Cannot read the Kapowarr authentication mode');
     if ((await info.json()).result.authentication_method === 0) {
-        const response = await fetch(`${url_base}/api/auth`, {
+        const response = await fetch('/api/auth', {
             method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}',
             cache: 'no-store'
         });
@@ -28,7 +28,7 @@ async function authenticatePage(redirect) {
         if (response.status !== 401) throw new Error('Kapowarr login failed with HTTP ' + response.status);
     }
     if (!redirect) return null;
-    location.replace(`${url_base}/login?redirect=${encodeURIComponent(location.pathname)}`);
+    location.replace(`/login?redirect=${encodeURIComponent(location.pathname)}`);
     return new Promise(() => {}); // Stop page listeners during navigation.
 }
 
