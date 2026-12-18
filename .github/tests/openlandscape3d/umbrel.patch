@@ -1,0 +1,152 @@
+diff --git a/index.html b/index.html
+index 9755543..b1cfbc2 100644
+--- a/index.html
++++ b/index.html
+@@ -11,3 +11,2 @@
+     <link rel="manifest" href="/manifest.webmanifest" />
+-    <link rel="canonical" href="https://app.openlandscape3d.com/" />
+     <meta property="og:site_name" content="OpenLandscape3D" />
+@@ -16,11 +15,2 @@
+     <meta property="og:description" content="Plan your garden in 2D and 3D in your browser: regional plants, seasons and growth over the years, sun and shade, design checks and schedules. Free and open source; nothing to sign up for." />
+-    <meta property="og:url" content="https://app.openlandscape3d.com/" />
+-    <meta property="og:image" content="https://app.openlandscape3d.com/og.png" />
+-    <meta property="og:image:width" content="1200" />
+-    <meta property="og:image:height" content="630" />
+-    <meta property="og:image:alt" content="The OpenLandscape3D planner showing a back garden in plan and 3D" />
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+   </head>
+diff --git a/src/App.svelte b/src/App.svelte
+index c6188a0..852eb2a 100644
+--- a/src/App.svelte
++++ b/src/App.svelte
+@@ -3,4 +3,2 @@
+   import Home from './lib/ui/Home.svelte';
+-  import ConsentBanner from './lib/ui/ConsentBanner.svelte';
+-  import { trackScreen, type Screen } from './lib/analytics';
+   import type { Project } from './lib/model/types';
+@@ -100,4 +98,2 @@
+     key++;
+-    const screens: Record<string, Screen> = { home: 'home', editor: 'editor', view: 'view', print: 'print', import: 'import', missing: 'missing' };
+-    if (screens[r.name]) trackScreen(screens[r.name]);
+     document.title = 'project' in r ? `${r.project.name} — OpenLandscape3D` : 'OpenLandscape3D — free 3D landscape and garden planner';
+@@ -172,4 +168,2 @@
+
+-{#if route.name !== 'print'}<ConsentBanner />{/if}
+-
+ <style>
+diff --git a/src/app.css b/src/app.css
+index 24edc76..06ef61e 100644
+--- a/src/app.css
++++ b/src/app.css
+@@ -1 +1,13 @@
++@font-face {
++  font-family: 'Inter';
++  src: url('/inter.woff2') format('woff2');
++  font-weight: 100 900;
++  font-display: swap;
++}
++@font-face {
++  font-family: 'Fraunces';
++  src: url('/fraunces.woff2') format('woff2');
++  font-weight: 100 900;
++  font-display: swap;
++}
+ :root {
+diff --git a/src/lib/ui/EditorView.svelte b/src/lib/ui/EditorView.svelte
+index 353a626..0838842 100644
+--- a/src/lib/ui/EditorView.svelte
++++ b/src/lib/ui/EditorView.svelte
+@@ -23,5 +23,3 @@
+   import { iosImportUrl, shareUrl, transferJson } from '../io/transfer';
+-  import { sendToOpenPlan, OPENPLAN_EDITOR } from '../io/handoff';
+   import { saveProject } from '../io/storage';
+-  import { track } from '../analytics';
+
+@@ -48,3 +46,2 @@
+   let shareLong = $state(false);
+-  let openplanState = $state<{ status: 'sending' | 'error'; message?: string } | null>(null);
+   let showMore = $state(false);
+@@ -138,3 +135,2 @@
+     showExport = false;
+-    track('export', { kind });
+     // Notes that leave this browser become append-only (they can be resolved, no longer deleted).
+@@ -160,3 +156,2 @@
+     const url = await shareUrl(p, editor.cat);
+-    track('share', { long: url.length > LONG_LINK });
+     // Long links get the explanation and the alternatives instead of a cheerful "copied".
+@@ -166,3 +161,3 @@
+       if (navigator.share) await navigator.share({ title: p.name, url });
+-      else { await navigator.clipboard.writeText(url); editor.notify('View-only link copied. The design travels inside the link; your precise location does not.'); }
++      else { await navigator.clipboard.writeText(url); editor.notify('Link copied. It contains the design and opens on this Umbrel.'); }
+     } catch (e) {
+@@ -184,18 +179,2 @@
+
+-  async function openInOpenPlan() {
+-    showExport = false;
+-    editor.sealNotes();
+-    openplanState = { status: 'sending' };
+-    const win = window.open('about:blank', '_blank');
+-    try {
+-      const link = await sendToOpenPlan(toOpenPlan(p, editor.cat, { embedWebProject: false }));
+-      if (win) win.location.href = link; else window.open(link, '_blank');
+-      openplanState = null;
+-      editor.notify('Opened in OpenPlan3D');
+-    } catch (e) {
+-      win?.close();
+-      openplanState = { status: 'error', message: e instanceof Error ? e.message : String(e) };
+-    }
+-  }
+-
+   async function makeCopy() {
+@@ -260,3 +239,2 @@
+             <span class="dh">Send to</span>
+-            <button onclick={openInOpenPlan}>Open in OpenPlan3D</button>
+             <button onclick={sendToIos}>Open in the iOS app</button>
+@@ -351,3 +329,3 @@
+           <button class="btn" onclick={sendToIos}>Open in the iOS app</button>
+-          <button class="btn" onclick={() => { showMore = false; void openInOpenPlan(); }}>Open in OpenPlan3D</button>
++          <button class="btn" onclick={() => { showMore = false; void exportAs('json'); }}>OpenPlan3D JSON</button>
+         {/if}
+@@ -398,20 +376,2 @@
+
+-  {#if openplanState}
+-    <div class="modal-bg" role="presentation">
+-      <div class="modal share" role="dialog" aria-modal="true" aria-label="Open in OpenPlan3D">
+-        <h3>Open in OpenPlan3D</h3>
+-        {#if openplanState.status === 'sending'}
+-          <p class="muted">Sending the site to OpenPlan3D…</p>
+-        {:else}
+-          <p>{openplanState.message}</p>
+-          <p class="muted small">You can still open it: download the OpenPlan3D JSON, then in OpenPlan3D choose <em>Import JSON</em>. Plants, fences, patios and site objects arrive as OpenPlan3D catalog items; lawns, beds and paths stay in this app for now.</p>
+-          <div class="group">
+-            <button class="btn primary" onclick={() => { exportAs('json'); window.open(OPENPLAN_EDITOR, '_blank'); openplanState = null; }}>Download JSON & open OpenPlan3D</button>
+-            <button class="btn" onclick={() => (openplanState = null)}>Close</button>
+-          </div>
+-        {/if}
+-      </div>
+-    </div>
+-  {/if}
+-
+   {#if shareFallback}
+@@ -420,3 +380,3 @@
+         <h3>Share this design</h3>
+-        <p class="muted small">Anyone with this link can view the site in 2D and 3D and make their own copy. The design travels inside the link — nothing is uploaded, and your precise location is left out.</p>
++        <p class="muted small">Viewers need access to this Umbrel to open the link here. The link itself contains a copy of the design. Share it only with people you trust.</p>
+         {#if shareLong}
+diff --git a/src/lib/ui/Home.svelte b/src/lib/ui/Home.svelte
+index 4a2c38b..efe433d 100644
+--- a/src/lib/ui/Home.svelte
++++ b/src/lib/ui/Home.svelte
+@@ -241,3 +241,3 @@
+       {#if importNote}<p class="notice" role="status">{importNote.text} <a href="#/p/{importNote.id}">Open it</a></p>{/if}
+-      <p class="muted small">Links sent from the iOS app open here directly and ask before replacing anything.</p>
++      <p class="muted small">To move a design between devices, export the project and import the JSON file here.</p>
+     </section>
+@@ -271,3 +271,3 @@
+   <footer class="muted small">
+-    <p>Sites are saved in this browser. Your designs are never uploaded unless you choose Open in OpenPlan3D; analytics, if you allow it, sees only which screens are used.</p>
++    <p>Sites are saved in this browser. Choose Export → OpenLandscape3D project file to keep a backup. Umbrel backups do not include browser data.</p>
+     <p>Plant data is a draft, unreviewed pass — check with your local extension office. Sizes and seasons are scenarios, not predictions.</p>

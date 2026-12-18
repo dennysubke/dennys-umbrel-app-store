@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-openlandscape3d
+name: OpenLandscape3D
+category: files
+version: "0.1.0"
+tagline: A garden planner for exploring plant growth and shade in 3D
+port: 13031
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlandscape3d/logo.png
+description: |-
+  Will a young tree shade your patio in ten years? Draw your garden to scale, place trees and flower beds, then move the time controls to see where shadows fall on a summer afternoon.
+
+  Start with a sample garden, enter your measurements in metres or feet, or import a house plan from OpenPlan3D. Work on the plan and the 3D view side by side. Compare layouts, check plant spacing and print a planting list with a bloom calendar.
+
+  The plant catalogue covers three US regions. Growth, flowering and frost dates are estimates. Check local conditions before choosing plants.
+
+  Sign in with Umbrel and use a browser with WebGL 2 for 3D. Your designs stay in this browser on this device. Choose Export → OpenLandscape3D project file to keep a copy before clearing site data or changing devices. Umbrel backups do not include these designs.
+releaseNotes: |-
+  The first Umbrel package includes the editor, fonts and plant catalogue. It runs without a cloud account or an installation build. Exchange plans with OpenPlan3D using JSON files. Google Analytics and the external upload are disabled.
+developer: Laan Labs
+website: https://openlandscape3d.com/
+repo: https://github.com/laanlabs/openlandscape3d-cloud
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/343
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlandscape3d/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlandscape3d/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openlandscape3d/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
