@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pair this browser · Orca</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 2% 20%,#075874,transparent 58%),radial-gradient(ellipse at 96% 90%,#273051,transparent 56%),#080f20;color:#f5fbff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,450px);padding:clamp(22px,6vw,42px);border:1px solid #ffffff24;background:#0c1923f5;border-radius:26px;box-shadow:0 24px 80px #04081855}
+header{display:flex;align-items:center;gap:12px;font-weight:650;font-size:19px}
+img{width:39px;height:39px}
+h1{margin:30px 0 8px;line-height:1.13;font-size:29px;letter-spacing:-.8px}
+p{margin:0 0 24px;color:#bfccdf}
+label,button{font-weight:600}
+input,button{font-size:16px;border:1px solid #41506a;display:block;width:100%;margin:7px 0 14px;padding:13px;border-radius:11px;background:#0a1322;color:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #8cdeff;outline-offset:3px}
+button{color:#082430;background:#8cdeff;cursor:pointer;border:none}
+button:disabled{opacity:.62}
+footer{padding-top:18px;border-top:1px solid #ffffff20;font-size:13px;color:#9eb0c7}
+output{display:block;color:#ffca9e;margin-bottom:16px;font-size:14px}
+</style>
+<main>
+<header><img src="/assets/orca-blue-preview-CcZUAKQI.webp" alt="">Orca</header>
+<h1>Pair this browser</h1>
+<p>Enter the app password shown in Umbrel under Default credentials. Only pair devices you trust. They can run commands and edit your projects.</p>
+<form>
+<label for="password">App password</label>
+<input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+<button>Pair this browser</button>
+<output role="alert"></output>
+</form>
+<footer>After pairing, add a project in /workspace. Open its terminal and run <code>codex login --device-auth</code> or <code>claude auth login</code> to connect a provider.</footer>
+</main>
+<script>
+if (location.pathname === '/' && localStorage.getItem('orca.web.runtimeEnvironment.v1')) {
+  location.replace('/web-index.html')
+}
+const button = document.querySelector('button')
+const input = document.querySelector('input')
+const message = document.querySelector('output')
+document.querySelector('form').addEventListener('submit',async e=>{
+  e.preventDefault()
+  button.disabled = true
+  message.textContent = 'Pairing…'
+  try {
+    const body = JSON.stringify({password:input.value})
+    input.value = ''
+    const result = await fetch('/_orca/pair',{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'error'})
+    if (!result.ok) {
+      message.textContent = result.status === 401 ? 'Check the app password in Umbrel.' : 'Wait a moment and try again over HTTPS.'
+      return
+    }
+    const {pairing} = await result.json()
+    location.replace('/web-index.html#pairing=' + encodeURIComponent(pairing))
+  } catch { message.textContent = 'Refresh the page and check your Umbrel login.' }
+  finally {button.disabled = false}
+})
+</script>
+</html>

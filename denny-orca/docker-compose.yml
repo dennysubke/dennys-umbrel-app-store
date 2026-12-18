@@ -1,0 +1,74 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-orca_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, orca]
+
+  # Only the installer can write to the tool cache. It never sees the projects,
+  # user home, app password or credentials. All five archives are pinned.
+  install:
+    image: node:24.24.0-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    networks: [orca]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["node", "/opt/orca/runtime.mjs", "install"]
+    volumes:
+      - ${APP_DATA_DIR}/runtime.mjs:/opt/orca/runtime.mjs:ro
+      - ${APP_DATA_DIR}/data/tools:/tools
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: node:24.24.0-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    user: "1000:1000"
+    hostname: orca
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on: [install]
+    networks: [orca]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /workspace
+    entrypoint: ["node", "/opt/orca/server.mjs"]
+    environment:
+      PAIR_PASSWORD: ${APP_PASSWORD:?Missing Umbrel application password}
+      HOME: /home/node
+      ORCA_USER_DATA_PATH: /home/node/.config/Orca
+      CODEX_HOME: /home/node/.codex
+      ORCA_TELEMETRY_DISABLED: "1"
+      ORCA_BACKGROUND_LAUNCH: "1"
+      SHELL: /bin/bash
+      NPM_CONFIG_PREFIX: /home/node/.local
+      DISABLE_AUTOUPDATER: "1"
+      DO_NOT_TRACK: "1"
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/runtime.mjs:/opt/orca/runtime.mjs:ro
+      - ${APP_DATA_DIR}/server.mjs:/opt/orca/server.mjs:ro
+      - ${APP_DATA_DIR}/welcome.html:/opt/orca/welcome.html:ro
+      - ${APP_DATA_DIR}/data/tools:/tools:ro
+      - ${APP_DATA_DIR}/data/home:/home/node
+      - ${APP_DATA_DIR}/data/projects:/workspace
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:6768/web-index.html').then(async r=>process.exit(r.ok&&(await r.text()).includes('<title>Orca Web</title>')?0:1))"]
+      start_period: 15m
+      interval: 20s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  orca: {}

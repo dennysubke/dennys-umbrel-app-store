@@ -1,0 +1,83 @@
+// Download the official distributions directly on the owner's machine.
+import {createHash} from 'node:crypto'
+import {createReadStream} from 'node:fs'
+import {access, mkdir, rename, rm, symlink} from 'node:fs/promises'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {join} from 'node:path'
+
+const run = promisify(execFile)
+const arch = process.arch
+if (!['x64', 'arm64'].includes(arch)) throw Error('Unsupported CPU')
+const ghArch = arch === 'x64' ? 'amd64' : 'arm64'
+const assets = [
+  ['orca', 'bin/orca-ide', 1,
+    'https://github.com/stablyai/orca/releases/download/v1.4.314/orca-server-linux-' + arch + '.tar.gz',
+    {x64:'4ca1aec3f1234d2aa7102858b7592d131fdb42571f76baa1767d9bb6b8f2d0fe',
+     arm64:'6ca614cfc473d7b1a7de038b2206e7b9b859594845567ad22cccf287c4ee3631'}],
+  ['orca', 'out/renderer/web-index.html', 5,
+    'https://github.com/stablyai/orca/releases/download/v1.4.314/orca-ide_1.4.314_' + ghArch + '.deb',
+    {x64:'6c0e41ce0da1df644b36fe18aa942cfec2dd4a52d94d1834b20c93400f540f32',
+     arm64:'f67cb12b3f6f5138837abf50371aa31da4859481249e57ec0efea8bfffd85d92'}],
+  ['codex', 'bin/codex', 3,
+    'https://registry.npmjs.org/@openai/codex/-/codex-0.178.0-linux-' + arch + '.tgz',
+    {x64:'B/+rnXGqC65TJO29PE38R2W/q+fdUe3l/+EMtStML5l2+0RHWO++8U2nOYMz26CYIeXO4b/m6eQluGbi9Upb+g==',
+     arm64:'gWK0bE5DGVbjihSwp/gC60ihEdEx+Sdyth1mR8xojzFkLIjG24qP+5wKHPCm18/yYvudQKiey0z9KxC+ZsY5kQ=='}],
+  ['claude', 'claude', 1,
+    'https://registry.npmjs.org/@anthropic-ai/claude-code-linux-' + arch + '/-/claude-code-linux-' + arch + '-2.1.352.tgz',
+    {x64:'vQxyky4iTGbBPk9U8I4LGM7TR7M2pqfxhuMtGp5naZCjBB6nPeCOs61EgMmPrcGwq89/Q9EjNnOV9U1rCVWzBQ==',
+     arm64:'O81z5EDWzCrJ6dHF53qDSODrD3Y2wnX2LkNanvryS9e3kkXXYQHiX4kdUQEgDz5ajDT/+sL1XZSpiw7nBIt7EQ=='}],
+  ['gh', 'bin/gh', 1,
+    'https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_' + ghArch + '.tar.gz',
+    {x64:'09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e',
+     arm64:'46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02'}],
+]
+const key = createHash('sha256').update(arch + JSON.stringify(assets)).digest('hex').slice(0,20)
+const base = '/tools'
+export const tools = join(base, 'release-' + key)
+export const paths = ['orca/bin', 'codex/bin', 'codex/codex-path', 'claude', 'gh/bin'].map(p => join(tools, p))
+export async function installed() {
+  try {
+    for (const [dir, file] of assets) await access(join(tools,dir,file), file.endsWith('.html') ? 4 : 1)
+    return true
+  } catch { return false }
+}
+
+async function install() {
+  if (await installed()) return
+  const work = join(base, 'installing')
+  await rm(work, {recursive:true,force:true})
+  await mkdir(work)
+  for (const [name, bin, strip, url, hashes] of assets) {
+    console.log('Installing', bin, arch)
+    const archive = join(work, name + '.tgz')
+    const dir = join(work, name)
+    await mkdir(dir, {recursive:true})
+    await run('curl', ['--proto','=https','--proto-redir','=https','-fsSL','--retry','4',
+      '--retry-all-errors','--connect-timeout','20','--max-time','900','-o',archive,url])
+    const npm = hashes[arch].endsWith('=')
+    const digest = createHash(npm ? 'sha512' : 'sha256')
+    for await (const chunk of createReadStream(archive)) digest.update(chunk)
+    if (digest.digest(npm ? 'base64' : 'hex') !== hashes[arch]) throw Error(name + ' checksum mismatch')
+    if (url.endsWith('.deb')) {
+      // Only extract the web client. Do not install Electron or run package scripts.
+      await run('bash', ['-euo','pipefail','-c',
+        'dpkg-deb --fsys-tarfile "$1" | tar -xf - --no-same-owner --strip-components=5 -C "$2" ./opt/Orca/resources/app.asar.unpacked/out/renderer',
+        'extract',archive,dir])
+      await access(join(dir,'out/renderer/.orca-web-client-files.json'), 4)
+      await access(join(dir,bin), 4)
+    } else {
+      await run('tar', ['-xzf',archive,'--no-same-owner','--strip-components=' + strip,'-C',dir])
+      await access(join(dir,bin), 1)
+    }
+    await rm(archive)
+  }
+  await symlink('orca-ide',join(work,'orca/bin/orca'))
+  await rm(tools, {recursive:true,force:true})
+  await rename(work, tools)
+  console.log('Verified tools ready for', arch)
+}
+if (process.argv[2] === 'install') {
+  process.umask(0o077)
+  await install()
+}
