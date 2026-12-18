@@ -1,0 +1,22 @@
+@font-face {font-family:Poppins; font-weight:400; font-display:swap; src:url('../fonts/400.woff2') format('woff2')}
+@font-face {font-family:Poppins; font-weight:500; font-display:swap; src:url('../fonts/500.woff2') format('woff2')}
+@font-face {font-family:Poppins; font-weight:600; font-display:swap; src:url('../fonts/600.woff2') format('woff2')}
+@font-face {font-family:Poppins; font-weight:700; font-display:swap; src:url('../fonts/700.woff2') format('woff2')}
+#lyric {white-space:pre-wrap; overflow-wrap:anywhere; color:#e4ebf3}
+#streamStatus:not(:empty) {margin:20px 0 0; color:#ffc09c; font-size:14px}
+#streamStatus:empty, .historic:has(.history-list:empty) {display:none}
+.masthead {overflow-wrap:anywhere; text-align:center; max-width:100%}
+.player {min-width:0}
+.credits {margin-top:42px; font-size:12px; text-align:center; color:var(--text-muted)}
+.credits a {color:inherit; text-underline-offset:3px}
+.credits a:hover, .credits a:focus-visible {color:var(--accent)}
+.lyrics:not([data-toggle]) {opacity:.3; cursor:default}
+@media(min-width:900px) and (max-height:740px) {
+    .player {margin-top:32px}
+    .cover-album:not(.is-clip) {width:clamp(245px,44vh,315px)}
+    .historic {margin-top:36px}
+}
+@media (max-width:380px) {.control-cluster {gap:10px}}
+@media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after {animation-duration:0s !important; transition-duration:0s !important}
+}

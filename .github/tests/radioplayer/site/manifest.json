@@ -1,0 +1,9 @@
+{
+  "name": "RadioPlayer",
+  "short_name": "RadioPlayer",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0e13",
+  "theme_color": "#0b0e13",
+  "icons": [{"src":"img/cover.png","type":"image/png","sizes":"256x256"}]
+}

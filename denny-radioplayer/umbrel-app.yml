@@ -1,0 +1,48 @@
+manifestVersion: "2.0"
+id: denny-radioplayer
+name: RadioPlayer
+category: media
+version: "d23db7c"
+tagline: A web radio player with album art, lyrics and song history
+port: 18497
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-radioplayer/logo.png
+description: |-
+  Listen to a live radio station in your browser. See the current song and its cover, open the lyrics with the music note button and look back at the last four tracks. When the station data includes a video, you can switch from radio to the music video.
+
+  Open RadioPlayer and press play to try Jailson Web Rádio. To tune in to your own station, change RADIO_NAME and URL_STREAMING in Umbrel’s app settings. Use a direct HTTPS audio link that your browser can play. Save and reload the player. One station is configured for everyone who uses this installation.
+
+  Your browser connects directly to the station. With METADATA_MODE set to auto, only the demo uses online song information. For a public station you can select public to share the full stream URL with twj.es. Use off to skip all song lookups. Never enter passwords or secret links.
+
+  Album art, lyrics and videos depend on external services and may be unavailable. Online lookups can send song and artist names to Apple, lyrics.ovh and LRCLIB. Videos play through YouTube. No separate account or API key is required.
+releaseNotes: |-
+  The first Umbrel package includes German, English and Brazilian Portuguese controls, local fonts and station settings. The demo reads song titles directly from Zeno.
+developer: Jailson Bezerra
+website: https://jailsonsb2.github.io/RadioPlayer/
+repo: https://github.com/jailsonsb2/RadioPlayer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-radioplayer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-radioplayer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-radioplayer/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/346
+environment:
+  - name: RADIO_NAME
+    services: [web]
+    default: Jailson Web Rádio
+    note: Station name shown in the player and browser tab.
+  - name: URL_STREAMING
+    services: [web]
+    default: https://stream.zeno.fm/yn65fsaurfhvv
+    note: Direct HTTPS audio URL visible to all listeners. Never include passwords, tokens or secret links.
+  - name: METADATA_MODE
+    services: [web]
+    default: auto
+    options: ["auto", "public", "off"]
+    note: Auto only looks up songs for the demo. Public sends the complete station URL to twj.es. Off disables song lookups.
