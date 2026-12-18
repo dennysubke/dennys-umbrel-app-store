@@ -71,8 +71,11 @@ account_password=$(openssl rand -hex 22)
 web=${app}_web_1
 mkdir -p "$fixture/screens"
 for phase in install restart; do
+  # The two Docker health checks run independently, even when both services
+  # can already answer requests. Wait for both results before inspecting them.
   for attempt in {1..120}; do
-    if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null) == healthy ]]; then break; fi
+    states=$(host docker inspect -f '{{.State.Health.Status}}' "$container" "$web" 2>/dev/null || true)
+    if [[ $states == $'healthy\nhealthy' ]]; then break; fi
     sleep 2
   done
   for name in "$container" "$web"; do
