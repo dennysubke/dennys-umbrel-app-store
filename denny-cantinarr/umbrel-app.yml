@@ -3,7 +3,7 @@ id: denny-cantinarr
 name: Cantinarr
 category: media
 version: "1.4.0"
-tagline: A shared wishlist for movies, TV shows, books and music.
+tagline: A shared wishlist for movies, TV shows, books and music
 port: 18500
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cantinarr/logo.png
