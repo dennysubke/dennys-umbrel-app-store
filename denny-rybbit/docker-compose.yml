@@ -18,7 +18,9 @@ services:
     image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
     networks: [frontend]
     user: "1000:1000"
+    # The upstream Caddy binary carries this file capability even on port 8080.
     cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
     read_only: true
     tmpfs:
       - /data:uid=1000,gid=1000,mode=0700,size=8m
@@ -205,7 +207,7 @@ configs:
   server:
     content: |
       <clickhouse>
-        <listen_host>0.0.0.0</listen_host>
+        <listen_host replace="replace">0.0.0.0</listen_host>
         <logger>
             <level>warning</level>
             <console>true</console>

@@ -59,6 +59,7 @@ jobs:
           docker exec rybbit-host docker ps -a --filter label=com.docker.compose.project=denny-rybbit
           for service in gateway backend client clickhouse postgres redis; do
             echo "=== $service ==="
+            docker exec rybbit-host docker inspect -f '{{.State.Error}}' "denny-rybbit_${service}_1" 2>&1 | cut -c1-350 || true
             docker exec rybbit-host docker logs --tail 24 "denny-rybbit_${service}_1" 2>&1 |
               grep -Eiv 'password|secret|authorization|token|cookie|headers|postgres(ql)?://|apiKey|credential|@example' |
               sed -E 's/[A-Za-z0-9_-]{32,}/[redacted]/g' | cut -c1-240 || true
