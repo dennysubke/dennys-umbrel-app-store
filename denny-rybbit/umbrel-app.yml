@@ -16,7 +16,7 @@ description: |-
 
   The dashboard stays behind your Umbrel login. Visitors only need access to the tracking endpoints. The local HTTPS address works on devices that can reach your Umbrel and trust its certificate. For a public website, use a public HTTPS proxy for the tracker and update the script address. Setup instructions are in the package README.
 
-  Rybbit uses ClickHouse, PostgreSQL and Redis. Allow several minutes for the first start. ARM devices need ARMv8.2-A or newer, such as Raspberry Pi 5. Raspberry Pi 4 is unsupported.
+  Rybbit uses ClickHouse, PostgreSQL and Redis. Allow several minutes for the first start. ARM devices need ARMv8.2-A or newer with RCpc support, such as Raspberry Pi 5. Raspberry Pi 4 is unsupported.
 releaseNotes: |-
   The first community package includes Rybbit 2.10.0 with custom dashboards, site roles and raw event exports. The databases are private to the app and Rybbit telemetry is off by default.
 developer: Rybbit

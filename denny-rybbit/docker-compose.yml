@@ -90,6 +90,8 @@ services:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_BACKEND_URL: &origin https://${APP_DENNY_RYBBIT_HOST:?Missing local hostname}:${APP_PROXY_PORT:?Missing app port}
+      # Server-side session checks need an absolute URL. Browsers use the HTTPS origin.
+      BETTER_AUTH_URL: http://backend:3001
 
   backend:
     restart: on-failure

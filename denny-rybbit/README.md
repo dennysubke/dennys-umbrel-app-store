@@ -36,7 +36,7 @@ If traffic is missing, verify that the script returns JavaScript and that the br
 
 ## Operation
 
-- The six pinned images support Linux AMD64 and ARM64. ClickHouse requires at least ARMv8.2-A on ARM. Use a Raspberry Pi 5 or a compatible newer CPU. Raspberry Pi 4 is unsuitable. Leave memory available for both databases and monitor storage as traffic grows.
+- The six pinned images support Linux AMD64 and ARM64. On ARM, [ClickHouse 26.3](https://github.com/ClickHouse/ClickHouse/blob/v26.3.62.3-lts/docker/server/README.md) needs ARMv8.2-A or newer with the RCpc extension. Use a Raspberry Pi 5 or a compatible CPU. Raspberry Pi 4 is unsuitable. Leave memory available for both databases and monitor storage as traffic grows.
 - The backend runs in single-process mode. The ClickHouse default profile limits a query to four threads and 2 GB. Rybbit provisions a separate read-only query user. Rybbit and Next.js telemetry are disabled.
 - A public Mapbox token for the optional 3D view can be entered in **MAPBOX_TOKEN**. Restrict its allowed URLs. The browser receives this token.
 - Umbrel terminates HTTPS. Caddy routes the UI and API on one origin. Only the backend joins the internal database network and the frontend network. No container publishes a database or application port directly to the host.

@@ -90,6 +90,11 @@ for phase in install restart; do
   done
   host docker network inspect "${app}_database" | jq -e '.[0].Internal' >/dev/null
   printf '%s\n' "$password" "$account_password" | python3 -u .github/tests/rybbit/browser.py "$domain" "$phase" "$fixture"
+  host docker logs "${app}_client_1" > "$fixture/client.log" 2>&1
+  if grep -Fq 'Failed to parse URL from /api/auth/get-session' "$fixture/client.log"; then
+    echo "The Rybbit server-side session check used a relative URL" >&2
+    exit 1
+  fi
   for attempt in {1..30}; do
     if [[ $(read_events) -ge 1 ]]; then break; fi
     sleep 2
