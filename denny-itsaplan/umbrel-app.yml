@@ -15,7 +15,7 @@ description: |-
   Open the app over HTTPS from Umbrel and register the first account to become the administrator. Projects and attachments are stored on your Umbrel. Anonymous usage reporting is off. Optional integrations can send project content to the providers you choose.
 releaseNotes: |-
   This first Umbrel package includes It's a Plan 2.0.0. The new Home screen brings together your issues and inbox across projects. Pin frequently used projects to the sidebar and switch between them without losing your place.
-developer: Croffasia
+developer: Andrii Poluosmak
 website: https://itsaplan.dev
 repo: https://github.com/croffasia/itsaplan
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues

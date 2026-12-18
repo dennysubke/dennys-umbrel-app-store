@@ -48,6 +48,20 @@ jobs:
             ghcr.io/getumbrel/umbrelos:2.1.0@sha256:ce968a0877d49e58ad3fc87fa9d4ce38ad7930cc4957c635c7f28046419b1a47 /sbin/init
       - name: Verify HTTPS, accounts, projects, file storage and restart
         run: bash .github/tests/itsaplan/install.sh
+      - name: Open the board, timeline, notes and calendar in Chromium
+        if: runner.arch == 'X64'
+        run: |
+          python3 -m pip install --quiet playwright==1.56.0
+          python3 -m playwright install chromium --only-shell
+          python3 .github/tests/itsaplan/browser.py
+      - name: Save sample views
+        if: always() && runner.arch == 'X64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: itsaplan-sample-views
+          path: ${{ runner.temp }}/itsaplan/screens/*.png
+          retention-days: 1
+          if-no-files-found: ignore
       - name: Diagnose the disposable container
         if: failure()
         run: |

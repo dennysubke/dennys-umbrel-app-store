@@ -125,7 +125,7 @@ issue=$(api "/projects/$project/issues" "${json[@]}" -d "$new_issue" | jq -er .i
 printf 'Trail guide — North loop' >"$fixture/guide.txt"
 attachment=$(api "/issues/$issue/attachments" -F "file=@$fixture/guide.txt;type=text/plain" | jq -er '.url')
 check_data() {
-  api "/projects/$project" | jq -e --argjson id "$issue" 'any(.issues[]; .id == $id and .title == "Save maps for offline trips")' >/dev/null
+  api "/projects/$project/issues/board" | jq -e --argjson id "$issue" 'any(.issues[]; .id == $id and .title == "Save maps for offline trips")' >/dev/null
   api "$attachment" -o "$fixture/download.txt"
   cmp "$fixture/guide.txt" "$fixture/download.txt"
   signed_in "$origin/media$attachment" -o "$fixture/media.txt"
