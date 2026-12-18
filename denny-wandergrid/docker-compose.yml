@@ -31,11 +31,12 @@ services:
       TRUST_PROXY: "1"
       PUBLIC_URL: ""
       SESSION_TTL: 24h
-      ATTACHMENTS_DIR: /app/attachments
-      MAP_AREAS_DIR: /app/areas
+      # /app/attachments contains server modules in this image. Keep uploads separate.
+      ATTACHMENTS_DIR: /data/attachments
+      MAP_AREAS_DIR: /data/areas
     volumes:
-      - ${APP_DATA_DIR}/data/attachments:/app/attachments
-      - ${APP_DATA_DIR}/data/areas:/app/areas:ro
+      - ${APP_DATA_DIR}/data/attachments:/data/attachments
+      - ${APP_DATA_DIR}/data/areas:/data/areas:ro
     tmpfs:
       - /tmp:uid=1000,gid=1000,mode=0700,size=64m
     healthcheck:

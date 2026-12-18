@@ -71,10 +71,13 @@ ready() {
     fi
     sleep 2
   done
+  host docker logs --tail 35 "$container" 2>&1 | grep -E "Cannot find module|Error: |Database connection attempt|Initializing|permission denied" | sed -E "s#[[:alnum:]]{28,}#[redacted]#g" >&2 || true
   echo 'WanderGrid did not pass its health check' >&2
   return 1
 }
 ready
+web test -f /app/attachments/attachments.js
+web test -w /data/attachments
 for service in web db; do
   image=$(host docker inspect -f '{{.Image}}' "${app}_${service}_1")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
@@ -83,7 +86,7 @@ host docker inspect "$container" | jq -e '.[0] |
   .Config.User == "1000:1000" and .HostConfig.ReadonlyRootfs and
   (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
   (.NetworkSettings.Networks | keys == ["denny-wandergrid_database", "denny-wandergrid_frontend"]) and
-  ([.Mounts[] | select(.RW and .Type=="bind") | .Destination] == ["/app/attachments"]) and
+  ([.Mounts[] | select(.RW and .Type=="bind") | .Destination] == ["/data/attachments"]) and
   any(.HostConfig.SecurityOpt[]; test("^no-new-privileges([:=]true)?$")) and
   any(.HostConfig.CapDrop[]; ascii_upcase == "ALL" or ascii_upcase == "CAP_ALL")' >/dev/null
 host docker inspect "${app}_db_1" | jq -e '.[0] |
