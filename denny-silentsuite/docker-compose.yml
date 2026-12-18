@@ -1,0 +1,111 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-silentsuite_router_1
+      APP_PORT: 8080
+      # Native clients cannot supply an Umbrel cookie. Only expose their sync protocol.
+      PROXY_AUTH_WHITELIST: "/api/v1/authentication/is_etebase/,/api/v1/authentication/login_challenge/,/api/v1/authentication/login/,/api/v1/authentication/mfa/verify/,/api/v1/authentication/refresh_session/,/api/v1/authentication/logout/,/api/v1/authentication/change_password/,/api/v1/authentication/whoami/,/api/v1/authentication/dashboard_url/,/api/v1/collection/,/api/v1/collection/*,/api/v1/invitation/*,/api/v1/ws/*"
+      PROXY_AUTH_BLACKLIST: "/api/v1/owner/*,/api/v1/authentication/signup/,/admin,/admin/*"
+    networks: [default, frontend]
+
+  router:
+    image: nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    networks: [frontend]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      web: {condition: service_healthy}
+      server: {condition: service_healthy}
+    volumes:
+      - ${APP_DATA_DIR}/config/default.conf:/etc/nginx/conf.d/default.conf:ro
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/authentication/is_etebase/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: ghcr.io/silentsuite-io/silentsuite-web-selfhost:v0.5.26-beta@sha256:ad1bfe6c08a6b2d54f7162ac38eaf828b3c5d066ea488a94bd3a82ce2e755a53
+    restart: on-failure
+    networks: [frontend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOSTNAME: "0.0.0.0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/signup').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+      start_period: 15s
+
+  server:
+    image: ghcr.io/silentsuite-io/silentsuite-server:v0.5.26-beta@sha256:7feaaae98cfea326ac9c7dc417d87671aeeddeed53ed3e0fbe5c5990ae06e0c9
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [frontend, database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    entrypoint: ["/bin/sh", "/bootstrap/server-start.sh"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      ETEBASE_EASY_CONFIG_PATH: /tmp/etebase-server.ini
+      DATABASE_PASSWORD: ${APP_DENNY_SILENTSUITE_DB:?Missing database password}
+      ETEBASE_OWNER_PASSWORD: ${APP_PASSWORD:?Missing installation password}
+      ETEBASE_REGISTRATION_TOKEN: ${APP_DENNY_SILENTSUITE_SIGNING:?Missing registration key}
+      MFA_KEY_HEX: ${APP_DENNY_SILENTSUITE_MFA:?Missing MFA key}
+      ETEBASE_MFA_ENROLLMENT_ENABLED: "false"
+      ETEBASE_DISABLE_SIGNUP: "false"
+      ETEBASE_DISABLE_DJANGO_ADMIN: "true"
+      ETEBASE_OUTBOUND_CALDAV_ENABLED: "false"
+      CORS_ALLOWED_ORIGINS: ""
+      # The Umbrel gateway terminates TLS.
+      ETEBASE_SECURE_SSL_REDIRECT: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/server:/data
+      - ${APP_DATA_DIR}/config/server-start.sh:/bootstrap/server-start.sh:ro
+    tmpfs:
+      - /tmp:uid=101,gid=102,mode=0700,size=128m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client,sys; c=http.client.HTTPConnection('127.0.0.1',3735,timeout=5); c.request('GET','/api/v1/authentication/is_etebase/'); sys.exit(c.getresponse().status!=200)"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 40s
+
+  postgres:
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "70:70"
+    shm_size: 128mb
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_SILENTSUITE_ADMIN:?Missing PostgreSQL administrator password}
+      SILENTSUITE_PASSWORD: ${APP_DENNY_SILENTSUITE_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/10-silentsuite.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$SILENTSUITE_PASSWORD" psql -h 127.0.0.1 -U silentsuite -d silentsuite -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 20
+
+networks:
+  frontend: {}
+  database:
+    internal: true
