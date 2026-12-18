@@ -1,0 +1,90 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-parenthese_web_1
+      APP_PORT: 80
+    networks: [default, frontend]
+
+  web:
+    image: ghcr.io/iliesallali/parenthese-web:1.8.0@sha256:512567654175671af9c69ae68a112d2950322a9cb5af4d24dce214a66b9653e9
+    restart: on-failure
+    networks: [frontend, backend]
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      API_UPSTREAM: api:4000
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- -T 4 http://127.0.0.1/ | grep -q 'id=\"root\"' && wget -qO- -T 4 http://127.0.0.1/api/health | grep -q '\"ok\":true'"]
+      interval: 15s
+      timeout: 10s
+      start_period: 15s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  api:
+    image: ghcr.io/iliesallali/parenthese-api:1.8.0@sha256:60ab2f82689f7dcc8f10040c7fdaaf9a3c6133edc919c24d9f71d2369b28b371
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend, database]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgresql://parenthese:${APP_DENNY_PARENTHESE_DB_PASSWORD:?Missing database password}@db:5432/parenthese
+      JWT_SECRET: ${APP_DENNY_PARENTHESE_JWT:?Missing signing secret}
+      CORS_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      ALLOW_REGISTRATION: "false"
+      SIGNUP_PROMPTS: "false"
+      SEARCH_SOURCES: ""
+      MEDIA_STORAGE_PATH: /app/storage/media
+      MEDIA_QUOTA_PER_TREE_MB: "5120"
+      JWT_TREE_ACCESS_EXPIRES_IN: 30d
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/app/storage/media
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+    logging: *logs
+
+  db:
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: parenthese
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_PARENTHESE_DB_ADMIN:?Missing database administrator password}
+      PARENTHESE_DB_PASSWORD: ${APP_DENNY_PARENTHESE_DB_PASSWORD:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/scripts/init.sql:/docker-entrypoint-initdb.d/10-parenthese.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "parenthese"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 12
+    logging: *logs
+
+networks:
+  frontend: {}
+  backend: {}
+  database:
+    internal: true

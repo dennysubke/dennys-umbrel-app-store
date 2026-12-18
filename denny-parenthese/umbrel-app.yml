@@ -1,0 +1,48 @@
+manifestVersion: "2.0"
+id: denny-parenthese
+name: Parenthèse
+category: files
+version: "1.8.0"
+tagline: A family tree with photos, voices and stories for each person
+port: 4922
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-parenthese/logo.png
+description: |-
+  Put a face to a name in an old wedding photo. Open a relative’s profile to add the picture, a voice recording or a story about that day. Follow the branches of your family tree to see how everyone fits together.
+
+  Open Parenthèse through Umbrel over HTTPS and create your first account. Public sign-up then closes automatically. Start with one person or import a GEDCOM file from another genealogy program. The interface includes English, German and French.
+
+  Share a tree with relatives and review the changes they suggest. A share link can contain the tree password, so send it privately. Umbrel login also protects shared links by default. For guests without an Umbrel login, see the package guide before changing access.
+
+  The database and uploaded files stay on Umbrel. Back them up together. A GEDCOM export lets you move the family tree to another app, but it does not include your accounts or all annotations.
+
+  Parenthèse is available for non-commercial use under the PolyForm Noncommercial license.
+releaseNotes: |-
+  First Umbrel package for Parenthèse 1.8.0. Choose how much space each tree can use for media and how long guests stay signed in from the app settings.
+developer: Ilies Allali
+website: https://parenthese.io/en/
+repo: https://github.com/IliesAllali/parenthese
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/351
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-parenthese/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-parenthese/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-parenthese/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: MEDIA_QUOTA_PER_TREE_MB
+    services: [api]
+    default: "5120"
+    options: ["1024", "5120", "10240", "20480", "51200"]
+    note: Space in MB for each tree’s photos, videos, recordings and documents.
+  - name: JWT_TREE_ACCESS_EXPIRES_IN
+    services: [api]
+    default: 30d
+    options: ["1d", "7d", "30d"]
+    note: How long a new guest session lasts after opening a shared tree.
