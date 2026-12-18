@@ -1,0 +1,68 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-lyftr_web_1
+      APP_PORT: 80
+      # Lyftr authenticates both the browser and the Android app. Even the
+      # first signup must supply Umbrel's per-installation invitation code.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, lyftr]
+
+  web:
+    image: cwlumm/lyftr-frontend:v0.1.0-beta.15@sha256:b819370fa8c395ad2cf62abf37c8b32f91b93ef1584b01c17fbf1c28b674aff7
+    restart: on-failure
+    depends_on:
+      api:
+        condition: service_healthy
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [lyftr]
+    environment:
+      BACKEND_ORIGIN: lyftr_api
+      NGINX_ENVSUBST_OUTPUT_DIR: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=96m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  api:
+    image: cwlumm/lyftr-backend:v0.1.0-beta.15@sha256:00bbdfe0cd525408d243dd17ab4f07891ea8044ee97acf47af3dd5c4f3871cee
+    restart: on-failure
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [lyftr]
+    environment:
+      ENV: production
+      PORT: "3000"
+      DB_TYPE: sqlite
+      DB_PATH: /app/data/lyftr.db
+      JWT_SECRET: ${APP_DENNY_LYFTR_JWT:?Missing Lyftr signing key}
+      INVITE_CODE: ${APP_PASSWORD:?Missing Lyftr invitation code}
+      REGISTRATION: first-user
+      DEMO_MODE: "false"
+      CORS_ORIGIN: https://${APP_DENNY_LYFTR_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      TRUSTED_PROXIES: "127.0.0.1/32"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 4
+    volumes:
+      - ${APP_DATA_DIR}/data/lyftr:/app/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  lyftr: {}
