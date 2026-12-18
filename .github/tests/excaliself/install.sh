@@ -22,10 +22,31 @@ npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-s
 node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
 server_pid=$!
 trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-for attempt in {1..200}; do
-  if [[ -s $fixture/url ]] && umbrel user.exists.query >/dev/null 2>&1; then break; fi
-  sleep 2
-done
+# A slow or failed boot must be detected before account creation. While the
+# host is still empty, retry the Umbrel daemon once. Never reset an app test.
+wait_for_umbrel() {
+  local deadline=$((SECONDS + 100))
+  while (( SECONDS < deadline )); do
+    if [[ -s $fixture/url ]] && curl -sS --max-time 3 -o /dev/null http://127.0.0.1/ 2>/dev/null &&
+       timeout 12 docker exec excaliself-host umbreld client user.exists.query >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+if ! wait_for_umbrel; then
+  echo 'The empty test host is still unavailable. Restarting its Umbrel service.'
+  host systemctl is-active docker umbrel || true
+  host systemctl reset-failed umbrel || true
+  host systemctl restart --no-block umbrel
+  if ! wait_for_umbrel; then
+    host systemctl --failed --no-pager || true
+    host journalctl -u umbrel --no-pager -p warning -n 25 || true
+    echo 'Umbrel did not start. No application was installed.' >&2
+    exit 1
+  fi
+fi
 password=$(openssl rand -hex 18)
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
