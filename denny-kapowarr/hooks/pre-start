@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+umask 077
+for path in "$root/db" "$root/temp_downloads"; do
+  [ ! -L "$path" ]
+  install -d -m 0700 -o 1000 -g 1000 -- "$path"
+done
+
+# Create only the default library. Leave existing comics and custom mounts alone.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Kapowarr/Comics"
