@@ -1,0 +1,38 @@
+name: Check It's a Plan image indexes and port
+on:
+  push:
+    branches: [add-itsaplan-2-0-0]
+    paths: [.github/workflows/itsaplan-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compare port 3476 with community and official packages
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth=1 --filter=blob:none --no-checkout https://github.com/getumbrel/umbrel-apps.git "$RUNNER_TEMP/official"
+          git -C "$RUNNER_TEMP/official" sparse-checkout set --no-cone '/*/umbrel-app.yml' '/*/docker-compose.yml' '/*/exports.sh'
+          git -C "$RUNNER_TEMP/official" checkout --quiet
+          for root in . "$RUNNER_TEMP/official"; do
+            echo "$(git -C "$root" rev-parse HEAD)"
+            if grep -En '(^|[^0-9])3476([^0-9]|$)' "$root"/*/{umbrel-app.yml,docker-compose.yml,exports.sh}; then exit 1; fi
+          done
+      - name: Check both architectures and print the multi-platform digests
+        if: always()
+        run: |
+          set -euo pipefail
+          for name in ghcr.io/croffasia/itsaplan-{api,worker,bot,web}:2.0.0 postgres:17-alpine rustfs/rustfs:1.0.0 nginx:stable-alpine; do
+            for attempt in 1 2 3; do
+              if docker buildx imagetools inspect "$name" > "$RUNNER_TEMP/index"; then break; fi
+              sleep 3
+            done
+            grep -q 'linux/arm64' "$RUNNER_TEMP/index"
+            grep -q 'linux/amd64' "$RUNNER_TEMP/index"
+            echo "PIN $name@$(awk '/^Digest:/{print $2; exit}' "$RUNNER_TEMP/index")"
+          done
