@@ -1,0 +1,54 @@
+worker_processes 2;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events { worker_connections 1024; }
+http {
+  access_log off;
+  client_body_temp_path /tmp/body;
+  proxy_temp_path /tmp/proxy;
+  fastcgi_temp_path /tmp/fastcgi;
+  uwsgi_temp_path /tmp/uwsgi;
+  scgi_temp_path /tmp/scgi;
+  client_max_body_size 0;
+  server_tokens off;
+  resolver 127.0.0.11 valid=10s ipv6=off;
+  upstream planner {
+    zone planner 64k;
+    server api:3000 resolve;
+  }
+  upstream frontend {
+    zone frontend 64k;
+    server web:3001 resolve;
+  }
+  server {
+    listen 8080;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host ${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT};
+    proxy_set_header X-Forwarded-Host ${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT};
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port ${APP_PROXY_PORT};
+    # HSTS is host-wide. Other apps use the same Umbrel hostname.
+    proxy_hide_header Strict-Transport-Security;
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    proxy_redirect off;
+
+    # Strip exactly one prefix. Auth is /api/api/auth/... in the browser.
+    location = /api { proxy_pass http://planner/; }
+    location /api/ { proxy_pass http://planner/; }
+    location ~ ^/\.well-known/(oauth-authorization-server|oauth-protected-resource|openid-configuration)(/|$) {
+      proxy_pass http://planner;
+    }
+    location / {
+      proxy_pass http://frontend;
+      # Keep the Next.js sign-in redirects on Umbrel even if the server
+      # constructs an absolute Location from its internal listen address.
+      proxy_redirect ~^https?://(?:0\.0\.0\.0|127\.0\.0\.1|localhost|web):3001(/.*)$ https://${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT}$1;
+      proxy_redirect http://${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT}/ https://${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT}/;
+    }
+  }
+}

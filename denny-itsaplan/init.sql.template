@@ -1,0 +1,4 @@
+-- Only the PostgreSQL entrypoint gets the administrator password.
+\getenv app_password ITSAPLAN_PASSWORD
+CREATE ROLE itsaplan LOGIN PASSWORD :'app_password';
+ALTER DATABASE itsaplan OWNER TO itsaplan;

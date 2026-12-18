@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-itsaplan
+name: It's a Plan
+category: files
+version: "2.0.0"
+tagline: A project tracker with boards, timelines and shared notes
+port: 3476
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-itsaplan/logo.png
+description: |-
+  Pick a project and turn the next steps into cards. Drag a card across the board as work progresses, or switch to the timeline to spot overlapping deadlines. Keep a brief, a checklist and the files you need alongside each issue.
+
+  Bring an existing project over from Trello, Linear or Plane. The Community edition includes one workspace with multiple projects. You can use it without an AI account. If you connect an AI agent, you can assign it an issue and review its work in the comments.
+
+  Open the app over HTTPS from Umbrel and register the first account to become the administrator. Projects and attachments are stored on your Umbrel. Anonymous usage reporting is off. Optional integrations can send project content to the providers you choose.
+releaseNotes: |-
+  This first Umbrel package includes It's a Plan 2.0.0. The new Home screen brings together your issues and inbox across projects. Pin frequently used projects to the sidebar and switch between them without losing your place.
+developer: Andrii Poluosmak
+website: https://itsaplan.dev
+repo: https://github.com/croffasia/itsaplan
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/353
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-itsaplan/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-itsaplan/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-itsaplan/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data

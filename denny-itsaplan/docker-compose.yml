@@ -1,0 +1,232 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-itsaplan_gateway_1
+      APP_PORT: 8080
+    networks: [default, frontend]
+
+  gateway:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: on-failure
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
+    depends_on:
+      web:
+        condition: service_healthy
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/api/ && wget -qO /dev/null http://127.0.0.1:8080/login"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  web:
+    image: ghcr.io/croffasia/itsaplan-web:2.0.0@sha256:8946afa4102e0ff8f5d72d67a0b3a223c71e7d414376ab94fea20086ea4bc0a3
+    restart: on-failure
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      HOSTNAME: 0.0.0.0
+      NEXT_TELEMETRY_DISABLED: "1"
+      API_URL: &origin_api https://${APP_DENNY_ITSAPLAN_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing port}/api
+      SERVICE_URL_API: http://api:3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3001/login"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+    logging: *logs
+
+  api:
+    image: &api_image ghcr.io/croffasia/itsaplan-api:2.0.0@sha256:824b702898ab8f757871051f401f1439a419712015088fe7ab6f91dcd65952db
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, database, objects]
+    command: ["bun", "run", "apps/api/src/index.ts"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      bucket:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      API_PORT: "3000"
+      APP_URL: https://${APP_DENNY_ITSAPLAN_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing port}
+      API_URL: *origin_api
+      DATABASE_URL: &database_url postgres://itsaplan:${APP_DENNY_ITSAPLAN_DB:?Missing database password}@postgres:5432/itsaplan
+      BETTER_AUTH_SECRET: ${APP_DENNY_ITSAPLAN_AUTH:?Missing session secret}
+      APP_ENCRYPTION_KEY: &app_key ${APP_DENNY_ITSAPLAN_KEY:?Missing encryption key}
+      S3_ENDPOINT: http://rustfs:9000
+      S3_BUCKET: planner-attachments
+      S3_ACCESS_KEY_ID: &s3_id ${APP_DENNY_ITSAPLAN_S3_ID:?Missing storage ID}
+      S3_SECRET_ACCESS_KEY: &s3_secret ${APP_DENNY_ITSAPLAN_S3_SECRET:?Missing storage secret}
+      S3_REGION: us-east-1
+      S3_FORCE_PATH_STYLE: "true"
+      TELEMETRY_DISABLED: "1"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+    logging: *logs
+
+  worker:
+    image: ghcr.io/croffasia/itsaplan-worker:2.0.0@sha256:1eeb11b41b2ad98245f38e4c7ef9c7ca05644a84c7a6cffecde751816c6d33a4
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [background, database, objects]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *database_url
+      APP_ENCRYPTION_KEY: *app_key
+      S3_ENDPOINT: http://rustfs:9000
+      S3_BUCKET: planner-attachments
+      S3_ACCESS_KEY_ID: *s3_id
+      S3_SECRET_ACCESS_KEY: *s3_secret
+      S3_REGION: us-east-1
+      S3_FORCE_PATH_STYLE: "true"
+      TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+    logging: *logs
+
+  bot:
+    image: ghcr.io/croffasia/itsaplan-bot:2.0.0@sha256:3660ae517cc816448a18f99a93b64aa0eaaad6794e37fc5bd4510826617ff97a
+    restart: on-failure
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [background, database]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *database_url
+      APP_ENCRYPTION_KEY: *app_key
+    logging: *logs
+
+  migrate:
+    image: *api_image
+    restart: "no"
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    command: ["bun", "run", "packages/db/src/migrate.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *database_url
+      BACKUP_RETENTION_DAYS: "30"
+    volumes:
+      - ${APP_DATA_DIR}/data/backups:/backups
+    logging: *logs
+
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: itsaplan
+      POSTGRES_PASSWORD: ${APP_DENNY_ITSAPLAN_ADMIN:?Missing PostgreSQL administrator password}
+      ITSAPLAN_PASSWORD: ${APP_DENNY_ITSAPLAN_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-planner.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "itsaplan"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+    logging: *logs
+
+  rustfs:
+    image: &rustfs_image rustfs/rustfs:1.0.0@sha256:8cc9801755448b71a786705ce76692c77e14936cccd87cf2fc31842e58f4d1ff
+    restart: on-failure
+    stop_grace_period: 30s
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [objects]
+    environment:
+      RUSTFS_ACCESS_KEY: *s3_id
+      RUSTFS_SECRET_KEY: *s3_secret
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_OBS_LOG_DIRECTORY: /tmp/logs
+    volumes:
+      - ${APP_DATA_DIR}/data/rustfs:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 20
+    logging: *logs
+
+  bucket:
+    image: *rustfs_image
+    restart: "no"
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [objects]
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      S3_ACCESS_KEY_ID: *s3_id
+      S3_SECRET_ACCESS_KEY: *s3_secret
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        bucket=http://rustfs:9000/planner-attachments
+        signed() {
+          curl -fsS --retry 4 --aws-sigv4 aws:amz:us-east-1:s3 \
+            --user "$$S3_ACCESS_KEY_ID:$$S3_SECRET_ACCESS_KEY" -o /dev/null "$$@" "$$bucket"
+        }
+        signed -I 2>/dev/null || signed -X PUT
+    logging: *logs
+
+networks:
+  frontend: {}
+  background: {}
+  database:
+    internal: true
+  objects:
+    internal: true
