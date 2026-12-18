@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-yourplace_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, city]
+
+  web:
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    user: "101:101"
+    restart: on-failure
+    networks: [city]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /tmp
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        base64 -d /opt/city.b64 > city.tgz
+        sha256sum -c /opt/city.sha256
+        mkdir -p /tmp/site
+        tar -xzf city.tgz -C /tmp/site
+        rm city.tgz
+        exec nginx -c /opt/nginx.conf -g 'daemon off;'
+    volumes:
+      - ${APP_DATA_DIR}/city.b64:/opt/city.b64:ro
+      - ${APP_DATA_DIR}/city.sha256:/opt/city.sha256:ro
+      - ${APP_DATA_DIR}/nginx.conf:/opt/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=101,gid=101
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ | grep -q '<title>Your Place'"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  city:
+    internal: true
