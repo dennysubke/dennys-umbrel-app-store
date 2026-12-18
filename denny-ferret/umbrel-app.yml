@@ -1,0 +1,66 @@
+manifestVersion: "2.0"
+id: denny-ferret
+name: Ferret
+category: files
+version: "2026.12.5"
+tagline: A home inventory with QR labels, receipts and maintenance reminders
+port: 18498
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ferret/logo.png
+description: |-
+  Where did you put the spare keys? Search Ferret to find the room, shelf or box they’re in. Print a QR label for a storage box and scan it with your phone to see what’s inside.
+
+  Save photos, receipts, manuals and warranty dates alongside each item. Set a reminder to change a filter, check who borrowed your drill or put together an insurance report with photos and replacement values.
+
+  Open Ferret over HTTPS from your Umbrel dashboard and create the first account. It becomes the server administrator. Public registration stays closed. Invited users need access through Umbrel. New accounts after the first and password resets require an Apprise server with outgoing email configured.
+
+  Ferret keeps your inventory, uploads and 14 nightly backups on your Umbrel. Export the key file as described under Settings → Server → Access → Keys and keep it off the device with a separate backup. Losing the file encryption key makes uploads and backups unreadable.
+
+  No AI service is required. You can connect your own models or give an API or MCP client a read-only key. A connected client can read the household data you give it access to.
+releaseNotes: |-
+  Ferret 2026.12.5 lets you attach documents found through Paperless-ngx search. This first Umbrel package includes HTTPS, local nightly backups and support for AMD64 and ARM64.
+developer: Digital Empire
+website: https://github.com/ferret-project/ferret
+repo: https://github.com/ferret-project/ferret
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ferret/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ferret/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ferret/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/347
+storage:
+  dataRoot: data
+environment:
+  - name: PUBLIC_URL
+    services: [web]
+    note: Defaults to the local HTTPS address used by Umbrel. For another primary address enter its exact HTTPS origin including the port, without a path or trailing slash.
+  - name: TRUSTED_ORIGINS
+    services: [web]
+    note: Optional comma-separated HTTPS origins for password sign-in on other trusted addresses. Include the port. Never use a wildcard.
+  - name: APPRISE_URL
+    services: [web]
+    note: Optional address of a trusted Apprise API server. Ferret sends notification destinations and message contents to this server.
+  - name: MAIL_URL
+    services: [web]
+    note: Optional Apprise mailtos:// sender URL for invitations, verification and resets. Requires APPRISE_URL. Use a dedicated SMTP relay or app password. This value is visible in settings.
+  - name: VAPID_SUBJECT
+    services: [web]
+    note: For Safari push on a local domain, set a mailto address on a public domain you control.
+  - name: CHAT_URL
+    services: [web]
+    note: Optional OpenAI-compatible endpoint for Ask Ferret. Choose a trusted server and set CHAT_MODEL.
+  - name: CHAT_MODEL
+    services: [web]
+    note: Exact text model name served at CHAT_URL.
+  - name: VISION_URL
+    services: [web]
+    note: Optional OpenAI-compatible endpoint for photo analysis. Images can be sent there automatically. Set VISION_MODEL before enabling it.
+  - name: VISION_MODEL
+    services: [web]
+    note: Exact vision model name served at VISION_URL.
