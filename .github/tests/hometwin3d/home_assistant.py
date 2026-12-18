@@ -1,10 +1,12 @@
 """Exercise the actual HA API on a throwaway umbrelOS runner."""
 import http.cookiejar
+import itertools
 import json
 from pathlib import Path
 import secrets
 import ssl
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -52,11 +54,23 @@ with connect(f"wss://{domain}:13034/ha-ws", origin=origin, ssl=tls, proxy=None,
     assert request({"type": "auth", "access_token": token})["type"] == "auth_ok"
     entity = "input_boolean.test_lamp"
 
-    def state(msg_id):
-        states = request({"id": msg_id, "type": "get_states"})["result"]
-        return next(s["state"] for s in states if s["entity_id"] == entity)
+    # Onboarding can accept logins before integrations have registered
+    # their entities. Keep the same authenticated WebSocket throughout.
+    ids = itertools.count(1)
 
-    assert state(1) == "off"
-    assert request({"id": 2, "type": "call_service", "domain": "input_boolean",
+    def await_state(expected):
+        deadline = time.monotonic() + 60
+        while True:
+            response = request({"id": next(ids), "type": "get_states"})
+            assert response["success"]
+            state = next((s["state"] for s in response["result"] if s["entity_id"] == entity), None)
+            if state == expected:
+                return
+            if time.monotonic() >= deadline:
+                raise AssertionError(f"{entity} expected {expected}, last state {state}")
+            time.sleep(1)
+
+    await_state("off")
+    assert request({"id": next(ids), "type": "call_service", "domain": "input_boolean",
                     "service": "turn_on", "service_data": {"entity_id": entity}})["success"]
-    assert state(3) == "on"
+    await_state("on")
