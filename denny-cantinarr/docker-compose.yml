@@ -1,0 +1,63 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-cantinarr_web_1
+      APP_PORT: 8585
+      # Cantinarr handles household logins, phone pairing and API authentication.
+      PROXY_AUTH_ADD: "false"
+
+  # Claim the first account over loopback before the networked server starts.
+  setup:
+    image: ghcr.io/windoze95/cantinarr:1.4.0@sha256:646a239f66ddbbbf732f76f6a59a7c9d9c445099a9127b4d89b90ffc2ef52101
+    user: "1000:1000"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["python3", "-IB", "/opt/first-start.py"]
+    environment:
+      HOME: /config
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Cantinarr app password}
+      CANTINARR_DISABLE_UPDATE_CHECK: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/scripts/first-start.py:/opt/first-start.py:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+
+  web:
+    image: ghcr.io/windoze95/cantinarr:1.4.0@sha256:646a239f66ddbbbf732f76f6a59a7c9d9c445099a9127b4d89b90ffc2ef52101
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      default:
+        aliases: [denny-cantinarr]
+    environment:
+      HOME: /config
+      TZ: ${TZ:-Etc/UTC}
+      CANTINARR_SERVER_NAME: Cantinarr
+      CANTINARR_DISABLE_UPDATE_CHECK: "true"
+      CANTINARR_PUSH_GATEWAY_URL: ""
+      CANTINARR_ARR_CALLBACK_URL: http://denny-cantinarr:8585
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8585/api/health"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

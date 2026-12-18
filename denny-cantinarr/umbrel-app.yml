@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-cantinarr
+name: Cantinarr
+category: media
+version: "1.4.0"
+tagline: A shared wishlist for movies, TV shows, books and music.
+port: 18500
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cantinarr/logo.png
+description: |-
+  Pick a movie for the weekend, request just the seasons you missed or add an audiobook to your reading list. Everyone in your household can see what is already available, what someone else has requested and when a download finishes.
+
+  Sign in as admin with the app password under Default credentials in Umbrel. Open Settings → Add Instance to connect Radarr for movies, Sonarr for TV, Chaptarr for books or Lidarr for music. You can browse first. Fulfilling requests requires a working library manager and its own sources.
+
+  Give each person an account, set request limits and decide which titles need approval. Connect a media server such as Jellyfin or Plex to open available titles. The Cantinarr mobile apps use the same server and accounts.
+
+  Cantinarr handles sign-in directly. Catalog searches and artwork can contact external services. Phone notifications through the community relay are optional and off by default. This package has no direct access to your media files.
+releaseNotes: |-
+  Cantinarr 1.4.0 lets eligible users choose a destination folder for new movies and shows. Pending labels now follow the requested seasons. This first Umbrel package includes HTTPS, an individual administrator password and persistent storage for AMD64 and ARM64.
+developer: Julian Dice
+website: https://cantinarr.com
+repo: https://github.com/windoze95/cantinarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/349
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cantinarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cantinarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cantinarr/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: CANTINARR_SERVER_NAME
+    services: [web]
+    default: Cantinarr
+    note: Name shown to people who connect to this library.
+  - name: CANTINARR_ARR_CALLBACK_URL
+    services: [web]
+    default: http://denny-cantinarr:8585
+    note: Internal address for instant updates from other Umbrel apps. For remote library managers, use a trusted HTTPS origin they can reach and reconfigure instant updates.
+  - name: CANTINARR_PUSH_GATEWAY_URL
+    services: [web]
+    default: ""
+    note: Leave blank to disable phone push. Enter https://push.cantinarr.com to register with the community relay or use your own gateway.
