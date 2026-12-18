@@ -1,0 +1,36 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-popcorn-vote_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, popcorn]
+
+  web:
+    image: ghcr.io/stadicus/popcorn-vote:1.5.0@sha256:aefdea25d9d9a999970fea3432611c584b79069dcf0005cbc6f1d780f1cb7a43
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [popcorn]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DATA_DIR: /data
+      PORT: "3000"
+      PROTOCOL_HEADER: x-forwarded-proto
+      ADDRESS_HEADER: x-forwarded-for
+      XFF_DEPTH: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+# The image provides its own /healthz probe. Only the Umbrel gateway
+# can reach the app. Outbound access is needed for movie lookups.
+networks:
+  popcorn: {}

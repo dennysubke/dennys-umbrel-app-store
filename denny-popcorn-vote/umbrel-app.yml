@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-popcorn-vote
+name: Popcorn Vote
+category: media
+version: "1.5.0"
+tagline: A family voting app for choosing the next movie
+port: 13038
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-popcorn-vote/logo.png
+description: |-
+  Pick a film together. Everyone can suggest movies and spend votes on their favorites. By default, each person starts with three votes and gets one more each week, up to five. Save yours for a future pick or put several on the same film.
+
+  Follow the standings on a TV while everyone votes from their phones. If two or more films tie for first place, spin the wheel to pick a winner. After the credits, give the movie a star rating and look back through your shared film diary.
+
+  Open Popcorn Vote from Umbrel over HTTPS. Have a TMDB API key ready for setup and movie searches. An OMDb key is optional for IMDb ratings. Choose a new four-digit family PIN and add the voters in your browser. The interface supports ten languages, including German.
+
+  Share the app with trusted Umbrel users after setup. Anyone with access and the PIN can vote for any family member. Searches go to the movie databases you use. Your votes, film diary, covers and nightly backups stay on Umbrel. Popcorn Vote helps you choose a film to watch on your own streaming service or media player.
+releaseNotes: |-
+  First Community Store release of Popcorn Vote 1.5.0 for AMD64 and ARM64. Includes browser setup, a live TV scoreboard, a tiebreaker wheel and a rated archive. Version 1.5.0 adds Arabic and applies the vote limit to saved and placed votes together.
+developer: Stadicus
+website: https://popcornvote.org
+repo: https://github.com/Stadicus/popcorn-vote
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/360
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-popcorn-vote/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-popcorn-vote/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-popcorn-vote/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
