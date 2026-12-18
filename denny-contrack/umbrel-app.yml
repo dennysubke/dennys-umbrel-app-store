@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-contrack
+name: Contrack
+category: files
+version: "2.0.6"
+tagline: A personal address book with notes and follow-up reminders
+port: 3210
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-contrack/logo.png
+description: |-
+  Who did you promise to send that book to? Open a contact in Contrack to see your notes, calls and meetings together. Add a reminder as you write a note. Each morning, Pulse shows upcoming birthdays, promises to keep and people you haven’t spoken to in a while.
+
+  Open Contrack through Umbrel over HTTPS and create the first administrator account. Import a vCard or a Google or LinkedIn CSV file, then review possible duplicates side by side. Search your contacts and notes locally without an API key.
+
+  Your address book, attachments and database snapshots stay on Umbrel. Automatic address lookups are off by default. You can place pins yourself. Maps and site icons use external services. If you connect an AI provider, it can receive contact details and notes.
+releaseNotes: |-
+  First Umbrel package for Contrack 2.0.6. This version improves contact and calendar sync and retries failed CardDAV changes on the next edit.
+developer: Arvind Arik
+website: https://github.com/arvarik/contrack
+repo: https://github.com/arvarik/contrack
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/352
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-contrack/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-contrack/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-contrack/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: GEOCODING_DISABLED
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Keep true to block automatic address lookups. Setting this to false allows Contrack to send contact addresses to OpenStreetMap’s Nominatim service.

@@ -1,0 +1,32 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-contrack_web_1
+      APP_PORT: 3210
+    networks: [default, contrack]
+
+  web:
+    image: ghcr.io/arvarik/contrack:2.0.6@sha256:8e45ad3aa30df38f6eb0897b368b2c8eb0647cf793d9ab1d562e267b848c325d
+    restart: on-failure
+    stop_grace_period: 30s
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [contrack]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3210"
+      DATA_DIR: /app/data
+      AUTH_REQUIRED: "true"
+      PUBLIC_URL: https://${APP_DENNY_CONTRACK_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      TRUST_PROXY_HOPS: "1"
+      GEOCODING_DISABLED: "true"
+      MODEL_DOWNLOADS: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/contrack:/app/data
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  contrack: {}
