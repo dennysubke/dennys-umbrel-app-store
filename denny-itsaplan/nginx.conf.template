@@ -43,6 +43,12 @@ http {
     location ~ ^/\.well-known/(oauth-authorization-server|oauth-protected-resource|openid-configuration)(/|$) {
       proxy_pass http://planner;
     }
-    location / { proxy_pass http://frontend; }
+    location / {
+      proxy_pass http://frontend;
+      # Keep the Next.js sign-in redirects on Umbrel even if the server
+      # constructs an absolute Location from its internal listen address.
+      proxy_redirect ~^https?://(?:0\.0\.0\.0|127\.0\.0\.1|localhost|web):3001(/.*)$ https://${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT}$1;
+      proxy_redirect http://${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT}/ https://${APP_DENNY_ITSAPLAN_HOST}:${APP_PROXY_PORT}/;
+    }
   }
 }

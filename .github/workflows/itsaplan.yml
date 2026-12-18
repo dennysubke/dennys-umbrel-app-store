@@ -1,7 +1,5 @@
 name: Verify It's a Plan on Umbrel
 on:
-  push:
-    branches: [add-itsaplan-2-0-0]
   pull_request:
     paths:
       - denny-itsaplan/**
@@ -29,7 +27,7 @@ jobs:
           npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
           node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-itsaplan --check-images
   install:
-    if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:

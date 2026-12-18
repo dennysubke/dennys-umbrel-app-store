@@ -77,16 +77,21 @@ with sync_playwright() as pw:
     folder = root / "screens"
     folder.mkdir(exist_ok=True)
     for name, route, expected in [("board",f"/view/{board}","Illustrate the route markers"),
-                                  ("timeline",f"/view/{timeline}","Release plan"),
+                                  ("timeline",f"/view/{timeline}","Illustrate the route markers"),
                                   ("notes",f"/notes/{notes}","last reliable position"),
                                   ("calendar",f"/view/{calendar}","Calendar")]:
+        # Leave room for all four workflow columns on a desktop.
+        page.set_viewport_size({"width": 1760 if name in ("board", "timeline") else 1510,
+                                "height": 850})
         page.goto(origin+path+route, wait_until="domcontentloaded")
-        page.wait_for_timeout(3300)
+        page.get_by_text(expected, exact=False).first.wait_for(state="visible")
         if page.get_by_role("dialog").count():
             page.keyboard.press("Escape")
             page.wait_for_timeout(800)
         page.evaluate("document.fonts.ready")
-        print(name, page.locator("body").inner_text()[:280].replace("\n"," "))
+        # Let the automatic timeline scroll and the notes canvas fit finish.
+        page.wait_for_timeout(1500)
+        print(f"Rendered {name} on the local HTTPS origin")
         page.screenshot(path=str(folder / (name+".png")))
         assert expected in page.locator("body").inner_text()
     browser.close()

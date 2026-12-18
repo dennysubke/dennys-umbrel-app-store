@@ -100,6 +100,10 @@ json=(-H 'Content-Type: application/json')
 request -f -c "$cookies" -H "Origin: https://$domain" "${json[@]}" \
   --data "{\"password\":\"$password\"}" "https://$domain/trpc/user.login" -o /dev/null
 browser() { request -f -b "$cookies" -H "Origin: $origin" "$@"; }
+landing=$(browser -w '%{redirect_url}' -o /dev/null "$origin/")
+[[ $landing == "$origin/login" || $landing == "$origin/login?"* ]]
+browser "$origin/register" -o "$fixture/register"
+grep -Fq "$origin/api" "$fixture/register"
 browser -D "$fixture/headers" "$origin/login" -o "$fixture/login"
 grep -Fq "$origin/api" "$fixture/login"
 if grep -iq '^strict-transport-security:' "$fixture/headers"; then
