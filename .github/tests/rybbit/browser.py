@@ -2,7 +2,9 @@
 import json
 import re
 import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from playwright.sync_api import sync_playwright
 
 domain, phase, folder = sys.argv[1:]
@@ -52,7 +54,7 @@ with sync_playwright() as pw:
         assert configured.ok, configured.status
     else:
         site = json.loads(saved.read_text())
-        page.wait_for_url(origin + "/")
+        page.wait_for_url(re.compile(re.escape(origin) + r"/(?:[?#]|\d+|$)"))
         existing = api.get(f'/api/organizations/{site["organizationId"]}/sites')
         assert existing.ok and any(s["siteId"] == site["siteId"] for s in existing.json()["sites"])
         closed = api.post("/api/auth/sign-up/email", headers={"Origin": origin},
@@ -65,14 +67,37 @@ with sync_playwright() as pw:
     assert "javascript" in guest.request.get(script).headers["content-type"]
     assert guest.request.get(f"/api/site/tracking-config/{key}").json()["trackInitialPageView"]
     if first:
-        # A document on a different origin, with no Umbrel session or Rybbit cookies.
-        visitor = guest.new_page()
-        test_url = dashboard + "/rybbit-test"
-        visitor.route(test_url, lambda route: route.fulfill(
-            content_type="text/html", body=f'<title>Visitor test</title><script src="{script}" defer></script>'))
-        with visitor.expect_response(lambda r: r.url == origin + "/api/track" and
-                                     r.request.method == "POST", timeout=35000) as event:
-            visitor.goto(test_url)
-        assert event.value.ok and event.value.json()["success"]
-        print("Anonymous tracking script recorded a cross-origin pageview")
+        # Serve a real page on a second origin. No intercepted network requests,
+        # Umbrel session or Rybbit account are involved in this visit.
+        class TestSite(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path != "/rybbit-test":
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.end_headers()
+                self.wfile.write(f'<!doctype html><title>Visitor test</title>'
+                                 f'<script src="{script}" defer></script>'.encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), TestSite) as server:
+            Thread(target=server.serve_forever, daemon=True).start()
+            website = f"http://127.0.0.1:{server.server_port}"
+            preflight = guest.request.fetch("/api/track", method="OPTIONS", max_redirects=0, headers={
+                "Origin": website, "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            })
+            assert preflight.ok, preflight.status
+            assert preflight.headers.get("access-control-allow-origin") == website
+            visitor = guest.new_page()
+            visitor.on("requestfailed", lambda req: print(req.url, req.failure))
+            visitor.on("pageerror", lambda err: print("Script error", str(err)[:250]))
+            visitor.on("console", lambda m: print(m.type, m.text[:250]) if m.type in ("warning", "error") else None)
+            visitor.on("response", lambda r: print(r.request.method, r.status, r.url))
+            visitor.goto(website + "/rybbit-test")
+            visitor.wait_for_function("() => typeof window.rybbit?.pageview === 'function'")
+            visitor.wait_for_function("url => performance.getEntriesByName(url).some(e => e.initiatorType === 'fetch')",
+                                      arg=origin + "/api/track")
+            server.shutdown()
+        print("Anonymous visit sent by the tracking script, checking storage in ClickHouse next")
     browser.close()
