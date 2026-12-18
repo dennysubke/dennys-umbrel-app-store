@@ -1,0 +1,48 @@
+manifestVersion: "2.0"
+id: denny-videola
+name: Videola
+category: media
+version: "1.0.9"
+tagline: A video editor with keyframes, color grading and audio mixing
+port: 18499
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-videola/logo.png
+description: |-
+  Drag clips onto a timeline, trim each shot and cut to the beat of a song. Preview effects on your own footage, animate a title with keyframes or add subtitles. Mix the soundtrack and export an MP4 or WebM, depending on your browser’s codecs.
+
+  Open Videola over HTTPS in a current desktop version of Chrome or Edge with graphics acceleration enabled. Sign in to Umbrel as usual. Local editing needs no additional account. Your computer handles playback and export.
+
+  Save your work as a .videola file and keep the original clips. Automatic recovery stays in this browser on this device. Clearing site data can erase it. Only projects saved through the server API and publishing settings live on your Umbrel.
+
+  For optional link imports, open Import media and enter the app password shown by Umbrel in the Token field. This password also grants access to server projects. Use it only on trusted devices. Downloads are limited to 512 MiB by default.
+releaseNotes: |-
+  Videola 1.0.9 adds image overlays, media imports from links and solid or gradient backgrounds. This first community package includes HTTPS, a per-installation server token and support for AMD64 and ARM64.
+developer: gilde.org
+website: https://videola.app/
+repo: https://github.com/fgilde/videola
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/348
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-videola/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-videola/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-videola/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/tmp/*
+environment:
+  - name: VIDEOLA_MAX_FETCH_BYTES
+    services: [web]
+    default: "536870912"
+    note: Maximum size of one link download in bytes. Use a positive integer and allow extra disk space for merging audio and video.
+  - name: VIDEOLA_LOCALE
+    services: [web]
+    default: en
+    options: ["en", "de"]
+    note: Language for server-generated names. The editor has its own language switch.
