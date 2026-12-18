@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-azuracast
+name: AzuraCast
+category: media
+version: "0.24.1"
+tagline: A web radio studio for live shows and scheduled playlists
+port: 18495
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-azuracast/logo.png
+description: |-
+  Run your own internet radio station on Umbrel. Upload music, build playlists and give a show a regular slot in the weekly schedule. AutoDJ keeps the station on air between live sets.
+
+  Invite DJs to broadcast from a browser, take song requests and see what is playing across your stations. Check listening history and audience reports to see which shows people tune in for.
+
+  Allow a few minutes for the first start. Open AzuraCast over Umbrel HTTPS, create your administrator account and name your first station. Keep the port in the Site Base URL and leave Use Web Proxy for Radio enabled. Add tracks to a playlist, then choose Start Station and confirm Restart Broadcasting to go on air.
+
+  The studio and player pages require your Umbrel login. To share audio without a login, set SHARED_STATION to one station’s short name in Umbrel and replace /listen/ with /stream/ in its direct audio link. Anyone who can reach that link can listen. Leave the setting empty to keep streams private.
+
+  Use Web DJ for live shows and the web interface for uploads. This package opens no separate encoder or SFTP ports. Broadcasting outside your network requires a reachable HTTPS address.
+releaseNotes: |-
+  This first Umbrel package includes AzuraCast 0.24.1 with Icecast, Liquidsoap, MariaDB and Redis. Station files and backups stay on your Umbrel. Updates are managed through the app store.
+developer: AzuraCast
+website: https://www.azuracast.com
+repo: https://github.com/AzuraCast/AzuraCast
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-azuracast/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-azuracast/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-azuracast/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/341
+storage:
+  dataRoot: data
+environment:
+  - name: SHARED_STATION
+    services: [gateway]
+    note: Optional station short name. Anyone who can reach /stream/SHORT_NAME/radio.mp3 can listen without a login. Leave blank for private listening. See the package README for supported mounts.

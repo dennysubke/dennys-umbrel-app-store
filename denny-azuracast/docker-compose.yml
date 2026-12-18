@@ -1,0 +1,112 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-azuracast_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Only the optional, read-only stream route reaches Caddy without a login.
+      PROXY_AUTH_WHITELIST: /stream/*
+    networks: [default, radio]
+
+  gateway:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    restart: on-failure
+    networks: [radio]
+    user: "1000:1000"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec caddy run --config - --adapter caddyfile <<'CADDY'
+        {
+          admin off
+          persist_config off
+          auto_https off
+          servers {
+            trusted_proxies static private_ranges
+            trusted_proxies_strict
+          }
+        }
+        :8080 {
+          @audio {
+            method GET HEAD
+            path_regexp audio ^/stream/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+[.](mp3|ogg|opus|aac|m4a|flac))$
+          }
+          route {
+            handle @audio {
+              @private expression `{env.SHARED_STATION} != {re.audio.1}`
+              respond @private 404
+              request_header -Cookie
+              request_header -Authorization
+              rewrite * /listen/{re.audio.1}/{re.audio.2}
+            }
+            handle /stream/* {
+              respond 404
+            }
+            # AzuraCast otherwise drops the external port when behind a proxy.
+            reverse_proxy web:80 {
+              header_up X-Forwarded-Host {host}
+              header_up X-Forwarded-Port ${APP_PROXY_PORT:?Missing Umbrel port}
+              header_up X-Forwarded-Proto https
+              header_up X-Real-IP {client_ip}
+              header_up X-Forwarded-For {client_ip}
+              header_up -CF-Connecting-IP
+              flush_interval 50ms
+            }
+          }
+        }
+        CADDY
+    depends_on:
+      web: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/api/status"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+      start_period: 3m
+
+  web:
+    image: ghcr.io/azuracast/azuracast:0.24.1@sha256:ed517bef827c9f074370d48f61d1cbba5bb05f40dd04b46b031ec107443583a2
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [radio]
+    logging: *logs
+    ulimits:
+      nofile: {soft: 65536, hard: 65536}
+    environment:
+      APPLICATION_ENV: production
+      AZURACAST_PUID: "1000"
+      AZURACAST_PGID: "1000"
+      MYSQL_PASSWORD: ${APP_DENNY_AZURACAST_DB:?Missing database password}
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_AZURACAST_ROOT:?Missing database root password}
+      ENABLE_WEB_UPDATER: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/stations:/var/azuracast/stations
+      - ${APP_DATA_DIR}/data/backups:/var/azuracast/backups
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+      - ${APP_DATA_DIR}/data/uploads:/var/azuracast/storage/uploads
+      - ${APP_DATA_DIR}/data/shoutcast2:/var/azuracast/storage/shoutcast2
+      - ${APP_DATA_DIR}/data/stereo_tool:/var/azuracast/storage/stereo_tool
+      - ${APP_DATA_DIR}/data/rsas:/var/azuracast/storage/rsas
+      - ${APP_DATA_DIR}/data/geoip:/var/azuracast/storage/geoip
+      - ${APP_DATA_DIR}/data/sftpgo:/var/azuracast/storage/sftpgo
+      - ${APP_DATA_DIR}/data/acme:/var/azuracast/storage/acme
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1/api/status"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+      start_period: 3m
+
+networks:
+  radio: {}
