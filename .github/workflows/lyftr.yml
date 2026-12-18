@@ -1,0 +1,65 @@
+name: Verify Lyftr on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-lyftr/**
+      - .github/tests/lyftr/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/lyftr.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the package with the Umbrel linter
+        run: |
+          tools="$RUNNER_TEMP/umbrel-lint"
+          mkdir -p "$tools/.tools"
+          for file in package.json package-lock.json .tools/lint-apps.mjs; do
+            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/getumbrel/umbrel-apps/add52a49ffb7a7654e18bf88c8987b821929a5a1/$file" -o "$tools/$file"
+          done
+          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
+          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-lyftr --check-images
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.1.0 host
+        run: |
+          docker run -d --name lyftr-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.0@sha256:ce968a0877d49e58ad3fc87fa9d4ce38ad7930cc4957c635c7f28046419b1a47 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Verify signup, training, nutrition, exports and persistence
+        run: bash .github/tests/lyftr/install.sh
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker exec lyftr-host docker ps -a --filter label=com.docker.compose.project=denny-lyftr
+          for service in api web; do
+            docker exec lyftr-host docker logs --tail 20 "denny-lyftr_${service}_1" || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv lyftr-host

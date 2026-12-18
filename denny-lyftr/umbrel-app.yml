@@ -1,0 +1,51 @@
+manifestVersion: "2.0"
+id: denny-lyftr
+name: Lyftr
+category: files
+version: "0.1.0-beta.15"
+tagline: A training log for workouts, meals and body weight
+port: 13040
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lyftr/logo.png
+description: |-
+  Pick a routine, check what you lifted last time and record each set as you train. Lyftr times your breaks and keeps track of personal records. You can also log meals, compare calories and macros with your daily targets and follow your weight over time.
+
+  On your first visit, choose Create account. Paste the password shown in Umbrel’s app settings into the Invite code field. Enter your email address and choose a separate password for Lyftr. Registration closes after the first account. To invite someone else, temporarily set REGISTRATION to open in the app settings. They will need the same invite code.
+
+  Use Lyftr in a browser or enter the app’s HTTPS address in the Lyftr Android app. Trust your Umbrel’s local certificate on each device. Lyftr handles sign-in for both.
+
+  Your logs and custom exercise photos stay on your Umbrel. Lyftr downloads its exercise catalog from open-exercise-db. Food searches and barcode lookups use Open Food Facts. You can also enter food by hand.
+
+  Lyftr is in beta. Back up your data before updating.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Lyftr 0.1.0-beta.15 adds a workout summary and retries food and weight entries when the connection returns. This package includes HTTPS, an invitation code and local SQLite storage.
+developer: Cawlumm
+website: https://lyftr-app.pages.dev/
+repo: https://github.com/Cawlumm/lyftr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/362
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lyftr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lyftr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lyftr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: REGISTRATION
+    services: [api]
+    default: first-user
+    options: [first-user, closed, open]
+    note: First-user accepts one account on an empty server. Closed blocks all signups. Open allows more people to join with the invite code.
+  - name: CORS_ORIGIN
+    services: [api]
+    note: Leave unset for the Umbrel address. For a custom domain, list the exact browser origins separated by commas, including https:// and any nonstandard port.
+  - name: OEDB_CATALOG_URLS
+    services: [api]
+    note: Leave unset for daily exercise updates. Enter off to stop catalog downloads or provide the URL of a compatible catalog mirror.
