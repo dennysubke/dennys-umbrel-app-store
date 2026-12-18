@@ -19,6 +19,17 @@ http {
     default close;
     websocket upgrade;
   }
+  # Keep the Home Assistant API private except for calls made by HAD.
+  map "$request_method:$uri" $had_forward {
+    default 0;
+    POST:/api/ha/auth/token 1;
+    GET:/api/ha/api/ 1;
+    GET:/api/ha/api/websocket 1;
+    ~^GET:/api/ha/api/history/period/[^/]+$ 1;
+    ~^GET:/api/ha/api/(camera_proxy|media_player_proxy|image_proxy)/[a-zA-Z0-9_.-]+$ 1;
+    "~^GET:/api/ha/api/image/serve/[0-9a-f]{32}/(original|256x256|512x512)$" 1;
+    ~*^GET:/api/ha/local/.+[.](png|jpe?g|gif|webp|avif)$ 1;
+  }
 
   server {
     listen 8080;
@@ -38,8 +49,8 @@ http {
 
     # Relay only the endpoints the HAD client uses. Home Assistant performs
     # its own authentication. Never forward Umbrel cookies or proxy headers.
-    location ~ ^/api/ha/(auth/token|api/(|websocket|history/period/[^/]+|(camera_proxy|media_player_proxy|image_proxy)/[a-zA-Z0-9_.-]+))$ {
-      limit_except GET POST { deny all; }
+    location /api/ha/ {
+      if ($had_forward = 0) { return 404; }
       rewrite ^/api/ha/(.*)$ /$1 break;
       proxy_pass ${HASS_URL};
       proxy_ssl_server_name on;
@@ -58,8 +69,6 @@ http {
       add_header X-Content-Type-Options nosniff always;
       add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'" always;
     }
-    location /api/ha/ { return 404; }
-
     location / {
       proxy_pass http://web:3000;
       proxy_set_header Host $http_host;

@@ -26,6 +26,9 @@ with sync_playwright() as pw:
     assert client.get('/api/public-config').json() == {'haUrl': origin + '/api/ha'}
     assert client.get('/api/config').status == 401
     assert client.get('/api/ha/api/onboarding').status == 404
+    assert client.get('/api/ha/local/room.png').body() == b'fixture'
+    assert client.post('/api/ha/local/room.png').status == 404
+    assert client.get('/api/ha/local/index.html').status == 404
 
     if phase == 'install':
         # The fixture issues a short-lived access token. Exercise the same

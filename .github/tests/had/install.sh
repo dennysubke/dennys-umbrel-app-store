@@ -82,7 +82,10 @@ bridge=$(host docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway
 host docker run -d --name ha-fixture --network host --tmpfs /config \
   --entrypoint /bin/sh \
   homeassistant/home-assistant:2026.12.2@sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d \
-  -ec "printf '%s\n' 'http:' '  server_host: [127.0.0.1, $bridge]' 'frontend:' 'person:' 'input_boolean:' '  desk_lamp:' > /config/configuration.yaml
+  -ec "mkdir /config/www
+       printf fixture > /config/www/room.png
+       printf private > /config/www/index.html
+       printf '%s\n' 'http:' '  server_host: [127.0.0.1, $bridge]' 'frontend:' 'person:' 'input_boolean:' '  desk_lamp:' > /config/configuration.yaml
        exec python3 -m homeassistant --config /config --skip-pip" >/dev/null
 for attempt in {1..100}; do
   if curl -fsS --noproxy '*' -m 5 http://127.0.0.1:8123/api/onboarding -o /dev/null 2>/dev/null; then break; fi
