@@ -1,5 +1,6 @@
 """Exercise the actual Umbrel proxy and Shelfmark wizard without download credentials."""
 import sys
+from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 host, phase = sys.argv[1:]
@@ -23,7 +24,19 @@ with sync_playwright() as pw:
             ws.on('framereceived', lambda _: received.append(True))
 
     page.on('websocket', observe)
-    page.on('pageerror', lambda error: print('UI exception', error.name))
+    errors = []
+
+    def observe_response(response):
+        url = urlsplit(response.url)
+        if response.status >= 400 and url.hostname == host:
+            print('HTTP', response.status, response.request.method, url.path)
+
+    def report_error(error):
+        errors.append(error.name)
+        print('UI exception', error.name, error.message[:180])
+
+    page.on('response', observe_response)
+    page.on('pageerror', report_error)
     page.goto('/', wait_until='domcontentloaded')
     assert page.evaluate('window.isSecureContext')
     if phase == 'install':
@@ -46,7 +59,18 @@ with sync_playwright() as pw:
     assert client.get('/api/onboarding').json()['complete'] is True
     provider = client.get('/api/metadata/config').json()
     assert provider['provider'] == 'openlibrary' and provider['enabled']
-    assert client.get('/api/status').ok
+    for path in ('/api/status', '/api/settings', '/api/admin/users', '/api/activity/snapshot'):
+        response = client.get(path)
+        assert response.ok, (path, response.status)
+    if phase == 'restart':
+        # One anonymous metadata lookup. Do not fetch a release or any book files.
+        result = client.get('/api/metadata/search', params={'query': 'Pride and Prejudice', 'limit': 3},
+                            timeout=60000)
+        if result.ok:
+            books = result.json()['books']
+            print('Live Open Library catalog results:', len(books))
+        else:
+            print('Open Library lookup returned HTTP', result.status)
     for _ in range(60):
         if received:
             break
@@ -54,3 +78,4 @@ with sync_playwright() as pw:
     assert received, 'No authenticated WebSocket frames'
     print('Umbrel login, Shelfmark search UI, metadata settings, activity API and WebSocket passed after', phase)
     browser.close()
+    assert not errors, errors
