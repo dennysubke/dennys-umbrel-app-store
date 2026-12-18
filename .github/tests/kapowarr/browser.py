@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import platform
+import secrets
 import sys
 import time
 from urllib.parse import urlsplit
@@ -34,8 +35,10 @@ with sync_playwright() as pw:
     expect(page.locator('#empty-library')).to_be_visible()
     page.wait_for_function('typeof socket !== "undefined" && socket.connected')
     print('Umbrel authentication and first-load Socket.IO connection passed')
-    key = page.evaluate("JSON.parse(localStorage.getItem('kapowarr')).api_key")
+    key = page.evaluate("usingApiKey()")
     assert key and len(key) >= 24
+    assert page.evaluate('''token => !JSON.stringify([localStorage, sessionStorage]).includes(token)
+                            && sessionStorage.length === 0''', key)
     params = {'api_key': key}
 
     def query(path):
@@ -74,6 +77,30 @@ with sync_playwright() as pw:
     assert query('system/database/backups')
     page.goto('/system/backups')
     expect(page.locator('#backup-list tr').first).to_contain_text('Kapowarr_')
+    if phase == 'restart':
+        # The optional app password uses an encrypted tab session. Test a new
+        # login, key rotation and two page changes without persistent secrets.
+        password = secrets.token_urlsafe(24)
+        assert client.put('/api/settings', params=params, data={'auth_password': password}).ok
+        page.goto('/system/tasks')
+        expect(page.locator('#password-input')).to_be_visible()
+        page.locator('#password-input').fill(password)
+        page.locator('#login-form button').click()
+        expect(backup).to_be_visible()
+        page.goto('/settings/general')
+        page.wait_for_function("document.querySelector('#api-input').value.length >= 24")
+        with page.expect_navigation():
+            page.locator('#generate-api').click()
+        page.wait_for_function('typeof socket !== "undefined" && socket.connected')
+        rotated = page.evaluate('usingApiKey()')
+        assert rotated and rotated != key
+        page.goto('/system/tasks')
+        expect(backup).to_be_visible()
+        assert page.evaluate("""values => {
+            const storage = JSON.stringify([localStorage, sessionStorage]);
+            return values.every(value => !storage.includes(value));
+        }""", [password, key, rotated])
+        print('Optional password and key rotation passed')
     assert not errors, errors
     assert not foreign, foreign
     print('Library, metadata settings, task schedule and database backup passed after', phase)

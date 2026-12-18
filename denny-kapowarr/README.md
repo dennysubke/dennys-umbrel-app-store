@@ -29,10 +29,11 @@ Back up your comics separately from the database. **System → Backups** can res
 - Searches and metadata lookups go to external services. Review **Settings → Indexers** and the monitoring options before adding a library. Only use sources and content you have permission to access. No accounts, comics or third-party keys are bundled.
 - The [upstream image](https://hub.docker.com/r/mrcas/kapowarr) is pinned to a multi-platform digest for Linux AMD64 and ARM64. It runs as UID/GID 1000 with a read-only root filesystem and no published container port. Only the authenticated Umbrel proxy joins the app network. Other apps’ Docker hostnames are outside that network.
 - On ARM64 the included x86-64 RAR program cannot run. Kapowarr’s converter fallback skips operations that require it, including CBR to CBZ extraction. ZIP to CBZ and library management work on both architectures.
-- The Umbrel package serves the Socket.IO client locally and uses system fonts. It initializes browser storage before the first API call, shares the initial login between UI scripts and filters the two upstream log messages that print settings or regenerated API keys.
+- The Umbrel package serves the Socket.IO client locally and uses system fonts. Each page requests its API key after Umbrel authentication and keeps it in memory. The package filters the two upstream log messages that print settings or regenerated API keys.
+- If you enable a separate Kapowarr password, the browser keeps an encrypted session in the current tab for up to 24 hours. This requires HTTPS and site storage. Close the tab and sign out of Umbrel when you finish on a shared device.
 
 ## Sources
 
 [Setup guide](https://casvt.github.io/Kapowarr/installation/setup_after_installation/) · [Library import](https://casvt.github.io/Kapowarr/general_info/library_import/) · [Packaging issues](https://github.com/dennysubke/dennys-umbrel-app-store/issues)
 
-Kapowarr, its icon and the adapted web template and login helper are from [Casvt/Kapowarr V1.3.2](https://github.com/Casvt/Kapowarr/tree/V1.3.2) under the [GNU GPL v3](LICENSE). The browser client matches the upstream [Socket.IO 4.7.5 distribution](https://cdn.socket.io/4.7.5/socket.io.min.js) and its [MIT license](config/socket.LICENSE). Comic covers in the gallery belong to their respective owners.
+Kapowarr, its icon and the adapted web template and browser scripts are from [Casvt/Kapowarr V1.3.2](https://github.com/Casvt/Kapowarr/tree/V1.3.2) under the [GNU GPL v3](LICENSE). The browser client matches the upstream [Socket.IO 4.7.5 distribution](https://cdn.socket.io/4.7.5/socket.io.min.js) and its [MIT license](config/socket.LICENSE). Comic covers in the gallery belong to their respective owners.

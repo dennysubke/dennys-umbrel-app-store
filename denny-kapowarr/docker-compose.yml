@@ -29,6 +29,8 @@ services:
       - ${APP_DATA_DIR}/config/sitecustomize.py:/opt/umbrel/sitecustomize.py:ro
       - ${APP_DATA_DIR}/config/base.html:/app/frontend/templates/base.html:ro
       - ${APP_DATA_DIR}/config/auth.js:/app/frontend/static/js/auth.js:ro
+      - ${APP_DATA_DIR}/config/login.js:/app/frontend/static/js/login.js:ro
+      - ${APP_DATA_DIR}/config/settings_general.js:/app/frontend/static/js/settings_general.js:ro
       - ${APP_DATA_DIR}/config/socket.io.min.js:/app/frontend/static/js/socket.io.min.js:ro
     tmpfs:
       - /tmp:uid=1000,gid=1000,mode=0700,size=64m
