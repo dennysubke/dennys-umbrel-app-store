@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-hometwin3d
+name: HomeTwin3D
+category: automation
+version: "0.5.105"
+tagline: A 3D floor plan for controlling Home Assistant devices
+port: 13034
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometwin3d/logo.png
+description: |-
+  Tap a lamp in the living room to dim it, lower the bedroom blinds or check which window is still open. HomeTwin3D puts Home Assistant controls and sensor readings on a 3D model of your home. View the whole floor or walk through it room by room.
+
+  Choose Try Simulation to explore a sample apartment without an account or smart devices. To use your own rooms, import a GLB model from Blender and match its objects to Home Assistant devices. The furnished apartment in the gallery is an example. The included model is simpler.
+
+  For live control, connect to Home Assistant on this Umbrel using umbrel.local and port 8123. For another server, enter its full HTTPS address and TLS port. Each browser needs a Home Assistant long-lived access token. Use a trusted device with WebGL 2.
+
+  Your model stays in this browser until you publish it. To share it with other devices, use the app password shown by Umbrel as the write PIN under Shared version (LAN). Anyone with access to the app can view the published plan and location. Weather requests send coordinates to Open-Meteo.
+releaseNotes: |-
+  HomeTwin3D 0.5.105 brings smoother light falloff to desktop scenes. This first Umbrel package includes the simulator, local Home Assistant connection and shared models. The separate Supervisor calendar API, Immich and KALO services are unavailable.
+developer: Raza55
+website: https://github.com/Raza55/HomeTwin3D
+repo: https://github.com/Raza55/HomeTwin3D
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/355
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometwin3d/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometwin3d/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometwin3d/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/published/shared-tmp/*
