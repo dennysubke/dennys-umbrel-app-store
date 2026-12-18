@@ -1,0 +1,81 @@
+name: Verify AzuraCast on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-azuracast/**
+      - .github/tests/azuracast/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/azuracast.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the package with the Umbrel linter
+        run: |
+          tools="$RUNNER_TEMP/umbrel-lint"
+          mkdir -p "$tools/.tools"
+          for file in package.json package-lock.json .tools/lint-apps.mjs; do
+            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/getumbrel/umbrel-apps/88b673261a23107071c62633004423f115a087d0/$file" -o "$tools/$file"
+          done
+          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
+          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-azuracast --check-images
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.1.0 host
+        run: |
+          docker run -d --name azuracast-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.0@sha256:ce968a0877d49e58ad3fc87fa9d4ce38ad7930cc4957c635c7f28046419b1a47 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Verify setup, station media, Web DJ, stream sharing and restart
+        run: bash .github/tests/azuracast/install.sh
+      - name: Save views from the test station
+        if: always() && matrix.runner == 'ubuntu-24.04'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: azuracast-views
+          path: ${{ runner.temp }}/azuracast/screens/*.png
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker exec azuracast-host docker ps -a --filter label=com.docker.compose.project=denny-azuracast
+          docker exec azuracast-host journalctl -u umbrel --no-pager -n 100 |
+            grep -Ei 'error response from daemon|failed to start|failed to create|cannot start|unhealthy|permission denied|read-only file system|dependency failed' |
+            grep -Eiv 'password|secret|authorization|token|cookie|headers|postgres(ql)?://|apiKey|credential|@example' |
+            sed -E 's/[A-Za-z0-9_-]{32,}/[redacted]/g' | cut -c1-350 || true
+          for service in gateway web; do
+            echo "=== $service ==="
+            docker exec azuracast-host docker inspect -f '{{.State.Error}}' "denny-azuracast_${service}_1" 2>&1 | cut -c1-350 || true
+            docker exec azuracast-host docker logs --tail 24 "denny-azuracast_${service}_1" 2>&1 |
+              grep -Eiv 'password|secret|authorization|token|cookie|headers|postgres(ql)?://|apiKey|credential|@example' |
+              sed -E 's/[A-Za-z0-9_-]{32,}/[redacted]/g' | cut -c1-240 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv azuracast-host
