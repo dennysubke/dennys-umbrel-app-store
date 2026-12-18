@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-yourplace
+name: Your Place
+category: files
+version: "1.9.1"
+tagline: A 3D map maker for city models and street posters
+port: 13033
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yourplace/logo.png
+description: |-
+  Turn the street you grew up on into a miniature city. Search for a place or enter coordinates, then rotate the model to see how the buildings sit on the terrain. Choose an area from 300 metres to 4 kilometres across. Colour buildings by height, trace contour lines or pin a house and adjust its roof.
+
+  Save a 3D view or a street map as a PNG poster. For a 3D printer, export an STL or a colour 3MF and split larger models into tiles that fit your print bed. Some building heights are estimates.
+
+  Sign in with Umbrel and use a browser with WebGL 2. Your browser sends searches and location requests to public geocoding, map and terrain services. An internet connection is required. Corrections stay in this browser. Shared links include precise coordinates and edits and require access to this Umbrel.
+releaseNotes: |-
+  The first Umbrel package includes Your Place 1.9.1 with English, German, Spanish and Brazilian Portuguese controls. The app runs in your browser without an extra account or API key.
+developer: yourplace3d
+website: https://yourplace3d.github.io/3d-city/
+repo: https://github.com/yourplace3d/3d-city
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/345
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yourplace/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yourplace/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yourplace/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,126 @@
+diff --git a/about/index.html b/about/index.html
+index bea1867..9ff45c2 100644
+--- a/about/index.html
++++ b/about/index.html
+@@ -5,21 +5,11 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+     <title>How Your Place works · 3D city models and 3D-print maps of any address</title>
+     <meta name="description" content="How to make a 3D model of your neighbourhood from any address, save it as a poster, or 3D print it from an STL file. Scales, print tips, privacy and data sources." />
+-    <link rel="canonical" href="%SITE_URL%about/" />
+     <meta name="theme-color" content="#ebe7df" media="(prefers-color-scheme: light)" />
+     <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)" />
+     <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+     <link rel="icon" href="../icon-192.png" type="image/png" sizes="192x192" />
+     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+-    <meta property="og:type" content="article" />
+-    <meta property="og:site_name" content="Your Place" />
+-    <meta property="og:title" content="How Your Place works: 3D models and 3D-print maps of any address" />
+-    <meta property="og:description" content="Scales, print tips, privacy and data sources for Your Place, the free 3D city model maker." />
+-    <meta property="og:url" content="%SITE_URL%about/" />
+-    <meta property="og:image" content="%SITE_URL%og.jpg" />
+-    <meta property="og:image:width" content="1200" />
+-    <meta property="og:image:height" content="630" />
+-    <meta name="twitter:card" content="summary_large_image" />
+     <link rel="stylesheet" href="/src/about.css" />
+   </head>
+   <body>
+@@ -116,11 +106,11 @@
+       <section>
+         <h2>Privacy</h2>
+         <ul>
+-          <li>No account, no cookies, no analytics. Your Place has no server of its own: the app runs in your browser.</li>
++          <li>Umbrel serves this app after you sign in. The model and your downloads are made in your browser without analytics.</li>
+           <li>What you type in the search box goes from your browser to the address search services
+             <a href="https://photon.komoot.io/">Photon</a> (by komoot) and, if needed,
+             <a href="https://nominatim.openstreetmap.org/">Nominatim</a> (OpenStreetMap), which return its coordinates.</li>
+-          <li>Share links hold only coordinates, the view and the buildings you corrected, never the address you typed. A shared model is named after its neighbourhood, not a street address.</li>
++          <li>Map and terrain providers receive requests for the selected area. Share links include precise coordinates, the view and your corrections. Opening one requires access to this Umbrel and a valid login.</li>
+           <li>Map data you have loaded is cached on your device so it opens faster next time. Buildings you corrected are kept there too.</li>
+         </ul>
+       </section>
+@@ -134,7 +124,7 @@
+           You can add your house, or its number of floors, yourself on openstreetmap.org, and it shows up here once the map tiles update.
+         </p>
+         <h3>Which devices work?</h3>
+-        <p>Any current browser with WebGL 2: Safari, Chrome, Firefox or Edge, on a phone, tablet or computer. You can also install it as an app from the browser menu.</p>
++        <p>Any current browser with WebGL 2: Safari, Chrome, Firefox or Edge, on a phone, tablet or computer. Use HTTPS for the location button and allow location access only when you want to use it.</p>
+         <h3>Can I share what I make?</h3>
+         <p>
+           Yes. The map data is © OpenStreetMap contributors under the Open Database Licence, so credit
+diff --git a/index.html b/index.html
+index d890ef1..a2811ae 100644
+--- a/index.html
++++ b/index.html
+@@ -5,7 +5,6 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+     <title>Your Place · 3D city model of any address, free STL export</title>
+     <meta name="description" content="Type any address and see the area around it as a 3D model with real terrain and building heights. Free, no sign-up. Save a poster or an STL to 3D print." />
+-    <link rel="canonical" href="%SITE_URL%" />
+     <meta name="theme-color" content="#ebe7df" media="(prefers-color-scheme: light)" />
+     <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)" />
+     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+@@ -13,49 +12,6 @@
+     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+     <link rel="manifest" href="./manifest.webmanifest" />
+ 
+-    <meta property="og:type" content="website" />
+-    <meta property="og:site_name" content="Your Place" />
+-    <meta property="og:title" content="Your Place · the places that matter to you, in 3D" />
+-    <meta property="og:description" content="The street you grew up on, where you met, the town you left: type the address and get it as a 3D model with real terrain and buildings. Free. Share it, save a poster or 3D print it." />
+-    <meta property="og:url" content="%SITE_URL%" />
+-    <meta property="og:image" content="%SITE_URL%og.jpg" />
+-    <meta property="og:image:width" content="1200" />
+-    <meta property="og:image:height" content="630" />
+-    <meta property="og:image:alt" content="A 3D model of a city on its real terrain, made with Your Place" />
+-    <meta property="og:locale" content="en_GB" />
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <meta name="twitter:title" content="Your Place · the places that matter to you, in 3D" />
+-    <meta name="twitter:description" content="The street you grew up on, where you met, the town you left: type the address and get it as a 3D model. Free, works on your phone." />
+-    <meta name="twitter:image" content="%SITE_URL%og.jpg" />
+-    <meta name="twitter:image:alt" content="A 3D model of a city on its real terrain, made with Your Place" />
+-
+-    <script type="application/ld+json">
+-      {
+-        "@context": "https://schema.org",
+-        "@type": "WebApplication",
+-        "name": "Your Place",
+-        "url": "%SITE_URL%",
+-        "description": "Turn any address into a 3D miniature of the surrounding city, with the real terrain underneath. Download a poster or a watertight STL file for 3D printing.",
+-        "applicationCategory": "DesignApplication",
+-        "operatingSystem": "Any",
+-        "browserRequirements": "Requires a browser with WebGL 2",
+-        "isAccessibleForFree": true,
+-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+-        "image": "%SITE_URL%og.jpg",
+-        "screenshot": "%SITE_URL%og.jpg",
+-        "featureList": [
+-          "3D model of any square from 300 m to 4 km around an address",
+-          "Real terrain with adjustable exaggeration and contour lines",
+-          "Buildings at their mapped height",
+-          "Pin a house and share a link to it",
+-          "Poster image download",
+-          "Watertight STL file for 3D printing"
+-        ],
+-        "license": "https://opensource.org/licenses/MIT",
+-        "codeRepository": "https://github.com/yourplace3d/3d-city",
+-        "author": { "@type": "Organization", "name": "Your Place", "url": "https://github.com/yourplace3d" }
+-      }
+-    </script>
+   </head>
+   <body>
+     <div class="app" id="app" data-mode="landing">
+diff --git a/src/main.ts b/src/main.ts
+index 7a301c9..5d0ad72 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -152,10 +152,6 @@ window.addEventListener('hashchange', () => {
+   }
+ });
+ 
+-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+-  navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+-}
+-
+ // ------------------------------------------------------------------ loading pipeline
+ 
+ function overlayPixels(size: number): number {
