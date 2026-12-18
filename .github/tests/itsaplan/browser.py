@@ -79,12 +79,14 @@ with sync_playwright() as pw:
     for name, route, expected in [("board",f"/view/{board}","Illustrate the route markers"),
                                   ("timeline",f"/view/{timeline}","Illustrate the route markers"),
                                   ("notes",f"/notes/{notes}","last reliable position"),
-                                  ("calendar",f"/view/{calendar}","Calendar")]:
+                                  ("calendar",f"/view/{calendar}","Collect field notes from guides")]:
         # Leave room for all four workflow columns on a desktop.
         page.set_viewport_size({"width": 1760 if name in ("board", "timeline") else 1510,
                                 "height": 850})
         page.goto(origin+path+route, wait_until="domcontentloaded")
-        page.get_by_text(expected, exact=False).first.wait_for(state="visible")
+        # Responsive navigation duplicates some labels in hidden elements.
+        # Wait for the actual task or note in the visible document.
+        page.wait_for_function("text => document.body.innerText.includes(text)", arg=expected)
         if page.get_by_role("dialog").count():
             page.keyboard.press("Escape")
             page.wait_for_timeout(800)
