@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-openflightwall_web_1
+      APP_PORT: 5050
+      PROXY_AUTH_ADD: "true"
+    networks: [default, flightwall]
+
+  web:
+    image: dilshanonline/openflightwall:1.3.0@sha256:2e8e207bb1154433c321b0c3a207a8f4144eed6ddc53ee3b7064d8fc4edbd8e2
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 35s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [flightwall]
+    environment:
+      PORT: "5050"
+      OFW_DATA_DIR: /data
+      # Only the authenticated app proxy shares this network with the server.
+      OFW_REMOTE_CONFIG: "1"
+      OFW_UPDATE_CHECK: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=1000,gid=1000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5050/api/config', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  flightwall: {}

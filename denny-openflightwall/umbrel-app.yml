@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-openflightwall
+name: OpenFlightWall
+category: media
+version: "1.3.0"
+tagline: A live flight tracker for the planes overhead
+port: 5057
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openflightwall/logo.png
+description: |-
+  Heard a plane overhead? Look up its aircraft type, altitude and destination. Follow it on the map, compare nearby flights in a table or get an alert when a plane on your watchlist passes by.
+
+  Turn a spare screen into a flight display with a clock, aircraft illustrations and a ticker of nearby flights. Open the app over HTTPS, search for your town or airport and choose a radius. You can also let the browser use your location.
+
+  You can start without an account or receiver. OpenSky limits anonymous requests. For more updates, add a free OpenSky API client in Settings. Umbrel stores those credentials in a local plaintext file. Anyone who can open the app can change them.
+
+  Internet access is required. OpenSky receives the area you select. Other services provide routes, maps, photos and place search. Coverage varies and flight details can be delayed or incomplete.
+releaseNotes: |-
+  This first Umbrel package includes OpenFlightWall 1.3.0. Search for a location by name, see when flight data was last updated and spot circling aircraft. Wall mode shows aircraft in their airline colours against a sky that changes with the time of day.
+developer: Dilshan Wijesooriya
+website: https://dilshanonline.github.io/OpenFlightWall/
+repo: https://github.com/dilshanonline/OpenFlightWall
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/354
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openflightwall/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openflightwall/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openflightwall/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
