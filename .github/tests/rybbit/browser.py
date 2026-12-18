@@ -31,10 +31,15 @@ with sync_playwright() as pw:
     print("Verified HTTPS, dashboard isolation, version and signup setting")
     page = context.new_page()
     page.set_default_timeout(45000)
-    page.goto("/signup" if first else "/login", wait_until="domcontentloaded")
+    # The login form is rendered on the server. Wait for the client to mount
+    # and fetch its settings before typing into React's controlled inputs.
+    with page.expect_response(origin + "/api/config") as settings:
+        page.goto("/signup" if first else "/login", wait_until="load")
+    assert settings.value.ok and settings.value.json()["disableSignup"] == (not first)
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     page.locator("#email").fill(email)
     page.locator("#password").fill(password)
+    assert page.locator("#password").evaluate("el => el.form.checkValidity()")
     action = "sign-up" if first else "sign-in"
     with page.expect_response(f"**/api/auth/{action}/email") as auth:
         page.locator("form button[type=submit]").click()
