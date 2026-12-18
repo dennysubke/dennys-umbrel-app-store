@@ -1,0 +1,49 @@
+--- a/index.html
++++ b/index.html
+@@ -8,7 +8,5 @@
+     <meta name="theme-color" content="#0e7c86" />
+     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
++    <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin />
+   </head>
+   <body>
+--- a/src/app.css
++++ b/src/app.css
+@@ -1,2 +1,10 @@
++@font-face {
++  font-family: 'Inter';
++  src: url('/inter.woff2') format('woff2');
++  font-style: normal;
++  font-weight: 100 900;
++  font-display: swap;
++}
++
+ :root {
+   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+--- a/src/lib/ui/EditorView.svelte
++++ b/src/lib/ui/EditorView.svelte
+@@ -100,5 +100,5 @@
+     try {
+       if (navigator.share && narrow) await navigator.share({ title: p.name, url });
+-      else { await navigator.clipboard.writeText(url); editor.notify('Share link copied — anyone with it can view this design in 3D'); }
++      else { await navigator.clipboard.writeText(url); editor.notify('Link copied. It includes your design and opens on this Umbrel.'); }
+     } catch {
+       shareFallback = url;
+@@ -259,5 +259,5 @@
+       <div class="modal share" role="dialog" aria-modal="true" aria-label="Share link">
+         <h3>Share this design</h3>
+-        <p class="muted small">Anyone with this link can view the kitchen in 3D and make their own copy. The design travels inside the link — nothing is uploaded.</p>
++        <p class="muted small">This link contains a copy of the design. Keep it private. To open a web link here, the recipient needs access to this Umbrel.</p>
+         <input type="text" readonly value={shareFallback} onfocus={(e) => (e.currentTarget as HTMLInputElement).select()} />
+         <div class="mhead"><span></span><button class="btn" onclick={() => (shareFallback = '')}>Done</button></div>
+--- a/src/lib/ui/Home.svelte
++++ b/src/lib/ui/Home.svelte
+@@ -121,5 +121,5 @@
+       <div class="copy">
+         <h1>Plan your kitchen in 3D.<br /><span>Free, open source, in your browser.</span></h1>
+-        <p>Draw your room, pick a layout, drop in cabinets that snap together, and get a priced item list with worktops, fillers and panels added for you. No account, no sales appointment — your designs stay on this device.</p>
++        <p>Draw your room, pick a layout, drop in cabinets that snap together, and get a priced item list with worktops, fillers and panels added for you. Designs are saved in this browser. Export a project file to back up your kitchen or move it to another device.</p>
+         <div class="cta">
+           <button class="btn primary big" onclick={() => (step = 1)}>Start a new kitchen</button>

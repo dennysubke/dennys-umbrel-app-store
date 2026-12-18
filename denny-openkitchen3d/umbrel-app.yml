@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-openkitchen3d
+name: OpenKitchen3D
+category: files
+version: "0.1.0"
+tagline: A 3D kitchen planner with layout checks and cost estimates
+port: 13032
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openkitchen3d/logo.png
+description: |-
+  Will an island leave enough room to open the dishwasher? Enter your kitchen measurements, pick a layout and move cabinets around. See the floor plan and 3D model side by side, then check each wall for clearances.
+
+  Try different fronts, handles and worktops. The item list updates as you make changes, including panels and fillers. Download a CSV, print the plan or exchange designs with OpenPlan3D. Prices are estimates in euros or US dollars. Verify dimensions and costs before ordering.
+
+  Sign in with Umbrel and use a browser with WebGL 2 for 3D. Projects stay in this browser on this device. Umbrel backups do not include them. Choose Export → OpenKitchen3D project to keep an editable copy.
+releaseNotes: |-
+  The first Umbrel package includes the editor, cabinet catalogues and fonts. It runs locally without Firebase Analytics, a cloud account or an installation build.
+developer: Laan Labs
+website: https://openkitchen3d.com/
+repo: https://github.com/laanlabs/openkitchen3d-cloud
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/344
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openkitchen3d/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openkitchen3d/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openkitchen3d/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
