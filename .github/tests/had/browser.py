@@ -1,8 +1,11 @@
 """Use an isolated Home Assistant and the real Umbrel login on HTTPS."""
+import asyncio
 import json
 from pathlib import Path
 import secrets
 import sys
+from aiortc import RTCConfiguration, RTCPeerConnection, RTCSessionDescription
+from playwright.async_api import async_playwright
 from playwright.sync_api import expect, sync_playwright
 
 host, phase, fixture = sys.argv[1:]
@@ -78,8 +81,44 @@ with sync_playwright() as pw:
     print('HAD sign-in and Home Assistant WebSocket verified')
 
     if phase == 'install':
+        camera = {'id': 'test', 'haEntityId': 'camera.test', 'rtspUrl': 'rtsp://127.0.0.1:18554/test'}
         result = client.post('/api/config', headers=headers, data={
-            'partial': True, 'config': {'rooms': {'favoriteAreas': ['test_lounge']}}})
+            'partial': True, 'config': {'rooms': {'favoriteAreas': ['test_lounge']},
+                                        'cameras': {'sources': {'test': camera}}}})
         assert result.ok, result.status
         assert 'test_lounge' in client.get('/api/config', headers=headers).json()['config']['rooms']['favoriteAreas']
+        path = '/api/cameras/test/hls/'
+        assert client.get(path + 'stream.m3u8?mp4').status == 401
+        master = client.get(path + 'stream.m3u8?mp4', headers=headers)
+        assert master.ok and 'avc1' in master.text(), master.status
+        playlist = client.get(path + master.text().splitlines()[-1], headers=headers)
+        segment = next(line for line in playlist.text().splitlines() if line.startswith('segment.m4s'))
+        assert b'mdat' in client.get(path + 'hls/' + segment, headers=headers).body()
+        print('RTSP test pattern received over HLS')
+        session = ctx.storage_state()
     browser.close()
+
+
+async def check_webrtc():
+    # Use an H.264 decoder independent of the runner's browser build.
+    async with async_playwright() as pw:
+        client = await pw.request.new_context(base_url=origin, storage_state=session)
+        peer = RTCPeerConnection(RTCConfiguration(iceServers=[]))
+        try:
+            receiver = peer.addTransceiver('video', direction='recvonly').receiver
+            await peer.setLocalDescription(await peer.createOffer())
+            answer = await client.post('/api/cameras/test/webrtc', headers=headers,
+                                       data={'type': 'offer', 'sdp': peer.localDescription.sdp})
+            assert answer.ok, answer.status
+            description = await answer.json()
+            assert ' 18556 typ host' in description['sdp']
+            await peer.setRemoteDescription(RTCSessionDescription(**description))
+            frame = await asyncio.wait_for(receiver.track.recv(), timeout=20)
+            assert (frame.width, frame.height) == (320, 180)
+            print('Decoded a WebRTC video frame from the RTSP test pattern')
+        finally:
+            await peer.close()
+
+
+if phase == 'install':
+    asyncio.run(check_webrtc())

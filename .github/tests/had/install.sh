@@ -110,6 +110,17 @@ for phase in install restart; do
   done
   container=${app}_web_1
   web test -f /app/data/energy/energy_history.sqlite
+  if [[ $phase == install ]]; then
+    # An isolated RTSP test card on loopback inside the relay container.
+    # No extra published ports or access to a physical camera.
+    relay=${app}_go2rtc_1
+    host docker exec -d "$relay" go2rtc -config \
+      '{"app":{"modules":["rtsp"]},"rtsp":{"listen":"127.0.0.1:18554"},"streams":{"test":null}}'
+    sleep 1
+    host docker exec -d "$relay" ffmpeg -nostdin -re -f lavfi -i testsrc2=size=320x180:rate=10 \
+      -c:v libx264 -preset ultrafast -tune zerolatency -g 10 -bf 0 \
+      -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:18554/test
+  fi
   printf '%s' "$password" | python3 -u .github/tests/had/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     web test -s /app/data/config/dashboard-config.json

@@ -48,7 +48,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/test-venv"
           echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0 aiortc==1.14.0
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify Home Assistant sign-in, WebSockets, cameras and persistence
@@ -59,6 +59,7 @@ jobs:
           docker exec had-host docker ps -a --filter label=com.docker.compose.project=denny-had
           docker exec had-host docker logs --tail 12 denny-had_gateway_1 || true
           docker exec had-host docker logs --tail 10 denny-had_web_1 || true
+          docker exec had-host docker logs --tail 10 denny-had_go2rtc_1 || true
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv had-host
