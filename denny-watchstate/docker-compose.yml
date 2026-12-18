@@ -1,0 +1,37 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-watchstate_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Media servers use WatchState's API key on this one route.
+      PROXY_AUTH_WHITELIST: /v1/api/webhook
+    networks: [default, watchstate]
+
+  web:
+    image: ghcr.io/arabcoders/watchstate:v1.11.1@sha256:72c6d13772418b029ea03c764227156fa736e4e834d751fc2dc2dff6ed99c7b5
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [watchstate]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      UMASK: "0077"
+      WS_SECURE_API_ENDPOINTS: "1"
+      WS_TRUST_LOCAL: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/v1/api/system/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 1m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  watchstate: {}
