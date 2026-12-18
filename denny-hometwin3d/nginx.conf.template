@@ -49,7 +49,10 @@ http {
         # HA on the same Umbrel uses host networking. Do not forward
         # Umbrel cookies, forwarded headers or arbitrary request headers.
         proxy_pass_request_headers off;
+        # Keep both response filters together. A local proxy_hide_header
+        # would replace all filters inherited from the server.
         proxy_hide_header Set-Cookie;
+        proxy_hide_header Cache-Control;
         proxy_redirect off;
         location = /ha-ws {
             if (${APP_DENNY_HOMETWIN3D_DOLLAR}http_sec_fetch_site = cross-site) { return 403; }
@@ -71,7 +74,6 @@ http {
             proxy_pass http://umbrel-host:8123;
             proxy_read_timeout 15s;
             error_log /dev/null crit;
-            proxy_hide_header Cache-Control;
             add_header Cache-Control no-store always;
             add_header X-Content-Type-Options nosniff always;
             add_header Content-Security-Policy "default-src 'none'; sandbox" always;
@@ -102,6 +104,8 @@ http {
         }
         location ~ "^/shared/(state\.json|model\.glb|objects/[A-Za-z0-9_-]{1,80}\.[a-z0-9]{1,8})$" {
             root /data;
+            # Empty installations poll for a first published version.
+            log_not_found off;
             limit_req zone=writes burst=200 nodelay;
             set ${APP_DENNY_HOMETWIN3D_DOLLAR}authorized 1;
             if (${APP_DENNY_HOMETWIN3D_DOLLAR}request_method ~ ^(PUT|DELETE)$) { set ${APP_DENNY_HOMETWIN3D_DOLLAR}authorized ${APP_DENNY_HOMETWIN3D_DOLLAR}pin_ok; }
