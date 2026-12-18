@@ -1,0 +1,4 @@
+# Orca opens login shells. Debian's /etc/profile resets PATH before this file runs.
+if [ -n "${APP_DENNY_ORCA_DOLLAR}UMBREL_ORCA_TOOLS" ]; then
+  export PATH="${APP_DENNY_ORCA_DOLLAR}UMBREL_ORCA_TOOLS:${APP_DENNY_ORCA_DOLLAR}PATH"
+fi

@@ -1,0 +1,160 @@
+import {execFile, spawn} from 'node:child_process'
+import {createHash, timingSafeEqual} from 'node:crypto'
+import {mkdir, readFile} from 'node:fs/promises'
+import {createServer, request} from 'node:http'
+import {join} from 'node:path'
+import {promisify} from 'node:util'
+import {setTimeout as delay} from 'node:timers/promises'
+import {installed, paths, tools} from './runtime.mjs'
+
+process.umask(0o077)
+const hash = value => createHash('sha256').update(value).digest()
+if (!process.env.PAIR_PASSWORD) throw Error('Missing Umbrel application password')
+const passwordHash = hash(process.env.PAIR_PASSWORD)
+delete process.env.PAIR_PASSWORD
+const env = process.env
+env.UMBREL_ORCA_TOOLS = [...paths, env.HOME + '/.local/bin'].join(':')
+env.PATH = env.UMBREL_ORCA_TOOLS + ':' + env.PATH
+const cli = join(tools,'orca/bin/orca-ide')
+const app = {hostname:'127.0.0.1', port:6768}
+const welcome = await readFile(new URL('welcome.html', import.meta.url))
+const run = promisify(execFile)
+const indexURL = 'http://127.0.0.1:6768/web-index.html'
+let ready = false
+let busy = false
+let retryAt = 0
+
+function reply(res, status, data, type='text/plain') {
+  res.writeHead(status, {'Content-Type':type + '; charset=utf-8','Cache-Control':'no-store',
+    'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+    'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
+  res.end(data)
+}
+
+// A browser must pass both the Umbrel login and the app password. Only give
+// the one-time pairing credential to that browser. Never log the CLI output.
+async function pair(req,res) {
+  if (req.method !== 'POST' || !sameOrigin(req) ||
+      req.headers['content-type'] !== 'application/json' || req.headers['sec-fetch-site'] !== 'same-origin') {
+    return reply(res,403,'Use the setup page over Umbrel HTTPS.')
+  }
+  if (Number(req.headers['content-length'] || 0) > 1024) return reply(res,413,'Too large')
+  let data = ''
+  for await (const chunk of req) {
+    data += chunk
+    if (data.length > 1024) return reply(res,413,'Too large')
+  }
+  let password
+  try { password = JSON.parse(data).password } catch { return reply(res,400,'Invalid input') }
+  if (busy || Date.now() < retryAt) return reply(res,429,'Wait a moment and try again.')
+  retryAt = Date.now() + 1200
+  if (typeof password !== 'string' || !timingSafeEqual(hash(password),passwordHash)) {
+    return reply(res,401,'Check the app password in Umbrel.')
+  }
+  busy = true
+  try {
+    const endpoint = 'wss://' + req.headers.host
+    const {stdout} = await run(cli,['pair','--address',endpoint,'--rotate','--json'],{timeout:30000})
+    const {result} = JSON.parse(stdout)
+    if (!result?.available || result.scope !== 'runtime' || !result.pairingUrl ||
+        result.endpoint !== endpoint) throw Error('Invalid pairing response')
+    reply(res,200,JSON.stringify({pairing:result.pairingUrl}),'application/json')
+  } finally { busy = false }
+}
+
+function sameOrigin(req) {
+  const host = req.headers.host
+  return !!host && req.headers.origin === 'https://' + host &&
+    /^[a-z0-9.-]+(:[0-9]{1,5})?$/i.test(host)
+}
+
+// Neither the Umbrel login cookie nor proxy credentials belong to Orca.
+function headers(req) {
+  const values = {host:req.headers.host}
+  for (const key of ['origin','accept','accept-encoding','if-none-match','if-modified-since',
+    'upgrade','sec-websocket-version','sec-websocket-key','sec-websocket-extensions','sec-websocket-protocol']) {
+    if (req.headers[key]) values[key] = req.headers[key]
+  }
+  if (values.upgrade) values.connection = 'Upgrade'
+  return values
+}
+
+async function handle(req,res) {
+  if (!ready) {
+    if (req.url !== '/' || req.method !== 'GET') return reply(res,503,'Starting')
+    return reply(res,200,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="6"><title>Preparing Orca</title><style>body{background:#091824;color:#edfaff;font:17px/1.6 system-ui;margin:16vh auto;padding:24px;max-width:28em}progress{accent-color:#58dad0}</style><h1>Preparing Orca</h1><progress></progress><p>Downloading and verifying Orca and your coding tools. This can take several minutes. This page refreshes automatically.</p><p>If setup stalls, check internet access, free disk space and the install logs in Umbrel.</p>','text/html')
+  }
+  if (req.url === '/_orca/pair') return pair(req,res)
+  if (req.method !== 'GET' && req.method !== 'HEAD') return reply(res,405,'Read only')
+  if (req.url === '/' || req.url === '/_orca') return reply(res,200,welcome,'text/html')
+  if (req.url !== '/web-index.html' && !/^\/(assets|cmaps|standard_fonts|wasm)\//.test(req.url)) {
+    return reply(res,404,'Not found')
+  }
+  const upstream = request({...app,method:req.method,path:req.url,headers:headers(req)},stream => {
+    res.writeHead(stream.statusCode,{...stream.headers,
+      'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+      'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'self'; connect-src 'self' wss://" + req.headers.host})
+    stream.on('error',()=>res.destroy())
+    stream.pipe(res)
+  })
+  upstream.on('error',()=>res.headersSent ? res.destroy() : reply(res,502,'Workspace unavailable'))
+  res.on('close',()=>upstream.destroy())
+  req.pipe(upstream)
+}
+const server = createServer((req,res)=>handle(req,res).catch(()=>{
+  if (!res.headersSent) reply(res,503,'Orca is starting. Try again in a moment.')
+  else res.destroy()
+}))
+server.on('upgrade',(req,socket,head)=>{
+  if (!ready || req.headers.upgrade?.toLowerCase() !== 'websocket' ||
+      !sameOrigin(req) || !['/', '/?orca-client=web'].includes(req.url)) return socket.destroy()
+  const upstream = request({...app,method:'GET',path:req.url,headers:headers(req)})
+  upstream.on('error',()=>socket.destroy())
+  upstream.on('response',response=>{response.resume();socket.destroy()})
+  upstream.on('upgrade',(response,peer,extra)=>{
+    socket.on('error',()=>peer.destroy())
+    peer.on('error',()=>socket.destroy())
+    socket.on('close',()=>peer.destroy())
+    peer.on('close',()=>socket.destroy())
+    socket.write('HTTP/1.1 101 Switching Protocols\r\n')
+    for (let i=0;i<response.rawHeaders.length;i+=2)
+      socket.write(response.rawHeaders[i]+': '+response.rawHeaders[i+1]+'\r\n')
+    socket.write('\r\n')
+    if (head.length) peer.write(head)
+    if (extra.length) socket.write(extra)
+    peer.pipe(socket).pipe(peer)
+  })
+  socket.on('error',()=>upstream.destroy())
+  upstream.end()
+})
+server.listen(8080,'0.0.0.0')
+while (!await installed()) await delay(2000)
+await mkdir(env.CODEX_HOME,{recursive:true})
+await mkdir(env.ORCA_USER_DATA_PATH,{recursive:true})
+// Keep the runtime and CLI local. Only the authenticated gateway receives browser traffic.
+const child = spawn(cli,['serve','--bind',app.hostname,'--port',String(app.port),
+  '--refuse-public','--no-pairing'],{stdio:['ignore','ignore','pipe']})
+child.stderr.on('data',chunk=>{
+  // Log only known non-sensitive failure categories.
+  const reason = chunk.toString().match(/EACCES|EADDRINUSE|EROFS|ENOSPC|EPERM|ENOENT|daemon\] startup failed|unseal its credentials/)
+  if (reason) console.warn('Orca:',reason[0])
+})
+let stopping = false
+for (const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>{
+  stopping = true
+  server.close()
+  child.kill('SIGTERM')
+})
+child.on('exit',(code,signal)=>{
+  console.log('Workspace stopped',code,signal)
+  process.exit(stopping ? 0 : 1)
+})
+for (let attempt=0;attempt<120;attempt++) {
+  try {
+    const status = await fetch(indexURL,{signal:AbortSignal.timeout(2000)})
+    if (status.ok && (await status.text()).includes('<title>Orca Web</title>')) { ready = true; break }
+  } catch {}
+  await delay(1000)
+}
+if (!ready) { child.kill('SIGTERM'); throw Error('Workspace startup timed out') }
+console.log('Orca Web is ready')

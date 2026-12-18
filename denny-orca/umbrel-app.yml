@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-orca
+name: Orca
+category: developer
+version: "1.4.314"
+tagline: A browser IDE for running coding agents in parallel Git worktrees
+port: 13035
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-orca/logo.png
+description: |-
+  Give Codex a bug to fix and ask Claude Code to write tests in a separate Git worktree. Watch both sessions in Orca, open a terminal and review the changes line by line before you commit. While Umbrel is running, your agents can keep working when you close the browser.
+
+  Allow a few minutes on first launch for downloads from GitHub and npm. Open Orca over HTTPS and enter the app password from Umbrel to pair this browser. Add a project under /workspace. In its terminal, run codex login --device-auth or claude auth login to connect your account. Provider limits and charges apply.
+
+  Only pair trusted browsers. A paired user or agent can run commands, edit projects and use saved accounts inside this app. Code and prompts may be sent to your chosen provider. Keep Orca on a private network and back up your projects.
+
+  This community package runs Orca Web with the beta Remote Orca Server. Use a desktop browser. Native client access and desktop automation are outside the scope of this package.
+releaseNotes: |-
+  First Umbrel package for Orca 1.4.314 on AMD64 and ARM64. Includes the original web client and server, Git, GitHub CLI, Codex and Claude Code. Projects, provider sign-ins and Orca settings persist across restarts.
+developer: Stably AI
+website: https://orca.dev
+repo: https://github.com/stablyai/orca
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/357
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-orca/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-orca/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-orca/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/tools/*
+folderAccess:
+  - id: existing-projects
+    name: Existing projects
+    note: Optional. Open /projects in Orca to work on this folder. The terminal and agents can change or delete files here. Choose a dedicated project folder and back it up separately.
+    mounts:
+      - service: web
+        targetPath: /projects
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled tasks, for example Europe/Berlin.
