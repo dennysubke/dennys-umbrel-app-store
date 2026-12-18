@@ -95,7 +95,10 @@ request -f "$origin/drive/" >"$fixture/drive.html"
 grep -q '/admin/assets/' "$fixture/drive.html"
 test "$(request -o /dev/null -w '%{http_code}' "$origin/api/files/manager?action=index")" = 401
 login
-api "$origin/api/files/capabilities" | jq -e '.release == "0.70.1"' >/dev/null
+# The container is stamped with the v-prefixed tag, the release archive without it.
+release=$(api "$origin/api/files/capabilities" | jq -er .release)
+echo "Upstream filex reports $release"
+test "${release#v}" = "$(jq -er .version "$fixture/details.json")"
 printf 'Uploaded through filex on %s\n' "$arch" >"$fixture/sample.txt"
 api -F 'path=Files://' -F "file=@$fixture/sample.txt" "$origin/api/files/manager?action=upload" |
   jq -e 'any(.files[]; .path == "Files://sample.txt")' >/dev/null
