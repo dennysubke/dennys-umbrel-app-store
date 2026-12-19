@@ -1,0 +1,151 @@
+x-chatwoot: &chatwoot chatwoot/chatwoot:v4.21.0-ce@sha256:e27f75dd02652da0da511d5f19cf025272ef883937be5e6da145b4e136232a95
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+x-storage: &storage ${APP_DATA_DIR}/data/storage:/app/storage
+x-temp: &temp
+  - /app/tmp:uid=1000,gid=1000,mode=0700
+  - /app/log:uid=1000,gid=1000,mode=0700
+x-env: &env
+  HOME: /tmp
+  RAILS_ENV: production
+  NODE_ENV: production
+  INSTALLATION_ENV: docker
+  RAILS_LOG_TO_STDOUT: "true"
+  RAILS_SERVE_STATIC_FILES: "true"
+  LOG_LEVEL: warn
+  FRONTEND_URL: https://${APP_DENNY_CHATWOOT_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+  ENABLE_ACCOUNT_SIGNUP: "false"
+  DISABLE_TELEMETRY: "true"
+  ACTIVE_STORAGE_SERVICE: local
+  SECRET_KEY_BASE: ${APP_DENNY_CHATWOOT_SECRET:?Missing Rails secret}
+  ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${APP_DENNY_CHATWOOT_PRIMARY:?Missing primary key}
+  ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${APP_DENNY_CHATWOOT_DETERMINISTIC:?Missing deterministic key}
+  ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${APP_DENNY_CHATWOOT_SALT:?Missing key derivation salt}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_USERNAME: chatwoot
+  POSTGRES_DATABASE: chatwoot
+  POSTGRES_PASSWORD: ${APP_DENNY_CHATWOOT_POSTGRES:?Missing database password}
+  REDIS_URL: redis://redis:6379/0
+  REDIS_PASSWORD: ${APP_DENNY_CHATWOOT_REDIS:?Missing Redis password}
+  WEB_CONCURRENCY: "0"
+  RAILS_MAX_THREADS: "5"
+  SIDEKIQ_CONCURRENCY: "5"
+  SMTP_PORT: "587"
+  SMTP_ENABLE_STARTTLS_AUTO: "true"
+  SMTP_OPENSSL_VERIFY_MODE: peer
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-chatwoot_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    logging: *logs
+    environment:
+      POSTGRES_DB: chatwoot
+      POSTGRES_USER: chatwoot
+      POSTGRES_PASSWORD: ${APP_DENNY_CHATWOOT_POSTGRES:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "chatwoot", "-d", "chatwoot"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    logging: *logs
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_CHATWOOT_REDIS:?Missing Redis password}
+    command: ["sh", "-ec", 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  setup:
+    image: *chatwoot
+    user: "1000:1000"
+    restart: "no"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    logging: *logs
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment: *env
+    tmpfs: *temp
+    volumes: [*storage]
+    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
+
+  web:
+    image: *chatwoot
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    logging: *logs
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment: *env
+    tmpfs: *temp
+    volumes: [*storage]
+    command: ["bundle", "exec", "rails", "server", "-p", "3000", "-b", "0.0.0.0"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- -T 6 http://127.0.0.1:3000/health | grep -q woot"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  worker:
+    image: *chatwoot
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    logging: *logs
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment: *env
+    tmpfs: *temp
+    volumes: [*storage]
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+
+networks:
+  frontend: {}
+  backend:
+    internal: true

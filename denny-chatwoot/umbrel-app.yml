@@ -1,0 +1,72 @@
+manifestVersion: "2.0"
+id: denny-chatwoot
+name: Chatwoot
+category: social
+version: "4.21.0"
+tagline: A shared inbox for customer support across chat and email
+port: 18520
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatwoot/logo.png
+description: |-
+  Pick up a customer conversation where a teammate left off. Chatwoot keeps the thread, contact details and private notes together. Assign a conversation to a teammate, add a label and save a reply for the next time someone asks the same question.
+
+  Create help center articles for common questions and use reports to see how quickly your team responds.
+
+  Allow a few minutes for the first start. Open Chatwoot over HTTPS through Umbrel, create your administrator account and sign in with the email and password you chose. Configure SMTP in the app settings for invitations, notifications and password resets. You can connect an email inbox using IMAP and SMTP.
+
+  Umbrel login protects all routes by default. Public website chat, help centers and incoming webhooks need a reachable HTTPS domain and additional configuration after setup. See the package README before enabling external access. Chatwoot recommends four CPU cores and requires at least 4 GB of RAM.
+releaseNotes: |-
+  The first Umbrel package includes Chatwoot Community Edition 4.21.0, Sidekiq, PostgreSQL 16 with pgvector and Redis. It prepares the database automatically and stores conversations, queued jobs and attachments on your Umbrel.
+developer: Chatwoot Inc.
+website: https://www.chatwoot.com
+repo: https://github.com/chatwoot/chatwoot
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/378
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatwoot/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatwoot/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chatwoot/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: FRONTEND_URL
+    services: [web, worker]
+    note: Leave unset for the Umbrel HTTPS address. For an external deployment, enter the full HTTPS origin without a trailing slash.
+  - name: MAILER_SENDER_EMAIL
+    services: [web, worker]
+    note: Sender address authorized by your SMTP provider for system mail.
+  - name: SMTP_ADDRESS
+    services: [web, worker]
+    note: Outgoing mail server hostname for invitations, notifications and password resets.
+  - name: SMTP_PORT
+    services: [web, worker]
+    default: "587"
+    note: Usually 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_USERNAME
+    services: [web, worker]
+    note: Username supplied by your mail provider.
+  - name: SMTP_PASSWORD
+    services: [web, worker]
+    note: Use a dedicated SMTP app password where available. Treat stored app settings as sensitive.
+  - name: SMTP_AUTHENTICATION
+    services: [web, worker]
+    options: ["plain", "login", "cram_md5"]
+    note: Select the authentication method required by your provider.
+  - name: SMTP_DOMAIN
+    services: [web, worker]
+    note: Optional domain to announce when connecting to the mail server.
+  - name: SMTP_ENABLE_STARTTLS_AUTO
+    services: [web, worker]
+    default: "true"
+    options: ["true", "false"]
+    note: Use STARTTLS on port 587. Turn off when using implicit TLS.
+  - name: SMTP_TLS
+    services: [web, worker]
+    options: ["true", "false"]
+    note: Enable for implicit TLS on port 465. Leave unset for STARTTLS.
