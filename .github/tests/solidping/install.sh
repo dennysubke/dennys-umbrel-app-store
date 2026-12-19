@@ -69,8 +69,8 @@ for attempt in 1 2 3; do
   sleep "$((attempt * 15))"
 done
 echo "Umbrel installed $app"
-umbrel apps.details.query --appId "$app" > "$fixture/details.json"
-jq -e '.requiresHttps and .port == 13046' "$fixture/details.json" >/dev/null
+details=$(umbrel apps.details.query --appId "$app")
+jq -e '.requiresHttps and .port == 13046' <<< "$details" >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
@@ -96,8 +96,11 @@ ready() {
   return 1
 }
 
-initial=$(jq -er '.credentials.password | select(length >= 16)' "$fixture/details.json")
+initial=$(jq -er '.credentials.password | select(length >= 16)' <<< "$details")
+unset details
+rotated=$(openssl rand -hex 18)
 echo "::add-mask::$initial"
+echo "::add-mask::$rotated"
 web="${app}_web_1"
 for phase in install restart; do
   ready "$web"
@@ -123,7 +126,7 @@ for phase in install restart; do
   [[ $(host stat -c '%a' "$data/encryption.key") == 600 ]]
   host sha256sum "$data/encryption.key" > "$fixture/key-$phase"
   cmp "$fixture/key-install" "$fixture/key-$phase"
-  printf '%s' "$password" | python3 -u .github/tests/solidping/browser.py "$domain" "$phase" "$fixture"
+  printf '%s\n' "$password" "$initial" "$rotated" | python3 -u .github/tests/solidping/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"

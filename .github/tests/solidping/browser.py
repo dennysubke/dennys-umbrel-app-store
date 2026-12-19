@@ -1,7 +1,6 @@
 """Test the browser, API and worker via the disposable Umbrel HTTPS gateway."""
 import json
 from pathlib import Path
-import secrets
 import sys
 import time
 
@@ -13,9 +12,8 @@ base = f"https://{domain}"
 origin = f"{base}:13046"
 fixture = Path(folder)
 fresh = phase == "install"
-initial = json.loads((fixture / "details.json").read_text())["credentials"]["password"]
+owner, initial, rotated = sys.stdin.read().splitlines()
 email = "admin@solidping.io"
-changed = fixture / "rotated"
 checks = "/api/v1/orgs/default/checks"
 targets = {
     "http": {"url": "http://127.0.0.1:4000/api/mgmt/health"},
@@ -29,7 +27,7 @@ with sync_playwright() as pw:
     for route in ["/d/", "/api/v1/config", "/s/default/home"]:
         status = api.get(route, max_redirects=0).status
         assert status in (302, 303, 307, 308, 401, 403), (route, status)
-    assert api.post(base + "/trpc/user.login", data={"password": sys.stdin.read()},
+    assert api.post(base + "/trpc/user.login", data={"password": owner},
                     headers={"Origin": base}).ok
     assert api.get("/api/mgmt/health").json()["status"] == "ok"
     assert not api.get("/api/v1/auth/providers").json()["registrationEnabled"]
@@ -40,13 +38,11 @@ with sync_playwright() as pw:
     page.goto("/", wait_until="domcontentloaded")
     assert page.evaluate("window.isSecureContext")
     page.get_by_test_id("login-email").fill(email)
-    page.get_by_test_id("login-password").fill(initial if fresh else changed.read_text())
+    page.get_by_test_id("login-password").fill(initial if fresh else rotated)
     page.get_by_test_id("login-submit").click()
     if fresh:
-        password = secrets.token_hex(18)
-        changed.write_text(password)
-        page.get_by_test_id("forced-password-new").fill(password)
-        page.get_by_test_id("forced-password-confirm").fill(password)
+        page.get_by_test_id("forced-password-new").fill(rotated)
+        page.get_by_test_id("forced-password-confirm").fill(rotated)
         with page.expect_response("**/api/v1/auth/change-password") as response:
             page.get_by_test_id("forced-password-submit").click()
         assert response.value.ok
