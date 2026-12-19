@@ -3,7 +3,7 @@ id: denny-rumpus
 name: Rumpus
 category: media
 version: "0.1.0"
-tagline: Four party games you control with your phone
+tagline: A collection of four party games you control with your phone
 port: 13044
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rumpus/logo.png
 description: |-
