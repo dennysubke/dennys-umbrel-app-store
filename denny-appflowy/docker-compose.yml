@@ -1,0 +1,250 @@
+# Only the Umbrel proxy has a connection to Umbrel's shared network.
+x-service: &service
+  networks: [backend]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+x-local: &local
+  APPFLOWY_OUTBOUND_OFF: "true"
+  AI_ENABLED: "false"
+  APPFLOWY_ENVIRONMENT: production
+  RUST_LOG: warn
+  APPFLOWY_S3_USE_MINIO: "true"
+  APPFLOWY_S3_MINIO_URL: http://minio:9000
+  APPFLOWY_S3_ACCESS_KEY: appflowy
+  APPFLOWY_S3_SECRET_KEY: ${APP_DENNY_APPFLOWY_S3:?Missing storage secret}
+  APPFLOWY_S3_REGION: us-east-1
+  APPFLOWY_S3_BUCKET: appflowy
+  APPFLOWY_MAILER_ENABLED: "false"
+  APPFLOWY_MAILER_SMTP_HOST: ""
+  APPFLOWY_MAILER_SMTP_USERNAME: ""
+  APPFLOWY_MAILER_SMTP_PASSWORD: ""
+  APPFLOWY_MAILER_SMTP_EMAIL: ""
+  APPFLOWY_MAILER_SMTP_PORT: "465"
+  APPFLOWY_MAILER_SMTP_TLS_KIND: wrapper
+
+x-origin: &origin https://${APP_DENNY_APPFLOWY_HOST:?Missing hostname}:${APP_PROXY_PORT:?Missing port}
+x-database: &database postgres://postgres:${APP_DENNY_APPFLOWY_DB:?Missing database password}@postgres:5432/postgres
+x-ready: &ready
+  interval: 15s
+  timeout: 5s
+  start_period: 90s
+  start_interval: 3s
+  retries: 8
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-appflowy_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  gateway:
+    <<: *service
+    restart: on-failure
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    networks: [frontend, backend]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    read_only: true
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    depends_on:
+      cloud: {condition: service_healthy}
+      web: {condition: service_started}
+      admin: {condition: service_started}
+    healthcheck:
+      <<: *ready
+      test: ["CMD-SHELL", "wget -qO /dev/null -T 3 http://127.0.0.1:8080/api/health && wget -qO /dev/null -T 3 http://127.0.0.1:8080/login"]
+
+  web:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/appflowy_web:0.22.12@sha256:c00c3385390c630c6e1bf9f08a7699d7fd97c00daad4f98480c816631de5684c
+    environment:
+      APPFLOWY_BASE_URL: *origin
+      APPFLOWY_GOTRUE_BASE_URL: https://${APP_DENNY_APPFLOWY_HOST}:${APP_PROXY_PORT}/gotrue
+      APPFLOWY_WS_BASE_URL: wss://${APP_DENNY_APPFLOWY_HOST}:${APP_PROXY_PORT}/ws/v2
+      APPFLOWY_MCP_BASE_URL: ""
+
+  admin:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/admin_frontend:0.23.0@sha256:00d27adc04916abccde86f564acc32f173a40bc1276b5500ad27d17447b54a0a
+    environment:
+      APPFLOWY_BASE_URL: *origin
+      APPFLOWY_GOTRUE_BASE_URL: http://gotrue:9999
+      ADMIN_FRONTEND_APPFLOWY_CLOUD_URL: http://cloud:8000
+    depends_on:
+      cloud: {condition: service_healthy}
+
+  gotrue:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/gotrue:0.23.2@sha256:ab57196806b202bfbdd7390f33fb4c399e3a1d96d601d1c978be025418290725
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      GOTRUE_ADMIN_EMAIL: admin@example.com
+      GOTRUE_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+      GOTRUE_API_REQUEST_ID_HEADER: X-Request-Id
+      GOTRUE_CORS_ALLOWED_HEADERS: X-Request-Id
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_SMTP_HOST: ""
+      GOTRUE_SITE_URL: *origin
+      GOTRUE_URI_ALLOW_LIST: https://${APP_DENNY_APPFLOWY_HOST}:${APP_PROXY_PORT}/**
+      API_EXTERNAL_URL: https://${APP_DENNY_APPFLOWY_HOST}:${APP_PROXY_PORT}/gotrue
+      GOTRUE_JWT_ADMIN_GROUP_NAME: supabase_admin
+      GOTRUE_JWT_SECRET: ${APP_DENNY_APPFLOWY_JWT:?Missing authentication secret}
+      GOTRUE_JWT_EXP: "604800"
+      GOTRUE_JWT_AUD: ""
+      GOTRUE_DB_DRIVER: postgres
+      DATABASE_URL: postgres://postgres:${APP_DENNY_APPFLOWY_DB}@postgres:5432/postgres?search_path=auth
+      PORT: "9999"
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9999/health"]
+
+  cloud:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/appflowy_cloud:0.23.2@sha256:4bbcb4040d2fc2bed0e98f35df7346a29b88d5f7e560b919d15c18249a47c2c0
+    stop_grace_period: 1m
+    depends_on:
+      gotrue: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    environment:
+      <<: *local
+      APPFLOWY_BASE_URL: *origin
+      APPFLOWY_WEB_URL: *origin
+      APPFLOWY_ACCESS_CONTROL: "true"
+      APPFLOWY_DATABASE_URL: *database
+      APPFLOWY_DATABASE_MAX_CONNECTIONS: "40"
+      APPFLOWY_REDIS_URI: redis://redis:6379
+      APPFLOWY_GOTRUE_BASE_URL: http://gotrue:9999
+      APPFLOWY_GOTRUE_JWT_SECRET: ${APP_DENNY_APPFLOWY_JWT}
+      APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: https://${APP_DENNY_APPFLOWY_HOST}:${APP_PROXY_PORT}/minio-api
+      APPFLOWY_MCP_BASE_URL: ""
+      APPFLOWY_SEARCH_ENABLED: "true"
+      APPFLOWY_SEARCH_SERVICE_URL: http://search:4002
+      APPFLOWY_DISPOSABLE_DOMAINS_URL: ""
+      APPFLOWY_PDF_EXPORT_REMOTE_IMAGES_ENABLED: "false"
+      AI_SERVER_HOST: ai
+      AI_SERVER_PORT: "5001"
+      AI_OPENAI_API_KEY: ""
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+
+  worker:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/appflowy_worker:0.23.2@sha256:9a5b8903b17ee2095ea7a4a57150b440a3c4c94f1264e6b72add689f7d421542
+    depends_on:
+      cloud: {condition: service_healthy}
+    stop_grace_period: 1m
+    environment:
+      <<: *local
+      APPFLOWY_WORKER_ENVIRONMENT: production
+      APPFLOWY_WORKER_DATABASE_URL: *database
+      APPFLOWY_WORKER_DATABASE_NAME: postgres
+      APPFLOWY_WORKER_REDIS_URL: redis://redis:6379
+      APPFLOWY_WORKER_IMPORT_TICK_INTERVAL: "30"
+
+  search:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/appflowy_search:0.23.2@sha256:beaff6094ab2970ea0c66dabefa5fed4fa05270faea9552962705bb55646e05e
+    user: "1000:1000"
+    cap_drop: [ALL]
+    depends_on:
+      cloud: {condition: service_healthy}
+    environment:
+      <<: *local
+      APPFLOWY_WEB_URL: *origin
+      APPFLOWY_SEARCH_HOST: 0.0.0.0
+      APPFLOWY_SEARCH_PORT: "4002"
+      APPFLOWY_SEARCH_DATABASE_URL: *database
+      APPFLOWY_SEARCH_REDIS_URL: redis://redis:6379
+      APPFLOWY_GOTRUE_JWT_SECRET: ${APP_DENNY_APPFLOWY_JWT}
+      APPFLOWY_BACKGROUND_INDEXER_ENABLED: "true"
+      APPFLOWY_KEYWORD_SEARCH_ENABLED: "true"
+      APPFLOWY_KEYWORD_WORKER_ENABLED: "true"
+      APPFLOWY_KEYWORD_INDEX_DIR: /var/lib/appflowy/keyword_index
+    volumes:
+      - ${APP_DATA_DIR}/data/search:/var/lib/appflowy/keyword_index
+    healthcheck:
+      <<: *ready
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/4002
+          printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r _ status _ <&3
+          test "$$status" = 200
+
+  postgres:
+    <<: *service
+    restart: on-failure
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    user: "1000:1000"
+    cap_drop: [ALL]
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_APPFLOWY_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+
+  redis:
+    <<: *service
+    restart: on-failure
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "1000:1000"
+    cap_drop: [ALL]
+    stop_grace_period: 1m
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "redis-cli", "ping"]
+
+  minio:
+    <<: *service
+    restart: on-failure
+    image: appflowyinc/minio:RELEASE.2025-09-07T16-13-09Z@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    user: "1000:1000"
+    cap_drop: [ALL]
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: appflowy
+      MINIO_ROOT_PASSWORD: ${APP_DENNY_APPFLOWY_S3}
+      MINIO_BROWSER: "off"
+      MINIO_UPDATE: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/minio:/data
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
+
+networks:
+  frontend:
+    internal: true
+  backend:
+    internal: true

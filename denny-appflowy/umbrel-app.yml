@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-appflowy
+name: AppFlowy
+category: files
+version: "0.23.2"
+tagline: A private workspace for notes, project boards and databases
+port: 18517
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-appflowy/logo.png
+description: |-
+  Keep a project brief, meeting notes and a task board in the same workspace. Turn a list of tasks into a table or a Kanban board, attach files to pages and find notes by keyword.
+
+  This package runs AppFlowy Web and the official self-hosted server on your Umbrel. The server uses AppFlowy’s commercial license. The free edition allows one member and up to three guests. Review the terms before installing at https://github.com/AppFlowy-IO/AppFlowy-SelfHost-Commercial/blob/main/SELF_HOST_LICENSE_AGREEMENT.md
+
+  Choose Create account to set up your workspace with an email address and a password. For later visits choose Continue with password. The credentials shown by Umbrel are for the separate admin console at /console. Save both passwords. Email delivery and password reset emails are off.
+
+  Keep Umbrel login enabled. It protects the entire app, including share links, so guests and native clients cannot connect independently. You can close registration in the app settings after setup. This installation leaves AI and external integrations off.
+releaseNotes: |-
+  The first Umbrel release pairs AppFlowy Server 0.23.2 with AppFlowy Web 0.22.12. It includes local file storage, keyword search and the administration console. Open the app over HTTPS using the name on your Umbrel certificate.
+developer: AppFlowy
+website: https://appflowy.com
+repo: https://github.com/AppFlowy-IO/AppFlowy
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/375
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-appflowy/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-appflowy/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-appflowy/3.webp
+path: "/app"
+defaultUsername: admin@example.com
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: GOTRUE_DISABLE_SIGNUP
+    services: [gotrue]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true after creating your workspace account to block new registrations. Existing accounts can still sign in.
