@@ -24,10 +24,15 @@ jobs:
           persist-credentials: false
       - name: Build and verify the native runtime independently
         run: |
-          docker build --progress=plain -t mapforge-ci denny-mapforge/config/build
+          cd denny-mapforge
+          for file in *.template; do envsubst < "$file" > "${file%.template}"; done
+          mkdir -p data/storage
+          echo private > data/storage/never-copy
+          docker build --progress=plain -t mapforge-ci .
           docker run --rm --network none mapforge-ci sh -ec '
             test "$(id -u)" = 1000
             test -s public/mapforge-source.tar.gz
+            test ! -e umbrel-build/data
             bundle check
             bundle exec ruby -r rszr -r nokogiri -r rgeo -e "puts RUBY_PLATFORM"
           '

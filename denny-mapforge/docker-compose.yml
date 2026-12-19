@@ -8,7 +8,7 @@ services:
 
   web:
     build:
-      context: ${APP_DATA_DIR}/config/build
+      context: ${APP_DATA_DIR}
     user: "1000:1000"
     restart: on-failure
     init: true
@@ -60,7 +60,7 @@ services:
       HOME: /tmp
     volumes:
       - ${APP_DATA_DIR}/data/mongo:/data/db
-      - ${APP_DATA_DIR}/config/mongo.js:/docker-entrypoint-initdb.d/10-mapforge.js:ro
+      - ${APP_DATA_DIR}/mongo.js:/docker-entrypoint-initdb.d/10-mapforge.js:ro
     healthcheck:
       test:
         - CMD
