@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-trap 'printf "Mapforge check failed at line %s\n" "$LINENO" >&2' ERR
+trap 'printf "Mapforge check failed at line %s (caller %s)\n" "$LINENO" "${BASH_LINENO[0]:-main}" >&2' ERR
 umask 077
 app=denny-mapforge
 fixture="$RUNNER_TEMP/mapforge"
@@ -98,6 +98,7 @@ ready() {
 for phase in install restart; do
   for service in mongo redis web; do
     container="${app}_${service}_1"
+    echo "Checking $container after $phase"
     ready "$container"
     [[ $(host docker exec "$container" uname -m) == "$(uname -m)" ]]
     host docker inspect "$container" | jq -e '.[0] |
@@ -106,13 +107,22 @@ for phase in install restart; do
       all(.Mounts[]; .Destination != "/var/run/docker.sock") and
       all(.NetworkSettings.Networks | keys[]; startswith("denny-mapforge_"))' >/dev/null
   done
+  checks=0
   host docker exec "${app}_web_1" sh -ec '
-    test "$(id -u)" = 1000 && test "$DEVELOPER_LOGIN_ENABLED" = false
-    test "${#SECRET_KEY_BASE}" = 128 && test "${#DRAGONFLY_SECRET}" = 64
-    test -w storage && test -s public/mapforge-source.tar.gz
-  '
-  host docker exec "${app}_redis_1" sh -ec 'unset REDISCLI_AUTH; redis-cli ping | grep -q NOAUTH'
+    id
+    ls -ld /rails/storage /rails/public/mapforge-source.tar.gz
+    test "$(id -u)" = 1000 || { echo "Wrong web user"; exit 1; }
+    test "$DEVELOPER_LOGIN_ENABLED" = false || { echo "Developer login enabled"; exit 1; }
+    test "${#SECRET_KEY_BASE}" = 128 || { echo "Unexpected Rails key length ${#SECRET_KEY_BASE}"; exit 1; }
+    test "${#DRAGONFLY_SECRET}" = 64 || { echo "Unexpected media key length ${#DRAGONFLY_SECRET}"; exit 1; }
+    test -w /rails/storage || { echo "Storage not writable"; exit 1; }
+    test -s /rails/public/mapforge-source.tar.gz
+  ' || checks=1
+  host docker exec "${app}_redis_1" sh -ec 'unset REDISCLI_AUTH; redis-cli ping 2>&1 | grep -q NOAUTH' ||
+    { echo "Expected Redis to require authentication"; checks=1; }
+  echo "Testing the app through Umbrel HTTPS after $phase"
   printf '%s' "$password" | python3 -u .github/tests/mapforge/browser.py "$domain" "$phase" "$fixture"
+  [[ $checks == 0 ]]
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"

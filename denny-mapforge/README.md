@@ -27,7 +27,7 @@ Open the app settings on Umbrel to change the background for new maps or add a p
 | `THUNDERFOREST_KEY` | Additional Thunderforest backgrounds |
 | `INDOOREQUAL_KEY` | OpenStreetMap indoor data |
 
-Browsers fetch map tiles, terrain and satellite imagery from external providers. Searches send text to Photon. Optional routing sends coordinates to openrouteservice. Overpass and Wikipedia layers can send the selected map area. See the [provider details](https://github.com/mapforge-org/mapforge/blob/v2026.12/docs/privacy.md). This package omits the recurring headless browser job for gallery thumbnails. Map cards can show a placeholder until you open the map.
+Browsers fetch map tiles, terrain and satellite imagery from external providers. Searches send text to Photon. Optional routing sends coordinates to openrouteservice. Overpass and Wikipedia layers can send the selected map area. See the [provider details](https://github.com/mapforge-org/mapforge/blob/v2026.12/docs/privacy.md). There is no IP geolocation database. Set the center yourself or allow the browser to use your current location. This package omits the recurring headless browser job for gallery thumbnails. Map cards use the built-in placeholder. Open a card to view the interactive map.
 
 ## Back up and restore
 
@@ -39,7 +39,8 @@ For a full backup, stop Mapforge and copy both `data/mongo` and `data/storage` f
 
 The [v2026.12 release](https://github.com/mapforge-org/mapforge/releases/tag/v2026.12) provides a prebuilt image for AMD64 only. This community package builds [the verified source](https://github.com/mapforge-org/mapforge/tree/57c2b7204ad454d21e76f13c1010c5a939e8ede7) locally with Ruby 4.0.10. On ARM64 the build selects the native variants of the same four platform-specific gems. MongoDB 9.0.4 needs [compatible CPU instructions](https://www.mongodb.com/docs/manual/administration/production-notes/), including AVX on x86-64 or ARMv8.2-A or newer on ARM. Use a Pi 5 or newer for Raspberry Pi installations.
 
-The top-level templates keep the [Dockerfile](Dockerfile.template), [login changes](owner.patch.template) and [database setup](mongo.js.template) in the set of files that umbrelOS refreshes during updates. The Docker context allowlist admits only the Dockerfile and the patch. No app data or runtime credentials go into the source archive.\n
+The top-level templates keep the [Dockerfile](Dockerfile.template), [login changes](owner.patch.template) and [database setup](mongo.js.template) in the set of files that umbrelOS refreshes during updates. The Docker context allowlist admits only the Dockerfile and the patch. No app data or runtime credentials go into the source archive.
+
 Umbrel terminates HTTPS. Only its app proxy can reach the web service from the shared Umbrel network. MongoDB and Redis use a separate internal network and independent passwords. The web service has read and write access to the Mapforge database only.
 
 Mapforge is copyright Thomas Schmidt and contributors, licensed under [AGPLv3](https://github.com/mapforge-org/mapforge/blob/v2026.12/docs/agpl-3.0.txt). The [community changes](owner.patch.template) add a password-protected owner login and a source download. The developer login stays off. Download the matching modified source, license and build files from the login screen or the project links in the footer.

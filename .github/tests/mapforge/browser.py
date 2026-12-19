@@ -63,6 +63,8 @@ with sync_playwright() as pw:
     assert client.post(base + "/trpc/user.login", data={"password": sys.stdin.read()},
                        headers={"Origin": base}).ok
     assert client.get("/up").ok
+    assert client.head("/mapforge-source.tar.gz").ok
+    assert "App-Passwort" in client.get("/login?locale=de").text()
     page = ctx.new_page()
     page.goto("/my", wait_until="domcontentloaded")
     expect(page).to_have_url(re.compile(re.escape(origin) + "/login.*"))
@@ -100,7 +102,8 @@ with sync_playwright() as pw:
         state.write_text(json.dumps([key, marker, url]))
         print("A second client received the new marker over WSS")
     key, marker, url = json.loads(state.read_text())
-    assert client.get("/m/" + key).ok
+    editor = client.get("/m/" + key)
+    assert editor.ok and 'id="maplibre-map"' in editor.text().replace("'", '"')
     assert client.get("/m/" + key + ".json").json()["properties"]["name"] == "Riverside walk"
     point = client.get("/m/" + key + ".geojson").json()["features"][0]
     assert point["id"] == marker and point["properties"]["title"] == "Bridge"
