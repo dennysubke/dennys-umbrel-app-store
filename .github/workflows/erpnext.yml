@@ -9,20 +9,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Check platform indexes and container layout
+      - name: Fetch the ERPNext v16 product views linked by the upstream README
         run: |
-          set -euo pipefail
-          for image in frappe/erpnext:v16.64.0 mariadb:11.8 redis:7.4-alpine; do
-            docker buildx imagetools inspect "$image" | grep -E '^Name:|^Digest:|linux/(amd64|arm64)'
+          mkdir screens
+          for name in stock_summary tasks bom job_card; do
+            curl -fsSL --retry 2 "https://erpnext.com/files/v16_$name.png" -o "screens/$name.png" || continue
+            file "screens/$name.png"
           done
-          docker run --rm --entrypoint bash frappe/erpnext:v16.64.0 -ec '
-            id
-            pwd
-            ls -al sites
-            ls -al /home/frappe/frappe-bench
-            ls -al /templates/nginx
-            command -v curl || true
-            bench version
-            bench new-site --help
-            cat /usr/local/bin/nginx-entrypoint.sh
-          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erpnext-v16-screens
+          path: screens/*.png
+          retention-days: 1
