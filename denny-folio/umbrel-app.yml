@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-folio
+name: Folio
+category: files
+version: "0.4.11"
+tagline: A collaborative wiki with Markdown pages, whiteboards and Git history
+port: 4870
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-folio/logo.png
+description: |-
+  Write a handbook, plan a project or keep a daily journal with Folio. Edit a page together in real time, sketch an idea on a whiteboard and track tasks in a table. Follow links between pages on a map or compare revisions side by side.
+
+  Each space stores its pages as files in a Git repository on your Umbrel. Start with an empty space or connect a repository you already use. You can read and edit your wiki without a cloud account or an AI subscription.
+
+  Open Folio over HTTPS and create your first account. It becomes the administrator. Allow about 2 GB of free memory. Umbrel login also protects invitations and shared pages, so their recipients need access to your Umbrel.
+
+  To use Folio AI, configure a provider in Folio. When you use an external provider, it can receive content from your wiki. Only the /mcp endpoint accepts clients without an Umbrel session. It requires a valid Folio token.
+releaseNotes: |-
+  Folio 0.4.11 adds daily notes for each space, zoom controls for Mermaid diagrams and a choice of how new pages open. You can set the default in Umbrel and override it for individual spaces.
+developer: Evergreen
+website: https://foliowiki.online
+repo: https://github.com/evergreen-it-dev/folio
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/372
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-folio/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-folio/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-folio/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: FOLIO_NEW_PAGE_MODE
+    services: [server]
+    default: "reading"
+    options: ["reading", "live", "source"]
+    note: Open new pages in reading mode, the live editor or the Markdown source editor. Individual spaces can override this setting.
