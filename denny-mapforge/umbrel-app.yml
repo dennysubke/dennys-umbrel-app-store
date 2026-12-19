@@ -1,0 +1,57 @@
+manifestVersion: "2.0"
+id: denny-mapforge
+name: Mapforge
+category: files
+version: "2026.12"
+tagline: A shared map editor for trips, trails and favorite places
+port: 13043
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mapforge/logo.png
+description: |-
+  Turn a GPX track into a trail guide. Pin the best viewpoints, add photos and mark the way back. Switch from a street map to a satellite view or tilt the terrain to see where the climb starts.
+
+  Draw together in real time, organize places in layers and choose which link lets people edit. Import GeoJSON, GPX, KML or KMZ files and export your work as GeoJSON or GPX.
+
+  Open Mapforge over HTTPS and sign in with the app password shown by Umbrel. This community edition adds a local owner account so your maps are easy to find again. Shared links also require access through Umbrel.
+
+  Maps and uploaded images stay on your Umbrel. Your browser contacts outside services for map tiles and searches. Automatic routing needs an optional openrouteservice key.
+
+  Allow several minutes for the first installation. Umbrel builds the app locally. MongoDB requires AVX on x86-64 or ARMv8.2-A or newer on ARM, such as a Raspberry Pi 5.
+releaseNotes: |-
+  First Community Store version of Mapforge 2026.12 with a local owner login, live map editing, persistent uploads and native builds for AMD64 and ARM64.
+developer: Thomas Schmidt and Mapforge contributors
+website: https://mapforge.org
+repo: https://github.com/mapforge-org/mapforge
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/365
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mapforge/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mapforge/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mapforge/3.webp
+path: /my
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: DEFAULT_MAP
+    services: [web]
+    default: versatilesColorful
+    options: [versatilesColorful, versatilesGraybeard, versatilesEclipse, openfreemapLiberty, openTopoTiles, cyclosmTiles, satelliteStreets]
+    note: Background for new maps. You can change the background of an individual map in its layer menu.
+  - name: OPENROUTESERVICE_KEY
+    services: [web]
+    note: Optional browser-visible key for walking, cycling and driving directions. Route coordinates go to openrouteservice.org.
+  - name: PROTOMAPS_KEY
+    services: [web]
+    note: Optional browser-visible key for the Protomaps Light background.
+  - name: THUNDERFOREST_KEY
+    services: [web]
+    note: Optional browser-visible key for additional Thunderforest maps.
+  - name: INDOOREQUAL_KEY
+    services: [web]
+    note: Optional browser-visible key for the OpenStreetMap indoor layer.

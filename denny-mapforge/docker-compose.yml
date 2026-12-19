@@ -1,0 +1,105 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-mapforge_web_1
+      APP_PORT: 3001
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 45s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    depends_on:
+      mongo: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      SECRET_KEY_BASE: ${APP_DENNY_MAPFORGE_SESSION:?Missing Rails secret}
+      DRAGONFLY_SECRET: ${APP_DENNY_MAPFORGE_MEDIA:?Missing signing key}
+      MAPFORGE_OWNER_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      MONGO_URL: mongo:27017
+      MONGO_DB: mapforge
+      MONGO_USER: mapforge
+      MONGO_PASSWORD: ${APP_DENNY_MAPFORGE_DB:?Missing MongoDB password}
+      REDIS_URL: redis://:${APP_DENNY_MAPFORGE_REDIS:?Missing Redis password}@redis:6379/1
+      FORCE_SSL: "true"
+      DEVELOPER_LOGIN_ENABLED: "false"
+      RAILS_LOG_LEVEL: warn
+      DEFAULT_MAP: versatilesColorful
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/rails/storage
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, http://127.0.0.1:3001/up]
+      interval: 15s
+      timeout: 8s
+      start_period: 60s
+      retries: 8
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  mongo:
+    image: mongo:9.0.4@sha256:452bdaf2127b8ff851e31410a267809b9829eded219979f2210e7c7efb85a058
+    user: "999:999"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${APP_DENNY_MAPFORGE_ROOT:?Missing MongoDB admin password}
+      MONGO_INITDB_DATABASE: mapforge
+      MAPFORGE_DB_PASSWORD: ${APP_DENNY_MAPFORGE_DB:?Missing MongoDB password}
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/mongo:/data/db
+      - ${APP_DATA_DIR}/mongo.js:/docker-entrypoint-initdb.d/10-mapforge.js:ro
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --host
+        - mongo
+        - --eval
+        - 'const m=db.getSiblingDB("mapforge"); m.auth("mapforge",process.env.MAPFORGE_DB_PASSWORD); quit(m.runCommand({dbStats:1}).ok === 1 ? 0 : 1)'
+      interval: 30s
+      start_interval: 4s
+      start_period: 60s
+      timeout: 12s
+      retries: 6
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "999:999"
+    restart: on-failure
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_MAPFORGE_REDIS:?Missing Redis password}
+    command: [redis-server, --save, "", --appendonly, "no", --requirepass, "${APP_DENNY_MAPFORGE_REDIS:?Missing Redis password}"]
+    tmpfs: ["/data:uid=999,gid=999,mode=0700,size=32m"]
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 10s
+      timeout: 4s
+      retries: 8
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  frontend: {}
+  backend:
+    internal: true

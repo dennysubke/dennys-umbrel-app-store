@@ -1,0 +1,4 @@
+# The build must never receive user data, app settings or TLS material.
+**
+!Dockerfile
+!owner.patch
