@@ -1,0 +1,11 @@
+{
+  "mode": "OFFLINE",
+  "serverType": "PUBLIC_ELECTRUM_SERVER",
+  "feeRatesSource": "ELECTRUM_SERVER",
+  "exchangeSource": "NONE",
+  "updateCheckConsent": false,
+  "loadRecentWallets": false,
+  "notifyNewTransactions": false,
+  "swapsEnabled": false,
+  "appMaximized": true
+}
