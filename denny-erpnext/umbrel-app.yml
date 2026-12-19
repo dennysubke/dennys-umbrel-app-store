@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-erpnext
+name: ERPNext
+category: files
+version: "16.64.0"
+tagline: An ERP system for accounting, orders, stock and manufacturing
+port: 18519
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-erpnext/logo.png
+description: |-
+  Follow a sale from quotation to payment. Turn a customer order into a delivery note and an invoice, record the payment and see how it affects your accounts. Check outstanding balances and compare income and expenses across periods.
+
+  Track stock by warehouse, reorder materials and plan production with bills of materials and work orders. Organize projects on a timeline and link tasks, costs and invoices to the same project.
+
+  Allow several minutes for the first start. Open ERPNext over HTTPS, sign in as Administrator with the app password shown by Umbrel and complete the setup wizard. Choose your country, currency, financial year and chart of accounts carefully before posting transactions.
+
+  Umbrel login protects all pages, files and API routes. This package is intended for private browser access. Customer portals, integrations and shared links also require an Umbrel session. Back up the entire app before updating.
+releaseNotes: |-
+  The first Umbrel package includes ERPNext 16.64.0, Frappe, MariaDB, Redis, background workers, a scheduler and realtime updates. It creates a private site on first launch and stores records and attachments on your Umbrel.
+developer: Frappe Technologies
+website: https://frappe.io/erpnext
+repo: https://github.com/frappe/erpnext
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/377
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-erpnext/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-erpnext/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-erpnext/3.webp
+path: ""
+defaultUsername: Administrator
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

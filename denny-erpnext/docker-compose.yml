@@ -1,0 +1,155 @@
+x-base: &base
+  restart: on-failure
+  stop_grace_period: 1m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+x-health: &health
+  interval: 20s
+  timeout: 8s
+  retries: 8
+  start_period: 120s
+  start_interval: 3s
+
+x-frappe-image: &frappe-image frappe/erpnext:v16.64.0@sha256:687f0e57dea9835d79404aa74e8d7391efe18f2ae141e85be53e4de9e5384db0
+x-sites: &sites ${APP_DATA_DIR}/data/sites:/home/frappe/frappe-bench/sites
+x-logs: &logs ${APP_DATA_DIR}/data/logs:/home/frappe/frappe-bench/logs
+x-db-password: &db-password ${APP_DENNY_ERPNEXT_DATABASE:?Missing database password}
+x-frappe: &frappe
+  <<: *base
+  image: *frappe-image
+  user: "1000:0"
+  networks: [application, storage]
+  depends_on:
+    setup: {condition: service_completed_successfully}
+  volumes: [*sites, *logs]
+
+x-redis: &redis
+  <<: *base
+  image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+  user: "1000:1000"
+  networks: [storage]
+  healthcheck:
+    <<: *health
+    test: ["CMD", "redis-cli", "ping"]
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-erpnext_frontend_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, ingress]
+
+  db:
+    <<: *base
+    image: mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    user: "1000:1000"
+    networks: [storage]
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    environment:
+      MARIADB_DATABASE: erpnext
+      MARIADB_USER: erpnext
+      MARIADB_PASSWORD: *db-password
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_ERPNEXT_ROOT:?Missing database root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      <<: *health
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+
+  cache:
+    <<: *redis
+    command: ["redis-server", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+
+  queue:
+    <<: *redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ${APP_DATA_DIR}/data/queue:/data
+
+  setup:
+    <<: *base
+    image: *frappe-image
+    user: "1000:0"
+    restart: "no"
+    networks: [storage]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      queue: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "/opt/umbrel/setup.sh"]
+    environment:
+      PUBLIC_URL: https://${APP_DENNY_ERPNEXT_HOST:?Missing hostname}:${APP_PROXY_PORT:?Missing app port}
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial administrator password}
+      SITE_PASSWORD: *db-password
+      BACKEND: backend:8000
+    volumes:
+      - *sites
+      - *logs
+      - ${APP_DATA_DIR}/config/setup.sh:/opt/umbrel/setup.sh:ro
+
+  backend:
+    <<: *frappe
+    entrypoint: ["start.sh"]
+    environment:
+      GUNICORN_TIMEOUT: "180"
+      FORWARDED_ALLOW_IPS: "*"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "-H", "X-Frappe-Site-Name: erpnext.localhost", "http://127.0.0.1:8000/api/method/ping"]
+
+  websocket:
+    <<: *frappe
+    entrypoint: ["node", "apps/frappe/socketio.js"]
+    environment:
+      BACKEND: backend:8000
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/socket.io/?EIO=4&transport=polling"]
+
+  short:
+    <<: *frappe
+    entrypoint: ["bench", "worker", "--queue", "short,default"]
+
+  long:
+    <<: *frappe
+    entrypoint: ["bench", "worker", "--queue", "long,default,short"]
+    stop_grace_period: 2m
+
+  scheduler:
+    <<: *frappe
+    entrypoint: ["bench", "schedule"]
+
+  frontend:
+    <<: *frappe
+    networks: [ingress, application]
+    entrypoint: ["nginx-entrypoint.sh"]
+    stop_signal: SIGQUIT
+    depends_on:
+      backend: {condition: service_healthy}
+      websocket: {condition: service_healthy}
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: erpnext.localhost
+      TRUST_UPSTREAM_FORWARDED_PROTO: "on"
+      PROXY_READ_TIMEOUT: "180"
+      CLIENT_MAX_BODY_SIZE: 50m
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/method/ping"]
+
+networks:
+  ingress: {}
+  application: {}
+  storage:
+    internal: true
