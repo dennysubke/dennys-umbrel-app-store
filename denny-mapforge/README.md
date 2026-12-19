@@ -33,7 +33,7 @@ Browsers fetch map tiles, terrain and satellite imagery from external providers.
 
 Use **Share** to export an individual map. Mapforge JSON keeps layers and styling. GeoJSON and GPX are useful in other mapping apps. Keep a separate backup of uploaded pictures.
 
-For a full backup, stop Mapforge and copy both `data/mongo` and `data/storage` from the app data root together. Preserve ownership and permissions. Restore both directories with Mapforge stopped on the same Umbrel and the same MongoDB version. Keep a copy of the previous data until you have opened a known map and photo. Umbrel derives the database and signing secrets from its seed. A different seed requires a database migration or export and import. Redis carries live updates and has no persistent state.
+For a full backup, stop Mapforge and copy both `data/mongo` and `data/uploads` from the app data root together. Preserve ownership and permissions. Restore both directories with Mapforge stopped on the same Umbrel and the same MongoDB version. Keep a copy of the previous data until you have opened a known map and photo. Umbrel derives the database and signing secrets from its seed. A different seed requires a database migration or export and import. Redis carries live updates and has no persistent state.
 
 ## Package details
 

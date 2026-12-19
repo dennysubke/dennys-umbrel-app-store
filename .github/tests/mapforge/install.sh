@@ -107,22 +107,22 @@ for phase in install restart; do
       all(.Mounts[]; .Destination != "/var/run/docker.sock") and
       all(.NetworkSettings.Networks | keys[]; startswith("denny-mapforge_"))' >/dev/null
   done
-  checks=0
+  # Older Umbrel path migrations rewrite /data/storage. Keep the host
+  # directory distinct from Rails' internal path and check both ends.
+  host docker inspect "${app}_web_1" | jq -e '.[0] | any(.Mounts[];
+    .Destination == "/rails/storage" and (.Source | endswith("/data/uploads")) and .RW)' >/dev/null
   host docker exec "${app}_web_1" sh -ec '
-    id
-    ls -ld /rails/storage /rails/public/mapforge-source.tar.gz
     test "$(id -u)" = 1000 || { echo "Wrong web user"; exit 1; }
     test "$DEVELOPER_LOGIN_ENABLED" = false || { echo "Developer login enabled"; exit 1; }
     test "${#SECRET_KEY_BASE}" = 128 || { echo "Unexpected Rails key length ${#SECRET_KEY_BASE}"; exit 1; }
     test "${#DRAGONFLY_SECRET}" = 64 || { echo "Unexpected media key length ${#DRAGONFLY_SECRET}"; exit 1; }
     test -w /rails/storage || { echo "Storage not writable"; exit 1; }
     test -s /rails/public/mapforge-source.tar.gz
-  ' || checks=1
+  '
   host docker exec "${app}_redis_1" sh -ec 'unset REDISCLI_AUTH; redis-cli ping 2>&1 | grep -q NOAUTH' ||
-    { echo "Expected Redis to require authentication"; checks=1; }
+    { echo "Expected Redis to require authentication"; exit 1; }
   echo "Testing the app through Umbrel HTTPS after $phase"
   printf '%s' "$password" | python3 -u .github/tests/mapforge/browser.py "$domain" "$phase" "$fixture"
-  [[ $checks == 0 ]]
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app"
     umbrel apps.start.mutate --appId "$app"

@@ -26,8 +26,8 @@ jobs:
         run: |
           cd denny-mapforge
           for file in *.template; do envsubst < "$file" > "${file%.template}"; done
-          mkdir -p data/storage
-          echo private > data/storage/never-copy
+          mkdir -p data/uploads
+          echo private > data/uploads/never-copy
           docker build --progress=plain -t mapforge-ci .
           docker run --rm --network none mapforge-ci sh -ec '
             test "$(id -u)" = 1000

@@ -33,7 +33,7 @@ services:
       RAILS_LOG_LEVEL: warn
       DEFAULT_MAP: versatilesColorful
     volumes:
-      - ${APP_DATA_DIR}/data/storage:/rails/storage
+      - ${APP_DATA_DIR}/data/uploads:/rails/storage
     healthcheck:
       test: [CMD, curl, -fsS, -o, /dev/null, http://127.0.0.1:3001/up]
       interval: 15s
