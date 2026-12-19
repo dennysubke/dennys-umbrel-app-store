@@ -1,62 +1,89 @@
-name: Exercise Dawarich migrations
+name: Verify Dawarich on Umbrel
 on:
   push:
     branches: [update/dawarich-1.26.0]
+  pull_request:
+    paths:
+      - denny-dawarich/**
+      - .github/tests/dawarich/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/dawarich.yml
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  migrate:
+  lint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Boot the 0.30.8 data model and import a point
+      - name: Validate the package with the Umbrel linter
         run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/fixture"
-          curl -fsSL --retry 3 https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/de60c7d16c165a59b64ecdf96cff3ce569c0b414/denny-dawarich/docker-compose.yml > "$RUNNER_TEMP/fixture/old.yml"
-          cd "$RUNNER_TEMP/fixture"
-          export APP_DATA_DIR=$PWD
-          echo "APP_DATA_DIR=$PWD" >> "$GITHUB_ENV"
-          echo 'COMPOSE_PROJECT_NAME=legacy' >> "$GITHUB_ENV"
-          export COMPOSE_PROJECT_NAME=legacy
-          python3 - <<'PY'
-          import yaml
-          for name in ['old','new']:
-              import os
-              path='old.yml' if name=='old' else os.environ['GITHUB_WORKSPACE']+'/denny-dawarich/docker-compose.yml'
-              c=yaml.safe_load(open(path))
-              del c['services']['app_proxy']
-              c['services']['app']['ports']=['127.0.0.1:8955:3000']
-              if name=='old':
-                  c['services']['app'].pop('deploy')
-                  c['services']['app']['command'][-1]='0.0.0.0'
-                  c['services']['app']['healthcheck']['interval']='5s'
-              with open(name+'.yaml','w') as f: yaml.safe_dump(c,f)
-          PY
-          docker compose -f old.yaml up -d --wait --wait-timeout 260 db redis app
-          token=$(docker compose -f old.yaml exec -T db psql -U postgres -d dawarich_development -Atc 'SELECT api_key FROM users LIMIT 1')
-          test -n "$token"
-          echo "::add-mask::$token"
-          echo "$token" > point-key
-          curl -fsS -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d '{"locations":[{"type":"Feature","geometry":{"type":"Point","coordinates":[13.38,52.51]},"properties":{"timestamp":"2026-01-02T03:04:05Z","device_id":"Test","horizontal_accuracy":4}}]}' http://127.0.0.1:8955/api/v1/points | jq -e '.data|length==1'
-          docker compose -f old.yaml down
-      - name: Run 1.26.0 using the original volume paths
-        run: |
-          set -euo pipefail
-          cd "$APP_DATA_DIR"
-          export APP_DENNY_DAWARICH_HOST=umbrel.local DEVICE_HOSTNAME=umbrel DEVICE_DOMAIN_NAME=umbrel.local APP_HIDDEN_SERVICE=example.onion
-          export APP_DENNY_DAWARICH_SECRET=$(openssl rand -hex 32) APP_DENNY_DAWARICH_DB_PASSWORD=$(openssl rand -hex 32)
-          echo "::add-mask::$APP_DENNY_DAWARICH_SECRET"
-          echo "::add-mask::$APP_DENNY_DAWARICH_DB_PASSWORD"
-          docker compose -f new.yaml up -d --wait --wait-timeout 240
-          token=$(cat point-key)
-          curl -fsS -H 'X-Forwarded-Proto: https' -H "Authorization: Bearer $token" http://127.0.0.1:8955/api/v1/points | jq -e 'length==1'
-      - if: failure()
-        run: |
-          docker ps -a --format '{{.Names}} {{.Status}}'
-          for container in legacy-app-1 legacy-db-1; do
-            docker logs --tail 200 "$container" 2>&1 | grep -Eiv 'key|token|password|secret|authorization|^.+ /usr/local/bundle/|^.+ /usr/lib/' | sed -E 's/[[:alnum:]_-]{28,}/[redacted]/g' | cut -c1-220 | tail -65 || true
+          tools="$RUNNER_TEMP/umbrel-lint"
+          mkdir -p "$tools/.tools"
+          for file in package.json package-lock.json .tools/lint-apps.mjs; do
+            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/getumbrel/umbrel-apps/c79b1e5905ef29db288d9b9fa4824a19b7b58a9b/$file" -o "$tools/$file"
           done
+          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
+          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/c79b1e5905ef29db288d9b9fa4824a19b7b58a9b -o "$tools/official.tar.gz"
+          mkdir -p "$tools/official"
+          tar -xzf "$tools/official.tar.gz" -C "$tools/official" --strip-components=1
+          if grep -nE '(^|[^[:alnum:]])8955([^[:alnum:]]|$)' "$tools/official"/*/{umbrel-app.yml,docker-compose.yml,exports.sh}; then
+            echo "Port 8955 appears in an official package" >&2
+            exit 1
+          fi
+          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-dawarich --check-images
+  install:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            scenario: fresh
+          - runner: ubuntu-24.04-arm
+            scenario: fresh
+          - runner: ubuntu-24.04
+            scenario: upgrade
+    env:
+      SCENARIO: ${{ matrix.scenario }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.1.1 host
+        run: |
+          docker run -d --name dawarich-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.1@sha256:c517d38ca41b1b6e54248091f4817008039ae3ecd736eafc4198e2dca1808b91 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test the gateway, mobile sign-in, location sync and persistence
+        run: bash .github/tests/dawarich/install.sh
+      - name: Save preview candidates from synthetic data
+        if: always() && matrix.scenario == 'fresh' && matrix.runner == 'ubuntu-24.04'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dawarich-demo
+          path: ${{ runner.temp }}/dawarich/screens/*.png
+          retention-days: 1
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker exec dawarich-host docker ps -a --format '{{.Names}} {{.Status}}'
+          docker exec dawarich-host docker logs --tail 120 denny-dawarich_app_1 2>&1 |
+              grep -Eiv 'password|secret|authorization|token|key|GET /|POST /' |
+              sed -E 's/[[:alnum:]_-]{24,}/[redacted]/g' | cut -c1-220 || true
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv dawarich-host
