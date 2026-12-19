@@ -1,7 +1,9 @@
 """Log in through the disposable Umbrel and load the packaged WebGL app."""
 import sys
 import re
+from html import unescape
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 domain, stage, folder = sys.argv[1:]
@@ -19,6 +21,12 @@ with sync_playwright() as pw:
     index = api.get("/api/groups.json").json()
     assert {"stations", "weather"} <= {g["name"] for g in index["groups"]}
     assert api.get("/data/gp/index.json").json() == index
+    bookmarks = index["presets"]["default"]["featured"]
+    sky = next(b["query"] for b in bookmarks if b["query"].get("scene") == "Sky")
+    about = api.get("/about").text()
+    links = re.findall(r'href="(/\?[^"]*)"', about)
+    queries = [dict(parse_qsl(urlsplit(unescape(link)).query, keep_blank_values=True)) for link in links]
+    assert sky["stars"] == "Tycho1K" and sky in queries
     assert api.get("/api/gp/stations.json").json()[0]["metadata"]["modelFile"] == "ISS-(ZARYA).glb"
     assert api.get("/data/models/ISS-(ZARYA).glb").body().startswith(b"glTF")
     assert api.get("/data/imagery/NaturalEarthII/5/20/12.webp").body()[:4] == b"RIFF"

@@ -25,8 +25,9 @@ FROM source AS configured
 ENV CI=true
 RUN npm install -g --no-audit --no-fund pnpm@12.28.0 \
     && pnpm install --frozen-lockfile --network-concurrency=10
-# Use Cesium's bundled star field for the featured sky view.
+# Both copies of the featured sky link should work without optional star maps.
 RUN sed -i 's/stars: DeepStar2K/stars: Tycho1K/' worker/src/config/satvis.core.yaml \
+    && sed -i 's/stars=DeepStar2K/stars=Tycho1K/' about.html \
     && pnpm --filter satvis-worker generate-groups
 
 FROM configured AS build
