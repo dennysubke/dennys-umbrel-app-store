@@ -1,0 +1,48 @@
+// Run only in the installer. Its working directory is the downloadable cache.
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs'
+import {setTimeout as delay} from 'node:timers/promises'
+
+const commit = 'bf946fcc4f0dc099072d54b9d4f2ab94e36a97cb'
+const archiveHash = '33448cd7ebe1d9911237465cdbf367054f90e25a4b304cb229f76361dca1f849'
+const lock = readFileSync(new URL('./package-lock.json', import.meta.url))
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
+const revision = [archiveHash, sha256(lock), process.arch, process.versions.node].join('-')
+const required = ['server.js', 'public/host.html', 'public/play.html', 'node_modules/express/index.js',
+  'node_modules/socket.io/dist/index.js', 'node_modules/socket.io/client-dist/socket.io.js']
+
+if (existsSync('app/.ready') && readFileSync('app/.ready', 'utf8') === revision &&
+    required.every(file => existsSync('app/' + file))) {
+  console.log('Reusing the installed Rumpus runtime')
+  process.exit(0)
+}
+
+async function download() {
+  const url = 'https://codeload.github.com/rodwilco/rumpus/tar.gz/' + commit
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, {redirect: 'error', signal: AbortSignal.timeout(45000)})
+      if (!response.ok) throw Error('Rumpus download returned HTTP ' + response.status)
+      return Buffer.from(await response.arrayBuffer())
+    } catch (error) {
+      if (attempt === 3) throw error
+      await delay(attempt * 2000)
+    }
+  }
+}
+
+const archive = await download()
+if (sha256(archive) !== archiveHash) throw Error('Unexpected Rumpus source archive')
+rmSync('staging', {recursive: true, force: true})
+mkdirSync('staging')
+execFileSync('tar', ['-xzf', '-', '--strip-components=1'], {cwd: 'staging', input: archive})
+// Use patched versions within the dependency ranges declared by Rumpus.
+writeFileSync('staging/package-lock.json', lock)
+execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'],
+  {cwd: 'staging', stdio: 'inherit'})
+if (!required.every(file => existsSync('staging/' + file))) throw Error('Incomplete Rumpus installation')
+writeFileSync('staging/.ready', revision)
+rmSync('app', {recursive: true, force: true})
+renameSync('staging', 'app')
+console.log('Installed Rumpus at ' + commit)

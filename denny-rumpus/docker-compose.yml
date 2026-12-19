@@ -1,0 +1,66 @@
+x-node: &node node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-rumpus_web_1
+      APP_PORT: 3000
+      # Phones and the shared screen use the same Socket.IO endpoint.
+      # Guests on the trusted LAN join by room code without Umbrel accounts.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, game]
+
+  install:
+    image: *node
+    user: "1000:1000"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [downloads]
+    working_dir: /runtime
+    entrypoint: ["node", "/setup/install.mjs"]
+    environment:
+      HOME: /tmp
+      NPM_CONFIG_CACHE: /tmp/npm
+    volumes:
+      - ${APP_DATA_DIR}/install.mjs:/setup/install.mjs:ro
+      - ${APP_DATA_DIR}/package-lock.json:/setup/package-lock.json:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+
+  web:
+    image: *node
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 15s
+    depends_on:
+      install: {condition: service_completed_successfully}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [game]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    working_dir: /runtime
+    command: ["node", "app/server.js"]
+    volumes:
+      - ${APP_DATA_DIR}/data/runtime:/runtime:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/host').then(async r=>process.exit(r.ok && (await r.text()).includes('room-code') ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+    # Upstream logs room codes and nicknames to stdout.
+    logging:
+      driver: none
+
+networks:
+  downloads: {}
+  game:
+    internal: true

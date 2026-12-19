@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-rumpus
+name: Rumpus
+category: media
+version: "0.1.0"
+tagline: Four party games you control with your phone
+port: 13044
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rumpus/logo.png
+description: |-
+  Put Rumpus on the big screen and invite up to eight people to play from their phones. Open the address shown on the TV, enter the four-letter room code and pick a nickname. Nobody needs to install an app or sign in.
+
+  Use Rumpus on a trusted home network. Anyone who can reach the app can start a room, and anyone with its code can join before play begins. Keep the host tab open throughout the game.
+
+  Race to answer trivia questions, vote for the funniest reply, slip a convincing bluff past your friends or take turns judging the best card. Most games need two players. The card game needs three and comes with a small sample deck. The questions and prompts are in English.
+
+  Umbrel downloads the game and its dependencies on first launch. After that you can play offline. Refreshing a phone drops that player. Closing the host tab ends the room, and restarting Rumpus clears all rooms and scores.
+releaseNotes: |-
+  First Community Store release of Rumpus 0.1.0 for AMD64 and ARM64. Opens the shared screen directly and includes updated Express and Socket.IO dependencies.
+developer: rodwilco
+website: https://github.com/rodwilco/rumpus#readme
+repo: https://github.com/rodwilco/rumpus
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/367
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rumpus/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rumpus/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rumpus/3.webp
+dependencies: []
+permissions: []
+path: "/host"
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/runtime/*
