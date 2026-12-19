@@ -5,7 +5,7 @@
 ## Connect your library
 
 1. Install [Immich on Umbrel](https://github.com/getumbrel/umbrel-apps/tree/master/immich) or use your own existing server. Add photos and let Immich finish generating previews.
-2. In Immich, open **Account Settings → API Keys**. Create a key just for this display. Start with **asset.read** and **asset.view**. Copy the key while it is visible.
+2. In Immich, open **Account Settings → API Keys**. Create a key just for this display. Select **asset.read**, **asset.view**, **album.read**, **person.read** and **tag.read** to use the slideshow and URL builder. Copy the key while it is visible.
 3. In Umbrel, open the menu for **Immich Kiosk → Settings**. Keep `KIOSK_IMMICH_URL` at `http://immich-local:2283` for the official app on the same Umbrel. For another server, enter its trusted HTTPS base address without a trailing `/api`. The server must be reachable from the Umbrel device. Check the address before entering a key.
 4. Paste the key into `KIOSK_IMMICH_API_KEY` and save. Wait for the restart, then open Immich Kiosk from Umbrel. The slideshow starts automatically. If your browser asks, trust your own Umbrel local certificate using the instructions in Umbrel.
 5. On each display, sign in through Umbrel over HTTPS on port **22832**. Visit the URL builder by adding `/url-builder` to the app address. Choose the sources and layout, then bookmark the generated URL on that device.
@@ -15,13 +15,14 @@
 | Feature | Immich permissions |
 | --- | --- |
 | Basic slideshow with previews | `asset.read`, `asset.view` |
-| Album selection | `album.read`, `album.statistics` |
-| People and faces | `person.read`, `person.statistics`, `face.read` |
-| Memories and tags | `memory.read`, `tag.read` |
+| URL builder, including albums, people and tags | `album.read`, `person.read`, `tag.read` |
+| Album statistics | `album.statistics` |
+| People statistics and faces | `person.statistics`, `face.read` |
+| Memories | `memory.read` |
 | Additional metadata and the About page | `user.read`, `server.about` |
 | Originals or archived photos, only when needed | `asset.download`, `archive.read` |
 
-Add only the permissions your display needs. The URL builder may need several of the read permissions to list all available sources. See the [upstream permission guide](https://docs.immichkiosk.app/installation/#api-key-permissions). Leave write permissions off.
+Add only the permissions your display needs. The basic slideshow works with just the first row. The URL builder requests all three lists when it opens, so grant the entire second row as well, even if you only want to change the timing. See the [upstream permission guide](https://docs.immichkiosk.app/installation/#api-key-permissions). Leave write permissions off.
 
 ## Customize a screen
 
@@ -43,5 +44,7 @@ The API key is an Umbrel app setting. It is visible to the device administrator 
 - **No pictures** — Check that Immich is running, the key is current and previews are ready. Remove filters and try the root app address. Check the server address and certificate if you use another server.
 - **A new screen cannot sign in** — Install the Umbrel local certificate on that device and open the app from the Umbrel dashboard first.
 - **Changing servers or removing Kiosk** — Revoke the old key in Immich. Clear the saved key before changing the destination address.
+
+The gallery uses the [upstream app icon and photo views](https://github.com/damongolding/immich-kiosk/tree/v0.48.1/assets) and the [URL builder screenshot](https://github.com/damongolding/immich-kiosk-docs/blob/ee542b8df849c81ab310012bf7e73a392f31f106/src/assets/url-builder.png) from the Kiosk documentation. Weather in the example needs a separate [weather configuration](https://docs.immichkiosk.app/configuration/weather/).
 
 [Upstream documentation](https://docs.immichkiosk.app/) · [Community package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

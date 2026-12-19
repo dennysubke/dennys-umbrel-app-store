@@ -28,7 +28,7 @@ async function setup() {
   const credentials = {email:'owner@example.org', password:randomBytes(24).toString('hex')}
   await api('auth/admin-sign-up',{...credentials,name:'Test owner'})
   headers.Authorization = 'Bearer '+(await api('auth/login',credentials)).accessToken
-  const key = await api('api-keys',{name:'Kiosk',permissions:['asset.read','asset.view']})
+  const key = await api('api-keys',{name:'Kiosk',permissions:['asset.read','asset.view','album.read','person.read','tag.read']})
   const ids = []
   for (let i=0; i<17; i++) {
     const form = new FormData()
@@ -40,6 +40,7 @@ async function setup() {
     ids.push((await api('assets',form)).id)
   }
   if (new Set(ids).size!==17) throw Error('Missing fixture')
+  await api('albums',{albumName:'Summer walks',assetIds:ids.slice(0,8)})
   for (let attempt=0; attempt<100; attempt++) {
     const result = await fetch('http://127.0.0.1:2283/api/assets/'+ids[15]+'/thumbnail?size=preview',{headers})
     if (result.ok && (await result.arrayBuffer()).byteLength>0) {

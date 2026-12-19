@@ -60,7 +60,7 @@
     <p>Use photos from Immich 3.2 or newer. For a shared screen, choose an account that can see only the photos you want to display.</p>
     <ol>
       <li><strong>Create a read-only key in Immich</strong>
-        Go to Account Settings → API Keys. Choose <code>asset.read</code> and <code>asset.view</code> for a basic slideshow. Copy the new key.</li>
+        Go to Account Settings → API Keys. Choose <code>asset.read</code> and <code>asset.view</code> for a basic slideshow. Add <code>album.read</code>, <code>person.read</code> and <code>tag.read</code> for the URL builder. Copy the key.</li>
       <li><strong>Open the app settings on Umbrel</strong>
         Open the menu for Immich Kiosk and choose Settings. Keep the default server for Immich on this Umbrel. For another server, set <code>KIOSK_IMMICH_URL</code> to its trusted HTTPS address without <code>/api</code>.</li>
       <li><strong>Start your slideshow</strong>

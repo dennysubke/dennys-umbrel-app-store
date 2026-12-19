@@ -10,9 +10,9 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Turn a spare tablet, TV or browser window into a digital photo frame. Show a favorite album, put two portraits side by side or revisit photos taken on this day in past years. Add a clock, the date or camera details to your slideshow.
 
-  You need Immich 3.2 or newer and a dedicated API key. Open Immich Kiosk for setup instructions. In Immich, go to Account Settings → API Keys and grant asset.read and asset.view for a basic slideshow. Enter the key in the Umbrel settings for Immich Kiosk and save. The default address connects to the official Immich app on this Umbrel. For another server, enter its trusted HTTPS address before saving the key.
+  You need Immich 3.2 or newer and a dedicated API key. Open Immich Kiosk for setup instructions. In Immich, go to Account Settings → API Keys and grant asset.read, asset.view, album.read, person.read and tag.read for the slideshow and URL builder. Enter the key in the Umbrel settings for Immich Kiosk and save. The default address connects to the official Immich app on this Umbrel. For another server, enter its trusted HTTPS address before saving the key.
 
-  Open /url-builder to pick albums, people, filters and display options. Bookmark a different link on each screen. Album and people searches need additional read permissions listed in the package README.
+  Open /url-builder to pick albums, people, filters and display options. Bookmark a different link on each screen.
 
   Keep the Umbrel login enabled. Anyone who can open Kiosk can change the filters and see photos available to that key. Use a separate Immich account for a shared display and share only the albums you want it to show.
 releaseNotes: |-
@@ -41,7 +41,7 @@ environment:
     note: Leave this address for Immich on the same Umbrel. For another server use its trusted HTTPS base URL without /api. Kiosk sends your key to this address.
   - name: KIOSK_IMMICH_API_KEY
     services: [kiosk, web]
-    note: Create a dedicated read-only key in Immich. Start with asset.read and asset.view. Keep the key private. Clear it to return to setup.
+    note: Create a dedicated read-only key in Immich. For the slideshow and URL builder grant asset.read, asset.view, album.read, person.read and tag.read. Keep the key private. Clear it to return to setup.
   - name: KIOSK_ALBUMS
     services: [kiosk]
     note: Optional comma-separated album IDs. Grant album.read and album.statistics in Immich. Leave empty to use the whole library.
