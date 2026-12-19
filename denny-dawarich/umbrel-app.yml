@@ -1,37 +1,40 @@
-manifestVersion: 1
+manifestVersion: "2.0"
 id: denny-dawarich
 name: Dawarich
-tagline: A personal location history tracker
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/logo.png
 category: files
-version: "0.30.8"
+version: "1.26.0"
+tagline: A location history tracker with maps, timelines and travel insights
 port: 8955
-description: >-
-  🌍 Dawarich is an application that enables you to capture, explore and relive your personal location history in a private and meaningful way. It works by continuously collecting your movement data and transforming it into a rich, interactive representation of your journeys. Every place you visit becomes part of a visual timeline, allowing you to see exactly where you have been and when you were there. This timeline can be navigated effortlessly, letting you jump to specific dates or periods to revisit the paths you took and the places you explored.
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/logo.png
+description: |-
+  See the routes you took, the places you stopped and the time you spent there. Dawarich turns location records from your phone into a searchable map and a daily timeline on your Umbrel.
 
+  Import Google Maps Timeline, GPX or GeoJSON files to add older trips. Compare distances by month, see which cities you visited and add notes or photos to a trip. If you connect a map or geocoding service, it can receive map requests or coordinates.
 
-  The application provides detailed statistics about your movements, including total distances traveled, time spent in specific locations and the number of cities and countries visited. These insights are presented in a visually engaging way, turning your travels into a living record. A scratch-map style view allows you to highlight visited countries and regions, offering a clear picture of your travel footprint. Interactive maps show your routes and stops, helping you rediscover the small details of each journey, from long trips abroad to everyday movements close to home.
+  On a new installation, open Dawarich from Umbrel and create your administrator account. For iOS or Android, trust your Umbrel HTTPS certificate on the phone and enter the server address, usually https://umbrel.local:8955. In the phone app, choose the self-hosted option and scan the QR code from Account → API access. The mobile API uses your Dawarich API key without an Umbrel browser session.
+releaseNotes: |-
+  Back up the entire app before updating from 0.30.8. Let pending jobs finish first. This update migrates your history in place. Restoring an older release requires your pre-update backup.
 
+  Dawarich 1.26.0 adds the API support needed by current phone clients for location sync and mobile settings. The map has a daily timeline, and Insights shows activity and travel distances.
 
-  Dawarich also supports the import of existing location data from various sources, allowing you to integrate years of past travel into your personal history. Whether the data comes from other tracking tools, fitness applications, GPX files or geotagged photos, it can be merged seamlessly into the timeline. This means your location history is not only a record of recent activities but also a complete archive of your past movements.
+  Use HTTPS on port 8955 and trust the Umbrel certificate on your phone. Sign in again with your existing Dawarich account. Reconnect your phone from Account → API access. If you still use the original demo account, change its email and password immediately. New installations create their own administrator.
 
-
-  The result is a beautifully designed, data-rich environment that gives you full ownership of your location information. It turns raw movement records into an insightful, personal story that you can explore at any time, preserving your journeys and experiences in a form that is both private and visually compelling.
+  Keep the app running while it updates places, tracks and statistics. Large histories can take time to finish.
 developer: ZeitFlow UG
 website: https://dawarich.app/
-submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/pull/
 repo: https://github.com/Freika/dawarich
-support: https://github.com/Freika/dawarich/issues
-gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/2.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/3.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/4.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/5.jpg
-releaseNotes: >-
-  Version 0.30.8 fixes issues with the fog of war feature so it now works correctly when zooming or moving the map, resolves a problem with incorrect visit suggestions, and restores proper functionality of the scratch map. These improvements enhance map interaction and ensure location data is displayed as intended.
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/issues/373
 dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/3.webp
 path: ""
-defaultUsername: "demo@dawarich.app"
-defaultPassword: "password"
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
