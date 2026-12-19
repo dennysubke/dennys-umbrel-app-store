@@ -49,7 +49,7 @@ if ! wait_for_umbrel; then
   host systemctl restart --no-block umbrel
   if ! wait_for_umbrel; then
     host systemctl --failed --no-pager || true
-    host journalctl -u umbrel --no-pager -p warning -n 25 || true
+    host journalctl -u umbrel --no-pager -n 40 | grep -Eiv 'password|secret|token|key|authorization' | cut -c1-220 || true
     echo 'Umbrel did not start. No application was installed.' >&2
     exit 1
   fi
@@ -76,7 +76,6 @@ for attempt in 1 2 3; do
   sleep "$((attempt * 15))"
 done
 echo "Umbrel installed $app"
-
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
@@ -138,6 +137,9 @@ fi
 
 details=$(umbrel apps.details.query --appId "$app")
 jq -e '.requiresHttps and .port == 8955' <<< "$details" >/dev/null
+EXPECTED_VERSION=$(sed -n 's/^version: "\(.*\)"$/\1/p' "$app/umbrel-app.yml")
+test -n "$EXPECTED_VERSION"
+export EXPECTED_VERSION
 for phase in initial restarted; do
   wait_ready
   for service in app db redis; do

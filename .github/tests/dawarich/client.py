@@ -28,6 +28,7 @@ with sync_playwright() as pw:
     client = pw.request.new_context(base_url=origin, max_redirects=0)
     health = check(client.get("/api/v1/health"))
     print("Server version", health.headers.get("x-dawarich-version"))
+    assert health.headers.get("x-dawarich-version") == os.environ["EXPECTED_VERSION"]
     assert health.json()["status"] == "ok"
     check(client.get("/api/v1/points"), 401)
     for route in ["/", "/setup/new"]:
@@ -73,6 +74,11 @@ with sync_playwright() as pw:
                                   "horizontal_accuracy": 5, "battery_level": 0.8}}
         uploaded = check(api.post("/api/v1/points", data={"locations": [feature]}))
         assert len(uploaded.json()["data"]) == 1
+        feature["geometry"]["coordinates"] = [13.382, 52.512]
+        feature["properties"]["timestamp"] = "2026-01-02T03:06:05Z"
+        batch = check(api.post("/api/v1/overland/batches", data={"locations": [feature]}), 201)
+        assert batch.json()["result"] == "ok"
+    expected.add((13.382, 52.512))
     expected.add((13.381, 52.511))
     for _ in range(20):
         if points() == expected:
@@ -80,42 +86,3 @@ with sync_playwright() as pw:
         time.sleep(1)
     assert points() == expected
     print(f"{phase}: verified sign-in, API key, mobile settings and {len(expected)} saved point(s)")
-
-    if not upgrade and phase == "restarted" and os.uname().machine == "x86_64":
-        import datetime as dt
-        out = Path(folder) / "screens"
-        out.mkdir(exist_ok=True)
-        seed = api.post("/api/v1/demo_data", data={}, timeout=120000)
-        print("Demo data status", seed.status)
-        browser = pw.chromium.launch(args=["--no-proxy-server", "--enable-unsafe-swiftshader"])
-        context = browser.new_context(base_url=origin, locale="en-US", color_scheme="dark", viewport={"width": 1440, "height": 684}, device_scale_factor=1.5)
-        check(context.request.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}))
-        page = context.new_page()
-        page.goto("/users/sign_in", wait_until="domcontentloaded")
-        page.locator('input[name="user[email]"]').fill(email)
-        page.locator('input[name="user[password]"]').fill(password)
-        page.locator('form[action="/users/sign_in"] [type="submit"]').first.click()
-        page.wait_for_timeout(3500)
-        today = dt.date.today()
-        period = (today-dt.timedelta(days=7)).isoformat()
-        day = (today-dt.timedelta(days=2)).isoformat()
-        prague = (today-dt.timedelta(days=18)).isoformat()
-        lastmonth = (today-dt.timedelta(days=19)).isoformat()
-        for name, url in [('map',f'/map?start_at={period}&end_at={today}'), ('timeline',f'/map?panel=timeline&date={prague}'), ('timeline-alt',f'/map?panel=timeline&date={lastmonth}'), ('regional',f'/map?start_at={lastmonth}&end_at={today}'), ('insights',f'/stats/{today.year}/{today.month}'), ('all','/insights?year=all'), ('calendar','/insights'),('timeline-berlin',f'/map?panel=timeline&date={day}')]:
-            page.goto(url, wait_until='domcontentloaded')
-            page.wait_for_timeout(5400)
-            for label in ['Skip tour', 'Skip', 'Got it', 'Dismiss', 'Close', 'Maybe later']:
-                button = page.get_by_role('button', name=label, exact=True).first
-                if button.is_visible():
-                    button.click(timeout=1500)
-            dismiss = page.locator('button[data-action="demo-banner#dismiss"]')
-            if dismiss.count() and dismiss.is_visible():
-                dismiss.click()
-            if name == 'calendar':
-                page.mouse.wheel(0, 670)
-            page.wait_for_timeout(1300)
-            print(name, page.title()[:60])
-            if name in ['insights', 'calendar']:
-                page.screenshot(path=out / f"{name}-full.png", full_page=True)
-            page.screenshot(path=out / f"{name}.png")
-        browser.close()
