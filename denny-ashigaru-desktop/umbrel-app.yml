@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-ashigaru-desktop
+name: Ashigaru Desktop
+tagline: A Bitcoin desktop wallet with Tor and Whirlpool CoinJoin
+category: bitcoin
+version: "2.0.1"
+port: 18504
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ashigaru-desktop/logo.png
+description: |-
+  See incoming Bitcoin payments, label individual coins and follow their progress through Whirlpool CoinJoin. Import a public key or descriptor to monitor a wallet without storing signing keys. Ashigaru Desktop also verifies signed messages and pairs with Sentinel. Use a compatible mobile wallet for ordinary outgoing payments.
+
+  Start offline, then choose Go online in the connection menu to start Tor. Choose a server from Dojo Bay or enter your own in Settings → Server. If you already run Electrs on this Umbrel, use Private Electrum with host umbrel-node, port 50001 and SSL off for that local connection. A remote server can link the addresses you query.
+
+  This is one shared desktop on your Umbrel. Use HTTPS, keep Umbrel login enabled and close wallets before leaving. Closing a tab leaves the desktop running. Anyone with session access can operate an unlocked wallet. The host can access any recovery words you enter. Prefer watch-only wallets and keep recovery information offline.
+
+  The first install builds a local image from the signed Linux release and can take several minutes. Ashigaru Terminal is a separate app. The two apps do not share wallets or settings.
+releaseNotes: |-
+  First Community Store release of Ashigaru Desktop 2.0.1 for AMD64 and ARM64. Includes the original Linux desktop with its guided tour, Tor client and message verifier. The app starts offline with no server selected. Automatic wallet reopening and experimental swaps are off by default.
+developer: linkinparkrulz
+website: https://github.com/linkinparkrulz/ashigaru-desktop#readme
+repo: https://github.com/linkinparkrulz/ashigaru-desktop
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/366
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ashigaru-desktop/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ashigaru-desktop/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ashigaru-desktop/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
