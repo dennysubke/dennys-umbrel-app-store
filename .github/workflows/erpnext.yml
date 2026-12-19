@@ -1,0 +1,28 @@
+name: Check ERPNext image compatibility
+on:
+  push:
+    branches: [add-erpnext]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check platform indexes and container layout
+        run: |
+          set -euo pipefail
+          for image in frappe/erpnext:v16.64.0 mariadb:11.8 redis:7.4-alpine; do
+            docker buildx imagetools inspect "$image" | grep -E '^Name:|^Digest:|linux/(amd64|arm64)'
+          done
+          docker run --rm --entrypoint bash frappe/erpnext:v16.64.0 -ec '
+            id
+            pwd
+            ls -al sites
+            ls -al /home/frappe/frappe-bench
+            ls -al /templates/nginx
+            command -v curl || true
+            bench version
+            bench new-site --help
+            cat /usr/local/bin/nginx-entrypoint.sh
+          '
