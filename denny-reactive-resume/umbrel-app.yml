@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-reactive-resume
+name: Reactive Resume
+category: files
+version: "6.1.3"
+tagline: A resume builder with cover letters and a job application tracker
+port: 18518
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reactive-resume/logo.png
+description: |-
+  Pick a template and watch your resume take shape as you type. Adjust the layout, fonts and colors, then download a PDF. Make a copy for each role so you can tailor your experience without losing the original.
+
+  Write a matching cover letter and keep both documents with the job you applied for. Track each application from the first draft to an interview or offer, and see when to follow up.
+
+  Open Reactive Resume over HTTPS and create a local account with an email address and a password. Save your password because email recovery is unavailable. You can close registration in the app settings on Umbrel after creating your account.
+
+  Documents and uploads live on your Umbrel. Umbrel login also protects shared links. To send a resume to an employer, send the PDF. Some fonts load from external servers. AI is optional and can send document content to a provider you connect.
+releaseNotes: |-
+  Reactive Resume 6.1.3 improves PDF font embedding and preserves more skill and language details when importing older resumes. This first Umbrel package includes PostgreSQL, local uploads and an option to close registration.
+developer: Amruth Pillai
+website: https://rxresu.me
+repo: https://github.com/reactive-resume/reactive-resume
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/376
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reactive-resume/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reactive-resume/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-reactive-resume/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: FLAG_DISABLE_SIGNUPS
+    services: [server]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true after creating your account to block new registrations. Existing accounts can still sign in.
