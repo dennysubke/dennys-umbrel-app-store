@@ -3,7 +3,7 @@ id: denny-dawarich
 name: Dawarich
 category: files
 version: "1.26.0"
-tagline: Explore your location history with maps, timelines and travel insights
+tagline: A location history tracker with maps, timelines and travel insights
 port: 8955
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dawarich/logo.png
