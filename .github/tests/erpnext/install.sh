@@ -48,8 +48,23 @@ if ! wait_for_umbrel; then
   fi
 fi
 password=$(openssl rand -hex 18)
+echo "::add-mask::$password"
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+# On rollback the containers disappear. Keep only startup diagnostics in
+# the private test fixture so that the original failure remains visible.
+watch_setup() {
+  while true; do
+    if host docker inspect -f '{{.State.Running}}' "${app}_setup_1" 2>/dev/null | grep -q true; then
+      host docker logs -f "${app}_setup_1" >"$fixture/setup.log" 2>&1 || true
+      return
+    fi
+    sleep 2
+  done
+}
+watch_setup &
+watch_pid=$!
+trap 'kill "$server_pid" "$watch_pid" 2>/dev/null || true' EXIT
 # Umbrel rolls back a failed image pull. Retry only transient registry
 # failures, never a migration, startup failure or timed-out CLI operation.
 for attempt in 1 2 3; do
@@ -63,6 +78,10 @@ for attempt in 1 2 3; do
     tail -40 | sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' >&2 || true
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    if [[ -s $fixture/setup.log ]]; then
+      tr '\r' '\n' < "$fixture/setup.log" | grep -Eiv 'password|secret|token|key|authorization|Updating DocTypes' |
+        tail -35 | sed -E 's/[a-zA-Z0-9_-]{20,}/[redacted]/g' | cut -c1-200 >&2 || true
+    fi
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
@@ -89,7 +108,6 @@ case "$(uname -m)" in
   *) exit 1 ;;
 esac
 admin=$(jq -er 'select(.credentials.username == "Administrator") | .credentials.password | select(length >= 8)' <<< "$details")
-echo "::add-mask::$password"
 echo "::add-mask::$admin"
 for phase in install restart; do
   for attempt in {1..120}; do

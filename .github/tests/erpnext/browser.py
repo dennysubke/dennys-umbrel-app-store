@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     checked(api.post("/api/method/login", form={"usr": "Administrator", "pwd": admin}, headers={"Origin": origin}))
     assert checked(api.get("/api/method/frappe.auth.get_logged_user"))["message"] == "Administrator"
     print("Signed in as Administrator")
-    page.goto("/app", wait_until="domcontentloaded")
+    page.goto("/desk", wait_until="domcontentloaded")
     page.wait_for_function("() => window.frappe && frappe.csrf_token && frappe.boot && frappe.boot.sitename")
     assert page.evaluate("frappe.boot.sitename") == "erpnext.localhost"
     headers = {"X-Frappe-CSRF-Token": page.evaluate("frappe.csrf_token"), "Origin": origin}
@@ -71,7 +71,12 @@ with sync_playwright() as pw:
     assert api.get(upload).body() == b"Six shelves"
     assert anonymous.get(upload, max_redirects=0).status in (302, 303, 307, 308, 401, 403)
     print("Verified company, project and private attachment after", phase)
-    page.goto("/app/project/" + quote(project), wait_until="domcontentloaded")
+    pdf = api.get("/api/method/frappe.utils.print_format.download_pdf",
+                  params={"doctype": "Project", "name": project, "format": "Standard", "no_letterhead": "1"},
+                  timeout=120000)
+    assert pdf.ok and pdf.body().startswith(b"%PDF-"), pdf.status
+    print("Verified project PDF after", phase)
+    page.goto("/desk/project/" + quote(project), wait_until="domcontentloaded")
     page.wait_for_function("() => window.frappe?.realtime?.socket?.connected === true")
     print("Verified authenticated Socket.IO connection after", phase)
     browser.close()
