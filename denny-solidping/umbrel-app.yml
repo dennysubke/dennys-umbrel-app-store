@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-solidping
+name: SolidPing
+category: networking
+version: "0.72.0"
+tagline: An uptime monitor with alerts and status pages
+port: 13046
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-solidping/logo.png
+description: |-
+  Find out when a website goes down, a home server stops responding or a certificate is about to expire. SolidPing checks your services from your Umbrel and charts response times so you can see when a slowdown began.
+
+  Choose how often to run HTTP, TCP, DNS or ping checks. Get alerts through services like Telegram or ntfy, review incidents and group related services on a status page. Schedule maintenance to keep planned downtime out of your uptime figures.
+
+  Sign in as admin@solidping.io with the password shown by Umbrel. Choose a new password on your first visit, then open Checks and select New Check. The dashboard starts empty. No cloud account is required.
+
+  Checks can reach devices on your network. Only give trusted people permission to create them. Umbrel login protects the dashboard, status pages and API, so external agents and incoming webhooks cannot connect through the default setup.
+releaseNotes: |-
+  First Community Store package for SolidPing 0.72.0 on AMD64 and ARM64. Recent results now show why a check failed. Disabled checks show when they were switched off, and planned maintenance is excluded from uptime calculations.
+developer: Florent Clairambault
+website: https://www.solidping.io/
+repo: https://github.com/fclairamb/solidping
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/371
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-solidping/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-solidping/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-solidping/3.webp
+path: ""
+defaultUsername: admin@solidping.io
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: SP_EGRESS_ALLOW_PRIVATE
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Allow checks to reach private addresses, including devices on your LAN. Set to false if you only monitor public services. Existing checks for private addresses will stop working.
