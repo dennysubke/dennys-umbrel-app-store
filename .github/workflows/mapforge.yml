@@ -10,6 +10,27 @@ on:
 permissions:
   contents: read
 jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and verify the native runtime independently
+        run: |
+          docker build --progress=plain -t mapforge-ci denny-mapforge/config/build
+          docker run --rm --network none mapforge-ci sh -ec '
+            test "$(id -u)" = 1000
+            test -s public/mapforge-source.tar.gz
+            bundle check
+            bundle exec ruby -r rszr -r nokogiri -r rgeo -e "puts RUBY_PLATFORM"
+          '
   install:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
@@ -40,6 +61,9 @@ jobs:
       - name: Inspect service status on failure
         if: failure()
         run: |
+          docker exec mapforge-host journalctl -u umbrel -n 900 --no-pager -o cat |
+            grep -Ei 'error|failed|cannot|denied|exited|not found|bundler|^#[0-9]+ ' |
+            sed -E 's/[a-fA-F0-9]{32,}/[redacted]/g; /password|secret|token|Bearer|redis:\/\//Id' | tail -65 || true
           docker exec mapforge-host docker ps -a --filter label=com.docker.compose.project=denny-mapforge
           for service in web mongo redis; do
             docker exec mapforge-host docker logs --tail 24 "denny-mapforge_${service}_1" 2>&1 | sed -E 's/[a-fA-F0-9]{64,}/[redacted]/g' || true
