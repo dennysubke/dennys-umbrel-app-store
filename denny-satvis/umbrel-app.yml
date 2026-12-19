@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-satvis
+name: Satvis
+category: media
+version: "1.0.0"
+tagline: A 3D satellite tracker that predicts passes over your location
+port: 13045
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satvis/logo.png
+description: |-
+  When will the International Space Station pass over your town? Pick a spot on the map, search for the ISS and open Passes to see when and where to look. Follow the station in 3D or switch to Sky to see the satellites above the horizon.
+
+  Trace weather satellites across the globe, compare GPS and Starlink orbits, or filter the catalog by launch year, country and purpose. Satvis calculates positions in your browser from orbital data. These are predictions, not live camera images.
+
+  Allow several minutes for the first build and catalog download. You need internet access for updates and a browser with WebGL 2. Open Satvis over HTTPS for location, motion sensors and notifications. No account or API key is needed for the default globe.
+
+  Your Umbrel refreshes orbital data every six hours. Some optional maps and imagery load directly from external providers. Bookmarks and preferences stay in your browser. Shared links can include the coordinates of saved locations.
+releaseNotes: |-
+  First Community Store package for Satvis. Includes local Natural Earth maps, 3D spacecraft models, automatic catalog updates and an optional Cesium ion setting. The web app builds from revision efa82804 on AMD64 and ARM64.
+developer: Florian Mauracher
+website: https://satvis.space/
+repo: https://github.com/Flowm/satvis
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/369
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satvis/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satvis/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-satvis/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: SATVIS_ION_TOKEN
+    services: [web]
+    note: Optional public Cesium ion token for World Terrain and 3D surface layers. Use a read-only token restricted to your Umbrel URL. Anyone with access to Satvis can read it. Leave blank for the default globe.
