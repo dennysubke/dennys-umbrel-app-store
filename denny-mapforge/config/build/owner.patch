@@ -1,0 +1,79 @@
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -9,6 +9,9 @@
+   # legacy route: the emoji sets moved to public/icon-sets, a saved 'marker-image-url' can
+   # still point at the old location
+   get "/emojis/*path", to: redirect("/icon-sets/%{path}"), format: false
++
++  # Local owner login for Umbrel, 2026-12-19
++  post "/umbrel/login", to: "sessions#owner"
+ 
+   # login routes
+   get "auth/:provider/callback", to: "sessions#create"
+--- a/app/controllers/sessions_controller.rb
++++ b/app/controllers/sessions_controller.rb
+@@ -8,6 +8,22 @@
+     # url_from drops foreign hosts, so the param cannot turn the login into an open redirect
+     session[:return_to] = url_from(params[:origin])
+     render :new
++  end
++
++  # Umbrel community package, 2026-12-19. One fixed identity, no registration.
++  rate_limit to: 8, within: 5.minutes, only: :owner, name: "owner-login"
++  def owner
++    expected = ENV.fetch("MAPFORGE_OWNER_PASSWORD")
++    unless expected.present? && ActiveSupport::SecurityUtils.secure_compare(expected, params[:password].to_s)
++      flash.now[:alert] = I18n.locale.to_s == "de" ? "Falsches App-Passwort." : "Incorrect app password."
++      return render :new, status: :unprocessable_entity
++    end
++
++    user = User.find_or_create_by(provider: "umbrel", uid: "owner")
++    user.update!(name: "Umbrel", admin: true) unless user.admin?
++    reset_session
++    session[:user_id] = user.id
++    redirect_to my_path, status: :see_other
+   end
+ 
+   def logout
+--- a/app/views/sessions/new.html.haml
++++ b/app/views/sessions/new.html.haml
+@@ -9,15 +9,18 @@
+       .row
+         .col-xl-5.col-lg-5
+ 
+-          %h1.mb-4.mapforge-font Log in
+-          %p
+-            Log in here to manage your maps.
+-          %p.small.mb-3
+-            Mapforge is storing only minimal data from you. By logging in, you accept the Mapforge
+-            %a{ href: doc_path(id: 'privacy') }Privacy Policy
+-            and&nbsp;
+-            %a{ href: doc_path(id: 'terms') }>Terms of service
+-            = '.'
++          -# Umbrel community package, 2026-12-19
++          - de = I18n.locale.to_s == "de"
++          %h1.mb-4.mapforge-font= de ? "Meine Karten" : "My maps"
++          %p= de ? "Das App-Passwort findest du auf Umbrel unter Mapforge." : "Use the app password shown on Umbrel for Mapforge."
++          - if flash[:alert]
++            .alert.alert-danger{ role: "alert" }= flash[:alert]
++          = form_tag('/umbrel/login', method: 'post', data: {turbo: false}) do
++            = label_tag :password, (de ? "App-Passwort" : "App password"), class: "form-label"
++            = password_field_tag :password, nil, required: true, autocomplete: "current-password", class: "form-control mb-3"
++            = submit_tag (de ? "Anmelden" : "Log in"), class: "btn w-100 btn-green mb-3"
++          %p.small
++            %a.text-white{ href: "/mapforge-source.tar.gz", download: true }= de ? "Quellcode mit Umbrel-Anpassungen (AGPLv3)" : "Source with Umbrel changes (AGPLv3)"
+ 
+           - if ENV["OSM_CLIENT_ID"].present? && ENV["OSM_CLIENT_SECRET"].present?
+             = form_tag('/auth/osm_oauth2', method: 'post', data: {turbo: false}) do
+--- a/app/views/shared/_footer.html.haml
++++ b/app/views/shared/_footer.html.haml
+@@ -35,6 +35,9 @@
+       .col-lg-2.col-sm-4.col-6.footer-links
+         %h3.mapforge-font.white-shadow= _("Project")
+         %ul
++          -# Umbrel community package, 2026-12-19
++          %li
++            %a{ href: "/mapforge-source.tar.gz", download: true } Source (AGPLv3)
+           %li
+             %a{ href: "https://github.com/mapforge-org/mapforge/" }
+               %i.bi.bi-github.me-1>

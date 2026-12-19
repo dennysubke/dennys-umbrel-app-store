@@ -1,0 +1,5 @@
+export APP_DENNY_MAPFORGE_SESSION="$(derive_entropy "app-${EXPORTS_APP_ID}-session")$(derive_entropy "app-${EXPORTS_APP_ID}-session-extra")"
+export APP_DENNY_MAPFORGE_MEDIA="$(derive_entropy "app-${EXPORTS_APP_ID}-media")"
+export APP_DENNY_MAPFORGE_ROOT="$(derive_entropy "app-${EXPORTS_APP_ID}-mongo-root")"
+export APP_DENNY_MAPFORGE_DB="$(derive_entropy "app-${EXPORTS_APP_ID}-mongo-app")"
+export APP_DENNY_MAPFORGE_REDIS="$(derive_entropy "app-${EXPORTS_APP_ID}-redis")"
