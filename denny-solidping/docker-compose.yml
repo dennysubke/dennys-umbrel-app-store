@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-solidping_web_1
+      APP_PORT: 4000
+    networks: [default, monitoring]
+
+  web:
+    image: ghcr.io/fclairamb/solidping:0.72.0@sha256:c8d95b2bde4a0fcc6f3b9715090e2968e3146642805516b2a29b12d73986913a
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 45s
+    networks: [monitoring]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # Let just the service's group use ICMP echo sockets without NET_RAW.
+    sysctls:
+      net.ipv4.ping_group_range: "1000 1000"
+    environment:
+      SP_NODE_NAME: solidping
+      SP_BASE_URL: https://${APP_DENNY_SOLIDPING_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing Umbrel port}
+      SP_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial SolidPing password}
+      SP_DB_TYPE: sqlite
+      SP_DB_DIR: /data
+      SP_FILESTORAGE_LOCAL_ROOT: /data/files
+      SP_ENCRYPTION_MASTER_KEY_FILE: /data/encryption.key
+      SP_ENCRYPTION_GENERATE_KEY: "true"
+      SP_SAMPLE_CHECKS: "false"
+      SP_I_USE_BUT_DONT_WANT_TO_HELP: "true"
+      SP_APP_ACQUISITIONPROMPT: "false"
+      SP_EGRESS_ALLOW_PRIVATE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/solidping:/data
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m,noexec,nosuid,nodev
+    healthcheck:
+      test: ["CMD", "/app/solidping", "healthcheck"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  monitoring: {}
