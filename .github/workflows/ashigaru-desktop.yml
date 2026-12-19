@@ -1,0 +1,66 @@
+name: Verify Ashigaru Desktop on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-ashigaru-desktop/**
+      - .github/tests/ashigaru-desktop/**
+      - .github/tests/sparrow/electrum.py
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/ashigaru-desktop.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify GitHub provenance against the pinned upstream tag and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          repo=linkinparkrulz/ashigaru-desktop
+          file="Ashigaru-2.0.1-$(uname -m).AppImage"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 4 "https://github.com/$repo/releases/download/v2.0.1/$file" -o "$file"
+          digest=$(sha256sum "$file" | cut -d' ' -f1)
+          grep -Fq "(\"$(uname -m)\", \"$digest\")" "$GITHUB_WORKSPACE/denny-ashigaru-desktop/hooks/build/verify.py"
+          gh attestation verify "$file" --repo "$repo" --signer-workflow "$repo/.github/workflows/release.yaml" \
+            --source-ref refs/tags/v2.0.1 --source-digest 1ef32b8999bf3e5bc38f755e64fe0e9192369fda
+          rm "$file"
+      - name: Boot a disposable umbrelOS 2.1.1 host
+        run: |
+          docker run -d --name ashigaru-desktop-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.1@sha256:c517d38ca41b1b6e54248091f4817008039ae3ecd736eafc4198e2dca1808b91 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test installation, HTTPS, offline startup, persistence and local Electrs
+        run: bash .github/tests/ashigaru-desktop/install.sh
+      - name: Inspect disposable containers on failure
+        if: failure()
+        run: |
+          host() { docker exec ashigaru-desktop-host docker "$@"; }
+          container=denny-ashigaru-desktop_web_1
+          host ps -a --filter label=com.docker.compose.project=denny-ashigaru-desktop
+          host logs --tail 60 "$container" 2>&1 | grep -Ei 'nginx|warn|error|fail|init|denied|exception' | cut -c1-180 || true
+          host top "$container" -eo pid,user,comm || true
+          host exec "$container" sh -c 'grep -Ei "Exception|library|error|failed|not found" /config/Ashigaru/*.log | cut -c1-160 | tail -15' || true
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv ashigaru-desktop-host || true
