@@ -1,0 +1,68 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-reactive-resume_server_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  server:
+    image: amruthpillai/reactive-resume:v6.1.3@sha256:70a8d99ae3180c737d5745b65d620bdeb5e25aa08da8cfb7800d87bc8a8d2ce1
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_URL: https://${APP_DENNY_REACTIVE_RESUME_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      DATABASE_URL: postgresql://resume:${APP_DENNY_REACTIVE_RESUME_DB:?Missing database password}@postgres:5432/resume
+      AUTH_SECRET: ${APP_DENNY_REACTIVE_RESUME_AUTH:?Missing authentication secret}
+      ENCRYPTION_SECRET: ${APP_DENNY_REACTIVE_RESUME_ENCRYPTION:?Missing encryption secret}
+      STORAGE_BACKEND: local
+      LOCAL_STORAGE_PATH: /app/data
+      FLAG_ENABLE_GUEST_LOGIN: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 3s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "2"}
+
+  postgres:
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      POSTGRES_DB: resume
+      POSTGRES_USER: resume
+      POSTGRES_PASSWORD: ${APP_DENNY_REACTIVE_RESUME_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/19/docker
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "resume", "-d", "resume"]
+      interval: 10s
+      start_period: 1m
+      start_interval: 3s
+      timeout: 5s
+      retries: 10
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
