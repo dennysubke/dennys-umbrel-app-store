@@ -1,17 +1,62 @@
-name: Check Dawarich upgrade inputs
+name: Exercise Dawarich migrations
 on:
   push:
     branches: [update/dawarich-1.26.0]
 permissions:
   contents: read
 jobs:
-  images:
+  migrate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - name: Check published manifests and native platforms
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Boot the 0.30.8 data model and import a point
         run: |
-          for ref in freikin/dawarich:1.26.0 imresamu/postgis:17-3.5-alpine postgis/postgis:17-3.5-alpine redis:8-alpine freikin/dawarich:0.30.8@sha256:033fdd6ec4e64807ee7639bd79b0fdc2a6c071633b30fc1ec85595608ef2a539; do
-            echo "Inspecting $ref"
-            docker buildx imagetools inspect "$ref" | grep -E '^Digest:|Platform:' || echo "No manifest for $ref"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fixture"
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/de60c7d16c165a59b64ecdf96cff3ce569c0b414/denny-dawarich/docker-compose.yml > "$RUNNER_TEMP/fixture/old.yml"
+          cd "$RUNNER_TEMP/fixture"
+          export APP_DATA_DIR=$PWD
+          echo "APP_DATA_DIR=$PWD" >> "$GITHUB_ENV"
+          echo 'COMPOSE_PROJECT_NAME=legacy' >> "$GITHUB_ENV"
+          export COMPOSE_PROJECT_NAME=legacy
+          python3 - <<'PY'
+          import yaml
+          for name in ['old','new']:
+              import os
+              path='old.yml' if name=='old' else os.environ['GITHUB_WORKSPACE']+'/denny-dawarich/docker-compose.yml'
+              c=yaml.safe_load(open(path))
+              del c['services']['app_proxy']
+              c['services']['app']['ports']=['127.0.0.1:8955:3000']
+              if name=='old':
+                  c['services']['app'].pop('deploy')
+                  c['services']['app']['command'][-1]='0.0.0.0'
+                  c['services']['app']['healthcheck']['interval']='5s'
+              with open(name+'.yaml','w') as f: yaml.safe_dump(c,f)
+          PY
+          docker compose -f old.yaml up -d --wait --wait-timeout 260 db redis app
+          token=$(docker compose -f old.yaml exec -T db psql -U postgres -d dawarich_development -Atc 'SELECT api_key FROM users LIMIT 1')
+          test -n "$token"
+          echo "::add-mask::$token"
+          echo "$token" > point-key
+          curl -fsS -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d '{"locations":[{"type":"Feature","geometry":{"type":"Point","coordinates":[13.38,52.51]},"properties":{"timestamp":"2026-01-02T03:04:05Z","device_id":"Test","horizontal_accuracy":4}}]}' http://127.0.0.1:8955/api/v1/points | jq -e '.data|length==1'
+          docker compose -f old.yaml down
+      - name: Run 1.26.0 using the original volume paths
+        run: |
+          set -euo pipefail
+          cd "$APP_DATA_DIR"
+          export APP_DENNY_DAWARICH_HOST=umbrel.local DEVICE_HOSTNAME=umbrel DEVICE_DOMAIN_NAME=umbrel.local APP_HIDDEN_SERVICE=example.onion
+          export APP_DENNY_DAWARICH_SECRET=$(openssl rand -hex 32) APP_DENNY_DAWARICH_DB_PASSWORD=$(openssl rand -hex 32)
+          echo "::add-mask::$APP_DENNY_DAWARICH_SECRET"
+          echo "::add-mask::$APP_DENNY_DAWARICH_DB_PASSWORD"
+          docker compose -f new.yaml up -d --wait --wait-timeout 240
+          token=$(cat point-key)
+          curl -fsS -H 'X-Forwarded-Proto: https' -H "Authorization: Bearer $token" http://127.0.0.1:8955/api/v1/points | jq -e 'length==1'
+      - if: failure()
+        run: |
+          docker ps -a --format '{{.Names}} {{.Status}}'
+          for container in legacy-app-1 legacy-db-1; do
+            docker logs --tail 200 "$container" 2>&1 | grep -Eiv 'key|token|password|secret|authorization|^.+ /usr/local/bundle/|^.+ /usr/lib/' | sed -E 's/[[:alnum:]_-]{28,}/[redacted]/g' | cut -c1-220 | tail -65 || true
           done

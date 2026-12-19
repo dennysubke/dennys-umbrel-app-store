@@ -1,138 +1,109 @@
-version: '3.7'
-
 services:
   app_proxy:
     environment:
       APP_HOST: denny-dawarich_app_1
       APP_PORT: 3000
-      PROXY_AUTH_ADD: "false"
-      
-  redis:
-    image: redis:8.2.0-alpine@sha256:7521abdff715d396aa482183942f3fe643344287c29ccb66eee16ac08a92190f
-    command: redis-server
-    volumes:
-      - ${APP_DATA_DIR}/data/redis_data:/data
+      # Phone clients authenticate with Dawarich. Keep first-run setup behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/api/v1/*"
+    networks: [default, frontend]
+
+  app:
+    image: freikin/dawarich:1.26.0@sha256:f6e803b5326119508e4e4014232e8b736d61e234161af151de0411d9def0b108
     restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # PostgreSQL ignores POSTGRES_PASSWORD on an initialized data directory.
+        # Rotate only the old package's default login, before starting migrations.
+        check_db() {
+          psql -X -w -h "$$DATABASE_HOST" -U "$$DATABASE_USERNAME" -d "$$DATABASE_NAME" -v ON_ERROR_STOP=1 "$$@"
+        }
+        if ! PGPASSWORD="$$DATABASE_PASSWORD" check_db -c 'SELECT 1' >/dev/null 2>&1; then
+          printf '%s\n%s\n' "$$DATABASE_PASSWORD" "$$DATABASE_PASSWORD" | PGPASSWORD=password check_db -c '\password postgres'
+          PGPASSWORD="$$DATABASE_PASSWORD" check_db -c 'SELECT 1' >/dev/null
+        fi
+        exec web-entrypoint.sh "$$@"
+      - dawarich
+    command: ["bin/rails", "server", "-p", "3000", "-b", "0.0.0.0"]
+    environment:
+      RAILS_ENV: production
+      RAILS_LOG_TO_STDOUT: "true"
+      PUID: "1000"
+      PGID: "1000"
+      SELF_HOSTED: "true"
+      SECRET_KEY_BASE: ${APP_DENNY_DAWARICH_SECRET:?Missing Dawarich secret}
+      DATABASE_HOST: db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: dawarich_development
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: ${APP_DENNY_DAWARICH_DB_PASSWORD:?Missing database password}
+      REDIS_URL: redis://redis:6379
+      APPLICATION_HOSTS: "${APP_DENNY_DAWARICH_HOST},${DEVICE_DOMAIN_NAME},${DEVICE_HOSTNAME},${APP_HIDDEN_SERVICE},localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,fd00::/8"
+      APPLICATION_PROTOCOL: https
+      TIME_ZONE: Europe/Berlin
+      STORE_GEODATA: "true"
+      PROMETHEUS_EXPORTER_ENABLED: "false"
+      SIDEKIQ_EMBEDDED: "true"
+      WEB_CONCURRENCY: "0"
+      BACKGROUND_PROCESSING_CONCURRENCY: "2"
+    volumes:
+      - ${APP_DATA_DIR}/data/public:/var/app/public
+      - ${APP_DATA_DIR}/data/watched:/var/app/tmp/imports/watched
+      - ${APP_DATA_DIR}/data/storage:/var/app/storage
     healthcheck:
-      test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
-      interval: 10s
-      retries: 5
-      start_period: 30s
+      test: ["CMD-SHELL", "wget -qO- --header='X-Forwarded-Proto: https' http://127.0.0.1:3000/api/v1/ready | grep -q 'ok'"]
+      interval: 30s
+      start_period: 5m
+      start_interval: 5s
       timeout: 10s
-      
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
   db:
-    image: postgis/postgis:17-3.5-alpine@sha256:18ff8fc3fc18de3b1de6cda564a32621def670e2176202355aa8d0d82f394749 #multiarch?
+    image: imresamu/postgis:17-3.5-alpine@sha256:db7ada312508e8a7cc7ff1ed23de22e1f10bed05435a969efb0b9ab535ba6e38
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
     shm_size: 1G
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_DAWARICH_DB_PASSWORD:?Missing database password}
+      POSTGRES_DB: dawarich_development
     volumes:
       - ${APP_DATA_DIR}/data/db_data:/var/lib/postgresql/data
       - ${APP_DATA_DIR}/data/shared:/var/shared
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: dawarich_development
-    restart: on-failure
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d dawarich_development" ]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "dawarich_development"]
       interval: 10s
+      start_period: 1m
+      start_interval: 3s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: on-failure
+    networks: [backend]
+    command: ["redis-server", "--save", "3600", "1", "--appendonly", "no"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-e", "ping"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 3s
+      timeout: 5s
       retries: 5
-      start_period: 30s
-      timeout: 10s
-      
-  app:
-    image: freikin/dawarich:0.30.8@sha256:033fdd6ec4e64807ee7639bd79b0fdc2a6c071633b30fc1ec85595608ef2a539
-    volumes:
-      - ${APP_DATA_DIR}/data/public:/var/app/public
-      - ${APP_DATA_DIR}/data/watched:/var/app/tmp/imports/watched
-      - ${APP_DATA_DIR}/data/storage:/var/app/storage
-      - ${APP_DATA_DIR}/data/db_data:/dawarich_db_data
-    stdin_open: true
-    tty: true
-    entrypoint: web-entrypoint.sh
-    command: ['bin/rails', 'server', '-p', '3000', '-b', '::']
-    restart: on-failure
-    environment:
-      RAILS_ENV: development
-      REDIS_URL: redis://redis:6379
-      DATABASE_HOST: db
-      DATABASE_USERNAME: postgres
-      DATABASE_PASSWORD: password
-      DATABASE_NAME: dawarich_development
-      MIN_MINUTES_SPENT_IN_CITY: 60
-      RAILS_DEVELOPMENT_HOSTS: "umbrel.local,umbrel,umbrel-2.local,umbrel-2,umbrel-3.local,umbrel-3"
-      TIME_ZONE: Europe/Berlin
-      APPLICATION_PROTOCOL: http
-      PROMETHEUS_EXPORTER_ENABLED: "false"
-      PROMETHEUS_EXPORTER_HOST: 0.0.0.0
-      PROMETHEUS_EXPORTER_PORT: 9394
-      SELF_HOSTED: "true"
-      STORE_GEODATA: "true"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "100m"
-        max-file: "5"
-    healthcheck:
-      test: [ "CMD-SHELL", "wget -qO - http://127.0.0.1:3000/api/v1/health | grep -q '\"status\"\\s*:\\s*\"ok\"'" ]
-      interval: 10s
-      retries: 30
-      start_period: 30s
-      timeout: 10s
-    depends_on:
-      db:
-        condition: service_healthy
-        restart: true
-      redis:
-        condition: service_healthy
-        restart: true
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50' 
-          memory: '4G'
-  sidekiq:
-    image: freikin/dawarich:0.30.8@sha256:033fdd6ec4e64807ee7639bd79b0fdc2a6c071633b30fc1ec85595608ef2a539
-    volumes:
-      - ${APP_DATA_DIR}/data/public:/var/app/public
-      - ${APP_DATA_DIR}/data/watched:/var/app/tmp/imports/watched
-      - ${APP_DATA_DIR}/data/storage:/var/app/storage
-    stdin_open: true
-    tty: true
-    entrypoint: sidekiq-entrypoint.sh
-    command: ['sidekiq']
-    restart: on-failure
-    environment:
-      RAILS_ENV: development
-      REDIS_URL: redis://redis:6379
-      DATABASE_HOST: db
-      DATABASE_USERNAME: postgres
-      DATABASE_PASSWORD: password
-      DATABASE_NAME: dawarich_development
-      RAILS_DEVELOPMENT_HOSTS: "umbrel.local,umbrel,umbrel-2.local,umbrel-2,umbrel-3.local,umbrel-3"
-      BACKGROUND_PROCESSING_CONCURRENCY: 10
-      APPLICATION_PROTOCOL: http
-      PROMETHEUS_EXPORTER_ENABLED: "false"
-      PROMETHEUS_EXPORTER_HOST: dawarich_app
-      PROMETHEUS_EXPORTER_PORT: 9394
-      SELF_HOSTED: "true"
-      STORE_GEODATA: "true"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "100m"
-        max-file: "5"
-    healthcheck:
-      test: [ "CMD-SHELL", "pgrep -f sidekiq" ]
-      interval: 10s
-      retries: 30
-      start_period: 30s
-      timeout: 10s
-    depends_on:
-      db:
-        condition: service_healthy
-        restart: true
-      redis:
-        condition: service_healthy
-        restart: true
-      app:
-        condition: service_healthy
-        restart: true
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
