@@ -1,0 +1,17 @@
+name: Check Dawarich upgrade inputs
+on:
+  push:
+    branches: [update/dawarich-1.26.0]
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check published manifests and native platforms
+        run: |
+          for ref in freikin/dawarich:1.26.0 imresamu/postgis:17-3.5-alpine postgis/postgis:17-3.5-alpine redis:8-alpine freikin/dawarich:0.30.8@sha256:033fdd6ec4e64807ee7639bd79b0fdc2a6c071633b30fc1ec85595608ef2a539; do
+            echo "Inspecting $ref"
+            docker buildx imagetools inspect "$ref" | grep -E '^Digest:|Platform:' || echo "No manifest for $ref"
+          done
