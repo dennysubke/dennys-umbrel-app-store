@@ -1,0 +1,10 @@
+# Set the real key in Umbrel. This inert fallback keeps Kiosk running
+# during setup. The front end serves only the setup page until a key is set.
+immich_api_key: "setup-pending"
+show_time: true
+show_date: true
+time_format: 24
+clock_source: client
+duration: 60
+layout: single
+transition: cross-fade

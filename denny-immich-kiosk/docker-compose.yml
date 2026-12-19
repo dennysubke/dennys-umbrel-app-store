@@ -1,0 +1,114 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-immich-kiosk_web_1
+      APP_PORT: 8080
+    networks: [default, display]
+
+  web:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    user: "1000:1000"
+    restart: on-failure
+    networks: [display]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # The upstream binary has this file capability even on port 8080.
+    cap_add: [NET_BIND_SERVICE]
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+    volumes:
+      - ${APP_DATA_DIR}/setup.html:/srv/setup.html:ro
+    environment:
+      KIOSK_IMMICH_API_KEY: ""
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        # Only the presence of the key selects the page. Never interpolate it into Caddy.
+        if [ -z "$$KIOSK_IMMICH_API_KEY" ]; then export SETUP=yes; else export SETUP=no; fi
+        unset KIOSK_IMMICH_API_KEY
+        exec caddy run --config - --adapter caddyfile <<'CADDY'
+        {
+          admin off
+          persist_config off
+          auto_https off
+        }
+        :8080 {
+          header {
+            X-Content-Type-Options nosniff
+            Referrer-Policy no-referrer
+            X-Frame-Options SAMEORIGIN
+          }
+          @setup expression `{env.SETUP} == "yes"`
+          @private path /config /webhooks /asset/like /asset/unlike /asset/hide /asset/unhide /asset/tag /asset/rating /asset/rating/*
+          route {
+            respond @private 404
+            handle @setup {
+              header Cache-Control "no-store"
+              root * /srv
+              rewrite * /setup.html
+              file_server
+            }
+            reverse_proxy kiosk:3000 {
+              header_up X-Forwarded-Proto https
+              header_up -Authorization
+              header_up -X-Api-Key
+              header_up -X-Kiosk-Internal
+              header_down Cache-Control "private, no-store"
+            }
+          }
+        }
+        CADDY
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      start_period: 30s
+      start_interval: 2s
+      interval: 30s
+      timeout: 7s
+      retries: 3
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  kiosk:
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1@sha256:1ab6dde5900d73a71e5385f1d9b970d77dd3e96015d0a22ddd078b4b292122a1
+    restart: on-failure
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [display]
+    # Reach the official Immich app through its published API without joining
+    # Umbrel's shared application network or exposing Kiosk on that network.
+    extra_hosts:
+      - "immich-local:host-gateway"
+    environment:
+      LANG: en_GB
+      TZ: Etc/UTC
+      KIOSK_IMMICH_URL: http://immich-local:2283
+      KIOSK_IMMICH_API_KEY: ""
+      KIOSK_ENABLE_URL_BUILDER: "true"
+      KIOSK_BEHIND_PROXY: "true"
+      KIOSK_DISABLE_CONFIG_ENDPOINT: "true"
+      KIOSK_MORE_INFO_SHOW_LIKE_BUTTON: "false"
+      KIOSK_MORE_INFO_SHOW_HIDE_BUTTON: "false"
+      KIOSK_MORE_INFO_SHOW_RATING: "false"
+      KIOSK_MORE_INFO_SHOW_ASSET_LINK: "false"
+      KIOSK_MORE_INFO_SHOW_QR_CODE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    healthcheck:
+      test: ["CMD", "/kiosk", "--healthcheck"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 3
+    logging: *logs
+
+# Only this app and Umbrel's gateway should reach the unauthenticated slideshow.
+networks:
+  display: {}
