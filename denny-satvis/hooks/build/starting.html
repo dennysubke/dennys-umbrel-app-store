@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="12">
+<title>Satvis · Updating the satellite catalog</title>
+<style>
+  :root {color-scheme:dark; font: 1.05rem/1.6 system-ui,sans-serif; background:#061520; color:#d5e7ee}
+  body {margin:0; display:grid; min-height:100svh; place-items:center;
+    background:radial-gradient(ellipse at 30% 100%, #14435a, transparent 70%)}
+  main {max-width:31rem; margin:2rem}
+  img {width:5rem; border-radius:23%}
+  h1 {font-size:clamp(1.7rem,5vw,2.4rem); color:white; line-height:1.15; letter-spacing:-.03em}
+  progress {width:100%; accent-color:#65d5ed}
+  small {display:block; margin-top:1.5rem; color:#a0becb}
+</style>
+<main>
+  <img src="/logo.svg" alt="Satvis">
+  <h1>Preparing your first view of Earth</h1>
+  <p>Your Umbrel is downloading satellite orbits and spacecraft details. This can take a few minutes. The globe will open automatically.</p>
+  <progress aria-label="Waiting for orbital data"></progress>
+  <small>If this page keeps reappearing, check your Umbrel’s internet connection and the Satvis catalog logs. CelesTrak may temporarily limit downloads.</small>
+</main>
+</html>

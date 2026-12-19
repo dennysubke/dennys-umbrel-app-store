@@ -1,0 +1,57 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-satvis_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks: [default, frontend]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: web
+    user: "1000:1000"
+    restart: on-failure
+    networks: [frontend]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # The Caddy binary carries this file capability even on port 8080.
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      SATVIS_ION_TOKEN: ""
+    volumes:
+      - ${APP_DATA_DIR}/data/catalog/published:/catalog:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+    healthcheck:
+      test: [CMD, wget, -q, -T, "4", -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      start_period: 25s
+      start_interval: 2s
+      interval: 30s
+      timeout: 6s
+      retries: 3
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  catalog:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: catalog
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    networks: [downloads]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    volumes:
+      - ${APP_DATA_DIR}/data/catalog:/catalog
+    logging: *logs
+
+networks:
+  frontend:
+    internal: true
+  downloads: {}
