@@ -130,7 +130,10 @@ if [[ $SCENARIO == upgrade ]]; then
   git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Update Dawarich'
   store=$(host sh -ec 'echo /home/umbrel/umbrel/app-stores/*/denny-dawarich')
   [[ $store == /home/umbrel/umbrel/app-stores/*/denny-dawarich && $store != *'*'* ]]
-  docker cp "$app/." "dawarich-host:$store/"
+  # umbrelOS mounts its store inside the running host's mount namespace.
+  tar -C "$app" -cf - docker-compose.yml umbrel-app.yml exports.sh |
+    docker exec -i dawarich-host tar -C "$store" -xf -
+  host test -s "$store/exports.sh"
   umbrel apps.update.mutate --appId "$app" >/dev/null
   echo 'Umbrel finished the update'
 fi
