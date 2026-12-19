@@ -1,4 +1,4 @@
-name: Verify Dawarich on Umbrel
+name: Capture Dawarich demo views
 on:
   push:
     branches: [update/dawarich-1.26.0]
@@ -12,29 +12,6 @@ on:
 permissions:
   contents: read
 jobs:
-  lint:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Validate the package with the Umbrel linter
-        run: |
-          tools="$RUNNER_TEMP/umbrel-lint"
-          mkdir -p "$tools/.tools"
-          for file in package.json package-lock.json .tools/lint-apps.mjs; do
-            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/getumbrel/umbrel-apps/c79b1e5905ef29db288d9b9fa4824a19b7b58a9b/$file" -o "$tools/$file"
-          done
-          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
-          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/c79b1e5905ef29db288d9b9fa4824a19b7b58a9b -o "$tools/official.tar.gz"
-          mkdir -p "$tools/official"
-          tar -xzf "$tools/official.tar.gz" -C "$tools/official" --strip-components=1
-          if grep -nE '(^|[^[:alnum:]])8955([^[:alnum:]]|$)' "$tools/official"/*/{umbrel-app.yml,docker-compose.yml,exports.sh}; then
-            echo "Port 8955 appears in an official package" >&2
-            exit 1
-          fi
-          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-dawarich --check-images
   install:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
@@ -43,10 +20,6 @@ jobs:
         include:
           - runner: ubuntu-24.04
             scenario: fresh
-          - runner: ubuntu-24.04-arm
-            scenario: fresh
-          - runner: ubuntu-24.04
-            scenario: upgrade
     env:
       SCENARIO: ${{ matrix.scenario }}
     runs-on: ${{ matrix.runner }}

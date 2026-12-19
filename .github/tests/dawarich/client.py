@@ -99,14 +99,23 @@ with sync_playwright() as pw:
         today = dt.date.today()
         period = (today-dt.timedelta(days=7)).isoformat()
         day = (today-dt.timedelta(days=2)).isoformat()
-        for name, url in [('map',f'/map?start_at={period}&end_at={today}'),('timeline',f'/map?panel=timeline&date={day}'),('insights','/insights'), ('trips','/trips'), ('day',f'/map?date={day}')]:
+        prague = (today-dt.timedelta(days=18)).isoformat()
+        lastmonth = (today-dt.timedelta(days=19)).isoformat()
+        for name, url in [('map',f'/map?start_at={period}&end_at={today}'), ('timeline',f'/map?panel=timeline&date={prague}'), ('timeline-alt',f'/map?panel=timeline&date={lastmonth}'), ('regional',f'/map?start_at={lastmonth}&end_at={today}'), ('insights',f'/stats/{today.year}/{today.month}'), ('all','/insights?year=all'), ('calendar','/insights'),('timeline-berlin',f'/map?panel=timeline&date={day}')]:
             page.goto(url, wait_until='domcontentloaded')
             page.wait_for_timeout(5400)
             for label in ['Skip tour', 'Skip', 'Got it', 'Dismiss', 'Close', 'Maybe later']:
                 button = page.get_by_role('button', name=label, exact=True).first
                 if button.is_visible():
                     button.click(timeout=1500)
-            page.wait_for_timeout(1000)
+            dismiss = page.locator('button[data-action="demo-banner#dismiss"]')
+            if dismiss.count() and dismiss.is_visible():
+                dismiss.click()
+            if name == 'calendar':
+                page.mouse.wheel(0, 670)
+            page.wait_for_timeout(1300)
             print(name, page.title()[:60])
+            if name in ['insights', 'calendar']:
+                page.screenshot(path=out / f"{name}-full.png", full_page=True)
             page.screenshot(path=out / f"{name}.png")
         browser.close()
