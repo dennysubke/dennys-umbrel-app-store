@@ -62,7 +62,7 @@ for attempt in {1..80}; do
 done
 registry_ready
 install_app() {
-  local target=$1 status
+  local target=$1 status delay
   # Umbrel rolls back a failed image pull. Retry only transient registry
   # failures, never a migration, startup failure or timed-out CLI operation.
   for attempt in 1 2 3; do
@@ -73,12 +73,17 @@ install_app() {
       status=$?
     fi
     tail -60 "$fixture/install.log" >&2
-    if [[ $status != 1 || $attempt == 3 ]] ||
-       ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    if [[ $status != 1 || $attempt == 3 ]]; then exit "$status"; fi
+    if grep -Eiq 'HTTP code 429.*toomanyrequests: retry-after: [0-9.]+(µs|us|ms), allowed: [0-9]+/minute' "$fixture/install.log"; then
+      # The registry reports a shared per-minute limit. Wait at least a full window.
+      delay=$((attempt * 65 + RANDOM % 15))
+    elif grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+      delay=$((attempt * 15))
+    else
       exit "$status"
     fi
-    echo 'Registry download interrupted. Retrying after a short delay.'
-    sleep "$((attempt * 15))"
+    echo "Temporary registry error. Retrying in $delay seconds."
+    sleep "$delay"
   done
   echo "Umbrel installed $target"
 }
