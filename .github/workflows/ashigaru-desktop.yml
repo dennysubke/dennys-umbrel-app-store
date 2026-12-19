@@ -11,32 +11,7 @@ on:
 permissions:
   contents: read
 jobs:
-  release:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - name: Check the published release metadata
-        run: |
-          set -euo pipefail
-          base=https://github.com/linkinparkrulz/ashigaru-desktop/releases/download/v2.0.1
-          for file in MESSAGE.txt RELEASE-BIP47-SIGNATURE.txt SHA256SUMS; do
-            curl -fsSL --retry 3 "$base/$file" -o "$file"
-          done
-          sha256sum -c <<'DIGESTS'
-          9b8f7ebf447b94a36b886b2b0450c5b0b7919238ea3c7fd9a577870bfa6b5718  MESSAGE.txt
-          f290acfe6c0688a7862cb1dbd9857c7a3307a4b654c0de498505247842d81367  RELEASE-BIP47-SIGNATURE.txt
-          7eb86441f651164a4d2542beaeefa843bba2519f785cee77e4a5fd6983dc53ce  SHA256SUMS
-          DIGESTS
-          cat MESSAGE.txt RELEASE-BIP47-SIGNATURE.txt
-          python3 - <<'PY'
-          from pathlib import Path
-          body = Path("RELEASE-BIP47-SIGNATURE.txt").read_text()
-          content = body.split("-----BEGIN BITCOIN SIGNED MESSAGE-----", 1)[1].split("-----BEGIN BITCOIN SIGNATURE-----", 1)[0].strip("\n")
-          if content != Path("MESSAGE.txt").read_text().strip("\n"):
-              raise SystemExit("Check signed message format against release metadata")
-          PY
   install:
-    needs: release
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false

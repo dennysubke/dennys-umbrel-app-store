@@ -2,7 +2,6 @@
 from hashlib import file_digest
 from pathlib import Path
 import os
-import re
 import subprocess
 
 from bitcoin.signmessage import BitcoinMessage, VerifyMessage
@@ -10,6 +9,7 @@ from bitcoin.signmessage import BitcoinMessage, VerifyMessage
 REPO = "linkinparkrulz/ashigaru-desktop"
 COMMIT = "1ef32b8999bf3e5bc38f755e64fe0e9192369fda"
 SIGNER = "1K8CDoBYWBuaeAhejLAk5hiACAgbbPnDCJ"
+CODE = "PM8TJM51x2mDd85CzEgVc2y7vdyB3eBj93JVjVtCt6PZtmfzhFzYPMXYBXh28zthWhVKGjVQZPT1MKxGxEtfenLYEkuc5GhoWtMzQCF8c8mrckYFM7r1"
 IMAGES = {
     "amd64": ("x86_64", "12a84e06e5372bb2d7257a0d6484ea87fc80fb1e70e96b3e467b57ced6af26ec"),
     "arm64": ("aarch64", "d18f6bfd54d0bdca484c445f35d62a5ecc33da901e7eef0c33f2d3799f18f77b"),
@@ -47,19 +47,20 @@ def verify_release():
     ])
     if message.removesuffix("\n") != expected:
         raise SystemExit("Incorrect release identity or checksum commitment")
-    if "-----BEGIN BITCOIN SIGNED MESSAGE-----" in block:
-        signed, sep, body = block.split("-----BEGIN BITCOIN SIGNED MESSAGE-----", 1)[1].partition(
-            "-----BEGIN BITCOIN SIGNATURE-----"
-        )
-        if not sep or signed.strip("\n") != expected or "-----END BITCOIN SIGNATURE-----" not in body:
-            raise SystemExit("Signature does not cover the expected release message")
-        candidates = re.findall(r"(?m)^[ \t]*([A-Za-z0-9+/]{87}=)[ \t]*$", body.split("-----END BITCOIN SIGNATURE-----")[0])
-    else:
-        candidates = re.findall(r"(?m)^Signature:\s*([A-Za-z0-9+/]{87}=)\s*$", block)
-    # Upstream accepts either convention for the final line feed only.
-    if len(candidates) != 1 or not any(
-        VerifyMessage(SIGNER, BitcoinMessage(text), candidates[0]) for text in (expected, expected + "\n")
-    ):
+    # The 2.0.1 signer appends the release payment code to MESSAGE.txt.
+    # Require the entire signed payload, including that exact code and separator.
+    signed = f"{expected}\n\nBIP47: {CODE}"
+    envelope = (
+        "-----BEGIN BITCOIN SIGNED MESSAGE-----\n"
+        f"{signed}\n"
+        "-----BEGIN BITCOIN SIGNATURE-----\n"
+        "Version: Bitcoin-qt (1.0)\n"
+        f"Address: {SIGNER}\n\n"
+    )
+    if not block.startswith(envelope):
+        raise SystemExit("Unexpected signed release message or signing identity")
+    signature, separator, tail = block[len(envelope):].partition("\n-----END BITCOIN SIGNATURE-----")
+    if not separator or tail.strip() or not VerifyMessage(SIGNER, BitcoinMessage(signed), signature):
         raise SystemExit("Release signature does not match the pinned notification address")
     if sums.splitlines().count(f"{digest}  {name}") != 1:
         raise SystemExit("AppImage pin does not match the signed release")
