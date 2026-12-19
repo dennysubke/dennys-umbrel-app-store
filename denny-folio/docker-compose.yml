@@ -1,0 +1,92 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-folio_server_1
+      APP_PORT: 4870
+      # Folio authenticates MCP clients with a bearer token, never a browser cookie.
+      PROXY_AUTH_WHITELIST: /mcp
+    networks: [default, folio]
+
+  server:
+    image: ghcr.io/evergreen-it-dev/folio:v0.4.11@sha256:02462b726e9dd4ca98b709cfc06535442c75d052ca233ef418dc1b953397aab4
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [folio, backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      NODE_ENV: production
+      PORT: "4870"
+      HOME: /home/node
+      DATABASE_URL: postgresql://folio:${APP_DENNY_FOLIO_DB_PASSWORD:?Missing database password}@postgres:5432/folio
+      REDIS_URL: redis://redis:6379
+      PUBLIC_URL: https://${APP_DENNY_FOLIO_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      TRUST_PROXY: "true"
+      ASSET_BACKEND: local
+      FOLIO_SECRET: ${APP_DENNY_FOLIO_SECRET:?Missing Folio secret}
+      FOLIO_NEW_PAGE_MODE: reading
+      CURSOR_AGENT_WORKSPACE_ROOT: /app/data/assistant/workspaces
+      CURSOR_AGENT_STATE_DIR: /app/data/assistant/state
+    volumes:
+      - ${APP_DATA_DIR}/data/folio:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4870/api/health').then(async r=>process.exit(r.ok && (await r.json()).ok ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 3s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "2"}
+
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      POSTGRES_USER: folio
+      POSTGRES_DB: folio
+      POSTGRES_PASSWORD: ${APP_DENNY_FOLIO_DB_PASSWORD:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "folio", "-d", "folio"]
+      interval: 10s
+      start_period: 1m
+      start_interval: 3s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "1000:1000"
+    restart: on-failure
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    # Only transient state such as presence and rate limits lives here.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=16m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 3s
+      timeout: 5s
+      retries: 5
+
+networks:
+  folio: {}
+  backend:
+    internal: true
