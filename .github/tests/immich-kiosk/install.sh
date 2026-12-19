@@ -111,14 +111,27 @@ case "$(uname -m)" in
   aarch64) arch=arm64 ;;
   *) exit 1 ;;
 esac
+# Saving settings returns before Umbrel finishes restarting both services.
+# Do not accept the previous container's last healthy report during teardown.
+declare -A started=()
 for phase in setup slideshow restart cleared; do
   for part in kiosk web; do
     name="${app}_${part}_1"
+    ready=false
     for attempt in {1..90}; do
-      if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then break; fi
+      state=$(host docker inspect -f '{{.State.StartedAt}} {{.State.Health.Status}}' "$name" 2>/dev/null || true)
+      if [[ $state == *" healthy" && ${state% *} != "${started[$part]:-}" ]]; then
+        started[$part]=${state% *}
+        ready=true
+        break
+      fi
       sleep 2
     done
-    host docker inspect "$name" | jq -e '.[0] | .State.Health.Status == "healthy" and
+    if [[ $ready != true ]]; then
+      echo "$name did not complete startup for $phase" >&2
+      exit 1
+    fi
+    host docker inspect "$name" | jq -e '.[0] | .State.Health.Status == "healthy" and .HostConfig.ReadonlyRootfs and
       (.HostConfig.Privileged | not) and (.HostConfig.PortBindings // {} | length == 0) and
       all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
     image=$(host docker inspect -f '{{.Image}}' "$name")
