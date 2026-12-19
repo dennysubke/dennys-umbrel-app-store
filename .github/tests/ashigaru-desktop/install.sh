@@ -49,6 +49,10 @@ if ! wait_for_umbrel; then
     exit 1
   fi
 fi
+# Use the host's own builder so Umbrel reuses the layers. Its installation
+# RPC only reports an exit code for a failed build, hiding verification errors.
+tar -C "$app/hooks/build" -cf - . | docker exec -i ashigaru-desktop-host \
+  docker build --progress=plain -t ashigaru-desktop-ci -
 password=$(openssl rand -hex 18)
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
@@ -62,6 +66,9 @@ for attempt in 1 2 3; do
     status=$?
   fi
   tail -80 "$fixture/install.log" >&2
+  host journalctl -u umbrel --no-pager -o cat -n 600 |
+    grep -Ei '=> ERROR|failed to solve|failed to build|exit code|failed to pull|Error response from daemon|unable to find image' |
+    tail -25 | cut -c1-300 || true
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
     exit "$status"
