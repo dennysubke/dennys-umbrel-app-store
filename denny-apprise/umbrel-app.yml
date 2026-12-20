@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-apprise
+name: Apprise
+category: automation
+version: "2.4.0"
+tagline: A notification hub for chat, email and push alerts
+description: |-
+  Send backup reports to your inbox and urgent alerts to your phone. Apprise lets you connect services like Telegram, Discord, Gotify and ntfy, then group them with tags. Your apps can send one request to Umbrel and let Apprise deliver each message to the right places.
+
+  Sign in as admin with the app password shown by Umbrel. Leave Config ID blank for your first login. Create a configuration, add your destinations and use Review to check your tags. You can send a test message or schedule a recurring reminder.
+
+  Apprise handles login for the web interface and API. Use HTTPS and give each automation its own locked configuration with a password and a specific tag. Keep the service on a trusted network. Destination URLs can contain private tokens.
+releaseNotes: |-
+  First Community Store version with Apprise and Apprise API 2.4.0 for AMD64 and ARM64. Includes persistent configurations, scheduled reminders and an Umbrel-generated administrator password.
+developer: Chris Caron
+website: https://appriseit.com/
+repo: https://github.com/caronc/apprise
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 18947
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-apprise/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-apprise/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-apprise/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-apprise/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: APPRISE_TRUSTED_ORIGINS
+    services: [server]
+    note: Optional comma-separated HTTPS origins for browser access. If you override this, include your local Umbrel origin with port 18947 as well as any custom domain. Omit trailing slashes.
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/394

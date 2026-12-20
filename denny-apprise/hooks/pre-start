@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Contents may include passwords and API tokens. Preserve files on restart.
+for path in "${APP_DATA_DIR:?}/data/config" "$APP_DATA_DIR/data/attach"; do
+  [ ! -L "$path" ] && [ -d "$path" ] || exit 1
+  chown 1000:1000 "$path"
+  chmod 700 "$path"
+done
