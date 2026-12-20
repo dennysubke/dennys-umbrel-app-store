@@ -138,6 +138,37 @@ editor grep -q 'photos.home.arpa' SERVICES.md
 editor ansible-playbook site.yml | tee "$fixture/second"
 grep -q 'changed=0' "$fixture/second"
 echo 'Verified check mode, rendered file and idempotence'
+
+# A single disposable SSH target on this app's bridge. Pass only the public key
+# to the target, then obtain its host key directly via Docker before connecting.
+editor ssh-keygen -q -t ed25519 -N '' -f /home/coder/.ssh/lab
+host docker run -d --name ansible-lab --network "${app}_editor" \
+  -e PUID=1000 -e PGID=1000 -e USER_NAME=labrunner -e SUDO_ACCESS=false \
+  -e PASSWORD_ACCESS=false -e PUBLIC_KEY="$(editor cat /home/coder/.ssh/lab.pub)" \
+  linuxserver/openssh-server@sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210
+editor python3 -c '
+import socket, time
+for _ in range(40):
+    try:
+        with socket.create_connection(("ansible-lab", 2222), timeout=3) as sock:
+            if sock.recv(32).startswith(b"SSH-"):
+                break
+    except OSError:
+        pass
+    time.sleep(1)
+else:
+    raise SystemExit("SSH test host did not start")
+'
+host_key=$(host docker exec ansible-lab cat /config/ssh_host_keys/ssh_host_ed25519_key.pub)
+[[ $host_key == ssh-ed25519* ]]
+editor sh -c 'printf "[ansible-lab]:2222 %s\n" "$1" > ~/.ssh/known_hosts' sh "$host_key"
+editor ansible -i 'ansible-lab,' all -u labrunner --private-key /home/coder/.ssh/lab \
+  -e ansible_port=2222 -e '{"ansible_ssh_common_args":"-o StrictHostKeyChecking=yes -o BatchMode=yes"}' \
+  -m ansible.builtin.raw -a 'id -un' | tee "$fixture/ssh"
+grep -q 'labrunner' "$fixture/ssh"
+host docker rm -fv ansible-lab
+echo "Verified Ansible over SSH with strict host key checking on $arch"
+
 editor rm SERVICES.md
 printf '%s\n%s\n' "$password" "$app_password" | python3 -u .github/tests/ansible/browser.py "$domain"
 
@@ -155,24 +186,3 @@ editor ansible-playbook site.yml --check --diff | tee "$fixture/edited"
 grep -q 'archive.home.arpa' "$fixture/edited"
 editor grep -q 'photos.home.arpa' SERVICES.md
 echo "Verified Ansible and a cached restart with persistent data on $arch"
-
-# A single disposable SSH target on this app's bridge. Pass only the public key
-# to the target, then obtain its host key directly via Docker before connecting.
-editor ssh-keygen -q -t ed25519 -N '' -f /home/coder/.ssh/lab
-host docker run -d --name ansible-lab --network "${app}_editor" \
-  -e PUID=1000 -e PGID=1000 -e USER_NAME=labrunner -e SUDO_ACCESS=false \
-  -e PASSWORD_ACCESS=false -e PUBLIC_KEY="$(editor cat /home/coder/.ssh/lab.pub)" \
-  linuxserver/openssh-server@sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210
-for attempt in {1..40}; do
-  if host docker exec ansible-lab test -s /config/sshd.pid; then break; fi
-  sleep 1
-done
-host_key=$(host docker exec ansible-lab cat /config/ssh_host_keys/ssh_host_ed25519_key.pub)
-[[ $host_key == ssh-ed25519* ]]
-editor sh -c 'printf "[ansible-lab]:2222 %s\n" "$1" > ~/.ssh/known_hosts' sh "$host_key"
-editor ansible -i 'ansible-lab,' all -u labrunner --private-key /home/coder/.ssh/lab \
-  -e ansible_port=2222 -e '{"ansible_ssh_common_args":"-o StrictHostKeyChecking=yes -o BatchMode=yes"}' \
-  -m ansible.builtin.raw -a 'id -un' | tee "$fixture/ssh"
-grep -q 'labrunner' "$fixture/ssh"
-host docker rm -fv ansible-lab
-echo "Verified Ansible over SSH with strict host key checking on $arch"

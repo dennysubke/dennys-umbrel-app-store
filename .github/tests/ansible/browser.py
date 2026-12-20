@@ -94,11 +94,13 @@ with sync_playwright() as pw:
     page.keyboard.press("Control+Shift+p")
     picker = page.locator(".quick-input-widget input:visible").first
     picker.fill(">Tasks: Run Task")
-    page.wait_for_timeout(600)
-    picker.press("Enter")
+    # The fuzzy search can rank "Rerun All Running Tasks" above the exact command.
+    command = page.locator(".quick-input-widget .monaco-list-row").filter(
+        has_text=re.compile(r"Tasks:\s*Run Task\b"))
+    command.first.click()
+    capture("tasks")
     for label in ["Check syntax", "Preview changes", "Build local directory"]:
         expect(page.locator(".quick-input-widget")).to_contain_text(label)
     print("Verified the three Ansible tasks are available in the workspace")
-    capture("tasks")
     page.keyboard.press("Escape")
     browser.close()
