@@ -125,7 +125,9 @@ echo "::add-mask::$secret"
 export MOON="$RUNNER_TEMP/moonlight/build/moonlight"
 browse initial
 "$MOON" list -port 27989 127.0.0.1 | grep -F 'OpenTTD'
-xvfb-run -a -s '-screen 0 1366x768x24' bash .github/tests/sunshine/stream.sh
+for tile in Terminal Net OpenTTD; do
+  xvfb-run -a -s '-screen 0 1366x768x24' bash .github/tests/sunshine/stream.sh "$tile"
+done
 umbrel apps.stop.mutate --appId "$app" >/dev/null
 umbrel apps.start.mutate --appId "$app" >/dev/null
 ready

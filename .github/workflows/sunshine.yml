@@ -47,7 +47,7 @@ jobs:
           "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Verify HTTPS, Moonlight pairing, streaming, keyboard input and persistence
+      - name: Verify HTTPS, Moonlight, both games, audio, input and persistence
         run: bash .github/tests/sunshine/install.sh
       - name: Inspect service status on failure
         if: failure()

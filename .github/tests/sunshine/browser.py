@@ -27,6 +27,9 @@ with sync_playwright() as pw:
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     apps = context.request.get("/api/apps").json()["apps"]
     assert [app["name"] for app in apps] == ["Desktop", "OpenTTD", "Net", "Files", "Terminal"]
+    for index in range(len(apps)):
+        image = context.request.get(f"/api/covers/{index}")
+        assert image.ok and image.body()[:8] == b"\x89PNG\r\n\x1a\n"
     forged = context.request.post("/api/pin", headers={"Origin": "https://example.invalid"}, data={})
     assert forged.status in (400, 403)
     print("Both logins verified. All five launchers are available over HTTPS.")
