@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-wallabag
+name: wallabag
+tagline: A read-it-later app for saving and annotating web articles
+category: files
+version: "2.6.19"
+port: 18526
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wallabag/logo.png
+description: |-
+  Save a link with the + button and wallabag keeps a readable copy of the article on your Umbrel. Filter your reading list by topic or reading time, highlight a passage and leave a note for the next time you open it.
+
+  Import a reading list from Pocket or Instapaper, or start with your browser bookmarks. Star your favorites and export articles as EPUB or PDF for an e-reader.
+
+  Sign in as wallabag with the password under Default credentials in Umbrel. Change it in Config → Password. Only an administrator can add accounts. Email delivery and password reset emails are not configured.
+
+  Connect the wallabagger extension or a compatible mobile app using your Umbrel’s local HTTPS address and wallabag credentials. Your device needs to trust Umbrel’s certificate.
+releaseNotes: |-
+  First community release of wallabag 2.6.19 for AMD64 and ARM64. Includes local HTTPS, a private SQLite database and one-time setup of the administrator account.
+developer: wallabag contributors
+website: https://wallabag.org/
+repo: https://github.com/wallabag/wallabag
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wallabag/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wallabag/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wallabag/3.webp
+path: ""
+defaultUsername: wallabag
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/384
