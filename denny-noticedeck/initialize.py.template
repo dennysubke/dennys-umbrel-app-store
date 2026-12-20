@@ -1,0 +1,32 @@
+"""Consume the setup code offline, before starting the first web listener."""
+import os
+from pathlib import Path
+
+from noticedeck import security
+from noticedeck.db import prepare_database
+
+
+def initialize():
+    os.umask(0o077)
+    directory = Path(os.environ["NOTICEDECK_DATA_DIR"])
+    path = prepare_database(directory)
+    security.initialize_admin(path, directory)
+    account = security.get_admin(path)
+    if not account["must_change"]:
+        return  # Keep the existing admin hash, including after a restore.
+
+    password = os.environ["INITIAL_PASSWORD"]
+    if not security.MIN_PASSWORD_LENGTH <= len(password) <= security.MAX_PASSWORD_LENGTH:
+        raise ValueError("Unexpected Umbrel app password length")
+    code = (directory / security.SETUP_CODE_FILENAME).read_text().strip()
+    if not security.matches_setup_code(code, account["setup_digest"]) or not security.verify_password(
+        security.DEFAULT_PASSWORD, account["password_hash"]
+    ):
+        raise RuntimeError("Cannot verify the initial NoticeDeck account")
+    session, _ = security.new_session(path, "setup")
+    if not security.rotate_initial_password(path, directory, session, password):
+        raise RuntimeError("NoticeDeck could not finish first-time setup")
+
+
+if __name__ == "__main__":
+    initialize()

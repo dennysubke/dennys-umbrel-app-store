@@ -1,0 +1,82 @@
+"""Install the pinned source and binary wheels into a disposable cache."""
+import hashlib
+import io
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+REVISION = "89c1f1e77424ee37135d283ad7e00b44b002c18b"
+SOURCE_HASH = "6fe7b3680c9a4e72a79653aca63ade877418037dbc1a9e33d6d6dcbb8bdbd9c5"
+LOCK = Path(__file__).with_name("requirements.lock")
+TARGET = Path("app")
+
+
+def source():
+    url = f"https://codeload.github.com/ItsNoted/NoticeDeck/tar.gz/{REVISION}"
+    for attempt in range(4):
+        try:
+            with urlopen(url, timeout=60) as response:
+                archive = response.read(2_000_000)
+            break
+        except OSError:
+            if attempt == 3:
+                raise
+            time.sleep(3 * (attempt + 1))
+
+    # Hash the actual shipped files independently of GitHub's tar/gzip headers.
+    files = {}
+    prefix = f"NoticeDeck-{REVISION}/"
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as bundle:
+        for member in bundle:
+            name = member.name.removeprefix(prefix)
+            if not member.isfile() or not (name == "LICENSE" or name.startswith("noticedeck/")):
+                continue
+            if ".." in name.split("/") or name in files or member.size > 1_000_000:
+                raise ValueError("Unexpected NoticeDeck file")
+            files[name] = bundle.extractfile(member).read()
+    checksum = hashlib.sha256()
+    for name in sorted(files):
+        checksum.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
+    if checksum.hexdigest() != SOURCE_HASH:
+        raise ValueError("NoticeDeck source checksum mismatch")
+    return files
+
+
+def install():
+    os.umask(0o077)
+    stamp = f"{REVISION} {SOURCE_HASH} {platform.machine()} {sys.implementation.cache_tag} "
+    stamp += hashlib.sha256(LOCK.read_bytes()).hexdigest()
+    marker = TARGET / ".installed"
+    if marker.is_file() and marker.read_text() == stamp and (TARGET / "noticedeck/app.py").is_file():
+        print("Using cached NoticeDeck runtime.")
+        return
+
+    files = source()
+    staging = Path("staging")
+    if staging.exists():
+        shutil.rmtree(staging)
+    subprocess.run([
+        sys.executable, "-Im", "pip", "--isolated", "--disable-pip-version-check", "install",
+        "--target", str(staging), "--only-binary=:all:", "--require-hashes", "--no-cache-dir",
+        "--no-compile", "--no-warn-script-location", "--timeout", "60", "-r", str(LOCK),
+    ], check=True)
+    for name, body in files.items():
+        path = staging / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    subprocess.run([sys.executable, "-IBc",
+                    "import sys; sys.path.insert(0, 'staging'); import noticedeck.app"], check=True)
+    (staging / marker.name).write_text(stamp)
+    if TARGET.exists():
+        shutil.rmtree(TARGET)
+    staging.rename(TARGET)
+
+
+if __name__ == "__main__":
+    install()
