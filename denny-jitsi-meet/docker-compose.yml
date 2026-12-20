@@ -1,0 +1,163 @@
+services:
+  app_proxy:
+    networks: [default, meet]
+    environment:
+      APP_HOST: denny-jitsi-meet_web_1
+      APP_PORT: 8000
+      # Jitsi authenticates room creators. Guests only need a meeting link.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: ghcr.io/jitsi/web:stable-11509-2@sha256:8ecf685e42f060726b02e45b8f50568129162bff16d0cb9f3986afadeef2de8d
+    networks: [meet]
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /run:size=16M,mode=1750,uid=1000,gid=1000,exec
+      - /tmp:size=16M,mode=1777,noexec
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+    depends_on:
+      prosody:
+        condition: service_healthy
+      jicofo:
+        condition: service_started
+      jvb:
+        condition: service_started
+    environment:
+      PUBLIC_URL: "https://${APP_DENNY_JITSI_MEET_HOST}:18945"
+      ENABLE_AUTH: "1"
+      AUTH_TYPE: internal
+      ENABLE_GUESTS: "1"
+      ENABLE_SUBDOMAINS: "0"
+      ENABLE_IPV6: "0"
+      ENABLE_XMPP_WEBSOCKET: "1"
+      DISABLE_HTTPS: "1"
+      DISABLE_DEEP_LINKING: "1"
+      ENABLE_THIRD_PARTY_REQUESTS: "0"
+      ENABLE_P2P: "0"
+      NGINX_WORKER_PROCESSES: "2"
+    volumes:
+      - ${APP_DATA_DIR}/web:/config:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "-o", "/dev/null", "http://127.0.0.1:8000/config.js"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+
+  prosody:
+    image: ghcr.io/jitsi/prosody:stable-11509-2@sha256:75dc37e156d86f84f30e3f541d57c261bfaa5e4e95ab1acc900104d93daf9053
+    networks:
+      meet:
+        aliases: [xmpp.meet.jitsi]
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /run:size=16M,mode=1750,uid=1000,gid=1000,exec
+      - /tmp:size=16M,mode=1777,noexec
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+    environment:
+      PUBLIC_URL: "https://${APP_DENNY_JITSI_MEET_HOST}:18945"
+      ENABLE_AUTH: "1"
+      AUTH_TYPE: internal
+      ENABLE_GUESTS: "1"
+      ENABLE_SUBDOMAINS: "0"
+      ENABLE_IPV6: "0"
+      ENABLE_XMPP_WEBSOCKET: "1"
+      HOST_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+      JICOFO_AUTH_PASSWORD: "${APP_DENNY_JITSI_MEET_FOCUS:?Missing focus password}"
+      JVB_AUTH_PASSWORD: "${APP_DENNY_JITSI_MEET_BRIDGE:?Missing bridge password}"
+    volumes:
+      - ${APP_DATA_DIR}/data/prosody:/var/lib/prosody
+      - ${APP_DATA_DIR}/prosody-up:/etc/s6-overlay/s6-rc.d/10-config/up:ro
+      - ${APP_DATA_DIR}/configure.sh:/umbrel-configure.sh:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "-o", "/dev/null", "http://127.0.0.1:5280/health"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+
+  jicofo:
+    image: ghcr.io/jitsi/jicofo:stable-11509-2@sha256:25733432ccc7ea71e6a0fc210f2bd7607824602b3ff4f912bd47b6d9e1496921
+    networks: [meet]
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /run:size=32M,mode=1750,uid=1000,gid=1000,exec
+      - /tmp:size=16M,mode=1777,noexec
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+    depends_on:
+      prosody:
+        condition: service_healthy
+    environment:
+      ENABLE_AUTH: "1"
+      AUTH_TYPE: internal
+      JICOFO_AUTH_PASSWORD: "${APP_DENNY_JITSI_MEET_FOCUS:?Missing focus password}"
+      JICOFO_MAX_MEMORY: 512m
+      JICOFO_ENABLE_HEALTH_CHECKS: "1"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "-o", "/dev/null", "http://127.0.0.1:8888/about/health"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+
+  jvb:
+    image: ghcr.io/jitsi/jvb:stable-11509-2@sha256:2d78cedf7598050e2ad8158181918a55acbb5444a52567205feb0fb4dd547c52
+    networks: [meet, media]
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /run:size=32M,mode=1750,uid=1000,gid=1000,exec
+      - /tmp:size=16M,mode=1777,noexec
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+    depends_on:
+      prosody:
+        condition: service_healthy
+    ports:
+      - "18946:18946/udp"
+    environment:
+      JVB_AUTH_PASSWORD: "${APP_DENNY_JITSI_MEET_BRIDGE:?Missing bridge password}"
+      JVB_PORT: "18946"
+      JVB_ADVERTISE_IPS: "${APP_DENNY_JITSI_MEET_IP}"
+      # The advertised Umbrel LAN address is itself a private ICE candidate.
+      JVB_ADVERTISE_PRIVATE_CANDIDATES: "true"
+      JVB_DISABLE_STUN: "1"
+      DISABLE_AWS_HARVESTER: "1"
+      VIDEOBRIDGE_MAX_MEMORY: 768m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "-o", "/dev/null", "http://127.0.0.1:8080/about/health"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+
+networks:
+  meet:
+    internal: true
+  media: {}

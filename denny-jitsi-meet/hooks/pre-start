@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# The upstream s6 user needs a private writable location for hashed accounts.
+dir="${APP_DATA_DIR:?}/data/prosody"
+[ ! -L "$APP_DATA_DIR/data" ] && [ ! -L "$dir" ] || exit 1
+install -d -o 1000 -g 1000 -m 0700 "$dir"

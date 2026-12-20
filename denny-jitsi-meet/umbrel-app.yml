@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-jitsi-meet
+name: Jitsi Meet
+category: social
+version: "2.0.11509-2"
+tagline: A video meeting app with screen sharing, chat and polls
+description: |-
+  Pick a room name, share the link and meet in your browser. Show your screen, run a poll or split a larger group into breakout rooms. Use the lobby to decide who comes in.
+
+  Open Jitsi Meet over HTTPS and trust the Umbrel certificate on each device. Join a new room, choose Log-in and enter host with the app password shown by Umbrel. Guests can join an active meeting without an Umbrel account. Anyone who can reach the app can open the welcome page.
+
+  The default setup is for your local network. Allow UDP port 18946 between participants and Umbrel. For remote guests you also need a reachable HTTPS address with WebSocket support and a reachable media address. See the package guide before opening access.
+releaseNotes: |-
+  First Community Store version with authenticated hosts, guest links and a local media bridge. Uses Jitsi's stable-11509-2 containers on AMD64 and ARM64.
+developer: Jitsi
+website: https://jitsi.org/jitsi-meet/
+repo: https://github.com/jitsi/jitsi-meet
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 18945
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jitsi-meet/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jitsi-meet/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jitsi-meet/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jitsi-meet/3.webp
+path: ""
+defaultUsername: host
+defaultPassword: ""
+deterministicPassword: true
+environment:
+  - name: PUBLIC_URL
+    services: [web, prosody]
+    note: Optional HTTPS origin for a custom domain, for example https://meet.example.org without a trailing slash. Leave unset for the local Umbrel name.
+  - name: JVB_ADVERTISE_IPS
+    services: [jvb]
+    note: Override automatic LAN detection with reachable IPv4 addresses. For local and remote calls include both addresses, separated by a comma without spaces. Use UDP 18946.
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/393
