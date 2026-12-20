@@ -126,6 +126,23 @@ account_check() {
 }
 ready
 account=$(account_check)
+
+# Keep the two browsers on the same path as an ordinary LAN client. Block
+# direct sends to the bridge container before Docker's host port translation.
+bridge="${app}_jvb_1"
+export MEET_LAN_IP
+MEET_LAN_IP=$(host docker exec "$bridge" printenv JVB_ADVERTISE_IPS)
+[[ $MEET_LAN_IP =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
+mapfile -t internal_ips < <(host docker inspect "$bridge" | jq -r '.[0].NetworkSettings.Networks[].IPAddress')
+[[ ${#internal_ips[@]} == 2 ]]
+bridge_filter() {
+  local address
+  for address in "${internal_ips[@]}"; do
+    sudo iptables -t raw "$1" OUTPUT -p udp --dport 18946 -d "$address" -j DROP
+  done
+}
+trap 'bridge_filter -D || true; kill "$server_pid" 2>/dev/null || true' EXIT
+bridge_filter -I
 python3 -u .github/tests/jitsi-meet/browser.py "$domain" initial
 umbrel apps.stop.mutate --appId "$app" >/dev/null
 umbrel apps.start.mutate --appId "$app" >/dev/null

@@ -144,7 +144,8 @@ services:
       JVB_AUTH_PASSWORD: "${APP_DENNY_JITSI_MEET_BRIDGE:?Missing bridge password}"
       JVB_PORT: "18946"
       JVB_ADVERTISE_IPS: "${APP_DENNY_JITSI_MEET_IP}"
-      JVB_ADVERTISE_PRIVATE_CANDIDATES: "false"
+      # The advertised Umbrel LAN address is itself a private ICE candidate.
+      JVB_ADVERTISE_PRIVATE_CANDIDATES: "true"
       JVB_DISABLE_STUN: "1"
       DISABLE_AWS_HARVESTER: "1"
       VIDEOBRIDGE_MAX_MEMORY: 768m

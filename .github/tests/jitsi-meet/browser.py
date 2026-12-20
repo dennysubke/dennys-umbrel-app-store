@@ -29,10 +29,17 @@ window.RTCPeerConnection = new Proxy(window.RTCPeerConnection, {
 received = """async () => {
   for (const peer of window.testPeers) {
     if (peer.connectionState !== 'connected') continue;
-    const stats = [...(await peer.getStats()).values()].filter(s => s.type === 'inbound-rtp');
+    const report = await peer.getStats();
+    const entries = [...report.values()];
+    const stats = entries.filter(s => s.type === 'inbound-rtp');
+    const transport = entries.find(s => s.type === 'transport' && s.selectedCandidatePairId);
+    const pair = report.get(transport?.selectedCandidatePairId);
+    const remote = report.get(pair?.remoteCandidateId);
     const audio = stats.filter(s => s.kind === 'audio').reduce((n, s) => n + s.packetsReceived, 0);
     const video = stats.filter(s => s.kind === 'video').reduce((n, s) => n + (s.framesDecoded || 0), 0);
-    if (audio > 0 && video > 0) return { audio, video };
+    if (audio > 0 && video > 0 && remote) {
+      return {audio, video, address: remote.address, port: remote.port, protocol: remote.protocol};
+    }
   }
   return { audio: 0, video: 0 };
 }"""
@@ -44,6 +51,8 @@ def wait_for_media(page, previous, timeout):
     while True:
         counts = page.evaluate(received)
         if counts["audio"] > previous["audio"] and counts["video"] > previous["video"]:
+            assert counts["protocol"] == "udp" and counts["port"] == 18946, counts
+            assert counts["address"] == os.environ["MEET_LAN_IP"], counts
             return counts
         if time.monotonic() > deadline:
             raise AssertionError(f"Media stalled: {previous} -> {counts}")
