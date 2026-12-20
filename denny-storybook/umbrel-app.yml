@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-storybook
+name: Storybook
+version: "11.0.7"
+category: developer
+tagline: A workshop for exploring and testing UI components
+port: 6006
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storybook/logo.png
+description: |-
+  Try a button in different states, inspect its props and see how a component behaves before it becomes part of a page. Share a link to a specific example with anyone who has access to your Umbrel.
+
+  Start with the included React components. Change a trail card in Controls, open its Docs page or replay the packing list test in Interactions. The Accessibility panel checks the rendered example for common issues.
+
+  To show your own library, build Storybook on your development computer and copy the complete storybook-static folder to Umbrel Files. Select that folder under Storybook build in the app settings. Disconnect it to return to the examples. Your build supplies its own Storybook version and addons.
+
+  Only connect trusted builds. Their JavaScript runs in your browser and viewers can read the files in the selected folder. Keep Require Umbrel login enabled. The first launch needs internet access to download the example dependencies from npm and may take a few minutes.
+releaseNotes: |-
+  First community package for AMD64 and ARM64. Includes Storybook 11.0.7 with React examples, local HTTPS and read-only hosting for your own static Storybook build.
+developer: Storybook contributors
+website: https://storybook.js.org/
+repo: https://github.com/storybookjs/storybook
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/386
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storybook/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storybook/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storybook/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+folderAccess:
+  - id: storybook-build
+    name: Storybook build
+    note: Optional. Choose only a trusted storybook-static folder containing index.html, iframe.html and index.json. Viewers can read files in this folder and run its JavaScript. Disconnect it to restore the examples.
+    mounts:
+      - service: web
+        targetPath: /published
+        readOnly: true

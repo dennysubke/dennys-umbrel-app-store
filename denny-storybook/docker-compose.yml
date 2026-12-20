@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    networks: [default, viewer]
+    environment:
+      APP_HOST: denny-storybook_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  # Only this one-shot service can fetch packages. It cannot see Umbrel Files.
+  examples:
+    image: node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+    networks: [build]
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/sh", "/build-examples.sh"]
+    environment:
+      CI: "true"
+      HOME: /tmp
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+      NPM_CONFIG_CACHE: /cache/work/npm
+      RAYON_NUM_THREADS: "2"
+    volumes:
+      - ${APP_DATA_DIR}/build-examples.sh:/build-examples.sh:ro
+      - ${APP_DATA_DIR}/workshop:/workshop:ro
+      - ${APP_DATA_DIR}/data/cache:/cache
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    networks: [viewer]
+    depends_on:
+      examples:
+        condition: service_completed_successfully
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/data/cache:/cache:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=16m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8080/index.json"]
+      start_period: 20s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+    logging: *logs
+
+networks:
+  build: {}
+  viewer:
+    internal: true
