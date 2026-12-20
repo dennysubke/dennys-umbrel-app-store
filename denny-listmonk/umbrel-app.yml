@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-listmonk
+name: listmonk
+category: social
+version: "6.2.0"
+tagline: A newsletter manager for mailing lists and email campaigns
+port: 18521
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-listmonk/logo.png
+description: |-
+  Write a newsletter, choose who should receive it and schedule delivery. Import subscribers from a CSV file or let readers join through a signup form. Use double opt-in to confirm signups, segment lists by subscriber details and compare opens and clicks across campaigns.
+
+  Sign in as admin with the password under Default credentials in Umbrel. Update your profile email and password, then configure a sender address and your own SMTP server in listmonk. Send a test message before starting a campaign.
+
+  The dashboard and private API require Umbrel login. Signup forms, subscription links, published archives, tracking links and uploaded media work without an Umbrel account. For readers outside your network, set up a reachable HTTPS domain and change Root URL in listmonk before sending.
+releaseNotes: |-
+  This first community package includes listmonk 6.2.0, PostgreSQL 17, automatic database setup and persistent uploads. Each installation gets its own administrator password.
+developer: Kailash Nadh
+website: https://listmonk.app/
+repo: https://github.com/knadh/listmonk
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/379
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-listmonk/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-listmonk/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-listmonk/3.webp
+path: "/admin"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
