@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    networks: [default, filestash]
+    environment:
+      APP_HOST: denny-filestash_web_1
+      APP_PORT: 8334
+
+  # Only htpasswd is needed. No web server or network access during setup.
+  setup:
+    image: httpd:2.4.72-alpine@sha256:5f1037c652aeef1cba075073b478cccb3427c3926acf939f838f3eba33425b34
+    user: "1000:1000"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/sh", "/setup.sh"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/setup.sh:/setup.sh:ro
+      - ${APP_DATA_DIR}/data/state:/state
+
+  web:
+    # Upstream publishes rolling builds. This index pins v0.6.20261220 on both architectures.
+    image: machines/filestash:latest@sha256:d4ee970550106a45522ec1bb9c30d461bd3b41ea8d1f17e458a79bf2f2349fbf
+    user: "1000:1000"
+    networks: [filestash]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      CONFIG_SECRET: ${APP_DENNY_FILESTASH_CONFIG_SECRET:?Missing Filestash configuration secret}
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/app/data/state
+      - ${UMBREL_ROOT}/home/Downloads/Filestash:/files
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://127.0.0.1:8334/healthz"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  filestash: {}

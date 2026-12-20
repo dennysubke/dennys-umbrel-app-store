@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-filestash
+storage:
+  dataRoot: data
+folderAccess:
+  - id: files
+    name: Filestash folder
+    note: The Umbrel connection can read, change and delete files here. It starts in Downloads/Filestash. Moving the connection does not move your files.
+    mounts:
+      - service: web
+        targetPath: /files
+        readOnly: false
+category: files
+name: Filestash
+version: "0.6.20261220"
+tagline: A file manager for Umbrel, SFTP, SMB, WebDAV and S3
+port: 18525
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filestash/logo.png
+description: |-
+  Browse a folder on your Umbrel, open a network share or work with an S3 bucket from the same browser. Preview photos and PDFs, edit text files and download folders as ZIP archives.
+
+  Choose Umbrel, click Connect and enter the app password shown under Default credentials in Umbrel. This password also opens the Filestash admin panel. Keep it private.
+
+  The Umbrel connection opens Downloads/Filestash in Umbrel Files. Choose a different folder in the app’s Folder access settings. Edits and deletions affect the original files.
+
+  For SFTP, SMB, WebDAV or S3, select the protocol and sign in with credentials for that storage service. Umbrel login also protects shared links.
+releaseNotes: |-
+  The first community package includes a local folder and four remote storage options. Filestash saves its configuration, tags and share records on your Umbrel.
+developer: Mickaël Kerjean
+website: https://www.filestash.app/
+repo: https://github.com/mickael-kerjean/filestash
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filestash/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filestash/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filestash/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/383
