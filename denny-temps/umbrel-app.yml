@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-temps
+name: Temps
+category: developer
+version: "0.1.0-beta.68"
+tagline: Deploy web apps and track builds, traffic and errors
+description: |-
+  Deploy a container image or connect a Git repository, then follow each build from commit to running service. Check the logs when a release fails, see where visitors come from and track uptime across your projects.
+
+  Open Temps from Umbrel and sign in as admin@temps.local with the password Umbrel displays. Start with a trusted image. To open a deployed site on your LAN, point its hostname at your Umbrel and use HTTP port 18949 or HTTPS port 18950 with a configured certificate. These project ports bypass Umbrel login. The console stays behind Umbrel HTTPS and authentication.
+
+  This beta is for experienced users on a trusted network with a private IPv4 address. Temps manages its own Docker engine in a privileged helper. Compromise of that helper can put your entire Umbrel at risk. Only deploy code you trust. Back up your projects and databases before uninstalling.
+releaseNotes: |-
+  First Community Store package for AMD64 and ARM64. Includes Temps 0.1.0-beta.68, PostgreSQL 18 with TimescaleDB, persistent project storage and a separate Docker engine. Usage telemetry and in-app upgrades are disabled.
+developer: Temps Contributors
+website: https://temps.sh/
+repo: https://github.com/gotempsh/temps
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 18948
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-temps/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-temps/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-temps/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-temps/3.webp
+path: ""
+defaultUsername: admin@temps.local
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/395

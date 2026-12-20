@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+umask 077
+: "${APP_DENNY_TEMPS_ADMIN:?Missing initial Temps password}"
+: "${APP_DENNY_TEMPS_DB:?Missing Temps database password}"
+: "${APP_DENNY_TEMPS_IP:?Temps requires a private LAN IPv4 address}"
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for directory in temps postgres docker; do
+  [ ! -L "$root/$directory" ] || exit 1
+done
+install -d -o 1000 -g 1000 -m 0700 "$root/temps" "$root/postgres"
+mkdir -p -- "$root/docker"
+
+# Only the server receives the bootstrap file. Never expose it to project containers.
+manifest="${APP_DATA_DIR}/umbrel-app.yml"
+secret="${APP_DATA_DIR}/.temps-password"
+tmp=$(mktemp "${manifest}.XXXXXX")
+pw=$(mktemp "${secret}.XXXXXX")
+trap 'rm -f -- "$tmp" "$pw"' EXIT
+printf '%s' "$APP_DENNY_TEMPS_ADMIN" > "$pw"
+chmod 0400 "$pw"
+chown 1000:1000 "$pw"
+mv -fT -- "$pw" "$secret"
+# Publish the same initial credential in Umbrel's owner dialog on this device.
+yq '.defaultPassword = strenv(APP_DENNY_TEMPS_ADMIN)' "$manifest" > "$tmp"
+chown --reference="$manifest" "$tmp"
+mv -fT -- "$tmp" "$manifest"
