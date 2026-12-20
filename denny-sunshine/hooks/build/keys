@@ -1,0 +1,2 @@
+key "Alt+Ctrl+t" xterm -fa Monospace -fs 13
+key "Alt+Ctrl+e" pcmanfm --no-desktop

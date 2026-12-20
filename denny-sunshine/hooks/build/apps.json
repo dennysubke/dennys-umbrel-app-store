@@ -1,0 +1,31 @@
+{
+  "env": {
+    "PATH": "$(PATH):$(HOME)/.local/bin"
+  },
+  "apps": [
+    {
+      "name": "Desktop",
+      "image-path": "desktop.png"
+    },
+    {
+      "name": "OpenTTD",
+      "cmd": "/usr/games/openttd",
+      "auto-detach": false
+    },
+    {
+      "name": "Net",
+      "cmd": "/usr/games/sgt-net",
+      "auto-detach": false
+    },
+    {
+      "name": "Files",
+      "cmd": "/usr/bin/pcmanfm --no-desktop",
+      "auto-detach": false
+    },
+    {
+      "name": "Terminal",
+      "cmd": "/usr/bin/xterm -fa Monospace -fs 13",
+      "auto-detach": false
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+prog "OpenTTD" openttd /usr/games/openttd
+prog "Net" sgt-net /usr/games/sgt-net
+separator
+prog "Files" system-file-manager pcmanfm --no-desktop
+prog "Terminal" utilities-terminal xterm -fa Monospace -fs 13

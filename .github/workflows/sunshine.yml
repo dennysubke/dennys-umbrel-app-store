@@ -12,27 +12,29 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
-      - name: Check release, base image, X11 input and audio support
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build and verify the host
         run: |
           set -eu
-          curl -fsSL --retry 2 https://api.github.com/repos/SunshineStream/Sunshine/releases/latest | jq -r '.tag_name, (.assets[] | select(.name | test("ubuntu-24.04.*deb$")) | [.name,.digest] | @tsv)' || true
-          tag=v2026.914.233613-ubuntu-24.04
-          image=ghcr.io/lizardbyte/sunshine:$tag
-          if ! docker pull "$image"; then
-            image=lizardbyte/sunshine:$tag
-            docker pull "$image"
-          fi
-          docker buildx imagetools inspect "$image"
-          docker image inspect "$image" --format '{{.Architecture}} {{json .RepoDigests}}'
-          docker run --rm --entrypoint /bin/bash "$image" -ec '
-            id
-            cat /etc/os-release
-            which sunshine
-            dpkg -l | grep -Ei "sunshine|libxtst|libpulse|libxrandr|libxtst"
-            ldd /usr/bin/sunshine | grep -Ei "xtst|x11|pulse|not found" || true
-            grep -aFo "XTest" /usr/bin/sunshine | wc -l
-            ls -l /usr/share/sunshine/ /usr/bin/sunshine* /usr/lib*/sunshine* || true
-            cat /etc/apt/sources.list.d/ubuntu.sources || true
-          '
+          docker build --quiet -t sunshine-test denny-sunshine/hooks/build
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          docker run -d --name test --cap-drop=ALL --security-opt no-new-privileges:true --read-only --shm-size 256m \
+            -e DESKTOP_SIZE=1280x720 -e INITIAL_PASSWORD="$password" --tmpfs /tmp:mode=1777,size=256m \
+            --tmpfs /run/user/1000:uid=1000,gid=1000,mode=0700,size=16m \
+            --tmpfs /home/ubuntu:uid=1000,gid=1000,mode=0700,size=100m sunshine-test
+          for i in {1..20}; do
+            if docker exec test /opt/desktop/health 2>/dev/null; then break; fi
+            sleep 1
+          done
+          docker logs test 2>&1 | grep -Eiv 'password|secret|token|key|auth|creds' | tail -65 || true
+          docker exec test /opt/desktop/health
+          docker exec test curl -fsS -u "sunshine:$password" http://localhost:8080/api/apps
+          docker exec test sh -c 'ls /usr/share/icons/hicolor/*/apps/{openttd,sgt-net}.png || true; ls /usr/share/pixmaps/ | head -40; id'
+      - name: Compile the Moonlight test client
+        if: always()
+        run: bash .github/tests/sunshine/moonlight.sh

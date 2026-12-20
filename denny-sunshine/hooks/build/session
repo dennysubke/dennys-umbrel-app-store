@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+case "$DESKTOP_SIZE" in
+    1280x720|1600x900|1920x1080) ;;
+    *) echo "Unsupported desktop size" >&2; exit 1 ;;
+esac
+Xvfb "$DISPLAY" -screen 0 "${DESKTOP_SIZE}x24" -nolisten tcp -noreset &
+display_pid=$!
+for i in {1..100}; do
+    if xdpyinfo >/dev/null 2>&1; then break; fi
+    sleep 0.1
+done
+xdpyinfo -queryExtensions | grep -w XTEST >/dev/null
+xset s off
+xsetroot -solid '#193249'
+pulseaudio --daemonize=no --exit-idle-time=-1 --log-target=stderr -n \
+    --load=module-native-protocol-unix \
+    --load="module-null-sink sink_name=desktop rate=48000 channels=2" &
+audio_pid=$!
+for i in {1..100}; do
+    if pactl info >/dev/null 2>&1; then break; fi
+    sleep 0.1
+done
+pactl set-default-sink desktop
+icewm &
+wm_pid=$!
+/usr/sbin/nginx -e stderr -c /opt/desktop/nginx.conf -g 'daemon off;' &
+proxy_pid=$!
+/usr/bin/sunshine &
+host_pid=$!
+# End the session as a unit if any required service stops. Compose then
+# recreates the desktop, including after a restart from the Sunshine UI.
+wait -n "$display_pid" "$audio_pid" "$wm_pid" "$proxy_pid" "$host_pid"
