@@ -126,7 +126,7 @@ for phase in install restart; do
   fi
   printf '%s\n' "$password" "$admin" | python3 -u .github/tests/matomo/browser.py "$domain" "$phase"
   test "$(query "SELECT COUNT(*) FROM matomo_log_action WHERE name='example.org/umbrel-$phase'")" = 1
-  test "$(query "SELECT COUNT(*) FROM matomo_site WHERE name='Umbrel test'")" = 1
+  test "$(query "SELECT COUNT(*) FROM matomo_site WHERE name='Umbrel test' AND TRIM(TRAILING '/' FROM main_url)='https://example.org'")" = 1
   test "$(query "SELECT COUNT(*) FROM matomo_user WHERE login='editor' AND superuser_access=1")" = 1
   for attempt in {1..60}; do
     result=$(host docker logs "${app}_archive_1" 2>&1 | grep -c 'no error' || true)

@@ -48,10 +48,16 @@ with sync_playwright() as pw:
             page.fill(f'#generalsetupform [name="{field}"]', value)
         advance("#generalsetupform input[type=submit]")
         page.fill('input[name="siteName"]', "Umbrel test")
-        page.fill('input[name="url"]', "https://example.org")
+        # On focus Matomo replaces the example URL with the protocol.
+        site_url = page.locator('input[name="url"]')
+        site_url.click()
+        site_url.fill("https://example.org")
+        assert site_url.input_value() == "https://example.org"
         page.locator('select[name="timezone"]').select_option("Europe/London", force=True)
         advance("#websitesetupform input[type=submit]")
         assert "action=trackingCode" in page.url
+        snippet = page.locator(".trackingHelp pre").first.inner_text()
+        assert all(value in snippet for value in (f"{domain}:18522/", "matomo.js", "matomo.php"))
         advance(".next-step a")
         advance("#defaultsettingsform input[type=submit]")
         print("Verified the setup wizard with a masked database password and a new site")
