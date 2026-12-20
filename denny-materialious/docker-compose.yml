@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks: [default, materialious]
+    environment:
+      APP_HOST: denny-materialious_web_1
+      APP_PORT: "3000"
+
+  web:
+    image: wardpearce/materialious-full:1.19.14@sha256:ce7cd87eb126d7811cc45bb3b3993ea9454561060d3c69cca6d2a76e4abcd7fd
+    user: "1000:1000"
+    networks: [materialious]
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["/bin/sh", "-ec", "umask 077; exec node build"]
+    environment:
+      ORIGIN: "https://${APP_DENNY_MATERIALIOUS_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}"
+      COOKIE_SECRET: "${APP_SEED:?Missing Umbrel app seed}"
+      DATABASE_CONNECTION_URI: "sqlite:///materialious-data/materialious.db"
+      PUBLIC_INTERNAL_AUTH: "true"
+      PUBLIC_REQUIRE_AUTH: "true"
+      PUBLIC_REGISTRATION_ALLOWED: "true"
+      PUBLIC_ADMIN_USERNAMES: "admin"
+      # Umbrel protects the entire app, including signup. Keep upstream rate limits.
+      PUBLIC_CAPTCHA_DISABLED: "true"
+      PUBLIC_DANGEROUS_ALLOW_ANY_PROXY: "false"
+      PUBLIC_DEFAULT_SETTINGS: '{"backendInUse":"yt"}'
+      PUBLIC_DEFAULT_RETURNYTDISLIKES_INSTANCE: "https://returnyoutubedislikeapi.com"
+      PUBLIC_DEFAULT_SPONSERBLOCK_INSTANCE: "https://sponsor.ajay.app"
+      PUBLIC_DEFAULT_DEARROW_INSTANCE: "https://sponsor.ajay.app"
+      PUBLIC_DEFAULT_DEARROW_THUMBNAIL_INSTANCE: "https://dearrow-thumb.ajay.app"
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/materialious-data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/config"]
+      start_period: 40s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  materialious:
+    driver: bridge

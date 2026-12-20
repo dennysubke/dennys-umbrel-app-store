@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-materialious
+storage:
+  dataRoot: data
+category: media
+name: Materialious
+version: "1.19.14"
+tagline: A YouTube player with private playlists and synced watch history
+description: |-
+  Follow YouTube channels, save videos to playlists and pick up where you left off on another device. Materialious stores your account and library on Umbrel. You can watch public videos without a Google account or a separate Invidious installation.
+
+  Open Materialious over HTTPS and choose “I need to register”. Create the account named admin first and choose your own password. After creating the accounts you need, set PUBLIC_REGISTRATION_ALLOWED to false in the app settings on Umbrel. Keep Umbrel login enabled.
+
+  Browse channels, jump between chapters or keep watching in the mini player. SponsorBlock can skip sponsored segments and DeArrow can replace video titles and thumbnails. These features contact external services. Playback needs internet access and depends on YouTube availability.
+releaseNotes: |-
+  First Community Store version for AMD64 and ARM64. Includes the full Materialious backend, local accounts, persistent SQLite storage and the built-in YouTube backend as the default for new browsers.
+developer: Ward Pearce and contributors
+website: https://materialio.us/
+dependencies: []
+repo: https://github.com/Materialious/Materialious
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18951
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-materialious/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-materialious/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-materialious/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-materialious/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: PUBLIC_REGISTRATION_ALLOWED
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Register admin first, then turn this off to close signups. Existing accounts can still sign in.
+  - name: PUBLIC_DEFAULT_INVIDIOUS_INSTANCE
+    services: [web]
+    note: Optional trusted Invidious origin, including the scheme and port without a trailing slash. Select Invidious in Materialious settings to use it.
+  - name: ORIGIN
+    services: [web]
+    note: Leave unset for the local Umbrel HTTPS address. For a custom domain, use the exact browser origin with scheme and any nonstandard port, without a trailing slash.
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/396
