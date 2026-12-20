@@ -1,0 +1,64 @@
+services:
+  app_proxy:
+    networks: [default, vault]
+    environment:
+      APP_HOST: denny-bitwarden_server_1
+      APP_PORT: "8080"
+      # Native clients authenticate with Bitwarden. Keep the web vault, setup,
+      # registration and the system administrator portal behind Umbrel login.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "/api/*,/identity/*,/notifications/*,/icons/*,/attachments/*,/.well-known/*,/app-id.json"
+      PROXY_AUTH_BLACKLIST: "/identity/accounts/register*,/api/accounts/register*"
+
+  server:
+    image: ghcr.io/bitwarden/lite:2026.11.3@sha256:6cbb03e10bf4ec85e92bc3fa39e94d9e90e8ea7cdd68e427340c67c50441e8a9
+    entrypoint: ["python3", "-I", "/opt/umbrel.py"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [vault]
+    restart: on-failure
+    stop_grace_period: 60s
+    environment:
+      HOME: /tmp
+      BW_DOMAIN: ${APP_DOMAIN}
+      UMBREL_VAULT_PORT: ${APP_PROXY_PORT}
+      BW_DB_PROVIDER: sqlite
+      BW_DB_FILE: /etc/bitwarden/vault.db
+      BW_ENABLE_IPV6: "false"
+      BW_ENABLE_SSL: "false"
+      REOPEN_SETUP: "false"
+      globalSettings__disableUserRegistration: "false"
+      BACKUP_DB: "1"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_LITE_TAG: "2026.11.3"
+    volumes:
+      - ${APP_DATA_DIR}/umbrel.py:/opt/umbrel.py:ro
+      - ${APP_DATA_DIR}/setup.html:/opt/setup.html:ro
+      - ${APP_DATA_DIR}/data/bitwarden:/etc/bitwarden
+      - ${APP_DATA_DIR}/data/backups:/backups
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=768m,mode=1777
+      - /var/log/bitwarden:rw,noexec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=0700
+      - /var/log/nginx:rw,noexec,nosuid,nodev,size=8m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 3 http://127.0.0.1:8080/alive >/dev/null &&
+          (test -f /tmp/setup-active ||
+          (curl -fsS --max-time 4 http://127.0.0.1:8080/api/config >/dev/null &&
+          curl -fsS --max-time 4 http://127.0.0.1:8080/identity/.well-known/openid-configuration >/dev/null &&
+          curl -fsS --max-time 4 http://127.0.0.1:5000/admin/login >/dev/null))
+      start_period: 240s
+      start_interval: 5s
+      interval: 30s
+      timeout: 18s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  vault: {}

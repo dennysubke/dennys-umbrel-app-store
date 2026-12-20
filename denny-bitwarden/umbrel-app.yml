@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-bitwarden
+storage:
+  dataRoot: data
+environment:
+  - name: globalSettings__disableUserRegistration
+    services: [server]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true once you have created your accounts to close registration. Existing accounts can still sign in.
+  - name: REOPEN_SETUP
+    services: [server]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true to replace the installation and email settings. Reenter all details, then return this switch to false. Your vault stays on disk.
+category: files
+name: Bitwarden
+version: "2026.11.3"
+tagline: A self-hosted vault for passwords, passkeys and secure notes
+description: |-
+  Keep your logins, cards and private notes on your Umbrel. This community package runs Bitwarden’s official Lite server and web vault with SQLite. Use folders to organize your accounts, generate a different password for each site and sync your vault with Bitwarden clients.
+
+  Before setup, trust your Umbrel certificate on each device. Request a separate installation ID and key at https://bitwarden.com/host/ and choose the matching region when you open the app. You can add SMTP for verification emails and invitations. Some features require a Bitwarden subscription.
+
+  Allow a few minutes for the first start. Choose Create account in the web vault. Save your master password and two-step login recovery code somewhere safe. Set globalSettings__disableUserRegistration to true in the app settings after creating your accounts.
+
+  Keep Umbrel login enabled. It protects setup, the web vault, registration and the admin portal. Client endpoints use Bitwarden authentication. Choose Self-hosted in the client and enter the full HTTPS address, normally https://umbrel.local:18943. Only connect over a trusted network. Web links, including Send, also require Umbrel login.
+releaseNotes: |-
+  First Community Store release with Bitwarden Lite 2026.11.3 for AMD64 and ARM64. Includes guided setup for EU and US installations, optional SMTP and daily local backups. Keep an encrypted copy off the device.
+developer: Bitwarden Inc.
+website: https://bitwarden.com
+dependencies: []
+repo: https://github.com/bitwarden/server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18943
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitwarden/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitwarden/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitwarden/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bitwarden/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/391
