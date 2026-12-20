@@ -1,0 +1,87 @@
+x-python: &python python:3.12.16-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+
+services:
+  app_proxy:
+    networks: [default, board]
+    environment:
+      APP_HOST: denny-noticedeck_web_1
+      APP_PORT: "8080"
+      # Readers need the board, RSS, password prompts and optional Web Push.
+      # /admin, /login and /logout stay behind the Umbrel login.
+      PROXY_AUTH_WHITELIST: "/,/decks/*,/posts/*,/rss.xml,/static/*,/team-logo,/notifications,/push/config,/push/preferences,/push/tap,/manifest.webmanifest,/pwa-icons/*,/sw.js"
+
+  # Only the installer can write to the runtime. No board data or secrets.
+  setup:
+    image: *python
+    user: "1000:1000"
+    networks: [downloads]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /runtime
+    command: ["python", "-IBu", "/package/install.py"]
+    volumes:
+      - ${APP_DATA_DIR}/install.py:/package/install.py:ro
+      - ${APP_DATA_DIR}/requirements.lock:/package/requirements.lock:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=192m,uid=1000,gid=1000,mode=0700
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  # Use NoticeDeck's own setup code and password rotation with networking off.
+  initialize:
+    image: *python
+    user: "1000:1000"
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["python", "-BPu", "/package/initialize.py"]
+    environment:
+      PYTHONPATH: /runtime/app
+      NOTICEDECK_DATA_DIR: /data
+      INITIAL_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+    volumes:
+      - ${APP_DATA_DIR}/initialize.py:/package/initialize.py:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime:ro
+      - ${APP_DATA_DIR}/data/board:/data
+    logging: *logs
+
+  web:
+    image: *python
+    user: "1000:1000"
+    networks: [board]
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["python", "-BPu", "/package/serve.py"]
+    environment:
+      PYTHONPATH: /runtime/app
+      NOTICEDECK_DATA_DIR: /data
+      NOTICEDECK_COOKIE_SECURE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/serve.py:/package/serve.py:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime:ro
+      - ${APP_DATA_DIR}/data/board:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "python", "-IBc", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/', timeout=5).close()"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging: *logs
+
+networks:
+  board: {}
+  downloads: {}

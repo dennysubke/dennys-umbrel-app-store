@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-noticedeck
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/runtime/*
+environment:
+  - name: NOTICEDECK_PUBLIC_URL
+    services: [web]
+    note: Optional HTTPS address to print on QR flyers. Leave blank to use the address in your browser. This setting does not expose the board to the internet.
+category: social
+name: NoticeDeck
+version: "89c1f1e"
+tagline: A shared noticeboard for teams, clubs and communities
+description: |-
+  Post a schedule change, pin a meeting point or announce a club event. Share a link or print a QR flyer so people can read the latest notices without creating an account. Each group can have its own board, called a deck.
+
+  Open NoticeDeck from Umbrel over HTTPS. Sign in as NoticeDeck with the app password shown by Umbrel. The first start downloads the app from GitHub and its dependencies from PyPI. Setup runs automatically.
+
+  Anyone who can reach the app can read public decks and follow their RSS feeds. Set a deck password before posting private notices. Protected decks hide their posts from RSS. Keep Umbrel login enabled to protect the admin pages.
+
+  Schedule posts in your local time or publish them immediately. Readers can opt in to phone alerts after you enable Web Push. Alerts need trusted HTTPS and use the push service provided by each reader’s browser.
+releaseNotes: |-
+  First Community Store version for AMD64 and ARM64, based on NoticeDeck 0.1.0 at commit 89c1f1e. Includes local SQLite storage, automatic admin setup, printable QR flyers and optional Web Push.
+developer: ItsNoted
+website: https://fossfeed.com/noted/noticedeck
+dependencies: []
+repo: https://github.com/ItsNoted/NoticeDeck
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18952
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-noticedeck/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-noticedeck/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-noticedeck/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-noticedeck/3.webp
+path: /admin
+defaultUsername: NoticeDeck
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/397

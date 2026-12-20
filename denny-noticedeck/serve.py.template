@@ -1,0 +1,16 @@
+"""Use the host gateway on the private bridge for HTTPS links and QR flyers."""
+import os
+import socket
+import struct
+from pathlib import Path
+
+import uvicorn
+
+os.umask(0o077)
+# Umbrel terminates TLS and replaces forwarded headers. Only its bridge
+# gateway may supply these headers. Never trust an arbitrary proxy chain.
+gateway = next(row[2] for line in Path("/proc/net/route").read_text().splitlines()[1:]
+               if (row := line.split())[1] == "00000000" and int(row[3], 16) & 2)
+host = socket.inet_ntoa(struct.pack("<I", int(gateway, 16)))
+uvicorn.run("noticedeck.app:app", host="0.0.0.0", port=8080, proxy_headers=True,
+            forwarded_allow_ips=host, access_log=False)
