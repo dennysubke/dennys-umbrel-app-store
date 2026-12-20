@@ -1,0 +1,68 @@
+.collection, .trail, .grade, .gear {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  color: #162e36;
+  box-sizing: border-box;
+  line-height: 1.4;
+}
+.collection { width: min(94vw, calc(100vw - 32px), 1080px); padding: 22px 4px; }
+.collection header, .trail footer, .gear header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.collection header, .gear header { justify-content: space-between; margin-bottom: 22px; }
+.collection h2, .gear h2 { font-size: 30px; letter-spacing: -.9px; margin: 0; font-weight: 800; }
+.filters { background: #edf2f2; padding: 4px; border-radius: 12px; display: flex; flex-wrap: wrap; }
+.filters button, .trail button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+}
+.filters button { padding: 8px 14px; font-size: 14px; font-weight: 700; }
+.filters [aria-pressed=true] { color: white; background: #174f51; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr)); gap: 20px; }
+.trail, .gear {
+  background: #fff;
+  border: 1px solid #dfe5e7;
+  box-shadow: 0 5px 15px #1f394615;
+  border-radius: 18px;
+}
+.trail { overflow: hidden; position: relative; width: min(calc(100vw - 32px), 340px); }
+.cards .trail { width: 100%; max-width: 380px; }
+.landscape { display: block; width: 100%; }
+.trail button { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; background: #fffffff0; display: grid; place-items: center; border-radius: 50%; }
+.trail button:hover { transform: scale(1.09); }
+.details { padding: 16px 20px 20px; }
+.trail small { font-size: 14px; color: #586976; }
+.trail h3 { margin: 2px 0 16px; font-weight: 800; letter-spacing: -.65px; font-size: 23px; }
+.trail footer { font-size: 14px; font-weight: 650; color: #425963; gap: 13px; }
+.trail footer span:nth-child(3) { border-left: 1px solid #ccd7db; padding-left: 13px; }
+.grade { display: inline-block; font-size: 13px; font-weight: 750; padding: 5px 11px; border-radius: 8px; }
+.Easy { color: #106248; background: #def5ec; }
+.Moderate { color: #864219; background: #ffecd5; }
+.Hard { color: #86375a; background: #ffe3ed; }
+.gear { padding: 26px; width: min(calc(100vw - 32px), 490px); }
+.gear header { margin-bottom: 14px; }
+.gear strong { color: #14665c; }
+.gear progress { width: 100%; display: block; height: 14px; accent-color: #16806e; margin-bottom: 12px; }
+.gear label { display: flex; gap: 10px; align-items: center; padding: 11px 0; cursor: pointer; }
+.gear label + label { border-top: 1px solid #e5ecee; }
+.gear input { width: 18px; height: 18px; accent-color: #15675d; }
+@media (max-height: 490px) and (min-width: 930px) {
+  .collection { padding-block: 8px; }
+  .collection header { margin-bottom: 12px; }
+  .collection .landscape { height: clamp(90px, calc(100vh - 220px), 180px); }
+  .details { padding-block: 12px; }
+  .trail h3 { margin-bottom: 10px; }
+  .gear { padding-block: 16px; }
+  .gear label { padding-block: 8px; }
+}
+@media (max-width: 360px) {
+  .filters button { padding-inline: 9px; }
+  .details, .gear { padding-inline: 14px; }
+  .gear header { gap: 4px; }
+}

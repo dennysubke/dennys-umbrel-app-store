@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Publish on Umbrel" />
+
+# Publish your own Storybook
+
+Try the examples under **Explore** and **Components**. Change the trail title in Controls,
+then open **Packing list → Pack Last Item** to see a browser interaction test.
+
+## Replace these examples
+
+1. On your computer, open the project that contains your Storybook. Run `npm run build-storybook` or your project's equivalent.
+2. Copy the complete `storybook-static` output directory to Umbrel Files.
+3. In Storybook's Umbrel settings, connect **Storybook build** to the directory containing `index.html`, `iframe.html` and `index.json`. Save your changes.
+4. Open the app again. Disconnect the folder to return to the examples.
+
+Use only builds you trust. Viewers can fetch files in the selected directory, and its JavaScript runs in their browsers.
+Keep source files, credentials and unrelated documents outside the folder.
+
+## Start with the sample components
+
+Download the [sample project](https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-storybook/workshop) on your development computer.
+Use Node.js 24 and run `npm ci`, then `npm run dev`. Edit the components in `stories/`. Run `npm run build` to create the folder for Umbrel.
