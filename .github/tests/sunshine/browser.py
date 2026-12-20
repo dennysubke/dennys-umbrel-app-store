@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 domain, stage = sys.argv[1:]
 base = f"https://{domain}"
-origin = f"{base}:47990"
+origin = f"{base}:27990"
 password, secret = sys.stdin.read().splitlines()
 expect.set_options(timeout=30000)
 with sync_playwright() as pw:
@@ -27,10 +27,12 @@ with sync_playwright() as pw:
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     apps = context.request.get("/api/apps").json()["apps"]
     assert [app["name"] for app in apps] == ["Desktop", "OpenTTD", "Net", "Files", "Terminal"]
+    forged = context.request.post("/api/pin", headers={"Origin": "https://example.invalid"}, data={})
+    assert forged.status in (400, 403)
     print("Both logins verified. All five launchers are available over HTTPS.")
     if stage == "initial":
         page.goto("/pin", wait_until="domcontentloaded")
-        with subprocess.Popen([os.environ["MOON"], "pair", "127.0.0.1"],
+        with subprocess.Popen([os.environ["MOON"], "pair", "-port", "27989", "127.0.0.1"],
                               stdout=subprocess.PIPE, text=True) as client:
             try:
                 for line in client.stdout:

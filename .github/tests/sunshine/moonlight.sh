@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-sudo apt-get update -qq
+sudo apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=15 -o Acquire::http::Timeout=15 update -qq
 sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config \
   libopus-dev libevdev-dev libudev-dev libsdl2-dev libavcodec-dev libavutil-dev \
   libavahi-client-dev libssl-dev libexpat1-dev uuid-dev libcurl4-openssl-dev \

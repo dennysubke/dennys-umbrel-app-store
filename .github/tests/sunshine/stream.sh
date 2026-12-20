@@ -5,12 +5,12 @@ set -euo pipefail
 export SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
 inside() { docker exec sunshine-host docker exec denny-sunshine_host_1 "$@"; }
 log="$RUNNER_TEMP/moonlight.log"
-timeout 70 "$MOON" stream -platform sdl -720 -fps 30 -bitrate 2000 -windowed -app Terminal 127.0.0.1 >"$log" 2>&1 &
+timeout 70 "$MOON" stream -port 27989 -platform sdl -720 -fps 30 -bitrate 2000 -windowed -app Terminal 127.0.0.1 >"$log" 2>&1 &
 pid=$!
 cleanup() {
   kill "$pid" 2>/dev/null || true
   wait "$pid" || true
-  "$MOON" quit 127.0.0.1 || true
+  "$MOON" quit -port 27989 127.0.0.1 || true
   tail -25 "$log" | grep -Eiv 'key|token|password|pin|cert|cookie|secret' || true
 }
 trap cleanup EXIT

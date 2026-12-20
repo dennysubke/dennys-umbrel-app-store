@@ -28,12 +28,12 @@ services:
       - ${APP_DATA_DIR}/data/home:/home/ubuntu
     # Moonlight uses a fixed family of ports. The admin UI stays behind app_proxy.
     ports:
-      - "47984:47984/tcp"
-      - "47989:47989/tcp"
-      - "48010:48010/tcp"
-      - "47998:47998/udp"
-      - "47999:47999/udp"
-      - "48000:48000/udp"
+      - "27984:27984/tcp"
+      - "27989:27989/tcp"
+      - "28010:28010/tcp"
+      - "27998:27998/udp"
+      - "27999:27999/udp"
+      - "28000:28000/udp"
     healthcheck:
       test: ["CMD", "/opt/desktop/health"]
       start_period: 60s

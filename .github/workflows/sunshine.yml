@@ -28,7 +28,7 @@ jobs:
           mkdir -p "$tools"
           curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/f55fee9686035c67cc419f00e643879cfbdbd23e -o "$RUNNER_TEMP/official.tar.gz"
           tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
-          if grep -nE '(^|[^0-9])(47984|47989|47990|47998|47999|48000|48010)([^0-9]|$)' "$tools"/*/{umbrel-app.yml,docker-compose.yml,exports.sh}; then
+          if grep -nE '(^|[^0-9])(27984|27989|27990|27998|27999|28000|28010)([^0-9]|$)' "$tools"/*/{umbrel-app.yml,docker-compose.yml,exports.sh}; then
             echo "Sunshine port referenced in an official package" >&2
             exit 1
           fi

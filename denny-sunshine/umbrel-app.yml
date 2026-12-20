@@ -4,7 +4,7 @@ name: Sunshine
 tagline: A game streaming host for Moonlight with its own Linux desktop
 category: media
 version: "2026.914.233613"
-port: 47990
+port: 27990
 requiresHttps: true
 storage:
   dataRoot: data
@@ -18,7 +18,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Play OpenTTD, solve a network puzzle in Net or open a Linux desktop from a Moonlight client. Sunshine runs a separate desktop on your Umbrel, so you can leave the monitor unplugged. It streams apps inside this container. Games on another computer and other Umbrel apps stay separate.
 
-  Allow a few minutes for Umbrel to build the desktop on first install. Open Sunshine, sign in with the credentials shown in Umbrel and select PIN. On another device, add your Umbrel’s local IPv4 address in Moonlight. Check the pairing request, enter the four digits shown in Moonlight and give the device a name.
+  Allow a few minutes for Umbrel to build the desktop on first install. Open Sunshine, sign in with the credentials shown in Umbrel and select PIN. On another device, manually add your Umbrel’s local IPv4 address followed by :27989 in Moonlight, for example 192.168.1.40:27989. Use a client that supports custom ports. Check the pairing request, enter the four digits shown in Moonlight and give the device a name.
 
   Start with 720p at 30 fps. This package uses CPU encoding, virtual stereo audio and keyboard and mouse controls. It has no GPU passthrough or virtual gamepads. Steam and commercial games are not included.
 

@@ -3,4 +3,4 @@ set -eu
 xdpyinfo >/dev/null
 pactl info >/dev/null
 curl -fsS --max-time 3 http://127.0.0.1:8080/api/configLocale >/dev/null
-curl -fsS --max-time 3 http://127.0.0.1:47989/serverinfo | grep -q '<appversion>'
+curl -fsS --max-time 3 http://127.0.0.1:27989/serverinfo | grep -q '<appversion>'

@@ -9,7 +9,7 @@ mkdir -p "$repo"
 host() { docker exec sunshine-host "$@"; }
 umbrel() { timeout --kill-after=5s 540 docker exec sunshine-host umbreld client "$@"; }
 
-if git grep -nE '(^|[^0-9])(47984|47989|47990|47998|47999|48000|48010)([^0-9]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-sunshine/*'; then
+if git grep -nE '(^|[^0-9])(27984|27989|27990|27998|27999|28000|28010)([^0-9]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-sunshine/*'; then
   echo 'Port already referenced by another package' >&2
   exit 1
 fi
@@ -71,7 +71,7 @@ for attempt in 1 2 3; do
 done
 echo "Umbrel installed $app"
 details=$(umbrel apps.details.query --appId "$app")
-jq -e '.port == 47990' <<< "$details" >/dev/null
+jq -e '.port == 27990' <<< "$details" >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
@@ -100,7 +100,7 @@ ready() {
   host docker inspect "$container" | jq -e '.[0] |
     .State.Health.Status == "healthy" and
     (.HostConfig.Privileged | not) and .HostConfig.ReadonlyRootfs and
-    (.HostConfig.PortBindings | keys == ["47984/tcp","47989/tcp","47998/udp","47999/udp","48000/udp","48010/tcp"]) and
+    (.HostConfig.PortBindings | keys == ["27984/tcp","27989/tcp","27998/udp","27999/udp","28000/udp","28010/tcp"]) and
     (.NetworkSettings.Networks | has("umbrel_main_network") | not) and
     .Config.User == "1000:1000" and
     (.HostConfig.Devices // [] | length == 0) and
@@ -112,7 +112,7 @@ ready() {
   inside /opt/desktop/health
   inside xdpyinfo | grep dimensions
   inside pactl list short sinks
-  curl -fsS http://127.0.0.1:47989/serverinfo | grep -q '<hostname>Sunshine on Umbrel</hostname>'
+  curl -fsS http://127.0.0.1:27989/serverinfo | grep -q '<hostname>Sunshine on Umbrel</hostname>'
 }
 browse() {
   printf '%s\n%s\n' "$password" "$secret" | python3 -u .github/tests/sunshine/browser.py "$domain" "$1"
@@ -124,12 +124,12 @@ test -n "$secret"
 echo "::add-mask::$secret"
 export MOON="$RUNNER_TEMP/moonlight/build/moonlight"
 browse initial
-"$MOON" list 127.0.0.1 | grep -F 'OpenTTD'
+"$MOON" list -port 27989 127.0.0.1 | grep -F 'OpenTTD'
 xvfb-run -a -s '-screen 0 1366x768x24' bash .github/tests/sunshine/stream.sh
 umbrel apps.stop.mutate --appId "$app" >/dev/null
 umbrel apps.start.mutate --appId "$app" >/dev/null
 ready
 inside test -f /home/ubuntu/verified
-"$MOON" list 127.0.0.1 | grep -F 'Desktop'
+"$MOON" list -port 27989 127.0.0.1 | grep -F 'Desktop'
 browse restart
 echo "Verified Sunshine and Moonlight on $arch"
