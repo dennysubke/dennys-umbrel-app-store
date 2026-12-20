@@ -30,7 +30,7 @@ button, .primary, select, input, textarea { font: inherit; color: inherit; backg
 button, select, .primary { cursor: pointer; font-weight: 600 }
 button, .primary {
   justify-content: center; padding: 9px 14px; border-radius: 10px; white-space: nowrap;
-  font-size: .96rem; text-decoration: none; transition: background .15s, opacity .15s;
+  font-size: .96rem; text-decoration: none; transition: opacity .15s;
 }
 button:hover:enabled { background: var(--wash) }
 button:disabled, select:disabled { opacity: .48; cursor: default }

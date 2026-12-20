@@ -100,7 +100,12 @@ async function start() {
     const [langs, settings] = await Promise.all([request('/languages'), request('/frontend/settings')]);
     languages = langs.map(l => l.code).sort((a,b) => names.of(a).localeCompare(names.of(b)));
     if (languages.length < 2) throw new Error('loading');
-    source.add(new Option(t('Detect language'),'auto'));
+    const compact = matchMedia('(max-width: 480px)');
+    const auto = new Option('', 'auto');
+    const label = () => { auto.text = compact.matches ? 'Auto' : t('Detect language'); };
+    compact.addEventListener('change', label);
+    label();
+    source.add(auto);
     for (const code of languages) {
       for (const select of [source,target]) select.add(new Option(names.of(code),code));
       const el = document.createElement('span');

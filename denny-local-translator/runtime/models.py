@@ -7,7 +7,7 @@ import shutil
 import sys
 import tempfile
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
@@ -45,7 +45,9 @@ def install(name):
     with tempfile.TemporaryDirectory(dir=CACHE, prefix=".download-") as directory:
         archive = Path(directory) / "download"
         digest = sha256()
-        with urlopen(base + name, timeout=120) as response, archive.open("wb") as target:
+        # argos-net.com requires an application user agent for model downloads.
+        request = Request(base + name, headers={"User-Agent": "LocalTranslator/1.11.0"})
+        with urlopen(request, timeout=120) as response, archive.open("wb") as target:
             while chunk := response.read(1024 * 1024):
                 digest.update(chunk)
                 target.write(chunk)
