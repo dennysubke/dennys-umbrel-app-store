@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-prometheus
+name: Prometheus
+version: "3.17.0"
+category: networking
+tagline: A monitoring system for collecting metrics and detecting outages
+port: 18623
+storage:
+  dataRoot: data
+folderAccess:
+  - id: monitoring-files
+    name: Monitoring files
+    note: Choose a dedicated, trusted folder for targets.yml, rules.yml and optional alertmanagers.yml. Anyone who can write there can direct network requests and route alerts.
+    mounts:
+      - service: web
+        targetPath: /etc/prometheus/extra
+        readOnly: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prometheus/logo.png
+description: |-
+  Track how often a service responds, how long requests take and when a problem started. Prometheus stores measurements on your Umbrel. Use PromQL to compare services on a graph or look up a single value.
+
+  Prometheus starts by monitoring itself every 15 seconds. Open Query, enter up and click Execute. A value of 1 means the latest scrape succeeded. To monitor other services, put a targets.yml file in a dedicated Umbrel Files folder and select it under Monitoring files in the app settings. The package README includes a sample file.
+
+  Open Alerts to see which targets have stopped responding or are taking too long. You can add your own rules and connect a separate Alertmanager for notifications. History is kept for 15 days or until the 5 GiB retention threshold is reached, whichever comes first. Allow extra space for recent data.
+
+  Keep Require Umbrel login enabled. Only select a folder you control. The app can contact addresses specified in those files. It does not scan your network or collect host metrics automatically.
+releaseNotes: |-
+  First community release of Prometheus 3.17.0 for AMD64 and ARM64. Includes local storage, two alert rules and optional file discovery for exporters, rules and Alertmanager.
+developer: The Prometheus Authors
+website: https://prometheus.io/
+repo: https://github.com/prometheus/prometheus
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/388
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prometheus/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prometheus/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prometheus/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

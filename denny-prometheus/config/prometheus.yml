@@ -1,0 +1,38 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+storage:
+  tsdb:
+    retention:
+      time: 15d
+      size: 5GB
+
+rule_files:
+  - alerts.yml
+  - extra/rules*.yml
+  - extra/rules*.yaml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: exporters
+    follow_redirects: false
+    file_sd_configs:
+      - files:
+          - extra/targets*.yml
+          - extra/targets*.yaml
+          - extra/targets*.json
+        refresh_interval: 30s
+
+# Optional external Alertmanager instances. No destinations by default.
+alerting:
+  alertmanagers:
+    - file_sd_configs:
+        - files:
+            - extra/alertmanagers*.yml
+            - extra/alertmanagers*.yaml
+          refresh_interval: 30s

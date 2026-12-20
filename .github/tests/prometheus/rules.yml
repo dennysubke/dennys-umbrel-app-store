@@ -1,0 +1,65 @@
+rule_files:
+  - ../../../denny-prometheus/config/alerts.yml
+
+evaluation_interval: 15s
+tests:
+  - name: A failed scrape needs two continuous minutes and recovers
+    interval: 15s
+    input_series:
+      - series: 'up{instance="demo:9100",job="exporters"}'
+        values: '0x8 1'
+    alert_rule_test:
+      - eval_time: 1m45s
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {instance: "demo:9100", job: exporters, severity: critical}
+            exp_annotations:
+              summary: Cannot collect metrics from demo:9100
+              description: Scrapes have failed for two minutes. Check the last error on the Target health page.
+      - eval_time: 2m15s
+        alertname: TargetDown
+        exp_alerts: []
+  - name: Only slow successful scrapes trigger a warning
+    interval: 15s
+    input_series:
+      - series: 'up{instance="slow:9100"}'
+        values: '1x20 0'
+      - series: 'scrape_duration_seconds{instance="slow:9100"}'
+        values: '9x21'
+      - series: 'up{instance="offline:9100"}'
+        values: '0x21'
+      - series: 'scrape_duration_seconds{instance="offline:9100"}'
+        values: '10x21'
+    alert_rule_test:
+      - eval_time: 4m45s
+        alertname: SlowScrape
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: SlowScrape
+        exp_alerts:
+          - exp_labels: {instance: "slow:9100", severity: warning}
+            exp_annotations:
+              summary: Slow metrics response from slow:9100
+              description: Scrapes have taken over eight seconds for five minutes. The timeout is ten seconds.
+      - eval_time: 5m15s
+        alertname: SlowScrape
+        exp_alerts: []
+  - name: Old samples from removed targets cannot keep alarms firing after a restart
+    interval: 15s
+    input_series:
+      - series: 'up{instance="removed:9100"}'
+        values: '0x8'
+      - series: 'up{instance="retired:9100"}'
+        values: '1x20'
+      - series: 'scrape_duration_seconds{instance="retired:9100"}'
+        values: '9x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: SlowScrape
+        exp_alerts: []
