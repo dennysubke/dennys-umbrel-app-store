@@ -2,7 +2,8 @@ groups:
   - name: Service health
     rules:
       - alert: TargetDown
-        expr: up == 0
+        # A restart can leave the last sample of a removed target in the query window.
+        expr: up == 0 and (time() - timestamp(up) < 60)
         for: 2m
         labels:
           severity: critical
@@ -10,7 +11,7 @@ groups:
           summary: 'Cannot collect metrics from {{ $labels.instance }}'
           description: 'Scrapes have failed for two minutes. Check the last error on the Target health page.'
       - alert: SlowScrape
-        expr: scrape_duration_seconds > 8 and up == 1
+        expr: scrape_duration_seconds > 8 and up == 1 and (time() - timestamp(up) < 60)
         for: 5m
         labels:
           severity: warning

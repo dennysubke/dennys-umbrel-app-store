@@ -50,7 +50,7 @@ Check **Status → Rule health**, then query `job:targets:up`. Use `promtool che
 
 ## Alerts
 
-**Alerts** displays two built-in checks. **TargetDown** fires after two minutes of failed scrapes. **SlowScrape** fires when successful scrapes take over eight seconds for five minutes. The scrape timeout is ten seconds. Removing a target from discovery stops monitoring it.
+**Alerts** displays two built-in checks. **TargetDown** fires after two minutes of failed scrapes. **SlowScrape** fires when successful scrapes take over eight seconds for five minutes. The scrape timeout is ten seconds. Both checks ignore samples that are at least one minute old, so a failed scrape from a removed target cannot keep an alert active for the full query lookback period.
 
 Notifications require a separate [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/). No destination is configured at install. To forward alerts to a trusted Alertmanager on your private network, put its address in `alertmanagers.yml`. By default this sends alert details over HTTP.
 

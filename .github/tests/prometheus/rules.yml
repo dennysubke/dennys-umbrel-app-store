@@ -47,3 +47,19 @@ tests:
       - eval_time: 5m15s
         alertname: SlowScrape
         exp_alerts: []
+  - name: Old samples from removed targets cannot keep alarms firing after a restart
+    interval: 15s
+    input_series:
+      - series: 'up{instance="removed:9100"}'
+        values: '0x8'
+      - series: 'up{instance="retired:9100"}'
+        values: '1x20'
+      - series: 'scrape_duration_seconds{instance="retired:9100"}'
+        values: '9x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: SlowScrape
+        exp_alerts: []

@@ -144,8 +144,13 @@ groups:
         expr: sum(up{site="lab"})
 RULES
 for file in targets.yml rules.yml; do
-  docker cp "$fixture/$file" "prometheus-host:$folder/$file"
-  host chown 1000:1000 "$folder/$file"
+  # Create files inside umbrelOS so its own mounted Home folder is used.
+  docker exec -i prometheus-host sh -ec '
+    cat > "$1.tmp"
+    chown 1000:1000 "$1.tmp"
+    mv "$1.tmp" "$1"
+  ' sh "$folder/$file" < "$fixture/$file"
+  host docker exec "$web" test -r "/etc/prometheus/extra/$file"
 done
 browse connected
 umbrel apps.stop.mutate --appId "$app" >/dev/null
