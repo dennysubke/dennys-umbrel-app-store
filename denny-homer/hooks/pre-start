@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+umask 077
+dir="${UMBREL_ROOT:?}/home/Homer"
+[ ! -L "$dir" ] || { echo "Home/Homer must be a regular folder" >&2; exit 1; }
+as_owner() { setpriv --reuid=1000 --regid=1000 --clear-groups "$@"; }
+as_owner mkdir -p -- "$dir"
+
+# A restored or customized dashboard belongs to the owner. Never replace it.
+if [ -e "$dir/config.yml" ] || [ -L "$dir/config.yml" ]; then exit 0; fi
+for file in guide.yml config.yml; do
+  [ ! -e "$dir/$file" ] && [ ! -L "$dir/$file" ] || continue
+  as_owner sh -eu -c '
+    cd "$1"
+    tmp=$(mktemp .starter.XXXXXXXX)
+    trap '\''rm -f -- "$tmp"'\'' EXIT
+    cat > "$tmp"
+    ln -T -- "$tmp" "$2"
+  ' sh "$dir" "$file" < "${APP_DATA_DIR:?}/starter-$file"
+done
