@@ -1,0 +1,86 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-matomo: &matomo
+  image: matomo:6.0.1-apache@sha256:d6b3ed2ed0f34aa7982f6a27c04b313501d5ebf91423b6ce0a5b289eae4f83d6
+  user: "1000:1000"
+  restart: on-failure
+  stop_grace_period: 1m
+  networks: [frontend, backend]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logs
+  entrypoint: ["/bin/bash", "/opt/umbrel/matomo.sh"]
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-matomo_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "/matomo.js,/matomo.php"
+
+  db:
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    command: ["--max-allowed-packet=64M", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: matomo
+      MARIADB_USER: matomo
+      MARIADB_PASSWORD: &password ${APP_DENNY_MATOMO_DB:?Missing Matomo database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_MATOMO_ROOT:?Missing database administrator password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 120s
+      start_interval: 3s
+      interval: 20s
+      timeout: 8s
+      retries: 8
+
+  web:
+    <<: *matomo
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["web"]
+    environment:
+      MATOMO_DATABASE_HOST: db
+      MATOMO_DATABASE_USERNAME: matomo
+      MATOMO_DATABASE_DBNAME: matomo
+      MATOMO_DATABASE_PASSWORD: *password
+      MATOMO_DATABASE_SCHEMA: Mariadb
+      MATOMO_DATABASE_TABLES_PREFIX: matomo_
+    volumes:
+      - &html ${APP_DATA_DIR}/data/matomo:/var/www/html
+      - &launcher ${APP_DATA_DIR}/matomo.sh:/opt/umbrel/matomo.sh:ro
+      - ${APP_DATA_DIR}/apache.conf:/etc/apache2/ports.conf:ro
+    healthcheck:
+      # A request to the installer would start its three-day timer before the first visit.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/matomo.js"]
+      start_period: 120s
+      start_interval: 3s
+      interval: 20s
+      timeout: 8s
+      retries: 6
+
+  archive:
+    <<: *matomo
+    init: true
+    depends_on:
+      web: {condition: service_healthy}
+    command: ["archive"]
+    volumes: [*html, *launcher]
+
+networks:
+  frontend: {}
+  backend: {internal: true}

@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-matomo
+name: Matomo
+category: developer
+version: "6.0.1"
+tagline: A web analytics platform for measuring traffic, campaigns and conversions
+port: 18522
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-matomo/logo.png
+description: |-
+  Find out which pages bring visitors to your website and where they go next. Compare visits over time, see which search engines and newsletters send traffic, and set goals to measure signups or purchases.
+
+  Follow new visits in real time or build a dashboard for each site. Your reports and visitor records stay on your Umbrel. Review Matomo's privacy settings to choose how much data to collect and how long to keep it.
+
+  Open Matomo from Umbrel to start the setup wizard. Keep the prefilled database settings, including the masked password. Create your own administrator account, add your first website and copy its tracking code.
+
+  Umbrel login protects setup and reports. The standard tracking script and collection endpoint accept requests without an Umbrel account. For a public website, give visitors a reachable HTTPS address for those two paths and update the tracking code. See the package README for details.
+releaseNotes: |-
+  This first community package includes Matomo 6.0.1, a private MariaDB database and an hourly job that prepares reports after setup. Umbrel supplies individual database passwords for each installation.
+developer: Matomo
+website: https://matomo.org/
+repo: https://github.com/matomo-org/matomo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/380
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-matomo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-matomo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-matomo/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
