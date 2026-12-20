@@ -1,6 +1,7 @@
 """Use a fresh Chromium profile for each visit through the Umbrel HTTPS gateway."""
 import sys
-from urllib.parse import quote
+from collections import Counter
+from urllib.parse import quote, unquote, urlsplit
 
 from playwright.sync_api import TimeoutError as BrowserTimeout
 from playwright.sync_api import expect, sync_playwright
@@ -18,6 +19,8 @@ expect.set_options(timeout=30000)
 def check_external_playback(page):
     # YouTube may decline traffic from hosted runners. Report it separately
     # from the reproducible local account, access control and storage checks.
+    responses = []
+    page.on("response", lambda r: responses.append(r) if "/api/proxy/" in r.url else None)
     try:
         page.goto("/watch/aqz-KE-bpKQ", wait_until="domcontentloaded")
         page.wait_for_function(
@@ -28,6 +31,41 @@ def check_external_playback(page):
         print("YouTube playback advanced in the Materialious player")
     except BrowserTimeout:
         print("::notice::Live YouTube playback could not be confirmed on this runner.")
+        print("Proxy HTTP status counts", dict(Counter(r.status for r in responses)))
+        # Only report predefined provider status codes, never URLs or session data.
+        for response in responses:
+            target = urlsplit(unquote(response.url.split("/api/proxy/", 1)[1]))
+            if response.ok and target.path == "/youtubei/v1/player":
+                try:
+                    code = response.json().get("playabilityStatus", {}).get("status")
+                except Exception:
+                    continue
+                if code in ("OK", "ERROR", "LOGIN_REQUIRED", "UNPLAYABLE", "AGE_CHECK_REQUIRED"):
+                    print("YouTube player status", code)
+
+
+def check_local_playback(page):
+    # Use the Invidious origin supplied through Umbrel in the restart test.
+    # Only switch the source in this test profile. Keep the actual player,
+    # session, DASH requests and playback history in the normal app.
+    page.evaluate("""() => {
+        localStorage.setItem('backendInUse', JSON.stringify('ivg'));
+        localStorage.setItem('sponsorBlock', 'false');
+        localStorage.setItem('youTubeJsFallback', 'false');
+    }""")
+    with page.expect_response(lambda r: "/api/proxy/" in r.url
+                              and "chunk-stream0-00001.webm" in r.url, timeout=75000) as first:
+        page.goto("/watch/matTest001A", wait_until="domcontentloaded")
+    assert first.value.ok
+    video = page.locator("video").first
+    page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
+        v => v.currentTime > 2 && v.videoWidth === 320 && !v.paused
+    )""")
+    video.evaluate("v => v.currentTime = 9")
+    page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
+        v => v.currentTime > 10 && v.videoHeight === 180 && !v.paused
+    )""")
+    print("Verified local DASH playback and seeking through Materialious and Umbrel")
 
 
 with sync_playwright() as pw:
@@ -82,6 +120,8 @@ with sync_playwright() as pw:
     lists = page.evaluate("async () => (await fetch('/api/user/playlists')).json()")
     assert len(lists) == 1 and lists[0]["titleCipher"] and title not in str(lists)
     print("Verified local login and private playlist", stage)
-    if not initial:
+    if initial:
         check_external_playback(page)
+    else:
+        check_local_playback(page)
     browser.close()

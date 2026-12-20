@@ -122,7 +122,8 @@ host test -s "$library/materialious.db"
 test "$(host stat -c '%u:%g' "$library/materialious.db")" = 1000:1000
 # Wait for the new environment to take effect before doing a full stop/start.
 umbrel apps.setSettings.mutate --appId "$app" \
-  --environment '[{"name":"PUBLIC_REGISTRATION_ALLOWED","value":"false"}]' >/dev/null
+  --environment '[{"name":"PUBLIC_REGISTRATION_ALLOWED","value":"false"},
+                  {"name":"PUBLIC_DEFAULT_INVIDIOUS_INSTANCE","value":"http://127.0.0.1:19038"}]' >/dev/null
 for attempt in {1..90}; do
   if host docker exec "$web" printenv PUBLIC_REGISTRATION_ALLOWED 2>/dev/null | grep -qx false; then break; fi
   sleep 2
@@ -132,5 +133,18 @@ ready
 umbrel apps.stop.mutate --appId "$app" >/dev/null
 umbrel apps.start.mutate --appId "$app" >/dev/null
 ready
+
+# Serve generated DASH segments from the app container's temporary filesystem.
+# No test endpoint or test data is included in the installed package.
+clip="$fixture/clip"
+mkdir -p "$clip"
+cp .github/tests/materialious/source.cjs "$clip/"
+src="testsrc2=size=320x180:rate=15:duration=14"
+ffmpeg -v error -f lavfi -i "$src" -c:v libvpx-vp9 -b:v 160k -g 30 -speed 6 -threads 2 \
+  -f dash -seg_duration 2 -use_timeline 0 -use_template 1 "$clip/test.mpd"
+ffmpeg -v error -f lavfi -i "$src" -frames:v 1 -threads 1 "$clip/poster.jpg"
+(cd "$clip" && tar -cf - source.cjs poster.jpg test.mpd *.webm) | \
+  docker exec -i materialious-host docker exec -i "$web" sh -ec 'mkdir /tmp/clip && tar -C /tmp/clip -xf -'
+host docker exec -d -w /tmp/clip "$web" node source.cjs
 browse restart
 echo "Verified Materialious on $arch"

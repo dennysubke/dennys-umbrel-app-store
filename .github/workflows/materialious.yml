@@ -53,8 +53,9 @@ jobs:
           echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
-          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Check HTTPS login, playlists, signup controls and persistence
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3-tools ffmpeg
+      - name: Check HTTPS login, playlist persistence, signup controls and video playback
         run: bash .github/tests/materialious/install.sh
       - name: Inspect service status on failure
         if: failure()
