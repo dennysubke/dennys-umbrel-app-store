@@ -1,0 +1,38 @@
+name: Check Sunshine desktop prerequisites
+on:
+  push:
+    branches: [add-sunshine-moonlight]
+    paths: [.github/workflows/sunshine.yml]
+permissions:
+  contents: read
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - name: Check release, base image, X11 input and audio support
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://api.github.com/repos/SunshineStream/Sunshine/releases/latest | jq -r '.tag_name, (.assets[] | select(.name | test("ubuntu-24.04.*deb$")) | [.name,.digest] | @tsv)' || true
+          tag=v2026.914.233613-ubuntu-24.04
+          image=ghcr.io/lizardbyte/sunshine:$tag
+          if ! docker pull "$image"; then
+            image=lizardbyte/sunshine:$tag
+            docker pull "$image"
+          fi
+          docker buildx imagetools inspect "$image"
+          docker image inspect "$image" --format '{{.Architecture}} {{json .RepoDigests}}'
+          docker run --rm --entrypoint /bin/bash "$image" -ec '
+            id
+            cat /etc/os-release
+            which sunshine
+            dpkg -l | grep -Ei "sunshine|libxtst|libpulse|libxrandr|libxtst"
+            ldd /usr/bin/sunshine | grep -Ei "xtst|x11|pulse|not found" || true
+            grep -aFo "XTest" /usr/bin/sunshine | wc -l
+            ls -l /usr/share/sunshine/ /usr/bin/sunshine* /usr/lib*/sunshine* || true
+            cat /etc/apt/sources.list.d/ubuntu.sources || true
+          '
