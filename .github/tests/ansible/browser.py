@@ -51,11 +51,8 @@ with sync_playwright() as pw:
     print("Verified local HTTPS, both logins and editor connection")
     page.wait_for_timeout(4500)
     trust_sample()
-    for name, match in (("site.yml", "ansible.builtin.assert"), ("inventory.yml", "cloud.home.arpa")):
-        trust_sample()
-        explorer.get_by_text(name, exact=True).first.dblclick()
-        expect(page.locator(".monaco-editor .view-lines").filter(has_text=match).first).to_be_visible()
-        capture(name)
+    explorer.get_by_text("site.yml", exact=True).first.dblclick()
+    expect(page.locator(".view-lines").filter(has_text="ansible.builtin.assert").first).to_be_visible()
     page.keyboard.press("Control+Backquote")
     for _ in range(40):
         trust_sample()
@@ -67,6 +64,12 @@ with sync_playwright() as pw:
     terminal.wait_for(state="attached")
     page.wait_for_timeout(2000)
     trust_sample()
+    # Give the recap enough room to show every counter in the terminal.
+    page.set_viewport_size({"width": 1640, "height": 780})
+    maximize = page.locator('[aria-label^="Maximize Panel"]:visible')
+    if maximize.count():
+        maximize.first.click()
+    page.wait_for_timeout(1200)
     terminal.focus()
     page.keyboard.type("ansible-playbook site.yml", delay=35)
     page.keyboard.press("Enter")
@@ -79,9 +82,23 @@ with sync_playwright() as pw:
     else:
         capture("terminal-error")
         raise AssertionError("Playbook did not produce SERVICES.md from the browser terminal")
-    maximize = page.locator('[aria-label^="Maximize Panel"]:visible')
-    if maximize.count():
-        maximize.first.click()
     capture("playbook")
     print("Verified a real ansible-playbook run in the browser terminal")
+    page.keyboard.press("Control+Backquote")
+    page.set_viewport_size({"width": 1260, "height": 600})
+    expect(explorer.get_by_text("SERVICES.md", exact=True).first).to_be_visible()
+    capture("site")
+    explorer.get_by_text("inventory.yml", exact=True).first.dblclick()
+    expect(page.locator(".view-lines").filter(has_text="cloud.home.arpa").first).to_be_visible()
+    capture("inventory")
+    page.keyboard.press("Control+Shift+p")
+    picker = page.locator(".quick-input-widget input:visible").first
+    picker.fill(">Tasks: Run Task")
+    page.wait_for_timeout(600)
+    picker.press("Enter")
+    for label in ["Check syntax", "Preview changes", "Build local directory"]:
+        expect(page.locator(".quick-input-widget")).to_contain_text(label)
+    print("Verified the three Ansible tasks are available in the workspace")
+    capture("tasks")
+    page.keyboard.press("Escape")
     browser.close()
