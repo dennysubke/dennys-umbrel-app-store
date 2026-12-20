@@ -27,7 +27,7 @@ Only after securing the administrator account and the external endpoint, decide 
 
 - PostgreSQL 16 with pgvector stores accounts, contacts, conversations and settings under `data/postgres`.
 - Redis keeps its append-only queue and onboarding state under `data/redis`.
-- Rails and Sidekiq share local attachments under `data/storage`.
+- Rails and Sidekiq share local attachments under `data/attachments`.
 
 Back up the complete app and safeguard your Umbrel recovery material before updating or moving it. The database, Redis, Rails and Active Record encryption credentials derive from the device seed with separate labels. Restoring only the files on a device with different keys can make encrypted data unreadable. The one-shot setup service runs Chatwoot’s database preparation task on startup and exits when migrations finish. Its successful exit is expected.
 

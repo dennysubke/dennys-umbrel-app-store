@@ -133,6 +133,8 @@ for phase in install restart; do
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
   for service in web worker; do
+    host docker inspect "${app}_${service}_1" | jq -e 'any(.[0].Mounts[];
+      .Destination == "/app/storage" and .RW and (.Source | endswith("/data/attachments")))' >/dev/null
     host docker exec "${app}_${service}_1" sh -ec '
       test -w /app/storage && test -w /app/tmp || { id; ls -ld /app/storage /app/tmp; exit 1; }
     '

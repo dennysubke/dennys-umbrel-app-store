@@ -2,7 +2,8 @@ x-chatwoot: &chatwoot chatwoot/chatwoot:v4.21.0-ce@sha256:e27f75dd02652da0da511d
 x-logs: &logs
   driver: json-file
   options: {max-size: "10m", max-file: "3"}
-x-storage: &storage ${APP_DATA_DIR}/data/storage:/app/storage
+# umbrelOS rewrites a host path ending in /data/storage during legacy migration.
+x-storage: &storage ${APP_DATA_DIR}/data/attachments:/app/storage
 x-temp: &temp
   - /app/tmp:uid=1000,gid=1000,mode=0700
   - /app/log:uid=1000,gid=1000,mode=0700
