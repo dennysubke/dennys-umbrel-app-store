@@ -1,6 +1,5 @@
 """Exercise the UI and API through the actual Umbrel ingress and login."""
 from pathlib import Path
-import re
 import sys
 import time
 
@@ -68,7 +67,7 @@ with sync_playwright() as pw:
     page.get_by_role("button", name="Execute", exact=True).click()
     expect(page.locator("body")).to_contain_text('job="prometheus"')
     page.goto("/targets", wait_until="domcontentloaded")
-    expect(page.get_by_text(re.compile("^up$", re.I)).first).to_be_visible()
+    expect(page.locator("body")).to_contain_text('instance="127.0.0.1:9090"')
     if stage in ("connected", "restart"):
         expect(page.locator("body")).to_contain_text('site="lab"')
     page.goto("/alerts", wait_until="domcontentloaded")

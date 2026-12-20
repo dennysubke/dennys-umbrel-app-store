@@ -118,7 +118,7 @@ browse() {
 ready
 # Run rule unit tests using the installed version of promtool.
 image=$(host docker inspect -f '{{.Config.Image}}' "$web")
-docker run --rm --network none --read-only --entrypoint /bin/promtool \
+docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=128m,mode=1777 --entrypoint /bin/promtool \
   -v "$PWD/denny-prometheus/config:/workspace/denny-prometheus/config:ro" \
   -v "$PWD/.github/tests/prometheus:/workspace/.github/tests/prometheus:ro" \
   "$image" test rules /workspace/.github/tests/prometheus/rules.yml
