@@ -3,11 +3,11 @@ id: denny-temps
 name: Temps
 category: developer
 version: "0.1.0-beta.68"
-tagline: Deploy web apps and track builds, traffic and errors
+tagline: A dashboard for web deployments, logs and traffic
 description: |-
   Deploy a container image or connect a Git repository, then follow each build from commit to running service. Check the logs when a release fails, see where visitors come from and track uptime across your projects.
 
-  Open Temps from Umbrel and sign in as admin@temps.local with the password Umbrel displays. Start with a trusted image. To open a deployed site on your LAN, point its hostname at your Umbrel and use HTTP port 18949 or HTTPS port 18950 with a configured certificate. These project ports bypass Umbrel login. The console stays behind Umbrel HTTPS and authentication.
+  Open Temps from Umbrel and sign in as admin@temps.local with the password Umbrel displays. Start with a trusted image that can run as a non-root user. To open a deployed site on your LAN, point its hostname at your Umbrel and use HTTP port 18949 or HTTPS port 18950 with a configured certificate. These project ports bypass Umbrel login. The console stays behind Umbrel HTTPS and authentication.
 
   This beta is for experienced users on a trusted network with a private IPv4 address. Temps manages its own Docker engine in a privileged helper. Compromise of that helper can put your entire Umbrel at risk. Only deploy code you trust. Back up your projects and databases before uninstalling.
 releaseNotes: |-

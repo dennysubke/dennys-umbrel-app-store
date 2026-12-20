@@ -54,6 +54,10 @@ services:
         gateway=$$(ip -4 route show default | awk 'NR==1 {print $$3}')
         test -n "$$gateway"
         printf '%s\n' "$$gateway" > /engine/gateway
+        # Block metadata routes inside this namespace before projects start.
+        # The unprivileged Temps process cannot install its own nftables rules.
+        ip route replace blackhole 169.254.0.0/16
+        ip route replace blackhole 100.100.100.200/32
         exec dockerd-entrypoint.sh dockerd --host=unix:///engine/docker.sock --group=1000 \
           --feature=containerd-snapshotter=false --log-driver=local
     ports:
@@ -98,6 +102,8 @@ services:
       TEMPS_ADDRESS: 0.0.0.0:3000
       TEMPS_TLS_ADDRESS: 0.0.0.0:3443
       TEMPS_DISABLE_SELF_UPDATE: "true"
+      # The upstream container does not include Chromium.
+      TEMPS_SCREENSHOT_PROVIDER: noop
       TEMPS_TELEMETRY: "0"
       TEMPS_LOG_LEVEL: info
       TZ: "${TZ:-Etc/UTC}"

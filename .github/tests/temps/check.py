@@ -44,12 +44,12 @@ with sync_playwright() as pw:
         project = request("/projects", {
             "name": "umbrel-demo", "directory": ".", "main_branch": "main",
             "preset": "dockerfile", "storage_service_ids": [], "source_type": "docker_image",
-            "exposed_port": 80, "is_web_app": True,
+            "exposed_port": 8080, "is_web_app": True,
         })
         prefix = f"/projects/{project['id']}"
         env = next(e for e in request(prefix + "/environments") if e["name"] == "production")
         deployment = request(prefix + f"/environments/{env['id']}/deploy/image", {
-            "image_ref": "nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce"
+            "image_ref": "nginx/nginx-unprivileged:1.30.9-alpine@sha256:4d4a6da0f8f556d28219a23cf9560936a6c340575989adb5446e56847bf74829"
         })
         fixture.write_text(json.dumps([prefix, deployment["id"], env["main_url"]]))
     prefix, deployment_id, url = json.loads(fixture.read_text())

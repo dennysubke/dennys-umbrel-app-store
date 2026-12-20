@@ -124,6 +124,7 @@ for stage in install restart; do
   done
   ip=$(host docker inspect "$engine" | jq -er '.[0].HostConfig.PortBindings["3000/tcp"][0].HostIp')
   [[ "$ip" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.) ]]
+  host docker exec "$engine" ip route show | grep -q "^blackhole 169.254.0.0/16"
   host docker exec "$engine" docker info --format 'Nested storage driver {{.Driver}}'
   host docker exec "$server" /usr/local/bin/temps --version
   code=$(curl --noproxy '*' -sS -o /dev/null --max-time 10 -w '%{http_code}' "http://$ip:18949/api/auth/login")

@@ -6,7 +6,7 @@
 
 1. Open Temps from the Umbrel dashboard. On a default installation use [https://umbrel.local:18948](https://umbrel.local:18948). Trust your Umbrel local certificate authority if prompted. The first start initializes TimescaleDB and can take several minutes.
 2. Sign in with `admin@temps.local` and the initial password shown in Umbrel. This is a local account. Set your own password and a working email address before relying on password recovery. Umbrel continues to show the original password.
-3. Create a service from a Docker image. For a first test use `nginx:1.30.9-alpine` with container port `80`. Deploy it and watch the deployment log until the service is running.
+3. Create a service from a Docker image. For a first test use `nginx/nginx-unprivileged:1.30.9-alpine` with container port `8080`. Temps runs workloads without root privileges by default, so choose an image that supports this. Deploy it and watch the deployment log until the service is running.
 4. Copy the hostname of the production environment or add your own project domain. Point it at the private IPv4 address of your Umbrel in your LAN DNS. Keep the hostname in the browser so Temps can select the right service. For example, if you assigned `demo.home.arpa`, open `http://demo.home.arpa:18949/`.
 
 To test before changing local DNS, replace the example address and hostname with the ones from your installation.
@@ -22,6 +22,8 @@ curl --resolve demo.home.arpa:18949:192.168.1.20 http://demo.home.arpa:18949/
 | 18948 | Management console | Umbrel HTTPS and login, then Temps sign-in |
 | 18949 | Project HTTP | Private IPv4 interface, direct to the project router |
 | 18950 | Project HTTPS | Same interface, requires a certificate for the project hostname |
+
+The bundled server has no Chromium browser, so automatic website preview screenshots are disabled. This does not affect the deployed sites.
 
 The project ports do not require Umbrel login. Use each deployed app's own authentication and TLS for sensitive data. The Umbrel certificate covers the dashboard, not arbitrary project domains. DNS, certificate issuance and public ingress are not configured automatically. Links assuming standard ports need the explicit project port or a reverse proxy that preserves the project hostname. Keep the management console private. External Git webhooks and other callbacks need their own reachable endpoint.
 
