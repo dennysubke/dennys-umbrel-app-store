@@ -87,10 +87,22 @@ with sync_playwright() as pw:
         thread = checked(api.post(root + "/conversations", headers=headers, data={
             "inbox_id": inbox, "source_id": "test-inquiry", "contact_id": contact,
             "message": {"content": "Can I change my order?", "message_type": "incoming"}}))["id"]
-        note = checked(api.post(f"{root}/conversations/{thread}/messages", headers=headers, multipart={
-            "content": "Check the packing list", "private": "true", "message_type": "outgoing",
-            "attachments[]": {"name": "list.txt", "mimeType": "text/plain", "buffer": b"Two lamps"}
-        }))
+        # Exercise the browser's real multipart encoding, as the dashboard does.
+        note = page.evaluate("""async ({url, headers}) => {
+            const form = new FormData();
+            form.append("content", "Check the packing list");
+            form.append("attachments[]", new File(["Two lamps"], "list.txt", {type: "text/plain"}));
+            form.append("private", "true");
+            form.append("echo_id", "private-note");
+            const response = await fetch(url, {method: "POST", headers, body: form});
+            const data = await response.json();
+            if (!response.ok) {
+                const reason = String(data.error || data.message || "request failed")
+                    .replace(/[A-Za-z0-9_-]{20,}/g, "[redacted]").slice(0, 180);
+                throw new Error("Chatwoot file upload " + response.status + " " + reason);
+            }
+            return data;
+        }""", {"url": f"{root}/conversations/{thread}/messages", "headers": headers})
         assert note["private"]
         record.write_text(json.dumps([contact, thread, note["id"]]))
     contact, thread, note_id = json.loads(record.read_text())

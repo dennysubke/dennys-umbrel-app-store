@@ -132,6 +132,11 @@ for phase in install restart; do
     image=$(host docker inspect -f '{{.Image}}' "$container")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
+  for service in web worker; do
+    host docker exec "${app}_${service}_1" sh -ec '
+      test -w /app/storage && test -w /app/tmp || { id; ls -ld /app/storage /app/tmp; exit 1; }
+    '
+  done
   if [[ $phase == restart ]]; then
     # Deliver only to a disposable inbox on the app's own Docker network.
     host docker run -d --name chatwoot-mail --network "${app}_frontend" \
