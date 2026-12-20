@@ -1,0 +1,13 @@
+include "/lighttpd.conf"
+server.follow-symlink := "disable"
+
+# Keep the PWA files from the pinned image and read editable assets directly
+# from the selected Files folder. Directory mounts survive atomic file saves.
+alias.url := (
+  "/assets/manifest.json" => "/www/assets/manifest.json",
+  "/assets/icons/" => "/www/assets/icons/",
+  "/assets/" => "/dashboard/"
+)
+${APP_DENNY_HOMER_HTTP}["url"] =~ "(?i)^/assets/(?!manifest\.json$|.*\.(?:ya?ml|css|png|jpe?g|gif|webp|svg|ico|avif|woff2?|ttf)$)" {
+  url.access-deny = ( "" )
+}

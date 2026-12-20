@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-homer
+name: Homer
+category: files
+version: "26.12.2"
+tagline: A searchable start page for your apps and bookmarks
+description: |-
+  Put the links you use every day on one page. Group apps by project, add shortcuts to specific views and press / to search by name, tag or keyword. Press Enter to open the first match. Switch between columns and a list, or give each project its own page.
+
+  Open Homer from your Umbrel dashboard. The starter page links to Umbrel Files, settings and both app stores. Open the Guide tab for examples, then edit config.yml in Files → Home → Homer and reload the page. You choose which apps to list.
+
+  Keep Umbrel login enabled. Everyone who can open Homer can read the dashboard files. Use a dedicated folder and keep passwords, tokens and private documents out of it.
+releaseNotes: |-
+  First Community Store release of Homer 26.12.2 for AMD64 and ARM64. Includes an Umbrel start page, a second page with configuration tips and read-only access to the dashboard folder.
+developer: Homer contributors
+website: https://homer-demo.netlify.app
+repo: https://github.com/homer-dashboard/homer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 18944
+requiresHttps: true
+folderAccess:
+  - id: dashboard
+    name: Dashboard files
+    note: Defaults to Home/Homer. Choose a dedicated folder containing config.yml. Homer serves dashboard files to everyone with app access. Copy your files before switching folders.
+    mounts:
+      - service: web
+        targetPath: /dashboard
+        readOnly: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homer/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homer/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/392

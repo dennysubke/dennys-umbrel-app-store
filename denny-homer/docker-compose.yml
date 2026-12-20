@@ -1,0 +1,38 @@
+services:
+  app_proxy:
+    networks: [default, homer]
+    environment:
+      APP_HOST: denny-homer_web_1
+      APP_PORT: 8080
+
+  web:
+    image: b4bz/homer:v26.12.2@sha256:177d4e61c5ca0353ae54557485b233fad00b06c5de3a25a1c09416f25e573c4a
+    networks: [homer]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PORT: "8080"
+      IPV6_DISABLE: "1"
+    # Use the image's Lighttpd settings, with an alias for the editable dashboard.
+    entrypoint: ["/bin/sh", "-ec", "exec 3>&1; exec lighttpd -D -f /homer.conf"]
+    volumes:
+      - ${APP_DATA_DIR}/homer.conf:/homer.conf:ro
+      - ${UMBREL_ROOT}/home/Homer:/dashboard:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-Y", "off", "--spider", "http://127.0.0.1:8080/"]
+      start_period: 15s
+      start_interval: 2s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "3m", max-file: "2"}
+
+networks:
+  homer:
+    internal: true

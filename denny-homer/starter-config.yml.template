@@ -1,0 +1,108 @@
+# Open Files → Home → Homer to edit this file. Reload the page after saving.
+# Add links by copying an item under "items" and keeping the same indentation.
+# Keep credentials out of these files. Every dashboard user can read them.
+title: My Umbrel
+subtitle: Homer
+logo: logo.png
+footer: false
+columns: 3
+defaults:
+  layout: columns
+  colorTheme: auto
+colors:
+  light:
+    highlight-primary: "#5646bf"
+    highlight-secondary: "#4435a6"
+    highlight-hover: "#685bcf"
+    text-header: "#ffffff"
+    background: "#f8f8ff"
+    text-title: "#202345"
+    text-subtitle: "#555978"
+    link: "#5553c7"
+    card-shadow: "rgba(48, 41, 118, 0.09)"
+  dark:
+    highlight-primary: "#5646bf"
+    highlight-secondary: "#352e72"
+    highlight-hover: "#574c9f"
+    background: "#101027"
+    card-background: "#211f40"
+    link: "#b1afff"
+    text-subtitle: "#c5c4db"
+    highlight-purple: "#b198ff"
+    highlight-green: "#42d5bd"
+    highlight-orange: "#ffc46b"
+
+links:
+  - name: Home
+    icon: fas fa-house
+    url: "#"
+  - name: Guide
+    icon: fas fa-book-open
+    url: "#guide"
+  - name: Dashboard files
+    icon: fas fa-folder-open
+    url: "https://${APP_DENNY_HOMER_HOST}/files/Home/Homer"
+    target: _blank
+
+services:
+  - name: My server
+    icon: fas fa-server
+    items:
+      - name: Umbrel
+        subtitle: Open your desktop
+        icon: fas fa-umbrella
+        class: highlight-purple
+        url: "https://${APP_DENNY_HOMER_HOST}/"
+      - name: Files
+        subtitle: Browse your home folder
+        icon: fas fa-folder-open
+        class: highlight-orange
+        keywords: storage documents
+        url: "https://${APP_DENNY_HOMER_HOST}/files/Home"
+      - name: Settings
+        subtitle: Manage your Umbrel
+        icon: fas fa-sliders
+        class: highlight-green
+        url: "https://${APP_DENNY_HOMER_HOST}/settings"
+
+  - name: Discover
+    icon: fas fa-compass
+    items:
+      - name: App Store
+        subtitle: Install apps on your server
+        icon: fas fa-store
+        class: highlight-green
+        url: "https://${APP_DENNY_HOMER_HOST}/app-store"
+      - name: Denny’s App Store
+        subtitle: Explore community apps
+        icon: fas fa-layer-group
+        class: highlight-purple
+        url: https://appstore.subke.cloud/
+        target: _blank
+      - name: Umbrel Community
+        subtitle: Ask questions and share ideas
+        icon: fas fa-comments
+        class: highlight-pink
+        url: https://community.umbrel.com/
+        target: _blank
+
+  - name: Customize
+    icon: fas fa-wand-magic-sparkles
+    items:
+      - name: Dashboard guide
+        subtitle: Add your first bookmark
+        icon: fas fa-book-open
+        class: highlight-orange
+        url: "#guide"
+      - name: Themes
+        subtitle: Pick colors and layouts
+        icon: fas fa-palette
+        class: highlight-pink
+        url: https://github.com/homer-dashboard/homer/blob/main/docs/theming.md
+        target: _blank
+      - name: Smart cards
+        subtitle: Show live service data
+        icon: fas fa-chart-simple
+        class: highlight-green
+        url: https://github.com/homer-dashboard/homer/blob/main/docs/customservices.md
+        target: _blank

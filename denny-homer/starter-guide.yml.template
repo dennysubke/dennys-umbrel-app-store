@@ -1,0 +1,57 @@
+# The URL fragment #guide selects this file. Other settings come from config.yml.
+title: Dashboard guide
+message:
+  title: Add a bookmark
+  icon: fas fa-bookmark
+  style: is-info
+  content: >-
+    Open <strong>Dashboard files</strong> and edit <strong>config.yml</strong>.
+    Copy a block starting with <strong>- name</strong> under <strong>items</strong>,
+    change the name and URL, then save and reload Home.
+    Press <strong>/</strong> to search, <strong>Enter</strong> to open a match or <strong>Esc</strong> to clear the search.
+services:
+  - name: Organize
+    icon: fas fa-folder-tree
+    items:
+      - name: Dashboard files
+        subtitle: Open Home/Homer in Files
+        icon: fas fa-folder-open
+        class: highlight-orange
+        url: "https://${APP_DENNY_HOMER_HOST}/files/Home/Homer"
+        target: _blank
+      - name: Configuration
+        subtitle: Explore YAML examples
+        icon: fas fa-code
+        class: highlight-green
+        url: https://github.com/homer-dashboard/homer/blob/main/docs/configuration.md
+        target: _blank
+  - name: Design
+    icon: fas fa-swatchbook
+    items:
+      - name: Icon library
+        subtitle: Find free Font Awesome icons
+        icon: fas fa-icons
+        class: highlight-pink
+        url: "https://fontawesome.com/search?ic=free"
+        target: _blank
+      - name: Styling
+        subtitle: Customize colors and fonts
+        icon: fas fa-paintbrush
+        class: highlight-orange
+        url: https://github.com/homer-dashboard/homer/blob/main/docs/theming.md
+        target: _blank
+  - name: Learn
+    icon: fas fa-graduation-cap
+    items:
+      - name: Tips and tricks
+        subtitle: Set up a new tab page
+        icon: fas fa-lightbulb
+        class: highlight-green
+        url: https://github.com/homer-dashboard/homer/blob/main/docs/tips-and-tricks.md
+        target: _blank
+      - name: Troubleshooting
+        subtitle: Fix common setup problems
+        icon: fas fa-life-ring
+        class: highlight-pink
+        url: https://github.com/homer-dashboard/homer/blob/main/docs/troubleshooting.md
+        target: _blank
