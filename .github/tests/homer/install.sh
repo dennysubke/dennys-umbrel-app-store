@@ -136,10 +136,17 @@ browse restart
 # Use an existing dashboard via the same folder setting as the Umbrel UI.
 umbrel files.createDirectory.mutate --path /Home/Bookmarks >/dev/null
 host setpriv --reuid=1000 --regid=1000 --clear-groups sh -ec '
-  printf "title: Other dashboard\\nservices: []\\n" > "$1/config.yml"
+  printf "title: Other dashboard\nservices: []\n" > "$1/config.yml"
 ' sh "$home/Bookmarks"
 umbrel apps.setSettings.mutate --appId "$app" \
   --folderAccess '[{"id":"dashboard","sourcePath":"/Home/Bookmarks"}]' >/dev/null
+# Saving folder access starts an asynchronous restart. The previous container
+# can still report healthy, so wait for the replacement to see the new file.
+for attempt in {1..90}; do
+  if host docker exec "$web" grep -qx 'title: Other dashboard' /dashboard/config.yml 2>/dev/null; then break; fi
+  sleep 2
+done
+host docker exec "$web" grep -qx 'title: Other dashboard' /dashboard/config.yml
 ready
 browse switched
 host grep -qx 'title: Reading room' "$home/Homer/config.yml"
