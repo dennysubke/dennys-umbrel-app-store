@@ -51,14 +51,16 @@ with sync_playwright() as pw:
     page.locator('form input[type="password"]').fill(admin)
     with page.expect_response(lambda r: r.url.endswith("/auth/sign_in") and r.request.method == "POST") as login:
         page.locator('form button[type="submit"]').click()
-    response = login.value
-    user = checked(response)["data"]
+    assert login.value.ok, login.value.status
+    headers = {k: login.value.headers[k] for k in ("access-token", "client", "uid")}
+    headers["Origin"] = origin
+    # Chatwoot replaces the login document immediately. Read the profile
+    # from the signed-in session after navigation, while the dashboard is open.
+    page.wait_for_url("**/app/accounts/**", wait_until="domcontentloaded")
+    user = checked(api.get("/api/v1/profile", headers=headers))
     assert user["confirmed"] and user["type"] == "SuperAdmin"
     account = user["accounts"][0]["id"]
-    headers = {k: response.headers[k] for k in ("access-token", "client", "uid")}
-    headers["Origin"] = origin
     root = f"/api/v1/accounts/{account}"
-    page.wait_for_url("**/app/accounts/**", wait_until="domcontentloaded")
     print("Signed in through the Chatwoot UI")
     subscribed = page.evaluate("""params => new Promise(resolve => {
         const ws = new WebSocket('wss://' + location.host + '/cable', ['actioncable-v1-json']);
