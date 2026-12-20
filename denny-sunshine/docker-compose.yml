@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks: [default, stream]
+    environment:
+      APP_HOST: denny-sunshine_host_1
+      APP_PORT: "8080"
+      PROXY_AUTH_ADD: "true"
+
+  host:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    networks: [stream]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    shm_size: 256m
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+      - /run/user/1000:uid=1000,gid=1000,mode=0700,size=16m
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      TZ: ${TZ:-Etc/UTC}
+      DESKTOP_SIZE: "1280x720"
+    volumes:
+      - ${APP_DATA_DIR}/data/home:/home/ubuntu
+    # Moonlight uses a fixed family of ports. The admin UI stays behind app_proxy.
+    ports:
+      - "27984:27984/tcp"
+      - "27989:27989/tcp"
+      - "28010:28010/tcp"
+      - "27998:27998/udp"
+      - "27999:27999/udp"
+      - "28000:28000/udp"
+    healthcheck:
+      test: ["CMD", "/opt/desktop/health"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  stream: {}

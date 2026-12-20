@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$HOME"
+conf="$HOME/.config/sunshine"
+mkdir -p "$conf" "$HOME/.icewm" "$HOME/.local/bin"
+for file in apps.json sunshine.conf; do
+    if [[ ! -e $conf/$file ]]; then cp "/opt/desktop/$file" "$conf/$file"; fi
+done
+for file in menu keys; do
+    if [[ ! -e $HOME/.icewm/$file ]]; then cp "/opt/desktop/$file" "$HOME/.icewm/$file"; fi
+done
+
+# Set the Umbrel-provided credentials before opening any sockets. Sunshine
+# keeps subsequent password changes in the same file as paired clients.
+if [[ ! -e $conf/sunshine_state.json ]]; then
+    /usr/bin/sunshine --creds sunshine "${INITIAL_PASSWORD:?Missing initial password}"
+fi
+test -s "$conf/sunshine_state.json"
+unset INITIAL_PASSWORD
+exec /usr/bin/tini -g -- dbus-run-session -- /opt/desktop/session

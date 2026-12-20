@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-sunshine
+name: Sunshine
+tagline: A game streaming host for Moonlight with its own Linux desktop
+category: media
+version: "2026.914.233613"
+port: 27990
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: DESKTOP_SIZE
+    services: [host]
+    default: "1280x720"
+    options: ["1280x720", "1600x900", "1920x1080"]
+    note: Match the resolution in Moonlight. Larger desktops use more CPU.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sunshine/logo.png
+description: |-
+  Play OpenTTD, solve a network puzzle in Net or open a Linux desktop from a Moonlight client. Sunshine runs a separate desktop on your Umbrel, so you can leave the monitor unplugged. It streams apps inside this container. Games on another computer and other Umbrel apps stay separate.
+
+  Allow a few minutes for Umbrel to build the desktop on first install. Open Sunshine, sign in with the credentials shown in Umbrel and select PIN. On another device, manually add your Umbrel’s local IPv4 address followed by :27989 in Moonlight, for example 192.168.1.40:27989. Use a client that supports custom ports. Check the pairing request, enter the four digits shown in Moonlight and give the device a name.
+
+  Start with 720p at 30 fps. This package uses CPU encoding, virtual stereo audio and keyboard and mouse controls. It has no GPU passthrough or virtual gamepads. Steam and commercial games are not included.
+
+  Pair only devices you trust. Paired clients share one desktop and can access its files and terminal. Keep Umbrel login enabled, use a trusted home network and leave router port forwarding and UPnP off.
+releaseNotes: |-
+  First Community Store release of Sunshine 2026.914.233613 for AMD64 and ARM64. Includes a virtual display with three resolution options, OpenTTD and Net. Client pairings, app shortcuts and saved games persist across restarts.
+developer: LizardByte
+website: https://app.lizardbyte.dev/Sunshine/
+repo: https://github.com/SunshineStream/Sunshine
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/390
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sunshine/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sunshine/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sunshine/3.webp
+path: ""
+defaultUsername: sunshine
+defaultPassword: ""
+deterministicPassword: true
