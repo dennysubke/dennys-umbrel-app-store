@@ -1,0 +1,9 @@
+# Home lab
+
+{{ services | length }} services in the local directory
+
+| Service | Purpose | Address |
+| --- | --- | --- |
+{% for service in services | sort(attribute='name') %}
+| **{{ service.name }}** | {{ service.purpose }} | `{{ service.address }}` |
+{% endfor %}
