@@ -86,18 +86,24 @@ with sync_playwright() as pw:
         page.locator("#masterPassword").fill(master)
         button("Log in").click()
 
-    # Each run has a clean browser profile.
-    text("Add it later").or_(button("Add")).first.wait_for(timeout=100000)
-    if text("Add it later").is_visible():
-        text("Add it later").click()
+    # The welcome dialog makes the vault toolbar inaccessible to
+    # get_by_role until the user finishes or skips the tour.
+    add = page.locator("#newItemDropdown")
+    intro = text("Add it later")
+    intro.or_(add).or_(button("Skip")).first.wait_for(timeout=100000)
+    if intro.is_visible():
+        intro.click()
         text("Skip to web app").click()
-    button("Add").wait_for()
+    add.or_(button("Skip")).first.wait_for()
     try:
-        button("Skip").wait_for(timeout=7000)
+        button("Skip").wait_for(timeout=10000)
     except PlaywrightTimeout:
-        pass
-    if button("Skip").is_visible():
+        # Some profiles have already completed the vault tour.
+        expect(button("Add")).to_be_visible()
+    else:
         button("Skip").click()
+    expect(button("Add")).to_be_visible()
+    print("Vault toolbar ready after", stage)
 
     if stage == "install":
         button("Add").click()
