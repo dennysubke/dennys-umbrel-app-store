@@ -58,7 +58,7 @@ def check_browser():
     page = browser.new_page(viewport={"width": 1350, "height": 830}, device_scale_factor=1.5,
                             locale="en-US", color_scheme="light")
     page.set_default_timeout(15000)
-    page.goto(origin + "/login")
+    page.goto(origin + "/")
     page.locator("#id_username").fill("admin")
     page.locator("#id_password").fill(admin)
     page.locator(".browser-login-submit").click()
@@ -75,12 +75,12 @@ def check_browser():
         return
 
     # These are example destinations. Only the separate loopback config receives messages.
-    destinations = """backup, storage = ntfys://ntfy.example.org/backups
-home, garden = gotifys://alerts.example.org/HomeSensor
-team, status = slack://TeamID/ChannelID/ExampleToken/#operations
-storage, team = discord://123456789012345678/ExampleWebhookToken
-home, status = mqtt://broker.example.org/home/status
-garden, weather = jsons://hooks.example.org/weather
+    destinations = """backup,storage=ntfys://ntfy.example.org/backups
+home,garden=gotifys://alerts.example.org/HomeSensor
+team,status=jsons://hooks.example.org/operations
+storage,team=ntfys://ntfy.example.org/storage
+home,status=mqtt://broker.example.org/home/status
+garden,weather=jsons://hooks.example.org/weather
 """
     editor.fill(destinations)
     with page.expect_response(lambda r: "/add/" in r.url and r.request.method == "POST") as saved:
@@ -107,6 +107,10 @@ garden, weather = jsons://hooks.example.org/weather
                 page.locator("#id_tag").fill("backup")
                 page.keyboard.press("Tab")
             capture(tab)
+        call("/reminder/server", {
+            "title": "Check free disk space", "body": "Review storage usage.", "tag": "backup",
+            "when": {"tz": "Etc/UTC", "cron": "0 30 16 * * Fri"}
+        })
         page.goto(origin + "/cfg/server")
         page.locator('ul.tabs a[href="#reminders"]').click()
         page.wait_for_timeout(1500)

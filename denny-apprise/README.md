@@ -6,7 +6,7 @@ Apprise sends a single message to one or more services. The [Apprise API 2.4.0 c
 
 1. Open Apprise from Umbrel over HTTPS. On a default installation the address is [https://umbrel.local:18947](https://umbrel.local:18947). Trust your Umbrel local certificate authority on the device you use.
 2. Enter `admin` and the app password shown in Umbrel. Leave **Config ID** empty.
-3. Choose **New Configuration** and give it an ID such as `backups`. Under **Configuration**, add a [service URL](https://appriseit.com/services/) for a destination you control. For a self-hosted ntfy server, replace the example hostname and topic below with your own.
+3. Choose **New Configuration** and give it an ID such as `backups`. Under **Configuration**, add a [service URL](https://appriseit.com/services/) for a destination you control. For a self-hosted ntfy server, replace the example hostname and topic below with your own. Put the URL immediately after the equals sign so the editor can detect the format.
 
    ```text
    reports=ntfys://ntfy.example.org/my-private-topic
