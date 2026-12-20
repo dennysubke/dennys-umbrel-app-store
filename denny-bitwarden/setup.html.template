@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up Bitwarden on Umbrel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;color:#172848;font:16px/1.5 system-ui,sans-serif}
+main{width:min(540px,94%);margin:5vh auto 24px;padding:clamp(20px,5vw,36px);background:white;border:1px solid #dfe6f2;border-radius:20px;box-shadow:0 12px 40px #0632720c}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:clamp(21px,5vw,26px);letter-spacing:-.7px;margin:0}
+svg{width:37px;flex-shrink:0}
+p,small,footer{color:#4d5e78}
+small{display:block;margin-top:8px}a{color:#1258c8;font-weight:600}
+label{display:block;margin-top:16px;font-weight:600;font-size:14px}
+input,select,button{display:block;width:100%;margin-top:5px;border:1px solid #96a6bf;border-radius:8px;background:#fff;color:inherit;padding:10px;font:inherit;font-weight:400;font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:3px solid #a6ccff;border-color:#1258c8}
+input[type=checkbox]{display:inline;width:auto;accent-color:#175ddc;margin:0 7px 0 0}
+button{color:white;background:#175ddc;border:none;font-weight:650;cursor:pointer;margin-top:23px;padding:12px}
+button:hover{background:#1044a6} button:disabled{opacity:.7}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{display:none}
+.row{display:grid;grid-template-columns:1fr 115px;gap:12px}
+#status{margin-top:16px;color:#234b89}#status:empty{display:none}
+footer{text-align:center;font-size:14px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg aria-hidden="true" viewBox="0 0 36 42" fill="#175ddc"><path fill-rule="evenodd" d="M1 3Q1 1 4 1H32Q35 1 35 4V20Q35 32 18 41Q1 32 1 20ZM18 5V36Q31 28 31 20V5Z"/></svg>
+<h1>Set up Bitwarden</h1>
+</header>
+<form id="settings" method="post" action="/" autocomplete="off">
+<p>Request an <a href="https://bitwarden.com/host/" target="_blank" rel="noopener noreferrer">installation ID and key</a> for this server. Use the same region you chose at Bitwarden.</p>
+<input type="hidden" name="token" value="@@TOKEN@@">
+<label>Region<select name="region" required><option value="">Choose a region</option><option value="EU">Europe (EU)</option><option value="US">United States (US)</option></select></label>
+<label>Installation ID<input name="installation" spellcheck="false" autocapitalize="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required maxlength="36" minlength="36"></label>
+<label>Installation key<input type="password" name="key" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+<small>Keep a copy of both values. You’ll choose a separate master password when you create your vault.</small>
+<label><input id="mail" type="checkbox" name="mail">Configure outgoing email (optional)</label>
+<small>SMTP enables verification emails, password hints and invitations.</small>
+<fieldset disabled id="smtp">
+<div class="row"><label>SMTP host<input name="host" required placeholder="smtp.example.org"></label><label>Port<input type="number" min="1" max="65535" value="587" name="port" required></label></div>
+<label>Connection<select name="transport"><option value="starttls">STARTTLS</option><option value="ssl">Implicit TLS</option></select></label>
+<label>Sender address<input type="email" name="address" required></label>
+<label>SMTP username<input name="username" autocomplete="off"></label>
+<label>SMTP password<input name="password" type="password" autocomplete="new-password"></label>
+<small>Leave both credentials blank for a trusted relay. Bitwarden does not support dollar signs in SMTP passwords.</small>
+</fieldset>
+<button type="submit">Start Bitwarden</button>
+<small>Umbrel stores these settings in the app’s private data folder. Saving replaces any previous installation and email settings.</small>
+</form>
+<div role="status" id="status"></div>
+</main>
+<footer>Community package for Umbrel · @@ORIGIN@@</footer>
+<script nonce="@@TOKEN@@">
+const form = document.querySelector("form"), mail = document.querySelector("#mail");
+const statusBox = document.querySelector("#status"), submit = document.querySelector("button");
+mail.onchange = () => { document.querySelector("#smtp").disabled = !mail.checked };
+form.onsubmit = async event => {
+  event.preventDefault();
+  submit.disabled = true;
+  try {
+    const response = await fetch("/", {method:"POST", body:new URLSearchParams(new FormData(form)), redirect:"error"});
+    if (!response.ok || await response.text() !== "Saved") {
+      statusBox.textContent = response.status === 400 ? "Check your installation ID, key and SMTP fields." : "Reopen Bitwarden from Umbrel and try again.";
+      submit.disabled = false;
+      return;
+    }
+  } catch {
+    statusBox.textContent = "Reopen Bitwarden from Umbrel to check whether setup finished.";
+    return;
+  }
+  form.reset();
+  form.remove();
+  statusBox.textContent = "Settings saved. Bitwarden is preparing your vault. This can take a few minutes. The sign-in page will open automatically.";
+  for (let attempt = 0; attempt < 120; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 3500));
+    try {
+      const ready = await fetch("/admin/login", {cache:"no-store",redirect:"error"});
+      if (!ready.ok) continue;
+      const config = await (await fetch("/api/config",{cache:"no-store"})).json();
+      if (config.environment?.vault === location.origin) return location.replace("/");
+    } catch {}
+  }
+  statusBox.textContent = "Startup is taking longer than usual. Reopen Bitwarden from Umbrel and check the app logs if the issue persists.";
+};
+</script>
+</body>
+</html>
