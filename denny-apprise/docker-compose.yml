@@ -1,0 +1,58 @@
+services:
+  app_proxy:
+    networks: [default, notifications]
+    environment:
+      APP_HOST: denny-apprise_server_1
+      APP_PORT: "8000"
+      # Apprise authenticates browser sessions and HTTP Basic API clients.
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: ghcr.io/caronc/apprise:2.4.0@sha256:f45f635d939ec647b5f99a410020ee8fc17eea122290137072d3b5825af0703f
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 90s
+    networks: [notifications]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APPRISE_AUTH_REQUIRED: "yes"
+      APPRISE_USER: admin
+      APPRISE_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+      APPRISE_TRUSTED_ORIGINS: "https://${APP_DENNY_APPRISE_HOST}:18947"
+      APPRISE_STATEFUL_MODE: simple
+      APPRISE_WORKER_COUNT: "1"
+      APPRISE_ATTACH_REJECT_URL: "internal 127.0.* localhost*"
+      IPV4_ONLY: "1"
+      LOG_LEVEL: WARNING
+      TZ: "${TZ:-Etc/UTC}"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/attach:/attach
+      - ${APP_DATA_DIR}/plugins:/plugin:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import base64, os, urllib.request
+          login = os.environ["APPRISE_USER"] + ":" + os.environ["APPRISE_PASSWORD"]
+          auth = "Basic " + base64.b64encode(login.encode()).decode()
+          req = urllib.request.Request("http://127.0.0.1:8000/status", headers={"Authorization": auth})
+          urllib.request.urlopen(req, timeout=5).close()
+      interval: 30s
+      timeout: 8s
+      retries: 4
+      start_period: 60s
+      start_interval: 4s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  notifications:
+    driver: bridge
