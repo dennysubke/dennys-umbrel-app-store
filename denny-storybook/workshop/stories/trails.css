@@ -4,7 +4,7 @@
   box-sizing: border-box;
   line-height: 1.4;
 }
-.collection { width: min(94vw, 1080px); padding: 22px 4px; }
+.collection { width: min(94vw, calc(100vw - 32px), 1080px); padding: 22px 4px; }
 .collection header, .trail footer, .gear header {
   display: flex;
   gap: 14px;
@@ -31,7 +31,7 @@
   box-shadow: 0 5px 15px #1f394615;
   border-radius: 18px;
 }
-.trail { overflow: hidden; position: relative; width: min(94vw, 340px); }
+.trail { overflow: hidden; position: relative; width: min(calc(100vw - 32px), 340px); }
 .cards .trail { width: 100%; max-width: 380px; }
 .landscape { display: block; width: 100%; }
 .trail button { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; background: #fffffff0; display: grid; place-items: center; border-radius: 50%; }
@@ -45,7 +45,7 @@
 .Easy { color: #106248; background: #def5ec; }
 .Moderate { color: #864219; background: #ffecd5; }
 .Hard { color: #86375a; background: #ffe3ed; }
-.gear { padding: 26px; width: min(92vw, 490px); }
+.gear { padding: 26px; width: min(calc(100vw - 32px), 490px); }
 .gear header { margin-bottom: 14px; }
 .gear strong { color: #14665c; }
 .gear progress { width: 100%; display: block; height: 14px; accent-color: #16806e; margin-bottom: 12px; }
@@ -60,4 +60,9 @@
   .trail h3 { margin-bottom: 10px; }
   .gear { padding-block: 16px; }
   .gear label { padding-block: 8px; }
+}
+@media (max-width: 360px) {
+  .filters button { padding-inline: 9px; }
+  .details, .gear { padding-inline: 14px; }
+  .gear header { gap: 4px; }
 }
