@@ -138,13 +138,15 @@ for phase in install import restart; do
   imports=/home/umbrel/umbrel/home/TripCSV
   if [[ $phase == install ]]; then
     umbrel files.createDirectory.mutate --path /Home/TripCSV >/dev/null
-    docker cp .github/tests/ev-trip-log/TeslaFi12024.csv "ev-trip-log-host:$imports/"
-    host chmod 0644 "$imports/TeslaFi12024.csv"
+    # Write inside the booted host's mount namespace, where Umbrel Files lives.
+    docker exec -i --user 1000:1000 ev-trip-log-host sh -ec 'umask 022; cat > "$1"' sh "$imports/TeslaFi12024.csv" < .github/tests/ev-trip-log/TeslaFi12024.csv
+    umbrel files.list.query --path /Home/TripCSV | jq -e 'any(.. | objects; .name? == "TeslaFi12024.csv")' >/dev/null
     umbrel apps.setSettings.mutate --appId "$app" --folderAccess '[{"id":"import","sourcePath":"/Home/TripCSV"}]' >/dev/null
     for attempt in {1..100}; do
       if host docker exec "$logger" test -r /opt/app/import/TeslaFi12024.csv 2>/dev/null; then break; fi
       sleep 2
     done
+    host docker exec "$logger" test -r /opt/app/import/TeslaFi12024.csv
     host docker inspect "$logger" | jq -e 'any(.[0].Mounts[]; .Destination=="/opt/app/import" and .RW==false)' >/dev/null
   else
     umbrel apps.stop.mutate --appId "$app" >/dev/null
