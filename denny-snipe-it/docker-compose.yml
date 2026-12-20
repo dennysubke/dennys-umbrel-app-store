@@ -1,0 +1,97 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-snipe-it_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+
+  db:
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    command: ["--max-allowed-packet=64M", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: snipeit
+      MARIADB_USER: snipeit
+      MARIADB_PASSWORD: &password ${APP_DENNY_SNIPE_IT_DB:?Missing Snipe-IT database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_SNIPE_IT_ROOT:?Missing database administrator password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 8s
+      retries: 8
+
+  web:
+    image: snipe/snipe-it:v8.8.6@sha256:9a97631866cf9afb08c041a50d9ec3b6e3fd9f369959a9f6bba3cf08931de889
+    # Upstream initializes volume ownership before starting Apache workers and the scheduler as uid 10000.
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [frontend, backend]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: base64:${APP_DENNY_SNIPE_IT_KEY:?Missing Snipe-IT application key}
+      APP_URL: https://${APP_DENNY_SNIPE_IT_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      APP_TIMEZONE: UTC
+      APP_LOCALE: en-US
+      APP_TRUSTED_PROXIES: "172.16.0.0/12,10.0.0.0/8,192.168.0.0/16"
+      APP_TRUSTED_HEADERS: HEADER_X_FORWARDED_PROTO
+      SECURE_COOKIES: "true"
+      COOKIE_NAME: denny_snipeit_session
+      SESSION_LIFETIME: "120"
+      PRIVATE_FILESYSTEM_DISK: local
+      PUBLIC_FILESYSTEM_DISK: local_public
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: snipeit
+      DB_USERNAME: snipeit
+      DB_PASSWORD: *password
+      DB_DUMP_PATH: /usr/bin
+      DB_DUMP_SINGLE_TRANSACTION: "true"
+      DB_CHARSET: utf8mb4
+      DB_COLLATION: utf8mb4_unicode_ci
+      MAIL_MAILER: array
+      MAIL_PORT: "587"
+      MAIL_FROM_NAME: Snipe-IT
+      MAIL_FROM_ADDR: inventory@example.invalid
+      MAIL_REPLYTO_ADDR: "null"
+      MAIL_REPLYTO_NAME: "null"
+      MAIL_TLS_VERIFY_PEER: "true"
+      ALLOW_BACKUP_DELETE: "false"
+      ALLOW_DATA_PURGE: "false"
+      BACKUP_ENV: "false"
+      PHP_UPLOAD_LIMIT: "32"
+    volumes:
+      - ${APP_DATA_DIR}/data/snipeit:/var/lib/snipeit
+      - ${APP_DATA_DIR}/apache.conf:/etc/apache2/conf-enabled/umbrel.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 6 http://127.0.0.1/health | grep -q '\"status\":\"ok\"'"]
+      start_period: 5m
+      start_interval: 5s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+networks:
+  frontend: {}
+  backend: {internal: true}

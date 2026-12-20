@@ -1,0 +1,61 @@
+manifestVersion: "2.0"
+id: denny-snipe-it
+name: Snipe-IT
+category: files
+version: "8.8.6"
+tagline: An IT inventory for tracking devices, software licenses and checkouts
+port: 18524
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snipe-it/logo.png
+description: |-
+  See who has a laptop, where the spare monitors are and how many software licenses are still available. Check equipment out to a person or location, record its return and look up its history by asset tag.
+
+  Import an existing inventory from a CSV file. Add serial numbers, receipts and warranty dates, print QR labels and use your phone to open an asset record during an audit.
+
+  Allow a few minutes for the first start. Open Snipe-IT over HTTPS from Umbrel and complete the setup wizard to create your own administrator account. The database is configured for you. Keep Umbrel login enabled during setup.
+
+  Email delivery is off by default. Configure SMTP in the Umbrel app settings for reminders and password resets. See the package README for the setup checks and backup instructions.
+releaseNotes: |-
+  This first community package includes Snipe-IT 8.8.6, a private MariaDB database and the built-in scheduler. Umbrel supplies the application key and database credentials. Inventory records, uploads and local backups stay on your Umbrel.
+developer: Grokability, Inc.
+website: https://snipeitapp.com/
+repo: https://github.com/grokability/snipe-it
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/382
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snipe-it/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snipe-it/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-snipe-it/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: APP_TIMEZONE
+    services: [web]
+    default: "UTC"
+    note: Time zone for scheduled alerts and dates. Use an IANA name such as Europe/Berlin.
+  - name: MAIL_MAILER
+    services: [web]
+    options: ["array", "smtp"]
+    default: "array"
+    note: The array option discards mail. Choose smtp after entering your provider settings below.
+  - name: MAIL_HOST
+    services: [web]
+    note: Outgoing SMTP server hostname.
+  - name: MAIL_PORT
+    services: [web]
+    default: "587"
+    note: Use the port specified by your mail provider, usually 587 for STARTTLS.
+  - name: MAIL_USERNAME
+    services: [web]
+    note: SMTP account username.
+  - name: MAIL_PASSWORD
+    services: [web]
+    note: Use an app password where possible. Keep your app settings and backups private.
+  - name: MAIL_FROM_ADDR
+    services: [web]
+    note: Sender email address authorized by your provider. Required for SMTP.
