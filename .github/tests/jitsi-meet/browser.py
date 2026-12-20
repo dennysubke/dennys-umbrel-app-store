@@ -25,12 +25,13 @@ window.RTCPeerConnection = new Proxy(window.RTCPeerConnection, {
   }
 });
 """
-received = """async () => {
+received = """async (previous) => {
   for (const peer of window.testPeers) {
     if (peer.connectionState !== 'connected') continue;
     const stats = [...(await peer.getStats()).values()].filter(s => s.type === 'inbound-rtp');
-    if (stats.some(s => s.kind === 'audio' && s.packetsReceived > 0) &&
-        stats.some(s => s.kind === 'video' && s.framesDecoded > 0)) return true;
+    const audio = stats.filter(s => s.kind === 'audio').reduce((n, s) => n + s.packetsReceived, 0);
+    const video = stats.filter(s => s.kind === 'video').reduce((n, s) => n + (s.framesDecoded || 0), 0);
+    if (audio > previous.audio && video > previous.video) return { audio, video };
   }
   return false;
 }"""
@@ -46,6 +47,9 @@ def enter(browser, name):
     page.locator("#premeeting-name-input").fill(name)
     assert page.evaluate("window.isSecureContext && !config.p2p.enabled")
     assert page.evaluate("config.websocket") == f"wss://{domain}:18945/xmpp-websocket"
+    # Let the device check finish before joining, as a user would.
+    page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
+        v => v.readyState >= 2 && v.videoWidth > 0 && !v.paused)""")
     page.get_by_test_id("prejoin.joinMeeting").click()
     return page
 
@@ -89,8 +93,10 @@ with sync_playwright() as pw:
             guest = enter(visitor, "Alex")
             joined(guest)
             print("Guest joined without credentials")
-            for page in [host, guest]:
-                page.wait_for_function(received, timeout=90000)
+            started = {}
+            for page in (host, guest):
+                started[page] = page.wait_for_function(
+                    received, arg={"audio": 0, "video": 0}, timeout=90000).json_value()
             print("Both browsers received audio packets and decoded video through JVB")
             host.bring_to_front()
             host.wait_for_timeout(6500)
@@ -102,6 +108,13 @@ with sync_playwright() as pw:
             host.mouse.move(690, 440)
             host.wait_for_timeout(400)
             host.screenshot(path=screens / "tiles.png")
+            for page in (host, guest):
+                current = page.wait_for_function(received, arg=started[page], timeout=30000).json_value()
+                print("Incoming media counters after nine seconds", started[page], current)
+                page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
+                    v => v.readyState >= 2 && v.videoWidth > 0 && !v.paused &&
+                    v.srcObject?.getVideoTracks().some(t => t.readyState === 'live' && t.enabled))""",
+                    timeout=15000)
             host.keyboard.press("w")
             host.evaluate("APP.conference.muteVideo(true)")
             guest.evaluate("APP.conference.muteVideo(true)")
