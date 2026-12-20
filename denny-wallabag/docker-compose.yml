@@ -1,0 +1,69 @@
+x-wallabag: &wallabag wallabag/wallabag:2.6.19@sha256:957dd984804462367132482c37d7bd1512cabe8a9503ec22e06efddc2872942b
+x-config: &config
+  SYMFONY__ENV__DATABASE_DRIVER: pdo_sqlite
+  SYMFONY__ENV__DOMAIN_NAME: https://${APP_DENNY_WALLABAG_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+  SYMFONY__ENV__SERVER_NAME: wallabag on Umbrel
+  SYMFONY__ENV__SECRET: ${APP_DENNY_WALLABAG_SECRET:?Missing Symfony secret}
+  SYMFONY__ENV__FOSUSER_REGISTRATION: "false"
+  SYMFONY__ENV__MAILER_DSN: "null://null"
+  TZ: ${TZ:-Etc/UTC}
+
+services:
+  app_proxy:
+    networks: [default, reader]
+    environment:
+      APP_HOST: denny-wallabag_web_1
+      APP_PORT: 80
+      # Browser extensions and mobile clients use wallabag's OAuth API.
+      PROXY_AUTH_ADD: "false"
+
+  setup:
+    image: *wallabag
+    entrypoint: ["/bin/sh", "/setup.sh"]
+    restart: "no"
+    network_mode: none
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      <<: *config
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/setup.sh:/setup.sh:ro
+      - ${APP_DATA_DIR}/data/wallabag:/var/www/wallabag/data
+      - ${APP_DATA_DIR}/data/images:/var/www/wallabag/web/assets/images
+    healthcheck:
+      disable: true
+
+  web:
+    image: *wallabag
+    networks: [reader]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: on-failure
+    stop_grace_period: 30s
+    security_opt: ["no-new-privileges:true"]
+    # Fail closed even if restarted directly without Compose. The upstream
+    # entrypoint would otherwise install a default user on a missing database.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        test -s data/db/wallabag.sqlite
+        exec /entrypoint.sh wallabag
+    environment: *config
+    volumes:
+      - ${APP_DATA_DIR}/data/wallabag:/var/www/wallabag/data
+      - ${APP_DATA_DIR}/data/images:/var/www/wallabag/web/assets/images
+      - ${APP_DATA_DIR}/session.ini:/etc/php83/conf.d/90-umbrel.ini:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://127.0.0.1/api/info"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  reader: {}
