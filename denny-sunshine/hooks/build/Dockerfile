@@ -9,7 +9,7 @@ ENV HOME=/home/ubuntu \
 WORKDIR /opt/desktop
 RUN apt-get -o Acquire::Retries=4 update && \
     apt-get -o Acquire::Retries=4 install -y --no-install-recommends \
-      ca-certificates curl dbus-daemon dbus-x11 fonts-dejavu-core icewm libcap2-bin \
+      ca-certificates curl dbus-daemon dbus-x11 fonts-dejavu-core icewm libcap2-bin librsvg2-bin \
       nginx-core openttd openttd-opengfx openttd-opensfx pcmanfm pulseaudio pulseaudio-utils \
       sgt-puzzles tini x11-utils x11-xserver-utils xterm xvfb && \
     rm -rf /var/lib/apt/lists/* && \
@@ -18,6 +18,8 @@ RUN apt-get -o Acquire::Retries=4 update && \
     mkdir -p /run/user/1000 && \
     test -x /usr/games/openttd && test -x /usr/games/sgt-net && \
     ldd /usr/bin/sunshine | grep -q 'libXtst'
+COPY covers.sh ./
+RUN bash covers.sh
 COPY apps.json sunshine.conf nginx.conf menu keys ./
 COPY --chmod=0755 start session health ./
 USER 1000:1000

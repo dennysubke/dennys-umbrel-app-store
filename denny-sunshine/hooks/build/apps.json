@@ -5,27 +5,31 @@
   "apps": [
     {
       "name": "Desktop",
-      "image-path": "desktop.png"
+      "image-path": "workspace.png"
     },
     {
       "name": "OpenTTD",
       "cmd": "/usr/games/openttd",
-      "auto-detach": false
+      "auto-detach": false,
+      "image-path": "transport.png"
     },
     {
       "name": "Net",
       "cmd": "/usr/games/sgt-net",
-      "auto-detach": false
+      "auto-detach": false,
+      "image-path": "network.png"
     },
     {
       "name": "Files",
       "cmd": "/usr/bin/pcmanfm --no-desktop",
-      "auto-detach": false
+      "auto-detach": false,
+      "image-path": "folders.png"
     },
     {
       "name": "Terminal",
       "cmd": "/usr/bin/xterm -fa Monospace -fs 13",
-      "auto-detach": false
+      "auto-detach": false,
+      "image-path": "shell.png"
     }
   ]
 }
