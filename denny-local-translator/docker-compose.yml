@@ -1,0 +1,89 @@
+x-image: &translator libretranslate/libretranslate:v1.11.0@sha256:0fc2e45e252c94adb64046e8f21a6635f860bdeceeff1a15283434a7b7f98c30
+x-common: &common
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-local-translator_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  # Only the installer contacts the upstream model hosts. It exits when ready.
+  models:
+    <<: *common
+    restart: on-failure
+    image: *translator
+    networks: [downloads]
+    entrypoint: ["/usr/local/bin/python", "-B", "/runtime/models.py", "download"]
+    environment:
+      LANGUAGES: &languages "en,de,es,fr,it,nl,pl,pt"
+    volumes:
+      - ${APP_DATA_DIR}/runtime:/runtime:ro
+      - ${APP_DATA_DIR}/data/models:/models
+      - ${APP_DATA_DIR}/data/status:/status
+
+  engine:
+    <<: *common
+    restart: on-failure
+    image: *translator
+    networks: [backend]
+    stop_grace_period: 45s
+    entrypoint: ["/usr/local/bin/python", "-B", "/runtime/models.py", "serve"]
+    environment:
+      LANGUAGES: *languages
+      HOME: /tmp
+      XDG_DATA_HOME: /tmp/data
+      PROMETHEUS_MULTIPROC_DIR: /tmp/metrics
+      ARGOS_CHUNK_TYPE: MINISBD
+      ARGOS_INTRA_THREADS: "2"
+      OMP_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      LT_DISABLE_WEB_UI: "true"
+      LT_CHAR_LIMIT: "10000"
+      LT_BATCH_LIMIT: "16"
+      LT_ALTERNATIVES_LIMIT: "3"
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=512m
+    volumes:
+      - ${APP_DATA_DIR}/runtime:/runtime:ro
+      - ${APP_DATA_DIR}/data/models:/models:ro
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/health', timeout=5).read()"]
+      start_period: 30m
+      start_interval: 10s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  web:
+    <<: *common
+    restart: on-failure
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    networks: [frontend, backend]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/www:/srv/www:ro
+      - ${APP_DATA_DIR}/data/status:/status:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 3s
+      timeout: 5s
+      retries: 3
+
+networks:
+  frontend: {}
+  backend: {internal: true}
+  downloads: {}

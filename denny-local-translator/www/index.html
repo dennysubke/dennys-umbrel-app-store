@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Translator</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <h1><img src="/icon.svg" width="38" height="38" alt="">Local Translator</h1>
+      <nav>
+        <button id="languages" disabled><i data-icon="globe"></i><span id="langCount">Languages</span></button>
+        <button id="api"><i data-icon="code"></i>API</button>
+        <button id="theme" class="icon" aria-label="Toggle dark mode"><i data-icon="moon"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="setup" role="status">
+      <i data-icon="globe"></i>
+      <h2 id="stage">Preparing the translator…</h2>
+      <progress id="progress"></progress>
+      <p id="step"></p>
+    </section>
+    <div id="ready" hidden>
+      <div class="tools">
+        <div class="modes">
+          <button id="text" aria-pressed="true"><i data-icon="type"></i><span data-l="Text">Text</span></button>
+          <button id="files" aria-pressed="false"><i data-icon="file"></i><span data-l="Files">Files</span></button>
+        </div>
+        <button id="glossary"><i data-icon="book"></i><span data-l="Glossary">Glossary</span><b id="count" hidden></b></button>
+      </div>
+      <section class="work">
+        <div class="pair">
+          <label><select aria-label="Source language" id="source"></select><i data-icon="down"></i></label>
+          <button id="swap" class="icon" aria-label="Swap languages"><i data-icon="swap"></i></button>
+          <label><select aria-label="Target language" id="target"></select><i data-icon="down"></i></label>
+        </div>
+        <div id="writing">
+          <div class="pane">
+            <textarea spellcheck="false" dir="auto" id="input" aria-label="Text to translate" maxlength="10000" placeholder="Enter text to translate…"></textarea>
+            <button id="clear" class="icon" aria-label="Clear text" hidden><i data-icon="close"></i></button>
+            <div class="row"><small id="length"></small><button class="primary" id="translate"><span data-l="Translate">Translate</span><i data-icon="arrow"></i></button></div>
+          </div>
+          <div class="pane output">
+            <textarea id="result" dir="auto" aria-label="Translation" readonly placeholder="Translation"></textarea>
+            <div class="row"><small id="detected"></small><button id="copy" disabled><i data-icon="copy"></i><span data-l="Copy">Copy</span></button></div>
+          </div>
+        </div>
+        <div id="documents" hidden>
+          <input id="upload" type="file" hidden>
+          <section id="drop">
+            <i data-icon="upload"></i>
+            <h2 id="filename" data-l="Drop a file here">Drop a file here</h2>
+            <p id="formats"></p>
+            <div class="buttons">
+              <button id="choose" class="primary" data-l="Choose file">Choose file</button>
+              <button id="remove" data-l="Remove" hidden>Remove</button>
+              <button id="send" class="primary" hidden><span data-l="Translate file">Translate file</span><i data-icon="arrow"></i></button>
+              <a id="download" class="primary" hidden download><i data-icon="download"></i><span data-l="Download translation">Download translation</span></a>
+            </div>
+          </section>
+        </div>
+      </section>
+      <div id="feedback" aria-live="polite"></div>
+      <section id="options" hidden><h2><i data-icon="spark"></i><span data-l="Other ways to say it">Other ways to say it</span></h2><div id="alts"></div></section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span><i data-icon="lock"></i><span data-l="Processed on your Umbrel">Processed on your Umbrel</span></span>
+    <a href="https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-local-translator" target="_blank" rel="noopener" data-l="Source & credits">Source &amp; credits</a>
+  </footer>
+  <dialog id="dialog">
+    <div class="row"><h2 id="heading"></h2><button id="close" class="icon" aria-label="Close"><i data-icon="close"></i></button></div>
+    <section id="terms" hidden>
+      <p data-l="Use these translations for text and files in this tab. The glossary clears when you reload."></p>
+      <div id="entries"></div>
+      <div class="row"><button id="add"><i data-icon="plus"></i><span data-l="Add term">Add term</span></button><button id="apply" class="primary" data-l="Apply glossary">Apply glossary</button></div>
+      <p id="validation" role="alert"></p>
+    </section>
+    <section id="docs" hidden>
+      <p data-l="Run this example in the browser console on this page. API requests require an authenticated Umbrel session."></p>
+      <pre><code id="example"></code></pre>
+      <div class="row"><button id="try" class="primary" data-l="Run example">Run example</button><button id="snippet"><i data-icon="copy"></i><span data-l="Copy code">Copy code</span></button></div>
+      <pre id="response" hidden></pre>
+      <p><code>GET /languages</code> · <code>POST /detect</code> · <code>POST /translate_file</code></p>
+    </section>
+    <section id="list" hidden>
+      <p data-l="Change LANGUAGES in your Umbrel app settings to download more languages. The package guide lists all supported codes."></p>
+      <div id="installed"></div>
+      <a href="https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-local-translator#languages" target="_blank" rel="noopener" data-l="Package guide">Package guide</a>
+    </section>
+  </dialog>
+</body>
+</html>

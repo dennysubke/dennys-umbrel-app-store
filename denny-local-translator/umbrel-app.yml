@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-local-translator
+name: Local Translator
+category: ai
+version: "1.11.0"
+tagline: A private translator for text and documents with a local API
+port: 18523
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-translator/logo.png
+description: |-
+  Translate a message, compare different ways to phrase a sentence or download a translated document. Set preferred translations for names and technical terms in the glossary. Your text and files are processed on your Umbrel.
+
+  The first start downloads about 1.53 GB of models for Dutch, English, French, German, Italian, Polish, Portuguese and Spanish. Open the app to follow the download. You can change the language selection in Umbrel app settings.
+
+  Once the models are ready, translation works offline. Your Umbrel login protects both the web interface and the API. No separate subscription or API key is needed.
+
+  This independent community package uses LibreTranslate software. Local Translator is not affiliated with or endorsed by the LibreTranslate project.
+releaseNotes: |-
+  The first community release includes a separate web interface, file translation, automatic language detection and a choice of 50 languages. The translation service runs on an isolated network with read-only access to the downloaded models.
+developer: Denny Subke
+website: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-local-translator
+repo: https://github.com/LibreTranslate/LibreTranslate
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/381
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-translator/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-translator/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-translator/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: LANGUAGES
+    services: [models, engine]
+    default: "en,de,es,fr,it,nl,pl,pt"
+    note: Enter comma-separated language codes, such as en,de,fr,ja. English is always included. See the package README for all codes. Newly selected models need an internet connection.
+backupIgnore:
+  - data/models/*
+  - data/status/*
