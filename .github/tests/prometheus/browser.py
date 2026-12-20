@@ -27,6 +27,22 @@ def wait_value(expression):
     raise AssertionError((expression, result))
 
 
+def wait_targets():
+    # A query can still return a sample from the previous process while the
+    # new process is discovering targets. Require successful live scrapes.
+    expected = ["prometheus"]
+    if stage in ("connected", "restart"):
+        expected.insert(0, "exporters")
+    for _ in range(45):
+        targets = data("targets")["activeTargets"]
+        jobs = sorted(target["labels"]["job"] for target in targets)
+        if jobs == expected and all(target["health"] == "up" for target in targets):
+            print("Live targets", stage, jobs)
+            return
+        time.sleep(2)
+    raise AssertionError((stage, jobs, [target["health"] for target in targets]))
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     context = browser.new_context(base_url=origin, locale="en-US")
@@ -42,11 +58,11 @@ with sync_playwright() as pw:
     flags = data("status/flags")
     for key in ["web.enable-lifecycle", "web.enable-admin-api", "web.enable-remote-write-receiver"]:
         assert flags[key] == "false"
+    wait_targets()
     wait_value('up{job="prometheus"}')
     assert data("alertmanagers")["activeAlertmanagers"] == []
 
     if stage in ("initial", "disconnected"):
-        assert [x["labels"]["job"] for x in data("targets")["activeTargets"]] == ["prometheus"]
         assert [g["name"] for g in data("rules")["groups"]] == ["Service health"]
     else:
         wait_value("lab:exporters:up")
