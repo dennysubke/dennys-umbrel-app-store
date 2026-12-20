@@ -1,0 +1,134 @@
+x-logging: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, control]
+    environment:
+      # The server shares the private engine's network namespace.
+      APP_HOST: denny-temps_engine_1
+      APP_PORT: "9001"
+      PROXY_AUTH_ADD: "true"
+
+  postgres:
+    image: ghcr.io/gotempsh/timescaledb-walg:pg18@sha256:627743db3b8a867ab8c317d904d09ff8b4c0c03bfa71b1210f3d3fe5a29392a5
+    restart: on-failure
+    stop_grace_period: 90s
+    networks: [control]
+    shm_size: 256mb
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: temps
+      PGDATA: /home/postgres/pgdata/data/pg18
+      POSTGRES_USER: temps
+      POSTGRES_PASSWORD: "${APP_DENNY_TEMPS_DB:?Missing database password}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      TIMESCALEDB_TELEMETRY: "off"
+    command: ["postgres", "-c", "timescaledb.telemetry_level=off", "-c", "max_locks_per_transaction=512"]
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U temps -d temps -tAc 'SELECT 1' | grep -qx 1"]
+      interval: 20s
+      timeout: 8s
+      retries: 6
+      start_period: 90s
+      start_interval: 4s
+    logging: *logs
+
+  engine:
+    image: docker:29.10.2-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
+    # Only the nested engine needs privileges. No Umbrel Docker socket or TCP API.
+    privileged: true
+    restart: on-failure
+    stop_grace_period: 90s
+    networks: [control]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+      DOCKER_HOST: unix:///engine/docker.sock
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        gateway=$$(ip -4 route show default | awk 'NR==1 {print $$3}')
+        test -n "$$gateway"
+        printf '%s\n' "$$gateway" > /engine/gateway
+        # Block metadata routes inside this namespace before projects start.
+        # The unprivileged Temps process cannot install its own nftables rules.
+        ip route replace blackhole 169.254.0.0/16
+        ip route replace blackhole 100.100.100.200/32
+        exec dockerd-entrypoint.sh dockerd --host=unix:///engine/docker.sock --group=1000 \
+          --feature=containerd-snapshotter=false --log-driver=local
+    ports:
+      - "${APP_DENNY_TEMPS_IP:?Private LAN IPv4 required}:18949:3000/tcp"
+      - "${APP_DENNY_TEMPS_IP:?Private LAN IPv4 required}:18950:3443/tcp"
+    volumes:
+      - engine_socket:/engine
+      - ${APP_DATA_DIR}/data/docker:/var/lib/docker
+      - ${APP_DATA_DIR}/data/temps:/app/data
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 15s
+      timeout: 8s
+      retries: 8
+      start_period: 60s
+      start_interval: 4s
+    logging: *logs
+
+  server:
+    image: ghcr.io/gotempsh/temps:0.1.0-beta.68@sha256:075ab1a2f34f5780bce67940b02ee87699cb796064469d663d7cf2fac2379f14
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 90s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Reach project ports on the inner Docker host's loopback interface.
+    network_mode: service:engine
+    depends_on:
+      engine:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      DOCKER_HOST: unix:///engine/docker.sock
+      TEMPS_EXECUTION_ENV: host
+      TEMPS_DATA_DIR: /app/data
+      TEMPS_DATABASE_URL: "postgresql://temps:${APP_DENNY_TEMPS_DB:?Missing database password}@postgres:5432/temps"
+      TEMPS_ADMIN_EMAIL: admin@temps.local
+      TEMPS_ADMIN_PASSWORD_FILE: /run/temps-password
+      TEMPS_CONSOLE_ADDRESS: 127.0.0.1:9000
+      TEMPS_CONSOLE_ADMIN_ADDRESS: 0.0.0.0:9001
+      TEMPS_ADDRESS: 0.0.0.0:3000
+      TEMPS_TLS_ADDRESS: 0.0.0.0:3443
+      TEMPS_DISABLE_SELF_UPDATE: "true"
+      # The upstream container does not include Chromium.
+      TEMPS_SCREENSHOT_PROVIDER: noop
+      TEMPS_TELEMETRY: "0"
+      TEMPS_LOG_LEVEL: info
+      TZ: "${TZ:-Etc/UTC}"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        # umbreld reaches this bridge from its gateway. Inner projects do not.
+        gateway=$$(cat /engine/gateway)
+        test -n "$$gateway"
+        export TEMPS_ADMIN_ALLOWED_IPS="$$gateway"
+        exec /usr/local/bin/temps serve --disable-https-redirect
+    volumes:
+      - engine_socket:/engine:ro
+      - ${APP_DATA_DIR}/data/temps:/app/data
+      - ${APP_DATA_DIR}/.temps-password:/run/temps-password:ro
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "-O", "/dev/null", "http://127.0.0.1:9000/readyz"]
+      interval: 30s
+      timeout: 8s
+      retries: 6
+      start_period: 180s
+      start_interval: 5s
+    logging: *logs
+
+networks:
+  control: {}
+volumes:
+  engine_socket: {}
