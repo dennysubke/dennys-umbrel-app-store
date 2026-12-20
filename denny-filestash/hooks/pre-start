@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+# Avoid a root-owned Docker bind source on first start. Never chown user files.
+umask 077
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT:?}/home/Downloads/Filestash"
