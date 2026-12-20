@@ -54,15 +54,16 @@ def check_delivery():
 
 
 def check_browser():
-    browser = playwright.chromium.launch()
+    browser = pw.chromium.launch()
     page = browser.new_page(viewport={"width": 1350, "height": 830}, device_scale_factor=1.5,
                             locale="en-US", color_scheme="light")
     page.set_default_timeout(15000)
-    page.goto(origin + "/")
+    page.goto(origin + "/login")
     page.locator("#id_username").fill("admin")
     page.locator("#id_password").fill(admin)
     page.locator(".browser-login-submit").click()
     page.wait_for_url(lambda url: "/login" not in url)
+    print("Web login completed")
     page.goto(origin + "/cfg/home")
     page.locator('ul.tabs a[href="#config"]').click()
     editor = page.locator("#id_config")
