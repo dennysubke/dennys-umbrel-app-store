@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
       - name: Check official store ports and build a pinned Moonlight client
         run: |
+          for script in .github/tests/sunshine/*.sh denny-sunshine/hooks/build/{start,session,health,covers.sh}; do bash -n "$script"; done
           tools="$RUNNER_TEMP/official"
           mkdir -p "$tools"
           curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/f55fee9686035c67cc419f00e643879cfbdbd23e -o "$RUNNER_TEMP/official.tar.gz"

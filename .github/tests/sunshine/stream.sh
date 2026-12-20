@@ -17,7 +17,8 @@ cleanup() {
 trap cleanup EXIT
 for i in {1..30}; do
   kill -0 "$pid"
-  if window=$(xdotool search --onlyvisible --name '^Moonlight
+  if window=$(xdotool search --onlyvisible --name '^Moonlight$' | head -1) &&
+     inside xwininfo -root -tree | grep -i '"xterm" "XTerm"'; then break; fi
   sleep 1
 done
 test -n "$window"
@@ -44,26 +45,6 @@ pcm = array.array('h', open(os.environ["SDL_DISKAUDIOFILE"], 'rb').read())
 assert max(pcm, default=0) > 500
 print('Audio reached the Moonlight decoder')
 PY
-    exit 0
-  fi
-  sleep 1
-done
-exit 1
- | head -1) &&
-     inside xwininfo -root -tree | grep -i '"xterm" "XTerm"'; then break; fi
-  sleep 1
-done
-window=$(xdotool search --onlyvisible --name Moonlight | head -1)
-xdotool windowfocus "$window"
-sleep 4
-colors=$(import -window root -resize 180x100 -format '%k' info:)
-echo "Moonlight screen colors $colors"
-test "$colors" -gt 8
-xdotool type --delay 100 'touch verified'
-xdotool key Return
-for i in {1..12}; do
-  if inside test -f /home/ubuntu/verified; then
-    echo "Verified H.264 playback and keyboard input over Moonlight"
     exit 0
   fi
   sleep 1
