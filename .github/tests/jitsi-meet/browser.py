@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -25,21 +26,33 @@ window.RTCPeerConnection = new Proxy(window.RTCPeerConnection, {
   }
 });
 """
-received = """async (previous) => {
+received = """async () => {
   for (const peer of window.testPeers) {
     if (peer.connectionState !== 'connected') continue;
     const stats = [...(await peer.getStats()).values()].filter(s => s.type === 'inbound-rtp');
     const audio = stats.filter(s => s.kind === 'audio').reduce((n, s) => n + s.packetsReceived, 0);
     const video = stats.filter(s => s.kind === 'video').reduce((n, s) => n + (s.framesDecoded || 0), 0);
-    if (audio > previous.audio && video > previous.video) return { audio, video };
+    if (audio > 0 && video > 0) return { audio, video };
   }
-  return false;
+  return { audio: 0, video: 0 };
 }"""
+
+
+def wait_for_media(page, previous, timeout):
+    # Evaluate and await getStats on each poll. A Promise by itself is truthy.
+    deadline = time.monotonic() + timeout
+    while True:
+        counts = page.evaluate(received)
+        if counts["audio"] > previous["audio"] and counts["video"] > previous["video"]:
+            return counts
+        if time.monotonic() > deadline:
+            raise AssertionError(f"Media stalled: {previous} -> {counts}")
+        page.wait_for_timeout(400)
 
 
 def enter(browser, name):
     ctx = browser.new_context(locale="en-US", viewport={"width": 1280, "height": 608},
-                              device_scale_factor=1.5, permissions=["camera", "microphone"])
+                              device_scale_factor=1.5)
     ctx.add_init_script(observe)
     page = ctx.new_page()
     page.set_default_timeout(60000)
@@ -50,12 +63,24 @@ def enter(browser, name):
     # Let the device check finish before joining, as a user would.
     page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
         v => v.readyState >= 2 && v.videoWidth > 0 && !v.paused)""")
+    print("Camera preview active", name)
     page.get_by_test_id("prejoin.joinMeeting").click()
     return page
 
 
 def joined(page):
     page.wait_for_function("() => window.APP?.conference?.isJoined?.() === true")
+
+
+def enable_media(page):
+    page.bring_to_front()
+    # If Jitsi joined muted, turn on the microphone and camera via the UI.
+    if page.evaluate("APP.conference.isLocalAudioMuted()"):
+        page.keyboard.press("m")
+    if page.evaluate("APP.conference.isLocalVideoMuted()"):
+        page.keyboard.press("v")
+    page.wait_for_function("""() => !APP.conference.isLocalAudioMuted() &&
+        !APP.conference.isLocalVideoMuted()""", timeout=20000)
 
 
 def send(page, message):
@@ -68,7 +93,8 @@ def send(page, message):
 
 
 def launch(pw, role):
-    args = ["--use-fake-device-for-media-stream", "--no-proxy-server",
+    args = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+            "--no-proxy-server",
             "--disable-backgrounding-occluded-windows"]
     feed = fixture / f"{role}.y4m"
     if feed.is_file():
@@ -93,10 +119,11 @@ with sync_playwright() as pw:
             guest = enter(visitor, "Alex")
             joined(guest)
             print("Guest joined without credentials")
+            enable_media(host)
+            enable_media(guest)
             started = {}
             for page in (host, guest):
-                started[page] = page.wait_for_function(
-                    received, arg={"audio": 0, "video": 0}, timeout=90000).json_value()
+                started[page] = wait_for_media(page, {"audio": 0, "video": 0}, 90)
             print("Both browsers received audio packets and decoded video through JVB")
             host.bring_to_front()
             host.wait_for_timeout(6500)
@@ -109,7 +136,7 @@ with sync_playwright() as pw:
             host.wait_for_timeout(400)
             host.screenshot(path=screens / "tiles.png")
             for page in (host, guest):
-                current = page.wait_for_function(received, arg=started[page], timeout=30000).json_value()
+                current = wait_for_media(page, started[page], 30)
                 print("Incoming media counters after nine seconds", started[page], current)
                 page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
                     v => v.readyState >= 2 && v.videoWidth > 0 && !v.paused &&
@@ -136,7 +163,12 @@ with sync_playwright() as pw:
             for page in ctx.pages:
                 if not page.is_closed():
                     print("Meeting view", page.locator("body").inner_text()[:350])
-                    print("WebRTC", page.evaluate("window.testPeers?.map(p => p.connectionState)"))
+                    print("WebRTC", page.evaluate("""window.testPeers?.map(p => ({
+                      state: p.connectionState, ice: p.iceConnectionState,
+                      receivers: p.getReceivers().map(r => [r.track.kind, r.track.muted]),
+                      senders: p.getSenders().map(s => [s.track?.kind, s.track?.enabled])
+                    }))"""))
+                    print("Media", page.evaluate(received))
         raise
     finally:
         if visitor:
