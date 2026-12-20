@@ -117,6 +117,7 @@ for phase in install restart; do
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
   host docker inspect "${app}_db_1" | jq -e '.[0].NetworkSettings.Networks | length == 1' >/dev/null
+  test "$(host docker inspect -f '{{.Config.StopSignal}}' "${app}_archive_1")" = SIGTERM
   host docker exec "${app}_web_1" grep -q "VERSION = '6.0.1'" core/Version.php
   if [[ $phase == install ]]; then
     host docker exec "${app}_web_1" test ! -f config/config.ini.php
@@ -135,7 +136,9 @@ for phase in install restart; do
   test "$result" -gt 0
   echo "Verified Matomo storage, anonymous pageview and scheduled reports after $phase"
   if [[ $phase == install ]]; then
+    started=$SECONDS
     umbrel apps.stop.mutate --appId "$app" >/dev/null
+    echo "Stopped Matomo in $((SECONDS - started)) seconds"
     umbrel apps.start.mutate --appId "$app" >/dev/null
   fi
 done

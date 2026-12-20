@@ -32,19 +32,32 @@ INI
     exec apache2-foreground
     ;;
   archive)
-    trap 'exit 0' TERM INT
+    stop_worker() {
+      trap - TERM INT
+      if [[ -n ${child:-} ]]; then
+        kill -TERM "$child" 2>/dev/null || true
+        wait "$child" || true
+      fi
+      exit 0
+    }
+    trap stop_worker TERM INT
     while true; do
       delay=15
       if installed; then
-        if php console core:archive --no-ansi --concurrent-requests-per-website=1; then
+        php console core:archive --no-ansi --concurrent-requests-per-website=1 &
+        child=$!
+        if wait "$child"; then
           delay=3600
         else
           echo "Archiving failed. Retrying in five minutes." >&2
           delay=300
         fi
+        child=
       fi
       sleep "$delay" &
-      wait "$!"
+      child=$!
+      wait "$child"
+      child=
     done
     ;;
   *) exit 2 ;;

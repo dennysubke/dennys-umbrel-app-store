@@ -76,6 +76,8 @@ services:
   archive:
     <<: *matomo
     init: true
+    # The Apache image defaults to SIGWINCH, which the CLI worker ignores.
+    stop_signal: SIGTERM
     depends_on:
       web: {condition: service_healthy}
     command: ["archive"]
