@@ -60,7 +60,7 @@ jobs:
         if: failure()
         run: |
           docker exec ev-trip-log-host docker ps -a --format '{{.Names}} {{.Status}}'
-          for service in db mqtt logger dashboards grafana web; do
+          for service in db mqtt migrate logger dashboards grafana web; do
             echo "Inspecting $service"
             docker exec ev-trip-log-host docker logs --tail 35 "denny-ev-trip-log_${service}_1" 2>&1 |
               tr '\r' '\n' | grep -Eiv 'password|secret|authorization|token|key|GET /|POST /|credentials|cookie' |

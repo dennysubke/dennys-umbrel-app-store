@@ -96,7 +96,7 @@ logger="${app}_logger_1"
 query() { host docker exec "$db" psql -X -v ON_ERROR_STOP=1 -At -U postgres -d evlog -c "$1"; }
 check_services() {
   local container service image
-  for service in db mqtt logger dashboards grafana web; do
+  for service in db mqtt migrate logger dashboards grafana web; do
     container="${app}_${service}_1"
     host docker inspect "$container" | jq -e '.[0] |
       (.HostConfig.Privileged | not) and (.HostConfig.PortBindings // {} | length == 0) and
@@ -104,7 +104,7 @@ check_services() {
       all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
     image=$(host docker inspect -f '{{.Image}}' "$container")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-    if [[ $service == dashboards ]]; then
+    if [[ $service == dashboards || $service == migrate ]]; then
       host docker inspect "$container" | jq -e '.[0].State | .Status == "exited" and .ExitCode == 0' >/dev/null
     else
       for attempt in {1..75}; do

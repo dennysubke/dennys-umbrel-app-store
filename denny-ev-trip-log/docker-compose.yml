@@ -1,3 +1,4 @@
+x-logger: &logger teslamate/teslamate:4.5.0@sha256:a285b02171a789cf2af5075502d2ec9034b58a42db777a30ae86aef2d0c12af4
 x-postgres: &postgres postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 x-origin: &origin https://${APP_DENNY_EV_TRIP_LOG_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
 
@@ -42,12 +43,17 @@ services:
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
-    image: teslamate/teslamate:4.5.0@sha256:a285b02171a789cf2af5075502d2ec9034b58a42db777a30ae86aef2d0c12af4
+    image: *logger
+    # The migration service already ran the upstream entrypoint with the
+    # elevated database rights needed to install earthdistance.
+    entrypoint: ["tini", "--", "bin/teslamate", "start"]
+    ulimits:
+      nofile: 65536
     networks: [frontend, database, events]
     cap_drop: [ALL]
     stop_grace_period: 45s
     depends_on:
-      db: {condition: service_healthy}
+      dashboards: {condition: service_completed_successfully}
       mqtt: {condition: service_healthy}
     environment:
       DATABASE_HOST: db
@@ -104,6 +110,24 @@ services:
       start_interval: 3s
       test: ["CMD-SHELL", 'PGPASSWORD="$$WRITER_PASSWORD" psql -h 127.0.0.1 -U vehicle -d evlog -c "SELECT 1" >/dev/null']
 
+  migrate:
+    image: *logger
+    restart: "no"
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: evlog
+      DATABASE_USER: postgres
+      DATABASE_PASS: ${APP_DENNY_EV_TRIP_LOG_ADMIN:?Missing database password}
+      ENCRYPTION_KEY: ${APP_DENNY_EV_TRIP_LOG_KEY:?Missing vehicle encryption key}
+      DISABLE_MQTT: "true"
+    # The standard entrypoint applies migrations, then executes this command.
+    command: ["/bin/true"]
+
   dashboards:
     image: *postgres
     restart: "no"
@@ -112,13 +136,13 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     depends_on:
-      logger: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
     environment:
-      PGPASSWORD: ${APP_DENNY_EV_TRIP_LOG_WRITER:?Missing logger password}
+      PGPASSWORD: ${APP_DENNY_EV_TRIP_LOG_ADMIN:?Missing database password}
       APP_ORIGIN: *origin
     volumes:
       - ${APP_DATA_DIR}/dashboards.sql:/dashboards.sql:ro
-    entrypoint: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "db", "-U", "vehicle", "-d", "evlog", "-f", "/dashboards.sql"]
+    entrypoint: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "db", "-U", "postgres", "-d", "evlog", "-f", "/dashboards.sql"]
 
   grafana:
     restart: on-failure
