@@ -1,0 +1,5 @@
+Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type
+2024-01-21 11:00:00,1234500000,Test Drive,5YJ3E1EA0XX000000,99,online,52.5170,13.3880,D,12,4,1100.0,65,65,220,218,219,8,21,1,21,21,model3,74D,AeroTurbine19
+2024-01-21 11:01:00,1234500000,Test Drive,5YJ3E1EA0XX000000,99,online,52.5170,13.3920,D,13,5,1100.2,65,65,219.8,217.8,218.8,8,21,1,21,21,model3,74D,AeroTurbine19
+2024-01-21 11:02:00,1234500000,Test Drive,5YJ3E1EA0XX000000,99,online,52.5170,13.3960,D,10,3,1100.4,65,65,219.6,217.6,218.6,8,21,1,21,21,model3,74D,AeroTurbine19
+2024-01-21 11:03:00,1234500000,Test Drive,5YJ3E1EA0XX000000,99,online,52.5170,13.4000,P,0,0,1100.6,65,65,219.4,217.4,218.4,8,21,1,21,21,model3,74D,AeroTurbine19

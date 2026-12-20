@@ -1,0 +1,224 @@
+x-logger: &logger teslamate/teslamate:4.5.0@sha256:a285b02171a789cf2af5075502d2ec9034b58a42db777a30ae86aef2d0c12af4
+x-postgres: &postgres postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+x-origin: &origin https://${APP_DENNY_EV_TRIP_LOG_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-ev-trip-log_web_1
+      APP_PORT: 8080
+      # The vehicle logger has no separate local login.
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    networks: [frontend]
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+    cap_drop: [ALL]
+    # The upstream Caddy binary carries this file capability.
+    cap_add: [NET_BIND_SERVICE]
+    volumes:
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      logger: {condition: service_healthy}
+      grafana: {condition: service_healthy}
+    healthcheck:
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+      start_interval: 3s
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/sign_in"]
+
+  logger:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: *logger
+    # The migration service already ran the upstream entrypoint with the
+    # elevated database rights needed to install earthdistance.
+    entrypoint: ["tini", "--", "bin/teslamate", "start"]
+    ulimits:
+      nofile: 65536
+    networks: [frontend, database, events]
+    cap_drop: [ALL]
+    stop_grace_period: 45s
+    depends_on:
+      dashboards: {condition: service_completed_successfully}
+      mqtt: {condition: service_healthy}
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: evlog
+      DATABASE_USER: vehicle
+      DATABASE_PASS: ${APP_DENNY_EV_TRIP_LOG_WRITER:?Missing logger password}
+      ENCRYPTION_KEY: ${APP_DENNY_EV_TRIP_LOG_KEY:?Missing vehicle encryption key}
+      SECRET_KEY_BASE: ${APP_DENNY_EV_TRIP_LOG_SECRET:?Missing session key}
+      SIGNING_SALT: ${APP_DENNY_EV_TRIP_LOG_SALT:?Missing LiveView salt}
+      VIRTUAL_HOST: ${APP_DENNY_EV_TRIP_LOG_HOST:?Missing LAN host}
+      CHECK_ORIGIN: *origin
+      HTTP_BINDING_ADDRESS: 0.0.0.0
+      MQTT_HOST: mqtt
+      MQTT_USERNAME: vehicle
+      MQTT_PASSWORD: ${APP_DENNY_EV_TRIP_LOG_MQTT:?Missing MQTT password}
+      TZ: ${TZ:-Etc/UTC}
+    healthcheck:
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+      start_interval: 3s
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/4000
+          printf 'GET /sign_in HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r status <&3
+          [[ "$$status" == HTTP/*" 200 "* ]]
+
+  db:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: *postgres
+    networks: [database]
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_EV_TRIP_LOG_ADMIN:?Missing database password}
+      WRITER_PASSWORD: ${APP_DENNY_EV_TRIP_LOG_WRITER:?Missing logger password}
+      READER_PASSWORD: ${APP_DENNY_EV_TRIP_LOG_READER:?Missing dashboard password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-evlog.sql:ro
+    healthcheck:
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+      start_interval: 3s
+      test: ["CMD-SHELL", 'PGPASSWORD="$$WRITER_PASSWORD" psql -h 127.0.0.1 -U vehicle -d evlog -c "SELECT 1" >/dev/null']
+
+  migrate:
+    image: *logger
+    restart: "no"
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: evlog
+      DATABASE_USER: postgres
+      DATABASE_PASS: ${APP_DENNY_EV_TRIP_LOG_ADMIN:?Missing database password}
+      ENCRYPTION_KEY: ${APP_DENNY_EV_TRIP_LOG_KEY:?Missing vehicle encryption key}
+      DISABLE_MQTT: "true"
+    # The standard entrypoint applies migrations, then executes this command.
+    command: ["/bin/true"]
+
+  dashboards:
+    image: *postgres
+    restart: "no"
+    user: "1000:1000"
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      PGPASSWORD: ${APP_DENNY_EV_TRIP_LOG_ADMIN:?Missing database password}
+      APP_ORIGIN: *origin
+    volumes:
+      - ${APP_DATA_DIR}/dashboards.sql:/dashboards.sql:ro
+    entrypoint: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "db", "-U", "postgres", "-d", "evlog", "-f", "/dashboards.sql"]
+
+  grafana:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: teslamate/grafana:4.5.0@sha256:598c65f4fbefaccc213d16fde5b86b5e71366bd391c00b28ff64b976e0841dde
+    networks: [frontend, database]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    depends_on:
+      dashboards: {condition: service_completed_successfully}
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: evlog
+      DATABASE_USER: reports
+      DATABASE_PASS: ${APP_DENNY_EV_TRIP_LOG_READER:?Missing dashboard password}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Grafana password}
+      GF_SECURITY_SECRET_KEY: ${APP_DENNY_EV_TRIP_LOG_GRAFANA:?Missing Grafana secret}
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_AUTH_LOGIN_COOKIE_NAME: evlog_grafana_session
+      GF_SECURITY_ALLOW_EMBEDDING: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SERVER_DOMAIN: ${APP_DENNY_EV_TRIP_LOG_HOST:?Missing LAN host}
+      GF_SERVER_ROOT_URL: https://${APP_DENNY_EV_TRIP_LOG_HOST}:${APP_PROXY_PORT}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/grafana:/var/lib/grafana
+    healthcheck:
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+      start_interval: 3s
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/grafana/api/health"]
+
+  mqtt:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    networks: [events]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    environment:
+      MQTT_PASSWORD: ${APP_DENNY_EV_TRIP_LOG_MQTT:?Missing MQTT password}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        printf 'vehicle:%s\n' "$$MQTT_PASSWORD" > /tmp/mqtt-users
+        mosquitto_passwd -U /tmp/mqtt-users
+        unset MQTT_PASSWORD
+        exec mosquitto -c /etc/evlog.conf
+    volumes:
+      - ${APP_DATA_DIR}/data/mosquitto:/mosquitto/data
+      - ${APP_DATA_DIR}/mosquitto.conf:/etc/evlog.conf:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=8m
+    healthcheck:
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+      start_interval: 3s
+      test: ["CMD-SHELL", 'mosquitto_pub -h 127.0.0.1 -u vehicle -P "$$MQTT_PASSWORD" -t health -n -q 1']
+
+networks:
+  frontend: {}
+  database: {internal: true}
+  events: {internal: true}
