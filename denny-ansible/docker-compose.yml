@@ -1,0 +1,75 @@
+x-editor: &editor codercom/code-server:4.151.0@sha256:b38b1610d4571f3d63ef45ee6382ec5737fc333224f3e2e5a10e53bcead028ea
+
+services:
+  app_proxy:
+    networks: [default, editor]
+    environment:
+      APP_HOST: denny-ansible_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  # No credentials or projects are mounted during dependency installation.
+  setup:
+    image: *editor
+    networks: [bootstrap]
+    restart: "no"
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    entrypoint: ["/bin/sh", "/package/setup.sh"]
+    working_dir: /runtime
+    environment:
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/setup.sh:/package/setup.sh:ro
+      - ${APP_DATA_DIR}/requirements.lock:/package/requirements.lock:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=384m
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: *editor
+    networks: [editor]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: on-failure
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    stop_grace_period: 30s
+    entrypoint: ["/bin/sh", "/package/start.sh"]
+    working_dir: /home/coder
+    environment:
+      HOME: /home/coder
+      SHELL: /bin/bash
+      PASSWORD: ${APP_PASSWORD}
+      PATH: /runtime/python/bin:/usr/local/bin:/usr/bin:/bin
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/package/start.sh:ro
+      - ${APP_DATA_DIR}/editor:/package/editor:ro
+      - ${APP_DATA_DIR}/starter:/package/starter:ro
+      - ${APP_DATA_DIR}/data/home:/home/coder
+      - ${APP_DATA_DIR}/data/runtime:/runtime:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=256m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8080/healthz"]
+      start_period: 40s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+    logging: *logs
+
+networks:
+  bootstrap: {}
+  editor: {}

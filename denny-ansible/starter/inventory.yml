@@ -1,0 +1,17 @@
+---
+lab:
+  hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  vars:
+    services:
+      - name: Nextcloud
+        purpose: Files and calendars
+        address: cloud.home.arpa
+      - name: Immich
+        purpose: Photo library
+        address: photos.home.arpa
+      - name: Jellyfin
+        purpose: Movies and music
+        address: media.home.arpa

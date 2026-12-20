@@ -1,0 +1,20 @@
+{
+  "workbench.startupEditor": "readme",
+  "chat.disableAIFeatures": true,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.colorTheme": "Dark Modern",
+  "workbench.editor.enablePreview": false,
+  "editor.minimap.enabled": false,
+  "editor.fontSize": 16,
+  "editor.tabSize": 2,
+  "terminal.integrated.fontSize": 15,
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.profiles.linux": {
+    "bash": { "path": "/bin/bash", "args": [] }
+  },
+  "terminal.integrated.env.linux": {
+    "PATH": "/runtime/python/bin:${env:PATH}"
+  },
+  "telemetry.telemetryLevel": "off",
+  "git.openRepositoryInParentFolders": "never"
+}

@@ -1,0 +1,21 @@
+---
+- name: Build a home lab directory
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Check that every service has an address
+      ansible.builtin.assert:
+        that:
+          - item.address | length > 0
+          - item.name | length > 0
+        quiet: true
+      loop: "{{ services }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Render the service directory
+      ansible.builtin.template:
+        src: services.md.j2
+        dest: "{{ playbook_dir }}/SERVICES.md"
+        mode: "0600"

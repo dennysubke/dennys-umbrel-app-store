@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Ansible: Check syntax",
+      "type": "process",
+      "command": "ansible-playbook",
+      "args": ["site.yml", "--syntax-check"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Ansible: Preview changes",
+      "type": "process",
+      "command": "ansible-playbook",
+      "args": ["site.yml", "--check", "--diff"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Ansible: Build local directory",
+      "type": "process",
+      "command": "ansible-playbook",
+      "args": ["site.yml"],
+      "problemMatcher": []
+    }
+  ]
+}

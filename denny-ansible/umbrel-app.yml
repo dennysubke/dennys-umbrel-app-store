@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-ansible
+name: Ansible
+version: "15.1.0"
+category: developer
+tagline: A browser workspace for writing and running Ansible playbooks
+port: 18622
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ansible/logo.png
+description: |-
+  Describe how your servers should be configured in a YAML playbook. Ansible connects over SSH, runs the tasks and reports what changed on each host. Group machines in an inventory to repeat a configuration across your home lab.
+
+  This community package pairs the Ansible command line with code-server. Edit files, review changes and run playbooks in the browser terminal. The included project builds a Markdown directory of example services. It runs entirely inside the app container and needs no SSH credentials.
+
+  Allow a few minutes for the first start. The installer downloads Python and Ansible from GitHub and PyPI. Open the app over HTTPS, sign in to Umbrel and enter the generated app password shown by Umbrel. Open the included README to get started.
+
+  Keep Require Umbrel login enabled. Anyone with access to this workspace can run commands, read stored keys and manage hosts that trust them. Only open trusted projects and use dedicated SSH keys with limited privileges. Keep the editor on a trusted network.
+releaseNotes: |-
+  First community release with Ansible 15.1.0, ansible-core 2.22.1 and code-server 4.151.0 on AMD64 and ARM64. Includes an example inventory, a playbook, a template and editor tasks for checking syntax, previewing changes and running the example.
+developer: Ansible community
+website: https://docs.ansible.com/
+repo: https://github.com/ansible/ansible
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/387
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ansible/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ansible/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ansible/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/runtime/*
