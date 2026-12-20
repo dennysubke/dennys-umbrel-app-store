@@ -1,0 +1,1 @@
+/command/with-contenv /bin/sh /umbrel-configure.sh
