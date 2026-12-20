@@ -1,0 +1,22 @@
+\getenv origin LISTMONK_ORIGIN
+BEGIN;
+-- A partial install must never open the unauthenticated account setup screen.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM users WHERE type = 'user') THEN
+        RAISE EXCEPTION 'No listmonk administrator found. Check the setup logs.';
+    END IF;
+END $$;
+
+SELECT to_regclass('public.umbrel_first_start') IS NOT NULL AS fresh \gset
+\if :fresh
+    UPDATE settings SET value = to_jsonb(:'origin'::text) WHERE key = 'app.root_url';
+    UPDATE settings SET value = 'false' WHERE key = 'app.check_updates';
+    UPDATE settings SET value = '"listmonk <newsletter@example.invalid>"' WHERE key = 'app.from_email';
+    -- Replace the example providers. Mail cannot leave until the owner configures SMTP.
+    UPDATE settings SET value = jsonb_build_array(
+        (value->0) || '{"host":"smtp.example.invalid","port":587,"auth_protocol":"plain","username":"","password":""}'::jsonb
+    ) WHERE key = 'smtp';
+    DROP TABLE umbrel_first_start;
+\endif
+COMMIT;

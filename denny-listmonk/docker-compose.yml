@@ -1,0 +1,115 @@
+x-postgres: &postgres postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-listmonk: &listmonk
+  image: listmonk/listmonk:v6.2.0@sha256:f535d59e14991337a9f2d570273685378ae86b0d7698c3e00da444e3bc205286
+  # The upstream entrypoint manages system users and recursively chowns /listmonk.
+  # Umbrel already owns the uploads directory. Run the binary directly as that user.
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,mode=1777
+  logging: *logs
+  environment: &env
+    LISTMONK_app__address: "0.0.0.0:9000"
+    LISTMONK_db__host: db
+    LISTMONK_db__port: "5432"
+    LISTMONK_db__user: listmonk
+    LISTMONK_db__password: &password ${APP_DENNY_LISTMONK_DB:?Missing database password}
+    LISTMONK_db__database: listmonk
+    LISTMONK_db__ssl_mode: disable
+    LISTMONK_db__max_open: "25"
+    LISTMONK_db__max_idle: "25"
+    LISTMONK_db__max_lifetime: 300s
+    TZ: Etc/UTC
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-listmonk_web_1
+      APP_PORT: 9000
+      # Keep the dashboard and private API behind Umbrel login.
+      PROXY_AUTH_WHITELIST: "/subscription/*,/public/*,/api/public/*,/uploads/*,/link/*,/campaign/*,/archive,/archive/*,/archive.xml"
+
+  db:
+    image: *postgres
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_LISTMONK_PG_ADMIN:?Missing database administrator password}
+      LISTMONK_DB_PASSWORD: *password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-listmonk.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$LISTMONK_DB_PASSWORD" psql -h 127.0.0.1 -U listmonk -d listmonk -c "SELECT 1" >/dev/null']
+      start_period: 90s
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  setup:
+    <<: *listmonk
+    networks: [backend]
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *env
+      LISTMONK_ADMIN_USER: admin
+      LISTMONK_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ./listmonk --install --idempotent --yes --config ''
+        exec ./listmonk --upgrade --yes --config ''
+
+  defaults:
+    image: *postgres
+    user: "1000:1000"
+    networks: [backend]
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      PGPASSWORD: *password
+      LISTMONK_ORIGIN: https://${APP_DENNY_LISTMONK_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing port}
+    entrypoint: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "db", "-U", "listmonk", "-d", "listmonk", "-f", "/defaults.sql"]
+    volumes:
+      - ${APP_DATA_DIR}/defaults.sql:/defaults.sql:ro
+
+  web:
+    <<: *listmonk
+    networks: [frontend, backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      defaults: {condition: service_completed_successfully}
+    entrypoint: ["./listmonk", "--config", ""]
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/listmonk/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/health"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+networks:
+  frontend: {}
+  backend: {internal: true}

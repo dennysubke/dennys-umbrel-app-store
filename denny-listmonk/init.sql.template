@@ -1,0 +1,8 @@
+\getenv app_password LISTMONK_DB_PASSWORD
+CREATE ROLE listmonk LOGIN PASSWORD :'app_password';
+CREATE DATABASE listmonk OWNER listmonk TEMPLATE template0 ENCODING 'UTF8';
+
+-- Only a newly created database needs Umbrel's initial settings.
+\connect listmonk
+SET ROLE listmonk;
+CREATE TABLE umbrel_first_start (id boolean PRIMARY KEY);
