@@ -66,7 +66,8 @@ with sync_playwright() as pw:
         }.items():
             page.fill(f'input[name="{name}"]', value)
         advance(".box-footer button.btn-primary")
-        assert page.url == origin + "/setup/done", page.url
+        # Once the administrator exists, CheckForSetup redirects /setup/done to the dashboard.
+        assert page.url == origin + "/", page.url
         open_page("/")
         print("Administrator created through the setup wizard")
     else:
@@ -82,6 +83,8 @@ with sync_playwright() as pw:
         "X-CSRF-TOKEN": page.locator('meta[name="csrf-token"]').get_attribute("content"),
     }
     assert any(c["name"] == "denny_snipeit_session" and c["secure"] for c in context.cookies())
+    account = api("users/me")
+    assert account["username"] == "keeper"
     tag = "UMBREL-1001"
     if phase == "install":
         category = api("categories", data={"name": "Laptops", "category_type": "asset"})
@@ -95,7 +98,7 @@ with sync_playwright() as pw:
             "image": {"name": "lab.png", "mimeType": "image/png", "buffer": image.body()},
         })
         api(f'hardware/{asset["id"]}/checkout', data={
-            "checkout_to_type": "user", "assigned_user": api("users/me")["id"],
+            "checkout_to_type": "user", "assigned_user": account["id"],
             "note": "Issued for the test",
         })
         print("Created a category, model and laptop with an image, then checked it out")
@@ -105,6 +108,7 @@ with sync_playwright() as pw:
     assert item["image"].startswith(origin + "/uploads/assets/")
     upload = context.request.get(item["image"], max_redirects=0)
     assert upload.ok and upload.headers["content-type"].startswith("image/")
+    print("Verified the asset tag, serial, assignment and image after", phase)
     open_page(f'/hardware/{item["id"]}')
     assert tag in page.locator("body").inner_text()
     if phase == "restart":
