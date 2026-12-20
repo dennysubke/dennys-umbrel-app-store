@@ -3,7 +3,7 @@ id: denny-jitsi-meet
 name: Jitsi Meet
 category: social
 version: "2.0.11509-2"
-tagline: Self-hosted video meetings with screen sharing, chat and polls
+tagline: A video meeting app with screen sharing, chat and polls
 description: |-
   Pick a room name, share the link and meet in your browser. Show your screen, run a poll or split a larger group into breakout rooms. Use the lobby to decide who comes in.
 

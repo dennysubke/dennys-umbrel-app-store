@@ -54,6 +54,10 @@ jobs:
           "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Prepare optional virtual camera samples
+        if: runner.arch == 'X64'
+        run: |
+          bash .github/tests/jitsi-meet/cameras.sh || echo 'Using Chromium test patterns for unavailable samples.'
       - name: Install Jitsi Meet, test host and guest media and check restart
         run: bash .github/tests/jitsi-meet/install.sh
       - name: Inspect the disposable meeting services

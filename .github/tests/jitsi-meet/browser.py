@@ -12,7 +12,7 @@ fixture = Path(os.environ["RUNNER_TEMP"]) / "jitsi-meet"
 screens = fixture / "screens"
 screens.mkdir(exist_ok=True)
 credentials = json.loads((fixture / "credentials.json").read_text())
-room = "NorthSeaDesignReview" if stage == "initial" else "MondayCoffeeClub"
+room = "WeekendTravelClub" if stage == "initial" else "MondayCoffeeClub"
 
 # Observe the peer connections without changing ICE, media or signalling.
 observe = """
@@ -63,11 +63,20 @@ def send(page, message):
     field.press("Enter")
 
 
+def launch(pw, role):
+    args = ["--use-fake-device-for-media-stream", "--no-proxy-server",
+            "--disable-backgrounding-occluded-windows"]
+    feed = fixture / f"{role}.y4m"
+    if feed.is_file():
+        args.append(f"--use-file-for-fake-video-capture={feed}")
+    return pw.chromium.launch(args=args)
+
+
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=["--use-fake-device-for-media-stream", "--no-proxy-server",
-                                      "--disable-backgrounding-occluded-windows"])
+    browser = launch(pw, "host")
+    visitor = None
     print("Checking moderator prompt and account", stage)
-    host = enter(browser, "Nora Hansen")
+    host = enter(browser, "Nora")
     try:
         host.get_by_text("Log-in", exact=True).first.click()
         host.locator("#login-dialog-username").fill(credentials["defaultUsername"])
@@ -76,31 +85,47 @@ with sync_playwright() as pw:
         joined(host)
         print("Authenticated host joined")
         if stage == "initial":
-            guest = enter(browser, "Leo Jensen")
+            visitor = launch(pw, "guest")
+            guest = enter(visitor, "Alex")
             joined(guest)
             print("Guest joined without credentials")
             for page in [host, guest]:
                 page.wait_for_function(received, timeout=90000)
             print("Both browsers received audio packets and decoded video through JVB")
+            host.bring_to_front()
+            host.wait_for_timeout(6500)
+            host.mouse.move(585, 410)
+            host.wait_for_timeout(500)
+            host.screenshot(path=screens / "speaker.png")
+            host.keyboard.press("w")
+            host.wait_for_timeout(1800)
+            host.mouse.move(690, 440)
+            host.wait_for_timeout(400)
+            host.screenshot(path=screens / "tiles.png")
+            host.keyboard.press("w")
             host.evaluate("APP.conference.muteVideo(true)")
             guest.evaluate("APP.conference.muteVideo(true)")
-            send(host, "Which cover should we use for the field guide?")
-            send(guest, "The lighthouse. It stands out at a small size.")
-            host.get_by_text("The lighthouse. It stands out at a small size.", exact=False).first.wait_for()
-            send(host, "Good call. I'll send the new cover this afternoon.")
+            send(host, "Where should we meet on Sunday?")
+            send(guest, "By the lighthouse, right next to the pier.")
+            host.get_by_text("By the lighthouse, right next to the pier.", exact=False).first.wait_for()
+            send(host, "Perfect. See you there at ten!")
             host.wait_for_timeout(6000)
-            host.mouse.move(635, 540)
+            host.mouse.move(640, 408)
             host.wait_for_timeout(500)
             host.screenshot(path=screens / "chat.png")
             host.goto(origin, wait_until="domcontentloaded")
             host.get_by_text("Start meeting", exact=True).first.wait_for()
+            host.locator("input:visible").first.fill("SundayCoffeeClub")
+            host.locator("input:visible").first.blur()
             host.screenshot(path=screens / "home.png")
     except Exception:
-        for ctx in browser.contexts:
+        for ctx in browser.contexts + (visitor.contexts if visitor else []):
             for page in ctx.pages:
                 if not page.is_closed():
                     print("Meeting view", page.locator("body").inner_text()[:350])
                     print("WebRTC", page.evaluate("window.testPeers?.map(p => p.connectionState)"))
         raise
     finally:
+        if visitor:
+            visitor.close()
         browser.close()
