@@ -1,0 +1,19 @@
+groups:
+  - name: Service health
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Cannot collect metrics from {{ $labels.instance }}'
+          description: 'Scrapes have failed for two minutes. Check the last error on the Target health page.'
+      - alert: SlowScrape
+        expr: scrape_duration_seconds > 8 and up == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Slow metrics response from {{ $labels.instance }}'
+          description: 'Scrapes have taken over eight seconds for five minutes. The timeout is ten seconds.'

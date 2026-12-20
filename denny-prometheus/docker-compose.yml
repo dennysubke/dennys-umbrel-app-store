@@ -1,0 +1,38 @@
+services:
+  app_proxy:
+    networks: [default, monitoring]
+    environment:
+      APP_HOST: denny-prometheus_web_1
+      APP_PORT: 9090
+
+  web:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    networks: [monitoring]
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --config.auto-reload
+      - --config.auto-reload-interval=30s
+    volumes:
+      - ${APP_DATA_DIR}/config:/etc/prometheus:ro
+      - ${APP_DATA_DIR}/data/tsdb:/prometheus
+    healthcheck:
+      test: ["CMD", "/bin/promtool", "check", "ready", "--url=http://127.0.0.1:9090"]
+      start_period: 1m
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+# The metrics API stays off the shared app network. Exporters can be on the LAN.
+networks:
+  monitoring: {}
