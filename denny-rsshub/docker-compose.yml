@@ -1,0 +1,76 @@
+# The companion uses only Node built-ins from the same upstream image.
+x-rsshub: &rsshub diygod/rsshub:chromium-bundled-f876ddc964ee12685773c3324f113f38ad5a7df0@sha256:b83edb2188ec311879ea8e8fae9488946328b56a778434421bbdc6b44203252e
+
+services:
+  app_proxy:
+    networks: [default, feeds]
+    environment:
+      APP_HOST: denny-rsshub_web_1
+      APP_PORT: 8080
+      # Exact, randomly issued per-feed links are checked by the companion.
+      PROXY_AUTH_WHITELIST: "/feed/*"
+
+  engine:
+    image: *rsshub
+    networks: [feeds]
+    restart: on-failure
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 256m
+    command: ["node", "--max-http-header-size=32768", "dist/index.mjs"]
+    environment:
+      NODE_ENV: production
+      PORT: "1200"
+      TZ: ${TZ:-Etc/UTC}
+      HOME: /tmp
+      DISALLOW_ROBOT: "true"
+      NO_LOGFILES: "true"
+      LOGGER_LEVEL: warn
+      DEBUG_INFO: "false"
+      CACHE_TYPE: memory
+      CACHE_EXPIRE: "300"
+      MEMORY_MAX: "256"
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:1200/healthz"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: *rsshub
+    networks: [feeds]
+    restart: on-failure
+    stop_grace_period: 30s
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      engine: {condition: service_healthy}
+    command: ["node", "/companion/server.mjs"]
+    volumes:
+      - ${APP_DATA_DIR}/web:/companion:ro
+      - ${APP_DATA_DIR}/data/feeds:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      start_period: 20s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  feeds: {}

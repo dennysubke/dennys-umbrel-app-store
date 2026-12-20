@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-rsshub
+name: RSSHub
+version: "2026.12.20"
+category: social
+tagline: A feed generator for websites that don’t offer RSS
+port: 1200
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: CACHE_EXPIRE
+    services: [engine]
+    default: "300"
+    options: ["120", "300", "600", "900", "1800", "3600"]
+    note: Seconds to reuse feed results. Longer intervals reduce requests to publishers.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rsshub/logo.png
+description: |-
+  Follow a NASA photo of the day, a discussion on Hacker News or the latest design updates from Apple in your favorite feed reader. RSSHub turns supported pages into RSS, Atom or JSON feeds.
+
+  Search for a source in Explore, choose a route and select Preview. Adjust the path or filter the headlines, then save the feed. Under My feeds, copy its link into a reader that can reach your Umbrel and trusts its HTTPS certificate. Your reader checks for updates.
+
+  This community package adds the search, preview and link manager to RSSHub. Keep Require Umbrel login on. Anyone with a saved link can read that feed without signing in. Keep links private and revoke them in My feeds when you no longer need them.
+
+  Some sites block automated requests, change their layout or require additional credentials. Start with a public source. Chromium is included for routes that need a browser.
+releaseNotes: |-
+  First community release using the December 20, 2026 RSSHub image for AMD64 and ARM64. Includes a searchable route catalog, headline filters and individually revocable subscription links.
+developer: DIYgod and the RSSHub contributors
+website: https://docs.rsshub.app/
+repo: https://github.com/DIYgod/RSSHub
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/389
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rsshub/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rsshub/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rsshub/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
