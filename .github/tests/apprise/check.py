@@ -101,10 +101,11 @@ garden,weather=jsons://hooks.example.org/weather
             page.locator(f'ul.tabs a[href="#{tab}"]').click()
             page.locator("#" + tab).wait_for()
             page.wait_for_timeout(1200)
+            if tab == "review":
+                page.locator('#url-list .chip[data-tag-name="backup"]').first.click()
             if tab == "notify":
                 page.locator("#id_title").fill("Backup complete")
                 page.locator("#id_body").fill("All family photos are safely backed up.")
-                page.locator("#id_tag").fill("backup")
                 page.keyboard.press("Tab")
             capture(tab)
         call("/reminder/server", {
