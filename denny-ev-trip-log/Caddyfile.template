@@ -1,0 +1,22 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	# Some bundled panels link to a dashboard by its root-relative URL.
+	redir /d/* /grafana{uri} 302
+	redir /grafana /grafana/ 308
+
+	handle /grafana/* {
+		reverse_proxy grafana:3000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy logger:4000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

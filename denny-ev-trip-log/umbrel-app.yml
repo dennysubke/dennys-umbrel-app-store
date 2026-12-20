@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-ev-trip-log
+storage:
+  dataRoot: data
+folderAccess:
+  - id: import
+    name: TeslaFi import
+    note: Optional. Select a folder of monthly CSV exports for one vehicle. Disconnect it after importing to resume live logging.
+    mounts:
+      - service: logger
+        targetPath: /opt/app/import
+        readOnly: true
+category: automation
+name: EV Trip Log
+version: "4.5.0"
+tagline: A trip and charging log for Tesla vehicles
+description: |-
+  See where you drove, how much energy you used and what each charge cost. Explore routes on a map, compare trips and follow changes in your battery’s usable capacity in Grafana.
+
+  This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.
+
+  You need a Tesla account with vehicle access and an internet connection. Open the app over local HTTPS and follow the link on the sign-in page to obtain an access token and a refresh token. Enter both only on your own Umbrel. Keep Require Umbrel login enabled. Anyone with access to the logger can see sensitive location history.
+
+  Choose Dashboards and sign in to Grafana as admin using the password in Umbrel’s Default credentials. The logger fills in both local URLs automatically. Recording starts after you connect your vehicle. Name your charging locations and enter their rates under Geo-Fences to track costs.
+
+  Trip data stays in PostgreSQL on your Umbrel. The logger contacts Tesla and uses external services for address and elevation lookups. Keep the app on a trusted network.
+releaseNotes: |-
+  First community package with Grafana dashboards, PostgreSQL and a private MQTT broker for AMD64 and ARM64.
+developer: TeslaMate contributors
+website: https://docs.teslamate.org/
+dependencies: []
+repo: https://github.com/teslamate-org/teslamate
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18527
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ev-trip-log/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ev-trip-log/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ev-trip-log/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ev-trip-log/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/385

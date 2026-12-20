@@ -1,0 +1,11 @@
+-- Run after the upstream migrations. Only grant access to dashboard inputs.
+\getenv origin APP_ORIGIN
+BEGIN;
+GRANT USAGE ON SCHEMA public TO reports;
+GRANT SELECT ON addresses, car_settings, cars, charges, charging_processes,
+  drives, geofences, positions, settings, states, updates TO reports;
+-- Initialize the two links together, preserving any later user edits.
+UPDATE settings
+   SET base_url = :'origin', grafana_url = :'origin' || '/grafana'
+ WHERE base_url IS NULL AND grafana_url IS NULL;
+COMMIT;
