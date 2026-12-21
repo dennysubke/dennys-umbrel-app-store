@@ -42,6 +42,7 @@ services:
   # page on its own network even when connecting to apps on this Umbrel.
   media:
     <<: *runtime
+    init: true
     networks:
       rewindarr:
         aliases: [local-media]

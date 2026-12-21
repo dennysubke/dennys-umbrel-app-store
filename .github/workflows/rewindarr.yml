@@ -60,7 +60,9 @@ jobs:
         if: failure()
         run: |
           docker exec rewindarr-host docker ps -a --format '{{.Names}} {{.Status}}'
-          docker exec rewindarr-host docker logs --tail 25 denny-rewindarr_media_1 || true
+          for service in denny-rewindarr_media_1 tautulli_web_1 jellyfin_server_1 denny-tracearr_web_1; do
+            docker exec rewindarr-host docker logs --tail 25 "$service" || true
+          done
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv rewindarr-host

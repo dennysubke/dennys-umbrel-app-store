@@ -1,6 +1,6 @@
 // Minimal test doubles for the connection wizard, using synthetic data.
 const http = require('node:http')
-const port = Number(process.argv[2])
+const port = Number(process.argv[1])
 http.createServer((request, response) => {
   const {pathname, searchParams} = new URL(request.url, 'http://fixture')
   const send = (status, data) => {

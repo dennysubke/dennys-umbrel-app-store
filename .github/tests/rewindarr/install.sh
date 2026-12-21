@@ -119,9 +119,22 @@ check_networks() {
   host docker inspect "$media" | jq -er '.[0].NetworkSettings.Networks | keys | join(" ")' | grep -Fx "$1"
 }
 select_apps() {
+  local previous
+  previous=$(host docker inspect -f '{{.Id}}' "$web")
   echo "Selecting local apps: $1"
   umbrel apps.setSettings.mutate --appId "$app" --environment "[{\"name\":\"LOCAL_MEDIA\",\"value\":\"$1\"}]" >/dev/null
-  check_web
+  # setSettings queues a restart and can return before the old web
+  # container stops. Wait for the new container to inherit the setting.
+  for attempt in {1..60}; do
+    if host docker inspect "$web" "$media" 2>/dev/null | jq -e --arg old "$previous" --arg mode "LOCAL_MEDIA=$1" \
+      'length == 2 and .[0].Id != $old and (.[1].Config.Env | index($mode) != null)' >/dev/null; then
+      check_web
+      return 0
+    fi
+    sleep 2
+  done
+  echo "Timed out waiting for $1 to be applied" >&2
+  return 1
 }
 check_browser() {
   printf '%s\n' "$password" | python3 -u .github/tests/rewindarr/browser.py "$domain" "$1"
@@ -135,15 +148,18 @@ secret=$(host docker exec "$web" sha256sum /app/config/auth-secret)
 # Only this temporary host has them. No Plex or Jellyfin accounts are used.
 image=$(host docker inspect -f '{{.Image}}' "$web")
 host docker network create --label com.docker.compose.project=denny-tracearr denny-tracearr_tracearr >/dev/null
-docker cp .github/tests/rewindarr/fixtures.cjs rewindarr-host:/tmp/fixtures.cjs
+fixture_js=$(cat .github/tests/rewindarr/fixtures.cjs)
 fixture_app() {
   host docker run -d --name "$1" --network "$2" --user 1000:1000 --read-only --cap-drop=ALL \
-    --security-opt=no-new-privileges --no-healthcheck -v /tmp/fixtures.cjs:/fixtures.cjs:ro \
-    --entrypoint node "$image" /fixtures.cjs "$3" >/dev/null
+    --security-opt=no-new-privileges --no-healthcheck \
+    --entrypoint node "$image" -e "$fixture_js" "$3" >/dev/null
 }
 fixture_app tautulli_web_1 umbrel_main_network 8181
 fixture_app jellyfin_server_1 umbrel_main_network 8096
 fixture_app denny-tracearr_web_1 denny-tracearr_tracearr 3000
+for service in tautulli_web_1 jellyfin_server_1 denny-tracearr_web_1; do
+  host docker inspect -f '{{.State.Running}}' "$service" | grep -Fx true
+done
 select_apps Tautulli
 check_networks "denny-rewindarr_rewindarr umbrel_main_network"
 check_browser tautulli
