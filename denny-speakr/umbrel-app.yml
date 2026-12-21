@@ -7,7 +7,7 @@ backupIgnore:
 category: ai
 name: Speakr
 version: "0.12.8"
-tagline: Turn recordings into searchable notes with local Whisper transcription
+tagline: A voice recorder with local Whisper transcription and searchable notes
 description: |-
   Record a meeting, interview or voice memo in your browser, or upload an audio or video file. Speakr transcribes the audio on your Umbrel. Search for a phrase, listen back, correct the transcript and keep your own notes alongside it.
 
