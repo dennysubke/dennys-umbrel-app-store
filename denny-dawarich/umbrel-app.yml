@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-dawarich
 name: Dawarich
 category: files
-version: "1.26.0"
+version: "1.26.0-patch.1"
 tagline: A location history tracker with maps, timelines and travel insights
 port: 8955
 requiresHttps: true
@@ -14,6 +14,8 @@ description: |-
 
   On a new installation, open Dawarich from Umbrel and create your administrator account. For iOS or Android, trust your Umbrel HTTPS certificate on the phone and enter the server address, usually https://umbrel.local:8955. In the phone app, choose the self-hosted option and scan the QR code from Account → API access. The mobile API uses your Dawarich API key without an Umbrel browser session.
 releaseNotes: |-
+  Fixes the HTTP 422 error when confirming your password to show the API key and QR code. After updating, close the old tab and open Account → API access again. Use your Dawarich password. Your existing API key and location history stay in place.
+
   Back up the entire app before updating from 0.30.8. Let pending jobs finish first. This update migrates your history in place. Restoring an older release requires your pre-update backup.
 
   Dawarich 1.26.0 adds the API support needed by current phone clients for location sync and mobile settings. The map has a daily timeline, and Insights shows activity and travel distances.

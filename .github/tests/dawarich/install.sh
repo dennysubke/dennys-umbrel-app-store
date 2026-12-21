@@ -141,6 +141,8 @@ fi
 details=$(umbrel apps.details.query --appId "$app")
 jq -e '.requiresHttps and .port == 8955' <<< "$details" >/dev/null
 EXPECTED_VERSION=$(sed -n 's/^version: "\(.*\)"$/\1/p' "$app/umbrel-app.yml")
+# Umbrel package revisions do not change the upstream server version.
+EXPECTED_VERSION=${EXPECTED_VERSION%-patch.*}
 test -n "$EXPECTED_VERSION"
 export EXPECTED_VERSION
 for phase in initial restarted; do

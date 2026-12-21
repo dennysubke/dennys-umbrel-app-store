@@ -16,13 +16,19 @@ Install the app on umbrelOS 2.0 or later and open it from the dashboard. Keep **
 ## Connect an iPhone
 
 1. On the phone, install and trust the HTTPS certificate from your own Umbrel. Use Safari to open the server, usually [https://umbrel.local:8955](https://umbrel.local:8955). Use your actual Umbrel hostname if it differs.
-2. In the Dawarich web interface, open **Account → API access** and reveal the QR code. Treat the code like a password.
+2. In the Dawarich web interface on another screen, open **Account → API access → Show API key and QR code**. Confirm with your **Dawarich password**. Treat the QR code like a password.
 3. In the Dawarich app, choose **For self-hosters** and scan the QR code. For **Manual Setup**, use the same HTTPS address and the Dawarich API key. Leave off the `/api/v1` path. Never enter your Umbrel password in the tracking app.
 4. Allow location access and enable tracking and uploads. The phone must be able to reach your Umbrel to sync. A local address works on your home network. When away from home, reconnect to that network or use a trusted private connection.
 
 Opening `/api/v1/health` on your server should return JSON with status `ok`. If it redirects to a login page, check the address and any extra proxy in front of Umbrel. If an upload is rejected, verify the key and check that the phone trusts the certificate. Avoid sharing API keys, QR codes or location records in issues.
 
 For a custom HTTPS address, set `APPLICATION_HOSTS` on the `app` service in Umbrel's advanced environment settings. The value replaces the entire list. Include your custom hostname, your local Umbrel hostname, `localhost` and `127.0.0.1`, separated by commas without schemes or paths. Keep `127.0.0.1` for the container's health check. Make sure a reverse proxy preserves the original host and HTTPS scheme.
+
+### HTTP 422 when showing the QR code
+
+Update Dawarich in place to **1.26.0-patch.1** or later. Close the old browser tab, reopen Dawarich from Umbrel and repeat step 2. You can keep your existing API key. There is no need to reset your password, regenerate the key or reinstall the app.
+
+[Dawarich 1.26.0](https://github.com/Freika/dawarich/issues/4150) could cause the browser to send `Origin: null` when submitting the confirmation form. This package sets `Referrer-Policy: same-origin` on the API key page so Rails can verify the request. If you use an additional reverse proxy, check that it preserves this header.
 
 ## Storage and recovery
 
