@@ -1,0 +1,70 @@
+name: Verify Workout.cool on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-workout-cool/**
+      - .github/tests/workout-cool/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/workout-cool.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the package with the Umbrel linter
+        run: |
+          tools="$RUNNER_TEMP/umbrel-lint"
+          mkdir -p "$tools"
+          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/46146d9885d34f11717f3f717aa289adcd0a457f -o "$RUNNER_TEMP/official.tar.gz"
+          tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
+          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
+          if grep -nE '(^|[^[:alnum:]])53847([^[:alnum:]]|$)' "$tools"/*/{umbrel-app.yml,docker-compose.yml,exports.sh}; then
+            echo "Port 53847 appears in an official package" >&2
+            exit 1
+          fi
+          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-workout-cool --check-images
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.1.1 host
+        run: |
+          docker run -d --name workout-cool-host --hostname umbrel --privileged --network host --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.1@sha256:c517d38ca41b1b6e54248091f4817008039ae3ecd736eafc4198e2dca1808b91 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Check account creation, exercise search and saved workouts over HTTPS
+        run: bash .github/tests/workout-cool/install.sh
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker exec workout-cool-host docker ps -a --format '{{.Names}} {{.Status}}'
+          for service in install web db; do
+            docker exec workout-cool-host docker logs --tail 35 "denny-workout-cool_${service}_1" 2>&1 |
+              grep -Eiv "password|secret|authorization|token|key|GET /|POST /|credentials|cookie|environment" |
+              sed -E "s/[[:alnum:]_-]{24,}/[redacted]/g" | cut -c1-220 | tail -20 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: docker rm -fv workout-cool-host

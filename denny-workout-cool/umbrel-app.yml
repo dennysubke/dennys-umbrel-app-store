@@ -1,0 +1,58 @@
+manifestVersion: "2.0"
+id: denny-workout-cool
+name: Workout.cool
+category: files
+version: "1.3.3"
+tagline: A workout planner and training log with 897 exercises
+port: 53847
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-cool/logo.png
+description: |-
+  Pick the equipment you have, then tap the muscles you want to train on the body map. Workout.cool suggests exercises for your session. Swap a movement, reorder the list or add a favorite before you start.
+
+  Log each set as you go, including reps, time and fractional weights such as 7.5 kg. Use the rest timer between sets and review your previous sessions when planning the next one.
+
+  Choose Sign up to create a local account with your email address and a password. Sign in before training to save your history on Umbrel. Keep Require Umbrel login enabled. Password reset emails require an outgoing mail server in the app settings.
+
+  This community edition includes 897 exercises with English instructions from Free Exercise DB. Tap an equipment icon to read the steps. The hosted service's video library, coaching programs, Google sign-in and paid subscriptions are not included.
+releaseNotes: |-
+  First Community Store release of Workout.cool 1.3.3 for AMD64 and ARM64. Includes an exercise catalog, the workout builder, a rest timer and a persistent PostgreSQL training log.
+developer: Snouzy
+website: https://www.workout.cool
+repo: https://github.com/Snouzy/workout-cool
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-workout-cool
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-cool/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-cool/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-cool/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: SMTP_HOST
+    services: [web]
+    note: Optional outgoing mail server for password resets.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_SECURE
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable only for implicit TLS, typically on port 465.
+  - name: SMTP_FROM
+    services: [web]
+    note: Sender address authorized by your email provider.
+  - name: SMTP_USER
+    services: [web]
+    note: Username for your outgoing mail server.
+  - name: SMTP_PASS
+    services: [web]
+    note: Use a dedicated email app password. This value is visible in Umbrel app settings.

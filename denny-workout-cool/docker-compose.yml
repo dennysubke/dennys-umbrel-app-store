@@ -1,0 +1,99 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+x-node: &node
+  image: node:24.24.0-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+  user: "1000:1000"
+  init: true
+  restart: on-failure
+  stop_grace_period: 45s
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logs
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=320m,mode=1777
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-workout-cool_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  # Source preparation has no database access or runtime credentials.
+  install:
+    <<: *node
+    networks: [installer]
+    working_dir: /runtime
+    entrypoint: ["bash", "/package/install.sh"]
+    environment:
+      HOME: /runtime/home
+      NEXT_TELEMETRY_DISABLED: "1"
+      PRISMA_HIDE_UPDATE_MESSAGE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/scripts:/package:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime
+
+  web:
+    <<: *node
+    depends_on:
+      db: {condition: service_healthy}
+      install: {condition: service_started}
+    networks: [frontend, database]
+    working_dir: /runtime
+    entrypoint: ["bash", "/package/start.sh"]
+    environment:
+      HOME: /tmp
+      PORT: "3000"
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      PRISMA_HIDE_UPDATE_MESSAGE: "true"
+      BETTER_AUTH_URL: &origin https://${APP_DENNY_WORKOUT_COOL_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      NEXT_PUBLIC_APP_URL: *origin
+      BETTER_AUTH_SECRET: ${APP_DENNY_WORKOUT_COOL_SECRET:?Missing session key}
+      DATABASE_URL: postgresql://workout_cool:${APP_DENNY_WORKOUT_COOL_DB:?Missing database password}@db:5432/workout_cool
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/scripts:/package:ro
+      - ${APP_DATA_DIR}/data/runtime:/runtime:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/exercises/all?limit=1').then(r=>r.json()).then(x=>process.exit(x.pagination.totalCount>0?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30m
+      start_interval: 8s
+      retries: 5
+
+  db:
+    image: postgres:15.20-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_DB: workout_cool
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_WORKOUT_COOL_DB_ADMIN:?Missing database administrator password}
+      WORKOUT_COOL_DB_PASSWORD: ${APP_DENNY_WORKOUT_COOL_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/scripts/init.sql:/docker-entrypoint-initdb.d/10-workout-cool.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$WORKOUT_COOL_DB_PASSWORD" psql -h 127.0.0.1 -U workout_cool -d workout_cool -c "SELECT 1" >/dev/null']
+      interval: 15s
+      start_period: 2m
+      start_interval: 3s
+      timeout: 5s
+      retries: 8
+
+networks:
+  frontend: {}
+  installer: {}
+  database:
+    internal: true
