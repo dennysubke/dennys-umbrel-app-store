@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-spotweb
+name: Spotweb
+category: media
+version: "2026.12.19"
+tagline: A Usenet browser for finding and saving Spotnet posts
+port: 18955
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spotweb/logo.png
+description: |-
+  Browse Spotnet posts from your Usenet provider. Search by title, filter by category or format, and switch between cover cards and a compact table. Open a post to read its description, check the file size and see community ratings and comments.
+
+  Star posts to keep them on your watchlist. When you are ready, save an NZB file for a separate downloader such as NZBGet or SABnzbd.
+
+  Sign in as umbrel using the password under Default credentials in Umbrel. Open Settings → Newsservers, enter your Usenet provider's details, test the connection and save. You need a provider that carries the Spotnet groups. No subscription or downloader is included.
+
+  Your list starts empty. The first automatic retrieval starts within about 30 seconds of saving a server. Spotweb waits 15 minutes between runs. The initial start date is 30 days before installation. You can change it under Settings → Retrieve before saving your server.
+releaseNotes: |-
+  First Community Store package for AMD64 and ARM64. Uses the December 19, 2026 build of Spotweb, with automatic database setup, an individual owner password, a persistent image cache and scheduled retrieval.
+developer: Spotweb
+website: https://github.com/spotweb/spotweb/wiki
+repo: https://github.com/spotweb/spotweb
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/401
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spotweb/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spotweb/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-spotweb/3.webp
+path: ""
+defaultUsername: umbrel
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data

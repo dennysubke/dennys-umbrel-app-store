@@ -1,0 +1,50 @@
+<?php
+// Follow the upstream installer order. The schema must exist before settings
+// can be loaded. Never open the HTTP listener with the factory admin password.
+require '/var/www/spotweb/vendor/autoload.php';
+$bootstrap = new Bootstrap();
+$dao = $bootstrap->getDaoFactory();
+$db = $dao->getConnection();
+SpotStruct_abs::factory('pdo_mysql', $db)->updateSchema();
+$settings = $bootstrap->getSettings($dao, true);
+$upgrade = new Services_Upgrade_Base($dao, $settings, 'pdo_mysql');
+$upgrade->settings();
+$upgrade->users();
+$upgrade->usenetState();
+
+if (!$settings->get('umbrel_initialized')) {
+    $password = getenv('INITIAL_PASSWORD');
+    if (strlen((string) $password) < 12 || $db->singleQuery('SELECT COUNT(*) FROM users') != 2) {
+        throw new RuntimeException('Cannot initialize owner. Check Umbrel credentials and database state.');
+    }
+    $db->beginTransaction();
+    $users = new Services_User_Record($dao, $settings);
+    $admin = $users->getUser(SPOTWEB_ADMIN_USERID);
+    $admin['newpassword1'] = bin2hex(random_bytes(32));
+    $users->setUserPassword($admin);
+    $users->resetUserApi($admin);
+
+    $owner = ['username' => 'umbrel', 'firstname' => 'Umbrel', 'lastname' => 'Owner',
+              'mail' => 'owner@example.invalid'];
+    $created = $users->createUserRecord($owner);
+    if (!$created->isSuccess() || $created->getData('userid') <= SPOTWEB_ADMIN_USERID) {
+        throw new RuntimeException('Could not create the Spotweb owner.');
+    }
+    $owner['userid'] = $created->getData('userid');
+    $owner['newpassword1'] = $password;
+    $users->setUserPassword($owner);
+    $settings->set('custom_admin_userid', $owner['userid']);
+    $upgrade->resetSystemType('shared');
+    $settings->set('deny_robots', true);
+    $settings->set('sendwelcomemail', false);
+    foreach (['nntp_nzb', 'nntp_hdr', 'nntp_post'] as $key) {
+        $server = $settings->get($key);
+        $server['enc'] = 'tls';
+        $server['port'] = 563;
+        $server['verifyname'] = true;
+        $settings->set($key, $server);
+    }
+    $settings->set('retrieve_newer_than', strtotime('-30 days'));
+    $settings->set('umbrel_initialized', 1);
+    $db->commit();
+}

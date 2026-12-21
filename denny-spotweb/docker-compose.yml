@@ -1,0 +1,97 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+x-spotweb: &spotweb
+  image: jgeusebroek/spotweb:20261219@sha256:74f18b15c80d51a3534809279096f8bffc56c9484013344d52624699da50876e
+  user: "1000:1000"
+  init: true
+  restart: on-failure
+  stop_grace_period: 1m
+  networks: [frontend, backend]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logs
+  working_dir: /var/www/spotweb
+  volumes:
+  # Bind template sources verbatim. Umbrel refreshes these files on updates,
+  # and envsubst must not expand the PHP and shell variables inside them.
+    - ${APP_DATA_DIR}/apache.conf.template:/umbrel/apache.conf:ro
+    - ${APP_DATA_DIR}/bootstrap.php.template:/umbrel/bootstrap.php:ro
+    - ${APP_DATA_DIR}/check.php.template:/umbrel/check.php:ro
+    - ${APP_DATA_DIR}/dbsettings.inc.php.template:/var/www/spotweb/dbsettings.inc.php:ro
+    - ${APP_DATA_DIR}/retrieve.sh.template:/umbrel/retrieve.sh:ro
+    - ${APP_DATA_DIR}/start.sh.template:/umbrel/start.sh:ro
+    - ${APP_DATA_DIR}/data/cache:/var/www/spotweb/cache
+  tmpfs:
+    - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    - /config:uid=1000,gid=1000,mode=0700,size=1m
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-spotweb_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  db:
+    image: mariadb:11.4.14@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      MARIADB_DATABASE: spotweb
+      MARIADB_USER: spotweb
+      MARIADB_PASSWORD: &dbpass ${APP_DENNY_SPOTWEB_DB:?Missing Spotweb database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_SPOTWEB_ROOT:?Missing database administrator password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 8s
+      retries: 6
+
+  web:
+    <<: *spotweb
+    depends_on:
+      db: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "/umbrel/start.sh"]
+    environment:
+      SPOTWEB_DB_PASS: *dbpass
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/favicon.ico && php /umbrel/check.php"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  retriever:
+    <<: *spotweb
+    depends_on:
+      web: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "/umbrel/retrieve.sh"]
+    environment:
+      SPOTWEB_DB_PASS: *dbpass
+    healthcheck:
+      test: ["CMD", "php", "/umbrel/check.php"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+networks:
+  frontend: {}
+  backend: {internal: true}

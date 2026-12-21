@@ -1,0 +1,49 @@
+ServerRoot /etc/apache2
+ServerName localhost
+ServerTokens Prod
+ServerSignature Off
+DefaultRuntimeDir /tmp
+PidFile /tmp/apache.pid
+ErrorLog /proc/self/fd/2
+Listen 8080
+Include mods-enabled/*.load
+Include mods-enabled/dir.conf
+Include mods-enabled/mime.conf
+Include mods-enabled/deflate.conf
+Include mods-enabled/php*.conf
+Include mods-enabled/reqtimeout.conf
+User #1000
+Group #1000
+StartServers 2
+MinSpareServers 1
+MaxSpareServers 3
+MaxRequestWorkers 16
+MaxConnectionsPerChild 1000
+DocumentRoot /var/www/spotweb
+<Directory />
+    AllowOverride None
+    Require all denied
+</Directory>
+<Directory /var/www/spotweb>
+    Options FollowSymLinks
+    Require all granted
+</Directory>
+<DirectoryMatch "^/var/www/spotweb/(bin|cache|docs|lib|tests|utils|vendor)(/|$)">
+    Require all denied
+</DirectoryMatch>
+<FilesMatch "^(\.|(?!index\.php$|retrieve\.php$).*\.(php|phar|phtml)$)">
+    Require all denied
+</FilesMatch>
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "same-origin"
+RewriteEngine On
+RewriteRule ^/api/?$ /index.php?page=newznabapi [QSA,END]
+RewriteRule ^/details/([^/]+) /index.php?page=getspot&messageid=$1 [END]
+php_admin_value session.save_path /tmp
+php_admin_value post_max_size 10M
+php_admin_value upload_max_filesize 10M
+php_admin_flag display_errors Off
+php_admin_flag expose_php Off
+# Nova prints the page header before sending the settings redirect.
+php_admin_value output_buffering 65536
