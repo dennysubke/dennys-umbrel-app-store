@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+root="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+for dir in storage storage/zim ollama qdrant mysql redis kolibri; do
+  [ ! -L "$root/$dir" ] || exit 1
+done
+install -d -m 0700 -o 1000 -g 1000 -- "$root/storage" "$root/storage/zim" "$root/ollama" "$root/qdrant" "$root/redis"
+install -d -m 0700 -- "$root/mysql" "$root/kolibri"
