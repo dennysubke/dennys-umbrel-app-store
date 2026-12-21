@@ -1,0 +1,9 @@
+<?php
+$dbsettings = [
+    'engine' => 'pdo_mysql',
+    'host' => 'db',
+    'port' => 3306,
+    'dbname' => 'spotweb',
+    'user' => 'spotweb',
+    'pass' => getenv('SPOTWEB_DB_PASS'),
+];

@@ -1,0 +1,9 @@
+<?php
+require '/var/www/spotweb/vendor/autoload.php';
+[$settings] = (new Bootstrap())->boot();
+if (!$settings->get('umbrel_initialized') || !is_writable('/var/www/spotweb/cache')) {
+    exit(1);
+}
+if (($argv[1] ?? '') === '--provider' && empty($settings->get('nntp_hdr')['host'])) {
+    exit(2);
+}

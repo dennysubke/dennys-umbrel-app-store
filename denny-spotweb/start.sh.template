@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd /var/www/spotweb
+php /umbrel/bootstrap.php
+unset INITIAL_PASSWORD
+exec /usr/sbin/apache2 -f /umbrel/apache.conf -D FOREGROUND
