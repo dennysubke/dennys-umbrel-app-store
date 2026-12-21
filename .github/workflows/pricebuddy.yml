@@ -60,7 +60,7 @@ jobs:
         if: failure()
         run: |
           docker exec pricebuddy-host docker ps -a --format '{{.Names}} {{.Status}}'
-          for service in initialize web scraper db; do
+          for service in initialize web browser_setup scraper db; do
             docker exec pricebuddy-host docker logs --tail 35 "denny-pricebuddy_${service}_1" 2>&1 |
               grep -Eiv "password|secret|authorization|token|key|GET /|POST /|credentials|cookie|environment" |
               sed -E "s/[[:alnum:]_-]{24,}/[redacted]/g" | cut -c1-220 | tail -20 || true

@@ -1,0 +1,20 @@
+"""Expose only the two Scrapper operations needed by the Umbrel package."""
+from fastapi import FastAPI
+import uvicorn
+
+from internal import cache
+from router.any_page import get_any_page
+from router.misc import ping
+from server.state import lifespan
+
+# PriceBuddy reads fullContent and keeps its own history. Do not retain another
+# copy of pages or request headers in Scrapper's on-disk results directory.
+cache.dump_result = lambda *args, **kwargs: None
+cache.load_result = lambda *args, **kwargs: None
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+# PriceBuddy requests /api/article even for product pages with no article text.
+# Use the full-page handler so Readability cannot discard the product listing.
+app.add_api_route("/api/article", get_any_page, methods=["GET"])
+app.add_api_route("/ping", ping, methods=["GET"])
+uvicorn.run(app, host="0.0.0.0", port=3000, access_log=False, log_level="warning")

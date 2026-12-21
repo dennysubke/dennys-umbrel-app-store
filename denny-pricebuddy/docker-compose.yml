@@ -82,7 +82,7 @@ services:
     depends_on:
       db: {condition: service_healthy}
       initialize: {condition: service_completed_successfully}
-      scraper: {condition: service_started}
+      scraper: {condition: service_healthy}
     environment:
       <<: *environment
       TRUSTED_PROXIES: "*"
@@ -102,20 +102,55 @@ services:
       timeout: 10s
       retries: 5
 
-  scraper:
-    image: jez500/seleniumbase-scrapper:v1.0.1@sha256:e3030d4545a66b40ad0e77b046a2e794efdc6c5274bbb5c80e35a61841fb8bbc
+  # The SeleniumBase ARM64 image serves /health but cannot start its driver.
+  # Install the same Scrapper revision in a native Playwright image on both CPUs.
+  browser_setup:
+    image: &browser mcr.microsoft.com/playwright/python:v1.65.3-noble@sha256:480ed4660a817474a498c4d4f8cd58871a6d4354e57aa048d8ed53c3f2cc17f6
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     networks: [browser]
+    command: ["/bin/bash", "/install.sh"]
+    environment:
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/scrapper:/runtime
+      - ${APP_DATA_DIR}/scrapper-install.sh.template:/install.sh:ro
+      - ${APP_DATA_DIR}/scrapper.lock.template:/scrapper.lock:ro
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,size=512m
+    logging: *logs
+
+  scraper:
+    image: *browser
+    depends_on:
+      browser_setup: {condition: service_completed_successfully}
+    networks: [browser]
+    user: "1000:1000"
+    init: true
+    read_only: true
     restart: on-failure
     stop_grace_period: 30s
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     shm_size: 512m
+    command: ["python3", "-B", "/scrapper.py"]
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /runtime/current/app:/runtime/current/deps
+      USER_DATA_DIR: /tmp
+      USER_SCRIPTS_DIR: /runtime/current/user_scripts
+      BROWSER_CONTEXT_LIMIT: "2"
+      LOG_LEVEL: warning
+    volumes:
+      - ${APP_DATA_DIR}/data/scrapper:/runtime:ro
+      - ${APP_DATA_DIR}/scrapper.py.template:/scrapper.py:ro
     tmpfs:
-      - /SeleniumBase/api/cache:size=128m,nosuid,nodev,noexec
-      - /SeleniumBase/api/screenshots:size=64m,nosuid,nodev,noexec
+      - /tmp:mode=1777,nosuid,nodev,size=256m
     logging: *logs
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:3000/health"]
+      test: ["CMD-SHELL", "curl -fsS --max-time 5 http://127.0.0.1:3000/ping | grep -q '\"isConnected\":true'"]
       start_period: 1m
       start_interval: 4s
       interval: 30s

@@ -25,3 +25,11 @@ MySQL stores products, price history, accounts and settings under `data/mysql`. 
 An isolated initialization container applies migrations and seeds the first account once. The web service runs Apache, Laravel's scheduler and queue worker. MySQL and the browser have no published ports. The browser has its own network without database access. A first installation can take several minutes while the images download and the database starts.
 
 See the [PriceBuddy documentation](https://pricebuddy.jez.me/), [store configuration](https://pricebuddy.jez.me/stores.html) and [package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues).
+
+## Browser service
+
+PriceBuddy's default HTTP checks work without JavaScript. For stores that render their price in a browser, select the API scraper. This package runs [Scrapper](https://github.com/c4software/scrapper/tree/d13980238aa3414bfa1d518740c7e6bb6312238d) in a native Microsoft Playwright 1.65.3 image on both architectures. The SeleniumBase image in PriceBuddy's example could not start its Chrome driver on ARM64.
+
+The first installation downloads the pinned source from GitHub and checksummed Python wheels from PyPI. Allow a few gigabytes of free space for the container images. Subsequent starts reuse the runtime under `data/scrapper` unless the revision, architecture or dependency lock changes. This runtime is disposable and contains no watchlist data.
+
+The internal adapter returns the rendered page at PriceBuddy's expected endpoint. It skips article extraction and disables the second copy of page data normally saved by Scrapper. Two pages can be rendered at once. The browser has read-only access to its runtime and no access to the MySQL network or application files.

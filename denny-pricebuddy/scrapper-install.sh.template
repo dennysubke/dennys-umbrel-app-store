@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+umask 022
+# Keep the browser and the Python driver in sync on both architectures.
+revision=d13980238aa3414bfa1d518740c7e6bb6312238d
+archive=67b270b3cd4c2776dbf734b23a49292a5c6f804b8063c08ea6fc2ce489a976cf
+version="$revision-$(uname -m)-$(sha256sum /scrapper.lock | cut -d' ' -f1)"
+if [[ -f /runtime/current/ready && $(cat /runtime/current/ready) == "$version" ]]; then
+    echo 'Reusing the installed Scrapper runtime.'
+    exit 0
+fi
+
+work=$(mktemp -d /runtime/install.XXXXXXXX)
+trap 'rm -rf "$work"' EXIT
+curl -fsSL --retry 4 --max-time 120 "https://codeload.github.com/c4software/scrapper/tar.gz/$revision" -o "$work/source.tar.gz"
+echo "$archive  $work/source.tar.gz" | sha256sum --check
+tar -xzf "$work/source.tar.gz" -C "$work" --strip-components=1 "scrapper-$revision/app" "scrapper-$revision/LICENSE"
+rm "$work/source.tar.gz"
+python3 -m pip install --disable-pip-version-check --no-cache-dir --no-compile \
+    --only-binary=:all: --require-hashes --target "$work/deps" -r /scrapper.lock
+mkdir "$work/user_scripts"
+echo "$version" > "$work/ready"
+rm -rf /runtime/current
+mv "$work" /runtime/current

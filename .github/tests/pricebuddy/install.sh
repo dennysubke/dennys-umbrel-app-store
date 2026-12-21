@@ -131,8 +131,10 @@ check_browser_service() {
   host docker exec "$web" sh -ec 'mkdir -p /tmp/test-shop; echo "<title>Desk lamp</title><div id=price></div><script>document.getElementById(\"price\").textContent=19.95</script>" >/tmp/test-shop/index.html'
   host docker exec -d "$web" php -S 0.0.0.0:9011 -t /tmp/test-shop
   host docker exec "$web" curl -sS --retry 2 --retry-connrefused --max-time 10 http://127.0.0.1:9011/ >/dev/null
+  local shop
+  shop=$(host docker inspect "$web" | jq -er '.[0].NetworkSettings.Networks["denny-pricebuddy_browser"].IPAddress')
   host docker exec "$web" curl -sS --max-time 100 -G http://scraper:3000/api/article \
-      --data-urlencode 'url=http://web:9011/' --data-urlencode 'full-content=true' > "$fixture/response.json"
+      --data-urlencode "url=http://$shop:9011/" --data-urlencode 'full-content=1' --data-urlencode 'cache=0' > "$fixture/response.json"
   if ! jq -e '.title == "Desk lamp" and (.fullContent | contains(">19.95<"))' "$fixture/response.json" >/dev/null; then
     jq -r '.detail[0].msg // "Missing rendered price"' "$fixture/response.json" | head -c 800
     return 1
