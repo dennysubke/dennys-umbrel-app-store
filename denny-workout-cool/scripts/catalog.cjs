@@ -47,7 +47,7 @@ async function seed(tx) {
     const introduction = escape([item.level, item.category, item.equipment].join(' · '));
     rows.push({ id, name: item.name, nameEn: item.name, slug, slugEn: slug,
       introduction, introductionEn: introduction, description, descriptionEn: description,
-      fullVideoUrl: '/workout-rest.mp4', fullVideoImageUrl: '/images/equipment/' + icon + '.png' });
+      fullVideoUrl: '/images/workout-rest.mp4', fullVideoImageUrl: '/images/equipment/' + icon + '.png' });
     add(id, 'EQUIPMENT', eq);
     add(id, 'PRIMARY_MUSCLE', item.primaryMuscles.map(normalize));
     add(id, 'SECONDARY_MUSCLE', item.secondaryMuscles.map(normalize));

@@ -25,11 +25,15 @@ with sync_playwright() as pw:
         res = api.get(route, max_redirects=0)
         assert res.status in (301, 302, 303, 307, 308) and "/app-auth" in res.headers["location"], route
     checked(api.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}))
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
     page = context.new_page()
     page.goto("/", wait_until="domcontentloaded")
     page.wait_for_load_state("load")
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     expect(page.get_by_text("Dumbbell", exact=True).first).to_be_visible()
+    page.wait_for_function("""() => [...document.querySelectorAll("h3")].some(
+        heading => heading.textContent === "Dumbbell" &&
+        Object.keys(heading).some(key => key.startsWith("__reactFiber")))""")
     page.get_by_text("Dumbbell", exact=True).first.click()
     page.get_by_role("button", name="Continue", exact=True).first.click()
     expect(page.locator("#muscle-illustration")).to_be_visible()
@@ -39,7 +43,7 @@ with sync_playwright() as pw:
     expect(page.get_by_text("Shuffle", exact=True).first).to_be_visible()
     page.locator("img[src*='equipment']").first.locator("..").click()
     expect(page.locator("video")).to_be_visible()
-    assert checked(api.get("/workout-rest.mp4", headers={"Range":"bytes=0-63"})).headers["content-type"].startswith("video/mp4")
+    assert checked(api.get("/images/workout-rest.mp4", headers={"Range":"bytes=0-63"})).headers["content-type"].startswith("video/mp4")
     print("Verified HTTPS, Umbrel login, workout builder and local timer")
     assert checked(api.get("/api/exercises/all?limit=1")).json()["pagination"]["totalCount"] == 897
     exercises = checked(api.get("/api/exercises/all?muscle=CHEST&equipment=DUMBBELL")).json()["data"]

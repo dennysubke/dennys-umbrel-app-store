@@ -112,7 +112,12 @@ ready() {
   host docker network inspect "${app}_database" | jq -e '.[0].Internal' >/dev/null
   host docker exec "${app}_db_1" psql -U postgres -d workout_cool -Atc \
     "SELECT NOT (rolsuper OR rolcreaterole OR rolcreatedb) FROM pg_roles WHERE rolname='workout_cool'" | grep -qx t
-  host docker exec "${app}_web_1" sh -ec 'test "$(id -u)" = 1000 && test ! -w /app/umbrel/catalog.cjs'
+  test "$(host docker exec "${app}_web_1" id -u)" = 1000
+  host docker inspect "${app}_web_1" | jq -e '.[0].Mounts |
+    any(.[]; .Destination == "/app/umbrel" and .RW == false) and
+    any(.[]; .Destination == "/app/public/images/workout-rest.mp4" and .RW == false)' >/dev/null
+  host docker exec "${app}_db_1" psql -U postgres -d workout_cool -Atc \
+    "SELECT indisunique AND indisvalid FROM pg_index WHERE indexrelid='workout_cool_one_account'::regclass" | grep -qx t
   host docker exec "${app}_db_1" psql -U postgres -d workout_cool -Atc 'SELECT count(*) FROM exercises' | grep -qx 897
 }
 

@@ -44,7 +44,7 @@ services:
       SMTP_SECURE: "false"
     volumes:
       - ${APP_DATA_DIR}/scripts:/app/umbrel:ro
-      - ${APP_DATA_DIR}/scripts/rest.mp4:/app/public/workout-rest.mp4:ro
+      - ${APP_DATA_DIR}/scripts/rest.mp4:/app/public/images/workout-rest.mp4:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/exercises/all?limit=1').then(r=>r.json()).then(x=>process.exit(x.pagination.totalCount>0?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
