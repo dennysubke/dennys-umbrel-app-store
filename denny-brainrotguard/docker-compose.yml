@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    networks: [default, viewer]
+    environment:
+      APP_HOST: denny-brainrotguard_web_1
+      APP_PORT: 8080
+
+  web:
+    image: ghcr.io/ghjj123/brainrotguard:1.33.0@sha256:7d9b97238e871119bd3a803321bab99b047835c7e72a7754c965d9b4ecb496c2
+    networks: [viewer]
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    # Umbrel owns the data directory as 1000. Skip the image's root chown/gosu step.
+    user: "1000:1000"
+    working_dir: /app
+    entrypoint: ["python", "-B", "-m", "umbrel_setup.start"]
+    command: []
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    environment:
+      HOME: /tmp
+      BRG_BASE_URL: https://${APP_DENNY_BRAINROTGUARD_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      BRG_DB_PATH: /app/db/videos.db
+      BRG_TIMEZONE: Etc/UTC
+      BRG_LOCALE: en
+      BRG_PAIRING: Normal
+      SETUP_PASSWORD: ${APP_PASSWORD:?Missing Umbrel setup password}
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/app/db
+      - ${APP_DATA_DIR}/setup:/app/umbrel_setup:ro
+    # Upstream access logs contain search terms. Bot exceptions may include the bot URL.
+    logging: {driver: none}
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=4).close()"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+
+networks:
+  viewer: {}

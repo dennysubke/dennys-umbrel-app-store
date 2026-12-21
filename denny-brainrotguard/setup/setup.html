@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Telegram · BrainRotGuard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#232552,#0f1024 70%);color:#f7f7ff;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 14px}
+main{width:min(100%,520px);border:1px solid #393858;background:#191a38;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 12px 52px #03031c50}
+header{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px}h1{font-size:clamp(26px,5vw,32px);line-height:1.13;margin:22px 0 15px;letter-spacing:-.8px}p,small{color:#c6c7e1}a,code{color:#69e8e4}code{display:block;background:#10112a;padding:10px 12px;border-radius:10px;letter-spacing:1.4px;font-size:19px;font-weight:bold;text-align:center;user-select:all}
+label,button{display:block;font-weight:600;margin-top:16px}input,button{width:100%;border-radius:11px;padding:12px;font:inherit;color:inherit}input{background:#10112a;border:1px solid #4d4e76;margin:6px 0 0}input:focus{outline:2px solid #69e8e4}button{background:#6fe7dc;color:#131531;border:0;font-weight:700;cursor:pointer;margin-top:24px}button:hover{background:#a2fff5}small{display:block;margin-top:6px;font-size:14px}p[role=alert]{color:#ffbcb5;font-weight:600}
+</style>
+<main>
+<header><img src="/icon.png" alt="" width="42" height="42">BrainRotGuard</header>
+{% if done %}
+<h1>Telegram connected</h1>
+<p>Send <b>/setup</b> to your bot to manage profiles, channels and viewing hours.</p>
+{% if reconnect %}<p>Return <b>BRG_PAIRING</b> to <b>Normal</b> in Umbrel’s app settings so the player opens after each restart.</p>{% endif %}
+<p>The player is starting. Give it a few seconds, then <a href="/">open BrainRotGuard</a>.</p>
+{% else %}
+<h1>Connect a parent’s Telegram</h1>
+<p>Create a new bot with <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> using <b>/newbot</b>. Open a private chat with your new bot, tap Start and send this code within ten minutes.</p>
+<code>{{ code }}</code>
+<small>Only send the code. Keep the bot token private.</small>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ origin }}/" autocomplete="off">
+<input type="hidden" name="code" value="{{ code }}">
+<label>Setup password<input type="password" name="password" required autocomplete="off"></label>
+<small>Find it under Default credentials for BrainRotGuard in Umbrel.</small>
+<label>Bot token from @BotFather<input type="password" name="token" required autocomplete="off" spellcheck="false"></label>
+{% if first %}
+<label>First profile PIN<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="new-password"></label>
+<small>Choose 4 to 8 digits for the child’s player.</small>
+{% else %}<p>Pairing replaces the parent chat and keeps your profiles and PINs.</p>{% endif %}
+<button type="submit">Connect Telegram</button>
+</form>
+{% endif %}
+</main>
+</html>

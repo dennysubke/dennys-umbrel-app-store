@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-brainrotguard
+name: BrainRotGuard
+category: media
+version: "1.33.0"
+tagline: A YouTube player for kids with parental approval via Telegram
+port: 28386
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: BRG_TIMEZONE
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for daily limits and viewing hours, for example Europe/Berlin.
+  - name: BRG_LOCALE
+    services: [web]
+    default: en
+    options: [en, nb]
+    note: Language for the player and Telegram bot. Choose en for English or nb for Norwegian Bokmål.
+  - name: BRG_PAIRING
+    services: [web]
+    default: Normal
+    options: [Normal, Reconnect]
+    note: Use Reconnect to replace the Telegram bot or parent chat. Return to Normal after pairing. Existing profiles and PINs stay in place.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brainrotguard/logo.png
+description: |-
+  Your child searches for a YouTube video and taps Request. You get the title, channel and duration in Telegram. Approve it to start playback on their device, or decline it from your phone.
+
+  You need Telegram and a dedicated bot from @BotFather. Open BrainRotGuard over HTTPS and use the setup password under Default credentials in Umbrel. Send the code on the page to your bot in a private chat, enter the bot token and choose a PIN for the first profile.
+
+  Allow whole channels, turn off search for younger children or set separate daily limits for learning and entertainment. Set your time zone in Umbrel’s app settings before scheduling viewing hours.
+
+  Profiles and history stay on your Umbrel. Searches and playback use YouTube. Telegram handles requests and decisions. BrainRotGuard only controls its own player. Use the child device’s parental controls to restrict direct access to YouTube.
+releaseNotes: |-
+  First Community Store release. Pair a parent chat from the browser and manage search, channel access and viewing time for each profile.
+developer: GHJJ123
+website: https://github.com/GHJJ123/brainrotguard
+repo: https://github.com/GHJJ123/brainrotguard
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/421
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brainrotguard/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brainrotguard/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-brainrotguard/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
