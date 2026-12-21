@@ -1,0 +1,211 @@
+x-common: &common
+  networks: [station]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, entry]
+    environment:
+      APP_HOST: denny-subwave_caddy_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+
+  # Keep the upstream routes, including unbuffered audio and the block
+  # on the internal Icecast listener-auth callback. No host ports.
+  caddy:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-caddy:1.38.0@sha256:c1ac95f650d8ecc99f4cbd30941ca365b1ba95b8263eec932bbfa745b1c2f33b
+    networks: [entry, station]
+    depends_on:
+      web: {condition: service_healthy}
+      controller: {condition: service_healthy}
+      broadcast: {condition: service_healthy}
+    # The upstream access log includes stream URLs with listener tokens.
+    logging: {driver: none}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/api/health"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  web:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-web:1.38.0@sha256:2ec7b086c597b3f4f6ffedf46db7025c55947614d16bdb6f14ec3dde6e48ad79
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      controller: {condition: service_healthy}
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      SUBWAVE_HOMEPAGE: player
+      SITE_URL: &origin https://${APP_DENNY_SUBWAVE_HOST:?Missing Umbrel hostname}:28385
+      CONTROLLER_INTERNAL_URL: http://controller:7701
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7700/manifest.webmanifest').then(r=>process.exit(r.ok?0:1))"]
+      start_period: 40s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+
+  controller:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-controller:1.38.0@sha256:73076739dcd4a81df39d8218d54638da91824b2c5e4ff779a4a4c462110e200d
+    init: true
+    stop_grace_period: 45s
+    depends_on:
+      broadcast: {condition: service_healthy}
+      router: {condition: service_healthy}
+    environment:
+      NODE_ENV: production
+      ADMIN_USER: admin
+      ADMIN_PASS: ${APP_PASSWORD:?Missing Umbrel app password}
+      SITE_URL: *origin
+      TZ: Etc/UTC
+      STATE_DIR: /var/sub-wave
+      SOUNDS_DIR: /sounds
+      ANALYZE_URL: http://analyzer:8080
+      MUSIC_ROUTER_URL: http://router:4534
+      ROUTER_UID: "1000"
+      ROUTER_GID: "1000"
+    volumes:
+      - &state ${APP_DATA_DIR}/data/state:/var/sub-wave
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7701/health"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 20s
+      timeout: 6s
+      retries: 6
+
+  # The upstream entrypoint prepares shared directories, generates
+  # private Icecast credentials once and supervises both audio processes.
+  broadcast:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-broadcast:1.38.0@sha256:04bf413d9dd3da4d2fbaf0599ef17fa1b6124b367892550815f450a4871db4eb
+    stop_grace_period: 30s
+    environment:
+      TZ: Etc/UTC
+    volumes:
+      - *state
+      - ${APP_DATA_DIR}/data/state/logs:/var/log/liquidsoap
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7702/status-json.xsl"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  # Source plugins receive only their own subtree, never the station keys.
+  router:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-router:1.38.0@sha256:926e7267e88c1eb22144ed762cab38cb363593f09cdabaa704127830182cb7de
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    environment:
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/state/router:/var/sub-wave-router
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4534/health').then(r=>process.exit(r.ok?0:1))"]
+      start_period: 40s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  analyzer:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-analyzer:1.38.0@sha256:43511d7211bf4867ab6f2e52874fec9bbd4cfbea4b5de5b0b40476da20e6a675
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    environment:
+      ANALYZE_CONCURRENCY: "1"
+      ANALYZE_WHOLE_FILE_CONCURRENCY: "1"
+    volumes:
+      - *state
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      start_period: 60s
+      start_interval: 5s
+      interval: 30s
+      timeout: 5s
+      retries: 6
+
+  # Optional connections to official apps. Bind only on the station
+  # network. No configuration, keys or volumes are shared with this relay.
+  local:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/perminder-klair/subwave-router:1.38.0@sha256:926e7267e88c1eb22144ed762cab38cb363593f09cdabaa704127830182cb7de
+    user: "1000:1000"
+    networks:
+      default: {}
+      station:
+        aliases: [local-services]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: {disable: true}
+    environment:
+      LOCAL_MUSIC: "Off"
+      LOCAL_OLLAMA: "Off"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$$LOCAL_MUSIC" = Off ] && [ "$$LOCAL_OLLAMA" = Off ]; then exec tail -f /dev/null; fi
+        exec node --input-type=module <<'JS'
+        import {lookup} from 'node:dns/promises'
+        import {createConnection, createServer, BlockList} from 'node:net'
+        import {networkInterfaces} from 'node:os'
+        const {address} = await lookup('local-services', {family: 4})
+        const permitted = new BlockList()
+        for (const nic of Object.values(networkInterfaces()).flat()) {
+          if (nic.family !== 'IPv4' || nic.internal || nic.address === address) continue
+          const [ip, bits] = nic.cidr.split('/')
+          permitted.addSubnet(ip, Number(bits))
+        }
+        const {LOCAL_MUSIC, LOCAL_OLLAMA} = process.env
+        for (const [enabled, host, port] of [
+          [LOCAL_MUSIC === 'Navidrome', 'navidrome_server_1', 4533],
+          [LOCAL_MUSIC === 'Jellyfin', 'jellyfin_server_1', 8096],
+          [LOCAL_OLLAMA === 'On', 'ollama_ollama_1', 11434],
+        ]) {
+          if (!enabled) continue
+          createServer(async client => {
+            client.on('error', () => client.destroy())
+            try {
+              const remote = await lookup(host, {family: 4})
+              if (client.destroyed || !permitted.check(remote.address)) return client.destroy()
+              const upstream = createConnection({host: remote.address, port, timeout: 15000})
+              upstream.once('connect', () => upstream.setTimeout(0))
+              upstream.on('timeout', () => upstream.destroy())
+              upstream.on('error', () => client.destroy())
+              upstream.on('close', () => client.destroy())
+              client.on('close', () => upstream.destroy())
+              client.pipe(upstream).pipe(client)
+            } catch { client.destroy() }
+          }).listen(port, address)
+        }
+        JS
+
+networks:
+  entry: {}
+  station: {}
