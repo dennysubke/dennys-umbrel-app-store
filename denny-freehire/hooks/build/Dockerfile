@@ -13,6 +13,7 @@ RUN mkdir /out && go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/ \
 
 # Upstream's Dockerfile downloads x86_64 on both platforms.
 FROM source AS typst
+RUN apt-get update && apt-get install -y --no-install-recommends xz-utils && rm -rf /var/lib/apt/lists/*
 ARG TARGETARCH
 RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
       amd64) arch=x86_64; sha=59b207df01be2dab9f13e80f73d04d7ff8273ffd46b3dd1b9eef5c60f3eeabea ;; \
