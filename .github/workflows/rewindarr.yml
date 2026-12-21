@@ -24,8 +24,8 @@ jobs:
           curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/46146d9885d34f11717f3f717aa289adcd0a457f -o "$RUNNER_TEMP/official.tar.gz"
           tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
           npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
-          if grep -rE --include=umbrel-app.yml --include=docker-compose.yml --include=exports.sh '(^|[^[:alnum:]])48383([^[:alnum:]]|$)' "$tools"; then
-            echo "Port 48383 appears in an official package" >&2
+          if grep -rE --include=umbrel-app.yml --include=docker-compose.yml --include=exports.sh '(^|[^[:alnum:]])28383([^[:alnum:]]|$)' "$tools"; then
+            echo "Port 28383 appears in an official package" >&2
             exit 1
           fi
           node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-rewindarr --check-images

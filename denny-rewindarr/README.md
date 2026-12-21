@@ -10,7 +10,7 @@
 ## First launch
 
 1. Start the media server and statistics service first. For apps on this Umbrel, choose the local connection below. For other servers, leave **LOCAL_MEDIA** set to **Off**.
-2. Open Rewindarr from Umbrel over HTTPS. The usual address is `https://umbrel.local:48383/`. Trust the Umbrel certificate and keep **Require Umbrel login** enabled. Rewindarr lets the first visitor configure the server.
+2. Open Rewindarr from Umbrel over HTTPS. The usual address is `https://umbrel.local:28383/`. Trust the Umbrel certificate and keep **Require Umbrel login** enabled. Rewindarr lets the first visitor configure the server.
 3. Under **Connection**, choose Tautulli or Tracearr. Enter the base URL and that service’s API key. Use **Test** and then **Continue**. With Tracearr, select the server if prompted. For Jellyfin, enter its server URL when the field appears. If you also use Seerr, add its address and API key for requests.
 4. Choose the libraries in **General** and continue through Rewind, Dashboard, Activity and History. Sign in with your media server account. The first import of a large library can take a while. Check progress on the Connection page.
 

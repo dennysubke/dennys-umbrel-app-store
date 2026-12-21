@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 domain, phase = sys.argv[1:]
 base = f"https://{domain}"
-origin = f"{base}:48383"
+origin = f"{base}:28383"
 password = sys.stdin.readline().strip()
 expect.set_options(timeout=30000)
 

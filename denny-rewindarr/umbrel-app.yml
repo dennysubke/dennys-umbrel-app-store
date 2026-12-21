@@ -4,7 +4,7 @@ name: Rewindarr
 category: media
 version: "5.21.0"
 tagline: A personal viewing recap for Plex and Jellyfin
-port: 48383
+port: 28383
 requiresHttps: true
 storage:
   dataRoot: data

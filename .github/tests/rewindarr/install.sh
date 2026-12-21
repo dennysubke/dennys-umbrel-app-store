@@ -9,7 +9,7 @@ mkdir -p "$repo"
 host() { docker exec rewindarr-host "$@"; }
 umbrel() { timeout --kill-after=5s 540 docker exec rewindarr-host umbreld client "$@"; }
 
-if git grep -nE '(^|[^[:alnum:]])48383([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-rewindarr/*'; then
+if git grep -nE '(^|[^[:alnum:]])28383([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-rewindarr/*'; then
   echo 'Port already referenced by another package' >&2
   exit 1
 fi
@@ -71,7 +71,7 @@ for attempt in 1 2 3; do
 done
 echo "Umbrel installed $app"
 details=$(umbrel apps.details.query --appId "$app")
-jq -e '.requiresHttps and .port == 48383' <<< "$details" >/dev/null
+jq -e '.requiresHttps and .port == 28383' <<< "$details" >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
