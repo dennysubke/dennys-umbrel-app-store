@@ -28,6 +28,9 @@ services:
           printf '%s\n%s\n' "$$DATABASE_PASSWORD" "$$DATABASE_PASSWORD" | PGPASSWORD=password check_db -c '\password postgres'
           PGPASSWORD="$$DATABASE_PASSWORD" check_db -c 'SELECT 1' >/dev/null
         fi
+        # Freika/dawarich#4150: a native form POST under no-referrer sends
+        # Origin: null. Keep Rails' origin check and limit the fix to API keys.
+        sed -i "/Referrer-Policy/s/'no-referrer'/'same-origin'/" app/controllers/settings/api_keys_controller.rb
         exec web-entrypoint.sh "$$@"
       - dawarich
     command: ["bin/rails", "server", "-p", "3000", "-b", "0.0.0.0"]

@@ -23,6 +23,29 @@ def check(response, status=200):
     return response
 
 
+def check_key_form(page, token):
+    # A native form submission honors Referrer-Policy differently from fetch().
+    # Follow the same link as the user, including a retry after a typo.
+    page.locator('a[href="/settings/api_key"]').click()
+    form = page.locator('form[action="/settings/api_key"]')
+    field = form.locator('input[name="current_password"]')
+    field.wait_for()
+    assert page.locator("main code").count() == 0
+    for value, status in [("wrong-password", 422), (password, 200)]:
+        field.fill(value)
+        with page.expect_response(lambda r: r.request.method == "POST" and r.url == origin + "/settings/api_key") as event:
+            form.locator('[type="submit"]').click()
+        response = check(event.value, status)
+        assert response.request.header_value("origin") == origin
+        assert "no-store" in response.headers["cache-control"]
+        if status == 422:
+            page.locator('main [role="alert"]').wait_for()
+            assert page.locator("main code").count() == 0
+    assert page.locator("main code").first.inner_text() == token
+    page.locator("main svg path").first.wait_for()
+    print("Verified password rejection, retry, existing API key and QR code in Chromium")
+
+
 with sync_playwright() as pw:
     # No Umbrel cookies. This context makes the same requests as a native client.
     client = pw.request.new_context(base_url=origin, max_redirects=0)
@@ -34,21 +57,22 @@ with sync_playwright() as pw:
     for route in ["/", "/setup/new"]:
         assert client.get(route).status in (302, 303, 307, 308, 401, 403)
 
-    if not upgrade and phase == "initial":
+    if phase == "initial":
         browser = pw.chromium.launch(args=["--no-proxy-server"])
         context = browser.new_context(base_url=origin, locale="en-US")
         check(context.request.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}))
         page = context.new_page()
-        page.goto("/", wait_until="domcontentloaded")
+        page.goto("/users/sign_in" if upgrade else "/", wait_until="domcontentloaded")
         assert page.evaluate("window.isSecureContext")
         page.locator('input[name="user[email]"]').fill(email)
         page.locator('input[name="user[password]"]').fill(password)
-        page.locator('input[name="user[password_confirmation]"]').fill(password)
-        with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/setup")) as event:
-            page.locator('form[action="/setup"] [type="submit"]').first.click()
+        if not upgrade:
+            page.locator('input[name="user[password_confirmation]"]').fill(password)
+        action = "/users/sign_in" if upgrade else "/setup"
+        with page.expect_response(lambda r: r.request.method == "POST" and r.url == origin + action) as event:
+            page.locator(f'form[action="{action}"] [type="submit"]').first.click()
         assert event.value.status in (302, 303)
-        browser.close()
-        print("Created the first administrator through the browser")
+        page.goto("/users/edit", wait_until="domcontentloaded")
 
     login = check(client.post("/api/v1/auth/login", data={"email": email, "password": password})).json()
     token = login["api_key"]
@@ -57,6 +81,9 @@ with sync_playwright() as pw:
         assert token == record.read_text()
     else:
         record.write_text(token)
+    if phase == "initial":
+        check_key_form(page, token)
+        browser.close()
     api = pw.request.new_context(base_url=origin, extra_http_headers={"Authorization": f"Bearer {token}"}, max_redirects=0)
     check(api.get("/api/v1/users/me"))
     if phase == "initial":
