@@ -1,0 +1,63 @@
+manifestVersion: "2.0"
+id: denny-warracker
+name: Warracker
+category: files
+version: "1.1.0"
+tagline: A warranty tracker with receipt scanning and expiry reminders
+port: 53845
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-warracker/logo.png
+description: |-
+  Your washing machine stops working. Is it still under warranty? Search for the model or scan its QR label to find the receipt, serial number and coverage dates together. If you file a claim, keep the correspondence and outcome with the product.
+
+  Choose Create Account on first launch. The first person to register becomes the owner and administrator. Keep Require Umbrel login enabled. For personal use, turn off Registration Enabled under Settings → Site Settings once you have signed up.
+
+  Scan an invoice or upload a PDF. Warracker reads it on your Umbrel and lets you check the details before saving. English and German receipt recognition are enabled by default. Change the scan languages in Umbrel's app settings.
+
+  See which warranties expire next and choose when to receive reminders. Configure Apprise in Warracker for push notifications. Email alerts and password resets require your own SMTP server. Your records and uploaded documents stay on Umbrel unless you choose an external integration.
+releaseNotes: |-
+  First Community Store release of Warracker 1.1.0 for AMD64 and ARM64. Includes local invoice scanning, printable QR labels, warranty claims, PostgreSQL and persistent document storage.
+developer: Sassanix
+website: https://warracker.com
+repo: https://github.com/sassanix/Warracker
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/411
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-warracker/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-warracker/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-warracker/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: OCR_LANGUAGES
+    services: [web]
+    default: eng+deu
+    note: Default receipt languages. Join installed Tesseract codes with +, for example eng+fra or deu+ita.
+  - name: WARRACKER_MEMORY_MODE
+    services: [web]
+    default: optimized
+    options: [optimized, ultra-light, performance]
+    note: Use ultra-light on smaller devices or performance for more simultaneous users.
+  - name: SMTP_HOST
+    services: [web]
+    default: localhost
+    note: Optional outgoing mail server for alerts and password resets. Configure the sender and credentials before sending.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_FROM_ADDRESS
+    services: [web]
+    note: Sender email address allowed by the mail server.
+  - name: SMTP_USERNAME
+    services: [web]
+    note: Username for your outgoing mail server.
+  - name: SMTP_PASSWORD
+    services: [web]
+    note: Use a dedicated SMTP app password. Anyone with access to Umbrel app settings can view this value.
