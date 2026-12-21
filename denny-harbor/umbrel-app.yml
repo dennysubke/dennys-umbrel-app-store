@@ -1,0 +1,55 @@
+manifestVersion: "2.0"
+id: denny-harbor
+name: Harbor
+category: ai
+version: "1393ffd"
+tagline: An AI inbox for customer messages, orders and bookings
+port: 18954
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-harbor/logo.png
+description: |-
+  A customer asks if a mug is in stock and whether you can wrap it as a gift. Harbor can check your catalog, draft a reply and take the order in the same conversation. You choose which replies and actions need a person’s approval.
+
+  Bring website chat, email, WhatsApp, Instagram and Messenger into one inbox. Add products by hand, import a spreadsheet or connect Shopify or WooCommerce. Track orders, bookings and returns alongside each customer’s messages.
+
+  Before you open Harbor, set OWNER_EMAIL to your email address in the app settings on Umbrel and save. Open Harbor over HTTPS and create your account with that address. If you see a setup code prompt, check OWNER_EMAIL and reopen the app after the restart.
+
+  Setup requires an AI provider or compatible model server for writing replies and reading images. External providers may process customer and shop data and charge for usage. No model or credits are included.
+
+  Umbrel login protects all routes by default. Public chat and incoming webhooks need a separate HTTPS domain and additional configuration. Read the package guide before connecting public channels. Harbor is in early development. Back up your shop before updating.
+releaseNotes: |-
+  First Community Store package for AMD64 and ARM64, built from Harbor commit 1393ffd. Includes the web app, background worker, PostgreSQL 17 with pgvector and an isolated runner for spreadsheets, charts and PDFs.
+developer: Adarsha Acharya
+website: https://getharbor.fyi
+repo: https://github.com/adarshaacharya/harbor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/400
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-harbor/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-harbor/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-harbor/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: OWNER_EMAIL
+    services: [web]
+    note: Set this to your email address before creating the first account. Only this address can register as owner.
+  - name: PUBLIC_URL
+    services: [web, worker]
+    note: Leave unset for the Umbrel HTTPS address. An external deployment requires its exact HTTPS origin without a trailing slash.
+  - name: SMTP_URL
+    services: [web, worker]
+    note: Optional SMTP or SMTPS connection URL for invites and password resets. Set EMAIL_FROM at the same time.
+  - name: EMAIL_FROM
+    services: [web, worker]
+    note: Sender address authorized by your mail provider. Set together with SMTP_URL.
+  - name: AI_LOG_DAYS
+    services: [web, worker]
+    default: "14"
+    note: Days to retain AI activity logs, from 1 to 3650.
