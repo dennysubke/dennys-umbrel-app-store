@@ -20,7 +20,7 @@ website: https://photoview.github.io/
 repo: https://github.com/photoview/photoview
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-photoview
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/407
 dependencies: []
 permissions: []
 gallery:
