@@ -1,0 +1,163 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+x-runtime: &runtime
+  user: "1000:1000"
+  init: true
+  stop_grace_period: 1m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs:
+    - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+  logging: *logs
+
+x-env: &env
+  NODE_ENV: production
+  DOCKER_CONTAINER: "true"
+  HOST: 0.0.0.0
+  PORT: "8080"
+  TRUST_PROXY: "1"
+  FRONTEND_URL: &origin https://${APP_DENNY_LOGTIDE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_USER: logtide
+  DB_PASSWORD: &dbpass ${APP_DENNY_LOGTIDE_DB:?Missing database password}
+  DB_NAME: logtide
+  STORAGE_ENGINE: timescale
+  API_KEY_SECRET: ${APP_DENNY_LOGTIDE_SECRET:?Missing API secret}
+  SOURCEMAP_STORAGE_PATH: /app/packages/backend/data/sourcemaps
+  DEFAULT_ORG_RETENTION_DAYS: "30"
+  INTERNAL_LOGGING_ENABLED: "false"
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-logtide_gateway_1
+      APP_PORT: 8080
+      # Senders have project keys. Keep every read and management route behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/api/v1/ingest,/api/v1/ingest/single,/v1/otlp/logs,/v1/otlp/traces,/v1/otlp/metrics,/api/v1/otlp/logs,/api/v1/otlp/traces,/api/v1/otlp/metrics"
+
+  gateway:
+    <<: *runtime
+    restart: on-failure
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    networks: [frontend]
+    volumes:
+      # Read nginx variables literally from the update-managed template.
+      - ${APP_DATA_DIR}/nginx.conf.template:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/health && wget -qO /dev/null http://127.0.0.1:8080/login"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  web:
+    <<: *runtime
+    restart: on-failure
+    image: logtide/frontend:1.9.2@sha256:f6b2fa3de5ca4ef0f03ec1db3664f08f26e1ceff1b9170d3456d74c8a64539c3
+    networks: [frontend]
+    environment:
+      NODE_ENV: production
+      ORIGIN: *origin
+      # An empty URL selects the browser's own origin, including its nonstandard port.
+      PUBLIC_API_URL: ""
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/login"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  backend:
+    <<: *runtime
+    restart: on-failure
+    image: &api_image logtide/backend:1.9.2@sha256:69d31171813ec5166d18bec2a0dbdb0ab781745441ba26604475896dbf1a3237
+    volumes:
+      - ${APP_DATA_DIR}/data/logtide:/app/packages/backend/data
+    networks: [frontend, database]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      <<: *env
+      SERVICE_NAME: logtide-backend
+      INITIAL_ADMIN_EMAIL: umbrel@logtide.local
+      INITIAL_ADMIN_NAME: Umbrel
+      INITIAL_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      start_period: 3m
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 6
+
+  worker:
+    <<: *runtime
+    restart: on-failure
+    image: *api_image
+    volumes:
+      - ${APP_DATA_DIR}/data/logtide:/app/packages/backend/data
+    command: ["worker"]
+    networks: [jobs, database]
+    depends_on:
+      backend: {condition: service_healthy}
+    environment:
+      <<: *env
+      SERVICE_NAME: logtide-worker
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '^node dist/worker[.]js' >/dev/null && nc -z postgres 5432"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  postgres:
+    image: timescale/timescaledb:2.32.3-pg16@sha256:753531ae62fe50d3c9c0820b495521fac46652da6b6f21de634ab081114a8f7b
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    logging: *logs
+    shm_size: 1gb
+    environment:
+      POSTGRES_DB: logtide
+      POSTGRES_USER: logtide
+      POSTGRES_PASSWORD: *dbpass
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # Keep the database from tuning itself for the entire Umbrel host.
+      NO_TS_TUNE: "true"
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=timescaledb
+      - -c
+      - timescaledb.telemetry_level=off
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_worker_processes=16
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "logtide", "-d", "logtide"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+networks:
+  frontend: {}
+  jobs: {}
+  database: {internal: true}
