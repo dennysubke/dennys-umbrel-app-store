@@ -41,6 +41,8 @@ with sync_playwright() as pw:
             assert page.goto(project + "/polls/new").ok
             page.locator('input[name="poll[title]"]').fill(title)
             for i, day in enumerate(["2099-03-02", "2099-03-03"]):
+                if i:
+                    page.locator('button[data-poll-action="add"]').click()
                 page.locator(f'input[name="poll[options][{i}][date]"]').fill(day)
             page.locator('button[form="poll-form"][value="show"]').click()
             page.wait_for_url(re.compile(r"/polls/(?!new$)[^/]+$"))
