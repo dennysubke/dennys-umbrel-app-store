@@ -1,6 +1,6 @@
 # Build EventLetter 0.5.6 on the host architecture. Upstream's published
 # image only ships for AMD64. Both stages use the same Elixir / OTP ABI.
-FROM elixir:1.20-otp-29-alpine@sha256:da8621e5edd617ecad6332810fe4125d6a2c5e3efca0d4aef5183f5fb9f19532 AS base
+FROM elixir:1.20-otp-29-alpine@sha256:abe52639bd088d302f8ee0ffdea81cc4d4e9323394292f286f031bb42d37ddaa AS base
 RUN apk add --no-cache openssl ca-certificates libstdc++
 
 FROM base AS build
