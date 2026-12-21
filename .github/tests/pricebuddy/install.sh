@@ -114,8 +114,10 @@ ready() {
   host docker inspect "${app}_initialize_1" | jq -e '.[0].State.ExitCode == 0' >/dev/null
   host docker network inspect "${app}_database" | jq -e '.[0].Internal' >/dev/null
   host docker exec -u www-data "$web" php artisan schedule:list | grep 'buddy:fetch-due'
-  host docker top "$web" -eo pid,args | grep -F 'artisan queue:work'
-  host docker top "$web" -eo pid,args | grep -F 'artisan schedule:work'
+  # Use Supervisor's process states. Laravel can change the CLI process title.
+  for service in scheduler worker; do
+    host docker logs "$web" 2>&1 | grep -F "$service entered RUNNING state" | tail -1
+  done
   for service in web initialize; do
     if host docker logs "${app}_${service}_1" 2>&1 | grep -F -e "$app_password" -e 'DB_PASSWORD=' -e 'APP_KEY=' >/dev/null; then
       echo 'Unexpected credentials in startup log' >&2

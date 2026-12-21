@@ -4,6 +4,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Artisan;
 
 require '/app/vendor/autoload.php';
 $app = require '/app/bootstrap/app.php';
@@ -29,8 +30,16 @@ if (getenv('PHASE') === 'install') {
             'price_factor' => 1, 'created_at' => now()->subDays(2 - $i),
         ]);
     }
-    $item->updatePriceCache();
-    $item->updateInsightsCache();
+    // Ask the real worker to rebuild the product cache from the two recorded prices.
+    $item->forceFill(['price_cache' => []])->saveQuietly();
+    Artisan::queue('buddy:regenerate-price-cache');
+    for ($i = 0; $i < 25 && empty($item->refresh()->price_cache); $i++) {
+        sleep(1);
+    }
+    if (empty($item->refresh()->price_cache)) {
+        throw new RuntimeException('The background job did not rebuild the price cache');
+    }
+    echo "Verified price cache rebuild through the queue worker\n";
     file_put_contents(storage_path('app/private/persistence'), encrypt('Desk lamp'));
 }
 $item = Product::where('user_id', $admin->id)->where('title', 'Umbrel Desk Lamp')->sole();
