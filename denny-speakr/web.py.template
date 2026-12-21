@@ -1,0 +1,29 @@
+"""Use the upstream account bootstrap once, before serving any requests."""
+import os
+import sqlite3
+from pathlib import Path
+
+os.umask(0o077)
+
+# On restarts, leave migrations and pending jobs to the online web service.
+# Only an empty installation needs to load Speakr in the offline container.
+if __name__ == "__main__":
+    database = Path("/data/instance/transcriptions.db")
+    if database.is_file():
+        with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as db:
+            if (db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='user'").fetchone()
+                    and db.execute("SELECT 1 FROM user LIMIT 1").fetchone()):
+                raise SystemExit(0)
+
+from src.app import app, User
+
+# Cookies are shared across ports on umbrel.local. Keep other Flask apps' sessions.
+app.config.update(SESSION_COOKIE_NAME="__Host-speakr_session",
+                  REMEMBER_COOKIE_NAME="__Host-speakr_remember")
+
+if __name__ == "__main__":
+    with app.app_context():
+        empty = User.query.first() is None
+    if empty:
+        from scripts.docker_create_admin import create_admin_user_from_env
+        create_admin_user_from_env()
