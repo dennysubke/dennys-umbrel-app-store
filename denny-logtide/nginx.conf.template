@@ -48,6 +48,10 @@ http {
     proxy_hide_header Strict-Transport-Security;
     proxy_read_timeout 3600s;
     proxy_send_timeout 3600s;
+    # SvelteKit sends a large Link header listing preload assets. Reserve
+    # room to read it, then omit that optional hint at the Umbrel gateway.
+    proxy_buffer_size 64k;
+    proxy_buffers 4 64k;
     proxy_buffering off;
     proxy_request_buffering off;
 
@@ -57,6 +61,10 @@ http {
       proxy_pass http://logtide_api;
     }
     location ~ ^/(api/|health$|mcp$) { proxy_pass http://logtide_api; }
-    location / { proxy_pass http://logtide_web; }
+    location / {
+      proxy_hide_header Strict-Transport-Security;
+      proxy_hide_header Link;
+      proxy_pass http://logtide_web;
+    }
   }
 }

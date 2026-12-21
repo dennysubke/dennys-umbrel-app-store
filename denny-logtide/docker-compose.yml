@@ -146,7 +146,13 @@ services:
       - -c
       - shared_buffers=128MB
       - -c
-      - max_worker_processes=16
+      # Retention, compression and continuous aggregate jobs can all be due
+      # immediately after a migration. Leave slots for parallel queries too.
+      - max_worker_processes=48
+      - -c
+      - timescaledb.max_background_workers=38
+      - -c
+      - max_parallel_workers=4
     volumes:
       - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
     healthcheck:
