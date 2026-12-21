@@ -1,0 +1,120 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-lychee: &lychee
+  image: lycheeorg/lychee:v7.13.2@sha256:c9d10c05c4b287aac0e7f10dcb5326ab7c1a7c10e525db9228be2285e1c6318b
+  restart: on-failure
+  stop_grace_period: 1m
+  security_opt: ["no-new-privileges:true"]
+  # The entrypoint adjusts file ownership and then drops to www-data.
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+  logging: *logs
+  volumes:
+    - ${APP_DATA_DIR}/data/uploads:/app/public/uploads
+    - ${APP_DATA_DIR}/data/logs:/app/storage/logs
+    - ${APP_DATA_DIR}/data/tmp:/app/storage/tmp
+    - ${APP_DATA_DIR}/data/theme/user.css:/app/public/dist/user.css
+    - ${APP_DATA_DIR}/data/theme/custom.js:/app/public/dist/custom.js
+
+x-environment: &environment
+  PUID: "1000"
+  PGID: "1000"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_NAME: Lychee
+  APP_TIMEZONE: UTC
+  APP_URL: https://${APP_DENNY_LYCHEE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+  APP_KEY: base64:${APP_DENNY_LYCHEE_KEY:?Missing Lychee application key}
+  APP_FORCE_HTTPS: "true"
+  TRUSTED_PROXIES: "*"
+  SESSION_DRIVER: file
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_COOKIE: denny_lychee_session
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_DATABASE: lychee
+  DB_USERNAME: lychee
+  DB_PASSWORD: &dbpass ${APP_DENNY_LYCHEE_DB:?Missing Lychee database password}
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  MAIL_MAILER: array
+  DISABLE_IMPORT_FROM_SERVER: "false"
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-lychee_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  db:
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    networks: [backend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      MARIADB_DATABASE: lychee
+      MARIADB_USER: lychee
+      MARIADB_PASSWORD: *dbpass
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_LYCHEE_ROOT:?Missing database administrator password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 8s
+      retries: 8
+
+  web:
+    <<: *lychee
+    networks: [frontend, backend]
+    environment:
+      <<: *environment
+      LYCHEE_MODE: web
+    # Limit Octane to two PHP workers even on hosts with many cores.
+    command: ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000", "--workers=2", "--caddyfile=/app/docker/Caddyfile"]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "7", "http://127.0.0.1:8000/up"]
+      start_period: 5m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  worker:
+    <<: *lychee
+    networks: [backend, outbound]
+    environment:
+      <<: *environment
+      LYCHEE_MODE: worker
+      QUEUE_NAMES: high,default,low
+      # The web service has already checked the shared uploads directory.
+      SKIP_PERMISSIONS_CHECKS: "yes"
+    depends_on:
+      db: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "[a]rtisan queue:work"]
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+networks:
+  frontend: {}
+  backend: {internal: true}
+  outbound: {}
