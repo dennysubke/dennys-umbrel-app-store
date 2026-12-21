@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-pricebuddy
+name: PriceBuddy
+category: finance
+version: "1.1.7"
+tagline: A price tracker with store comparisons and price drop alerts
+port: 53844
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pricebuddy/logo.png
+description: |-
+  Is a sale really a good deal? Paste a product link into PriceBuddy and set the price you want to pay. Add links from other shops to compare offers for the same item. The price history shows how today's offer compares with the lowest price you've seen.
+
+  Your Umbrel checks listings on a schedule and keeps the watchlist and price history locally. Track availability, compare prices per unit and get an alert when a price drops. You can connect services such as ntfy, Gotify or Telegram in Settings and enable them for your user account.
+
+  Open PriceBuddy over HTTPS. Sign in as admin@example.com with the app password shown by Umbrel, then change the email address and password under Users. Set your locale and currency in Settings before adding products. You can change the interface language in Umbrel's app settings.
+
+  Price checks need internet access. Some shops block automated requests or need custom rules. The optional browser service uses extra memory while checking a page. Keep Require Umbrel login enabled. External clients need access through that sign-in.
+releaseNotes: |-
+  First Community Store release of PriceBuddy 1.1.7 for AMD64 and ARM64. Includes MySQL 8.4, a browser for JavaScript listings, scheduled checks and local storage. Affiliate codes are disabled by default.
+developer: Jeremy Graham
+website: https://pricebuddy.jez.me/
+repo: https://github.com/jez500/pricebuddy
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/410
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pricebuddy/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pricebuddy/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pricebuddy/3.webp
+path: /admin
+defaultUsername: admin@example.com
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: APP_LOCALE
+    services: [web]
+    default: en
+    options: [en, de, fr, it, ar, ko]
+    note: Interface language. Choose de for German. Set the locale and currency used to read prices in PriceBuddy Settings.
+  - name: APP_TIMEZONE
+    services: [web]
+    default: UTC
+    note: Time zone for scheduled price checks. Use an IANA name such as Europe/Berlin or America/New_York.
+  - name: AFFILIATE_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Allow PriceBuddy to add the developer's affiliate codes to supported store links.

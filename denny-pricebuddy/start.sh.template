@@ -1,0 +1,65 @@
+#!/bin/bash
+# Keep the initial password out of the web container and all application logs.
+# The upstream start script prints the environment and grants 0777 on storage.
+set -euo pipefail
+cd /app
+umask 0027
+# APP_KEY is supplied by Umbrel. This file must never be a Docker directory.
+touch .env
+mkdir -p storage/{app/{private,public},framework/{cache/data,sessions,testing,views},logs}
+php artisan config:clear
+
+if [[ $1 == initialize ]]; then
+    # The upstream seeder normally prints the cleartext password on first boot.
+    if ! php artisan buddy:init-db --no-interaction >/dev/null 2>&1; then
+        echo 'PriceBuddy database setup failed. Check MySQL readiness and storage.' >&2
+        exit 1
+    fi
+    echo 'PriceBuddy database initialized.'
+    exit 0
+fi
+[[ $1 == serve ]]
+php artisan storage:link --force
+php artisan optimize:clear
+php artisan optimize
+php artisan icons:cache
+php artisan buddy:regenerate-price-cache --quiet
+
+# Serve requests and run both background workers as the same unprivileged user.
+# Only Apache's parent and the process supervisor need to start as root.
+chown -R www-data:www-data storage
+chmod -R u+rwX,g+rX,o-rwx storage
+chown -R root:www-data bootstrap/cache
+chmod -R u+rwX,g+rX,o-rwx bootstrap/cache
+cat > /run/pricebuddy.conf <<'CONF'
+[supervisord]
+nodaemon=true
+logfile=/dev/null
+logfile_maxbytes=0
+pidfile=/run/pricebuddy.pid
+user=root
+
+[program:apache]
+command=/usr/local/bin/apache2-foreground
+autorestart=true
+stopasgroup=true
+killasgroup=true
+
+[program:scheduler]
+command=php artisan schedule:work
+user=www-data
+autorestart=true
+startretries=100
+stopasgroup=true
+killasgroup=true
+
+[program:worker]
+command=php artisan queue:work
+user=www-data
+autorestart=true
+startretries=100
+stopwaitsecs=45
+stopasgroup=true
+killasgroup=true
+CONF
+exec supervisord -c /run/pricebuddy.conf

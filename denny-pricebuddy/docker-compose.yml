@@ -1,0 +1,128 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+x-pricebuddy: &pricebuddy
+  image: jez500/pricebuddy:v1.1.7@sha256:cb11e9a24136863c5bef883adba3288ff03f024208a2c63217ec8d677c83ad3b
+  working_dir: /app
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+  logging: *logs
+  entrypoint: ["/bin/bash", "/start-umbrel.sh"]
+  volumes:
+    - ${APP_DATA_DIR}/data/storage:/app/storage
+    - ${APP_DATA_DIR}/start.sh.template:/start-umbrel.sh:ro
+
+x-environment: &environment
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://${APP_DENNY_PRICEBUDDY_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel app port}
+  APP_KEY: base64:${APP_DENNY_PRICEBUDDY_KEY:?Missing Laravel key}
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_DATABASE: pricebuddy
+  DB_USERNAME: pricebuddy
+  DB_PASSWORD: &dbpass ${APP_DENNY_PRICEBUDDY_DB:?Missing database password}
+  LOG_STACK: daily
+  LOG_LEVEL: warning
+  LOG_DAILY_DAYS: "7"
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-pricebuddy_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+
+  db:
+    image: mysql:8.4.13.1@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
+    restart: on-failure
+    stop_grace_period: 2m
+    command: ["--skip-log-bin", "--mysqlx=OFF"]
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_PRICEBUDDY_ROOT:?Missing MySQL root password}
+      MYSQL_DATABASE: pricebuddy
+      MYSQL_USER: pricebuddy
+      MYSQL_PASSWORD: *dbpass
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -upricebuddy -D pricebuddy -e "SELECT 1" >/dev/null']
+      start_period: 2m
+      start_interval: 4s
+      interval: 20s
+      timeout: 6s
+      retries: 10
+
+  initialize:
+    <<: *pricebuddy
+    command: ["initialize"]
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *environment
+      APP_USER_EMAIL: admin@example.com
+      APP_USER_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+
+  web:
+    <<: *pricebuddy
+    command: ["serve"]
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, NET_BIND_SERVICE]
+    networks: [frontend, database, browser]
+    depends_on:
+      db: {condition: service_healthy}
+      initialize: {condition: service_completed_successfully}
+      scraper: {condition: service_started}
+    environment:
+      <<: *environment
+      TRUSTED_PROXIES: "*"
+      SESSION_COOKIE: denny_pricebuddy_session
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_HTTP_ONLY: "true"
+      SCRAPER_BASE_URL: http://scraper:3000
+      SCRAPER_ALLOW_PRIVATE_HOSTS: "false"
+      AFFILIATE_ENABLED: "false"
+      APP_LOCALE: en
+      APP_TIMEZONE: UTC
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "7", "-o", "/dev/null", "http://127.0.0.1/up"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  scraper:
+    image: jez500/seleniumbase-scrapper:v1.0.1@sha256:e3030d4545a66b40ad0e77b046a2e794efdc6c5274bbb5c80e35a61841fb8bbc
+    networks: [browser]
+    restart: on-failure
+    stop_grace_period: 30s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    shm_size: 512m
+    tmpfs:
+      - /SeleniumBase/api/cache:size=128m,nosuid,nodev,noexec
+      - /SeleniumBase/api/screenshots:size=64m,nosuid,nodev,noexec
+    logging: *logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:3000/health"]
+      start_period: 1m
+      start_interval: 4s
+      interval: 30s
+      timeout: 7s
+      retries: 5
+
+networks:
+  frontend: {}
+  database: {internal: true}
+  browser: {}
