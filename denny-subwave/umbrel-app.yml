@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-subwave
+name: SUB/WAVE
+category: media
+version: "1.38.0"
+tagline: A personal radio station with an AI DJ for your music library
+port: 28385
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [controller, broadcast, router]
+    default: Etc/UTC
+    note: Time zone for scheduled shows and recordings, for example Europe/Berlin. Leave the station time zone on Auto to follow this setting.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subwave/logo.png
+description: |-
+  Pick a host for the morning show, set the mood for late nights and let friends request a song in their own words. SUB/WAVE turns your music collection into a live radio station. Everyone who tunes in hears the same track at the same time.
+
+  Open /onboarding and sign in as admin with the password shown in Umbrel. Try the demo library or connect Navidrome, Jellyfin or Plex. For the AI DJ, connect a local model through Ollama or enter a supported provider’s API key. Hosted providers may charge for use.
+
+  Choose a voice, write a station ident and plan shows on the weekly schedule. Open /listen for the player and /admin to manage the station. The Umbrel login protects the player and the audio stream as well as the console.
+releaseNotes: |-
+  First Community Store release. SUB/WAVE 1.38.0 adds a mixing desk and a dedicated page for stems.
+developer: Parminder Klair and contributors
+website: https://www.getsubwave.com
+repo: https://github.com/perminder-klair/subwave
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subwave/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subwave/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subwave/3.webp
+path: "/"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true

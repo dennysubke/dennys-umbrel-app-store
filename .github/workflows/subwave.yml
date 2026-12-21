@@ -1,0 +1,31 @@
+name: Verify SUB/WAVE on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-subwave/**
+      - .github/tests/subwave/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/subwave.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the upstream release and both supported platforms
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version: "\([0-9.]*\)"$/\1/p' denny-subwave/umbrel-app.yml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for name in caddy broadcast controller router web analyzer; do
+            ref="ghcr.io/perminder-klair/subwave-$name:$version"
+            docker buildx imagetools inspect "$ref" --raw > "$RUNNER_TEMP/$name.json"
+            jq -e '([.manifests[].platform | select(.os=="linux") | .architecture] | contains(["amd64","arm64"]))' "$RUNNER_TEMP/$name.json" > /dev/null
+            digest=$(sha256sum "$RUNNER_TEMP/$name.json" | cut -d' ' -f1)
+            echo "$ref@sha256:$digest"
+          done
