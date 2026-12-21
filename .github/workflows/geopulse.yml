@@ -1,0 +1,29 @@
+name: Check GeoPulse images and port
+on:
+  push:
+    branches: [add-geopulse-2-6-0]
+    paths: [.github/workflows/geopulse.yml]
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify the upstream image indexes
+        run: |
+          set -euo pipefail
+          for image in ghcr.io/tess1o/geopulse-ui:2.6.0 ghcr.io/tess1o/geopulse-backend:2.6.0-native-compat imresamu/postgis:18-3.6-alpine; do
+            docker buildx imagetools inspect "$image" | grep -E '^(Name:|Digest:|  Platform:)'
+            docker buildx imagetools inspect --raw "$image" | jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | contains(["amd64","arm64"])'
+          done
+      - name: Check port 53946 in both catalogs
+        run: |
+          mkdir -p "$RUNNER_TEMP/official"
+          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/46146d9885d34f11717f3f717aa289adcd0a457f | tar -xz -C "$RUNNER_TEMP/official" --strip-components=1
+          if grep -nE '(^|[^[:alnum:]])53946([^[:alnum:]]|$)' {denny-*,"$RUNNER_TEMP/official"/*}/{umbrel-app.yml,docker-compose.yml,exports.sh} 2>/dev/null; then
+            exit 1
+          fi
