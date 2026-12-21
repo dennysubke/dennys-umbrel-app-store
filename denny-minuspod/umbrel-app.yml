@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-minuspod
+name: MinusPod
+category: media
+version: "2.105.3"
+tagline: A podcast server that removes ads and publishes private RSS feeds
+port: 28388
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: UTC
+    note: Container time zone, for example Europe/Berlin. MinusPod uses it as the initial time zone for notifications.
+backupIgnore:
+  - data/minuspod/.cache
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-minuspod/logo.png
+description: |-
+  Pick a podcast, review the ads MinusPod finds on the waveform and subscribe to the edited episodes in your usual player. You can also turn a YouTube playlist or channel into a feed and skip sponsor segments marked by the SponsorBlock community.
+
+  Enter the password shown under Default credentials in Umbrel as the Setup token. Choose your own MinusPod password and click Continue. Umbrel manages the token. Select Local network only, save the suggested HTTPS address and keep a separate copy of the encryption key.
+
+  Use a podcast app that fetches feeds directly and trusts your Umbrel certificate. Copy the full feed URL, including its private key. Keep Authenticated feeds on. MinusPod handles sign-in so your player can fetch episodes without an Umbrel login.
+
+  Allow at least 8 GB of RAM and two CPU cores. Whisper transcribes locally. Without an AI provider, mark ads to teach MinusPod recurring patterns. For automatic detection in new shows, connect Ollama or another provider. Hosted services can receive transcripts and charge for use.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. This package uses the upstream CPU channel. MinusPod 2.105.3 is marked as a pre-release and preserves more episode metadata in edited feeds.
+developer: Hemant Kumar (ttlequals0) and contributors
+website: https://minuspod.app
+repo: https://github.com/ttlequals0/MinusPod
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/423
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-minuspod/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-minuspod/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-minuspod/3.webp
+path: "/ui/"
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true

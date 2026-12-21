@@ -1,0 +1,59 @@
+services:
+  app_proxy:
+    networks: [default, podcast]
+    environment:
+      APP_HOST: denny-minuspod_web_1
+      APP_PORT: 8000
+      # Podcast clients need direct RSS and enclosure requests. MinusPod
+      # requires a password for administration and a separate key for feeds.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: ttlequals0/minuspod:2.105.3-cpu@sha256:11f610ae92b5bae52ee6f2c6bd7c90d72eaee94bf57a6ee038dee4e00cd1fe8e
+    networks: [podcast]
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 360s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    environment:
+      TZ: UTC
+      # Keep large temporary audio files on disk alongside the model cache.
+      TMPDIR: /app/data/.cache
+      PYTHONDONTWRITEBYTECODE: "1"
+      MINUSPOD_PORT: "8000"
+      MINUSPOD_REQUIRE_AUTH: "true"
+      MINUSPOD_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel setup token}
+      MINUSPOD_ALLOW_PUBLIC_PROCESSING: "false"
+      MINUSPOD_TRUSTED_PROXY_COUNT: "1"
+      FEED_AUTH_ENABLED: "true"
+      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_SAMESITE: Strict
+      # Leave BASE_URL unset so setup offers the actual browser origin and
+      # the owner can change it later. The encryption key lives in /app/data.
+      GUNICORN_ACCESS_LOG: ""
+      WHISPER_BACKEND: local
+      WHISPER_MODEL: tiny
+      WHISPER_DEVICE: cpu
+      WHISPER_CPU_THREADS: "2"
+      WHISPER_LANGUAGE: auto
+      LLM_PROVIDER: none
+    volumes:
+      - ${APP_DATA_DIR}/data/minuspod:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:8000/api/v1/health"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 7s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  podcast: {}
