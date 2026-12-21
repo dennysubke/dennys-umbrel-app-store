@@ -1,0 +1,83 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-workout-cool_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/snouzy/workout-cool:1.3.2@sha256:f0cdfcef359557bb35472ac06f6dd7f314f68e7d763be15370218ff463275839
+    init: true
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 45s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logs
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    working_dir: /app
+    entrypoint: ["/bin/sh", "/app/umbrel/start.sh"]
+    environment:
+      HOME: /tmp
+      PORT: "3000"
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      PRISMA_HIDE_UPDATE_MESSAGE: "true"
+      SEED_SAMPLE_DATA: "false"
+      BETTER_AUTH_URL: &origin https://${APP_DENNY_WORKOUT_COOL_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      NEXT_PUBLIC_APP_URL: *origin
+      BETTER_AUTH_SECRET: ${APP_DENNY_WORKOUT_COOL_SECRET:?Missing session key}
+      DATABASE_URL: postgresql://workout_cool:${APP_DENNY_WORKOUT_COOL_DB:?Missing database password}@db:5432/workout_cool
+      # Required by the upstream environment schema even for email-only accounts.
+      GOOGLE_CLIENT_ID: disabled.invalid
+      GOOGLE_CLIENT_SECRET: disabled
+      STRIPE_SECRET_KEY: disabled
+      DEFAULT_BILLING_MODE: DISABLED
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+    volumes:
+      - ${APP_DATA_DIR}/scripts:/app/umbrel:ro
+      - ${APP_DATA_DIR}/scripts/rest.mp4:/app/public/images/workout-rest.mp4:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/exercises/all?limit=1').then(r=>r.json()).then(x=>process.exit(x.pagination.totalCount>0?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 3m
+      start_interval: 4s
+      retries: 5
+
+  db:
+    image: postgres:15.20-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_DB: workout_cool
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_WORKOUT_COOL_DB_ADMIN:?Missing database administrator password}
+      WORKOUT_COOL_DB_PASSWORD: ${APP_DENNY_WORKOUT_COOL_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/scripts/init.sql:/docker-entrypoint-initdb.d/10-workout-cool.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$WORKOUT_COOL_DB_PASSWORD" psql -h 127.0.0.1 -U workout_cool -d workout_cool -c "SELECT 1" >/dev/null']
+      interval: 15s
+      start_period: 2m
+      start_interval: 3s
+      timeout: 5s
+      retries: 8
+
+networks:
+  frontend: {}
+  database:
+    internal: true
