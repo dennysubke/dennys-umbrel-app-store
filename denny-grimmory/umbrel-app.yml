@@ -3,7 +3,7 @@ id: denny-grimmory
 name: Grimmory
 tagline: A home library for ebooks, comics and audiobooks
 category: files
-version: "3.5.1"
+version: "3.7.0"
 port: 6067
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimmory/logo.png
@@ -12,7 +12,9 @@ description: |-
 
   Open Grimmory from your Umbrel dashboard and create the first administrator account. In Umbrel Files, copy books into Downloads/Grimmory/Books, then create a library in Grimmory and choose /books as its folder. To review new arrivals before adding them to a library, put them in Downloads/Grimmory/BookDrop.
 releaseNotes: |-
-  First release in Denny’s Community Store. Includes Grimmory 3.5.1, a private MariaDB database and separate library and BookDrop folders in Umbrel Files.
+  Grimmory 3.7.0 fixes permission checks for shared shelves, reviews, BookDrop imports, email attachments and Kobo sync. It also fixes issues with KOReader progress and filters that contain commas.
+
+  If you’re upgrading from 3.5.1, you’ll also see a redesigned dashboard and faster browsing in large libraries. Grimmory now loads books and authors one page at a time.
 developer: Grimmory
 website: https://grimmory.org
 repo: https://github.com/grimmory-tools/grimmory

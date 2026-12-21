@@ -18,4 +18,4 @@ Use the OPDS, Kobo or KOReader settings in Grimmory to configure a compatible de
 
 Grimmory stores the catalog, accounts and reading progress in its MariaDB database. The database and app files are in the app data directory. For a manual backup, stop Grimmory and copy its app data together with the Books and BookDrop folders. This installation uses its own database and port 6067, so it can run alongside BookLore.
 
-[Grimmory source](https://github.com/grimmory-tools/grimmory) · [Reader guides](https://grimmory.org/docs/) · [Release 3.5.1](https://github.com/grimmory-tools/grimmory/releases/tag/v3.5.1)
+[Grimmory source](https://github.com/grimmory-tools/grimmory) · [Reader guides](https://grimmory.org/docs/) · [Release 3.7.0](https://github.com/grimmory-tools/grimmory/releases/tag/v3.7.0)

@@ -73,7 +73,10 @@ def run(phase, runtime):
         assert login.value.ok, login.value.status
         page.wait_for_url("**/dashboard")
         assert page.evaluate("window.isSecureContext")
-        bearer = {"Authorization": "Bearer " + login.value.json()["accessToken"]}
+        # Chromium may discard the login response when the dashboard opens.
+        token = page.evaluate("localStorage.getItem('accessToken_Internal')")
+        assert token, "Grimmory did not save the test reader's session"
+        bearer = {"Authorization": "Bearer " + token}
 
         def read(path):
             result = client.get(origin + path, headers=bearer)

@@ -14,7 +14,13 @@ umbrel user.register.mutate --name Grimmory --password disposable-grimmory-host 
 fixture="$RUNNER_TEMP/grimmory-store"
 repo="$fixture/repositories/umbrel-apps.git"
 mkdir -p "$repo"
-cp -r "$app" umbrel-app-store.yml "$repo/"
+cp umbrel-app-store.yml "$repo/"
+if [[ ${SCENARIO:-fresh} == upgrade ]]; then
+  # On a pull request, the merge commit's first parent is the store before the update.
+  git archive HEAD^1 -- "$app" | tar -xf - -C "$repo"
+else
+  cp -r "$app" "$repo/"
+fi
 git -C "$repo" init -q --initial-branch=main
 git -C "$repo" add .
 git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install Grimmory'
@@ -26,9 +32,17 @@ for attempt in $(seq 1 30); do
   [[ -s "$fixture/url" ]] && break
   sleep 1
 done
-umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+store_url=$(cat "$fixture/url")
+umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
 umbrel apps.install.mutate --appId "$app"
-umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .port == 6067 and .requiresHttps)' >/dev/null
+check_install() {
+  local version
+  version=$(sed -n 's/^version: "\(.*\)"$/\1/p' "$repo/$app/umbrel-app.yml")
+  echo "Checking Grimmory $version on $(uname -m)"
+  umbrel apps.list.query | jq -e --arg app "$app" --arg version "$version" \
+    'any(.[]; .id == $app and .version == $version and .port == 6067 and .requiresHttps)' >/dev/null
+}
+check_install
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
@@ -60,6 +74,19 @@ for entry in Books/lantern.epub BookDrop/almanac.epub; do
 done
 umbrel files.list.query --path /Home/Downloads/Grimmory/Books | jq -e 'any(.. | objects; .name? == "lantern.epub")' >/dev/null
 python3 .github/tests/grimmory/library.py create
+if [[ ${SCENARIO:-fresh} == upgrade ]]; then
+  git -C "$repo" rm -qr -- "$app"
+  cp -r "$app" "$repo/"
+  git -C "$repo" add "$app"
+  git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Update Grimmory' --allow-empty
+  # Refresh the disposable store immediately instead of waiting for its polling interval.
+  umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
+  umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
+  umbrel apps.update.mutate --appId "$app"
+  check_install
+  wait_ready
+  python3 .github/tests/grimmory/library.py upgraded
+fi
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 wait_ready
