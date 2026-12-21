@@ -27,6 +27,7 @@ with sync_playwright() as pw:
     checked(api.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}))
     page = context.new_page()
     page.goto("/", wait_until="domcontentloaded")
+    page.wait_for_load_state("load")
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     expect(page.get_by_text("Dumbbell", exact=True).first).to_be_visible()
     page.get_by_text("Dumbbell", exact=True).first.click()
@@ -35,8 +36,11 @@ with sync_playwright() as pw:
     # Chest selection uses the real SVG control and a Next server action.
     page.locator("#muscle-illustration g.cursor-pointer").nth(2).dispatch_event("click")
     page.get_by_role("button", name="Continue", exact=True).first.click()
-    expect(page.get_by_text("Start Workout", exact=True).first).to_be_visible()
-    print("Verified HTTPS, Umbrel login and workout builder")
+    expect(page.get_by_text("Shuffle", exact=True).first).to_be_visible()
+    page.locator("img[src*='equipment']").first.locator("..").click()
+    expect(page.locator("video")).to_be_visible()
+    assert checked(api.get("/workout-rest.mp4", headers={"Range":"bytes=0-63"})).headers["content-type"].startswith("video/mp4")
+    print("Verified HTTPS, Umbrel login, workout builder and local timer")
     assert checked(api.get("/api/exercises/all?limit=1")).json()["pagination"]["totalCount"] == 897
     exercises = checked(api.get("/api/exercises/all?muscle=CHEST&equipment=DUMBBELL")).json()["data"]
     assert exercises
@@ -49,11 +53,11 @@ with sync_playwright() as pw:
     assert user["email"] == account["email"]
     if phase == "install":
         workout = {
-            "id": "test-training", "status": "completed", "muscles": ["CHEST"],
+            "id": "test-training", "userId": user["id"], "status": "completed", "muscles": ["CHEST"],
             "startedAt": "2026-01-03T08:00:00Z", "endedAt": "2026-01-03T08:20:00Z",
             "exercises": [{"id": exercises[0]["id"], "order": 0, "sets": [{
                 "id": "test-set", "setIndex": 0, "types": ["WEIGHT", "REPS"],
-                "valuesInt": [7.5, 12], "units": ["kg"], "completed": True,
+                "valuesInt": [20, 12], "units": ["kg"], "completed": True,
             }]}],
         }
         checked(api.post("/api/workout-sessions/sync", data={"session": workout}, headers=headers))
@@ -61,6 +65,6 @@ with sync_playwright() as pw:
     assert (fixture / "owner-id").read_text() == user["id"]
     saved = checked(api.get("/api/workout-sessions/user/" + user["id"])).json()
     assert len(saved) == 1 and saved[0]["id"] == "test-training"
-    assert saved[0]["exercises"][0]["sets"][0]["valuesInt"] == [7.5, 12]
-    print("Verified local login, catalog, 7.5 kg and 12 reps after", phase)
+    assert saved[0]["exercises"][0]["sets"][0]["valuesInt"] == [20, 12]
+    print("Verified local login, catalog, 20 kg and 12 reps after", phase)
     browser.close()

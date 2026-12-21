@@ -7,7 +7,7 @@ fixture="$RUNNER_TEMP/workout-cool"
 repo="$fixture/repositories/umbrel-apps.git"
 mkdir -p "$repo"
 host() { docker exec workout-cool-host "$@"; }
-umbrel() { timeout --kill-after=5s 1200 docker exec workout-cool-host umbreld client "$@"; }
+umbrel() { timeout --kill-after=5s 540 docker exec workout-cool-host umbreld client "$@"; }
 
 if git grep -nE '(^|[^[:alnum:]])53847([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.yml' 'denny-*/docker-compose.yml' 'denny-*/exports.sh' ':!denny-workout-cool/*'; then
   echo 'Port already referenced by another package' >&2
@@ -96,14 +96,8 @@ ready() {
   local name image
   for service in db web; do
     name=${app}_${service}_1
-    for attempt in {1..720}; do
+    for attempt in {1..100}; do
       if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then break; fi
-      if (( attempt % 15 == 0 )); then
-        host docker ps -a --filter label=com.docker.compose.project="$app" --format '{{.Names}} {{.Status}}'
-        host docker exec "${app}_web_1" cat /runtime/status || true
-        retries=$(host docker inspect -f '{{.RestartCount}}' "${app}_install_1")
-        if (( retries > 1 )); then echo 'Repeated installer failure'; exit 1; fi
-      fi
       sleep 2
     done
     host docker inspect "$name" | jq -e '.[0] |
@@ -118,7 +112,7 @@ ready() {
   host docker network inspect "${app}_database" | jq -e '.[0].Internal' >/dev/null
   host docker exec "${app}_db_1" psql -U postgres -d workout_cool -Atc \
     "SELECT NOT (rolsuper OR rolcreaterole OR rolcreatedb) FROM pg_roles WHERE rolname='workout_cool'" | grep -qx t
-  host docker exec "${app}_web_1" sh -ec 'test "$(id -u)" = 1000 && test ! -w /runtime'
+  host docker exec "${app}_web_1" sh -ec 'test "$(id -u)" = 1000 && test ! -w /app/umbrel/catalog.cjs'
   host docker exec "${app}_db_1" psql -U postgres -d workout_cool -Atc 'SELECT count(*) FROM exercises' | grep -qx 897
 }
 

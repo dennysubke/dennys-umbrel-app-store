@@ -1,7 +1,10 @@
 'use strict';
-// Exercise text only. Source and checksum are fixed in the Dockerfile.
+// Public domain exercise text only. See README.md for provenance.
 const { PrismaClient } = require('@prisma/client');
-const entries = require('./exercises.json');
+const entries = JSON.parse(require('node:zlib').gunzipSync(
+  require('node:fs').readFileSync(__dirname + '/exercises.json.gz')
+));
+const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const db = new PrismaClient();
 const map = {
   'middle back': 'BACK', 'lower back': 'BACK', 'e-z curl bar': 'EZ_BAR',
@@ -21,6 +24,8 @@ function equipment(row) {
   return [...values];
 }
 async function seed(tx) {
+  // Protect this older release from accidental multi-account use.
+  await tx.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS workout_cool_one_account ON "user" ((1))`;
   if (await tx.exercise.count()) return;
   if (entries.length !== 897) throw new Error('Unexpected exercise catalog');
   const names = new Map(), values = new Map(), attrs = [], rows = [];
@@ -38,11 +43,11 @@ async function seed(tx) {
     const icon = eq.map(x => icons[x]).find(Boolean) || 'plate';
     const id = 'free-' + item.id;
     const slug = 'free-' + encodeURIComponent(item.id);
-    const description = item.instructions.map((s, i) => (i + 1) + '. ' + s).join('\n\n');
-    const introduction = [item.level, item.category, item.equipment].join(' · ');
+    const description = item.instructions.map((s, i) => '<p>' + (i + 1) + '. ' + escape(s) + '</p>').join('');
+    const introduction = escape([item.level, item.category, item.equipment].join(' · '));
     rows.push({ id, name: item.name, nameEn: item.name, slug, slugEn: slug,
       introduction, introductionEn: introduction, description, descriptionEn: description,
-      fullVideoImageUrl: '/images/equipment/' + icon + '.png' });
+      fullVideoUrl: '/workout-rest.mp4', fullVideoImageUrl: '/images/equipment/' + icon + '.png' });
     add(id, 'EQUIPMENT', eq);
     add(id, 'PRIMARY_MUSCLE', item.primaryMuscles.map(normalize));
     add(id, 'SECONDARY_MUSCLE', item.secondaryMuscles.map(normalize));

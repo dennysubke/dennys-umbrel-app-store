@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-workout-cool
 name: Workout.cool
 category: files
-version: "1.3.3"
+version: "1.3.2"
 tagline: A workout planner and training log with 897 exercises
 port: 53847
 requiresHttps: true
@@ -10,19 +10,21 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Pick the equipment you have, then tap the muscles you want to train on the body map. Workout.cool suggests exercises for your session. Swap a movement, reorder the list or add a favorite before you start.
 
-  Log each set as you go, including reps, time and fractional weights such as 7.5 kg. Use the rest timer between sets and review your previous sessions when planning the next one.
+  Track reps, time and whole-number weights as you train. Tap an equipment thumbnail to open written instructions and a one-minute rest timer. Review past sessions to decide how much to lift next time.
 
-  Choose Sign up to create a local account with your email address and a password. Sign in before training to save your history on Umbrel. Keep Require Umbrel login enabled. Password reset emails require an outgoing mail server in the app settings.
+  Choose Sign up to create your local account with an email address and password. Sign in before training to save your history on Umbrel. To reset passwords by email, configure an outgoing mail server in the app settings.
 
-  This community edition includes 897 exercises with English instructions from Free Exercise DB. Tap an equipment icon to read the steps. The hosted service's video library, coaching programs, Google sign-in and paid subscriptions are not included.
+  This version is for personal use. Keep Require Umbrel login enabled and do not expose the app publicly or share access. Version 1.3.2 does not reliably separate training histories across accounts, so this package allows one local account.
+
+  The local catalog includes 897 exercises from Free Exercise DB with English instructions. The hosted video library and coaching programs are not included. Use email sign-in. Google sign-in and paid subscriptions are not configured.
 releaseNotes: |-
-  First Community Store release of Workout.cool 1.3.3 for AMD64 and ARM64. Includes an exercise catalog, the workout builder, a rest timer and a persistent PostgreSQL training log.
+  First Community Store release using the official Workout.cool 1.3.2 image for AMD64 and ARM64. Includes local exercise data, a one-minute rest timer and persistent PostgreSQL storage.
 developer: Snouzy
 website: https://www.workout.cool
 repo: https://github.com/Snouzy/workout-cool
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-workout-cool
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/415
 dependencies: []
 permissions: []
 gallery:

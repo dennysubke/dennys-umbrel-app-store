@@ -36,7 +36,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 36
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -60,7 +60,7 @@ jobs:
         if: failure()
         run: |
           docker exec workout-cool-host docker ps -a --format '{{.Names}} {{.Status}}'
-          for service in install web db; do
+          for service in web db; do
             docker exec workout-cool-host docker logs --tail 35 "denny-workout-cool_${service}_1" 2>&1 |
               grep -Eiv "password|secret|authorization|token|key|GET /|POST /|credentials|cookie|environment" |
               sed -E "s/[[:alnum:]_-]{24,}/[redacted]/g" | cut -c1-220 | tail -20 || true
