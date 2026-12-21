@@ -1,0 +1,133 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-vouchervault_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  # Prepare only the mounted directory as root. Drop privileges before
+  # loading Django. Only this offline job receives the initial password.
+  setup:
+    image: &vault l4rm4nd/vouchervault:1.32.2@sha256:4c3f57919672b1cdd09221e373afa409f155f47a5139c621ab4c5204d0e5ad8c
+    user: "0:33"
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      SECRET_KEY: &secret ${APP_DENNY_VOUCHERVAULT_SECRET:?Missing Django key}
+    volumes:
+      - &database ${APP_DATA_DIR}/data/database:/opt/app/database
+    entrypoint: ["python", "-I", "-B", "-c"]
+    command:
+      - |
+        import os, sys, tempfile
+        from pathlib import Path
+
+        directory = Path("/opt/app/database")
+        os.chown(directory, 33, 33)
+        os.setgroups([])
+        os.setgid(33)
+        os.setuid(33)
+        directory.chmod(0o700)
+        os.umask(0o077)
+
+        target = directory / "db.sqlite3"
+        if target.exists():
+            if not target.is_file() or target.stat().st_size == 0:
+                sys.exit("Invalid database. Check the backup before restarting.")
+            sys.exit(0)
+
+        # Only expose a fully initialized database to the upstream entrypoint.
+        # An interrupted first run can be retried without resetting any users.
+        sys.path.insert(0, "/opt/app")
+        os.environ["DJANGO_SETTINGS_MODULE"] = "myproject.settings"
+        import django
+        from django.conf import settings
+        from django.core.management import call_command
+        from django.db import connections
+
+        with tempfile.TemporaryDirectory(dir=directory) as work:
+            fresh = Path(work) / target.name
+            settings.DATABASES["default"]["NAME"] = str(fresh)
+            django.setup()
+            from django.contrib.auth import get_user_model
+            call_command("migrate", interactive=False, verbosity=0)
+            call_command("create_default_periodic_tasks")
+            get_user_model().objects.create_superuser(
+                "admin", "admin@example.com", os.environ.pop("INITIAL_PASSWORD")
+            )
+            connections.close_all()
+            fresh.rename(target)
+
+  web:
+    image: *vault
+    user: "33:33"
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    networks: [frontend, queue]
+    restart: on-failure
+    stop_grace_period: 45s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      DOMAIN: ${APP_DENNY_VOUCHERVAULT_HOST:?Missing Umbrel hostname},${DEVICE_DOMAIN_NAME},${DEVICE_HOSTNAME}
+      PORT: "${APP_PROXY_PORT:?Missing Umbrel port}"
+      SECRET_KEY: *secret
+      SECURE_COOKIES: "True"
+      DB_ENGINE: sqlite3
+      REDIS_URL: redis://:${APP_DENNY_VOUCHERVAULT_REDIS:?Missing Redis password}@redis:6379/0
+      EXPIRY_THRESHOLD_DAYS: "30"
+      EXPIRY_LAST_NOTIFICATION_DAYS: "7"
+    volumes:
+      - *database
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8000/en/ping/', timeout=4).status == 204"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 7s
+      retries: 5
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "999:999"
+    networks: [queue]
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_VOUCHERVAULT_REDIS:?Missing Redis password}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        exec redis-server - --save "" --appendonly no <<SETTINGS
+        requirepass $$REDISCLI_AUTH
+        SETTINGS
+    tmpfs:
+      - /data:uid=999,gid=999,mode=0700,size=32m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 2s
+      timeout: 4s
+      retries: 6
+
+networks:
+  frontend: {}
+  queue:
+    internal: true
