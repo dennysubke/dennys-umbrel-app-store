@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-geopulse
+name: GeoPulse
+category: files
+version: "2.6.0"
+tagline: A personal GPS timeline with automatic trip detection and route playback
+port: 53946
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-geopulse/logo.png
+description: |-
+  Pick a day to see where you went, how you traveled and how long you stayed. GeoPulse turns GPS points into trips and stops on a map. Replay a route, compare distances by month or find the last time you visited a favorite place.
+
+  Import Google Maps Timeline or GPX files, or connect a tracking app such as OwnTracks, Overland or GPSLogger. If you use Immich, you can link your photo library to see pictures alongside your trips.
+
+  Open GeoPulse through Umbrel and register your first account to become the administrator. Keep Require Umbrel login enabled. Under Location Sources, add your tracker and copy its HTTPS address and credentials. Your phone must trust the Umbrel certificate and be able to reach your Umbrel. Only the GPS ingestion endpoints accept tracker credentials without an Umbrel login. MQTT is off.
+
+  Your history is stored on Umbrel. External map providers receive tile requests. Nominatim and Photon can receive coordinates when GeoPulse looks up place names. Review these settings before importing sensitive data.
+
+  GeoPulse 2.6.0 is distributed under the Business Source License 1.1 for personal, non-commercial use. See the project license for details.
+releaseNotes: |-
+  First Community Store release. GeoPulse 2.6.0 adds time periods for favorite places, a redesigned timeline and animated trip replays. You can also use Immich photos to fill gaps in your history.
+developer: Oleksandr Chalyi
+website: https://geopulse.cc/
+repo: https://github.com/tess1o/geopulse
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/416
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-geopulse/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-geopulse/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-geopulse/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: GEOPULSE_GEOCODING_NOMINATIM_URL
+    services: [backend]
+    default: "https://nominatim.openstreetmap.org"
+    note: Base URL for the primary place lookup service. Use your own Nominatim server to keep these requests local.
+  - name: GEOPULSE_GEOCODING_PHOTON_URL
+    services: [backend]
+    default: "https://photon.komoot.io"
+    note: Base URL for the fallback place lookup service. Set both URLs to local providers for private lookups.

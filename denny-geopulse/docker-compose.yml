@@ -1,0 +1,109 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-geopulse_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Only tracker uploads use GeoPulse source credentials without an Umbrel session.
+      PROXY_AUTH_WHITELIST: "/api/v1/gps/ingest/*"
+
+  web:
+    image: ghcr.io/tess1o/geopulse-ui:2.6.0@sha256:f9a28d25c175d8638b1a604e07d650a1668bb72a58652247fc0b09aa93f4f364
+    user: "1000:1000"
+    restart: on-failure
+    networks: [frontend, api]
+    depends_on:
+      backend: {condition: service_healthy}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logs
+    environment:
+      GEOPULSE_BACKEND_URL: http://backend:8080
+      CLIENT_MAX_BODY_SIZE: 1000M
+      OSM_RESOLVER: "127.0.0.11"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/system/health"]
+      start_period: 1m
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  backend:
+    image: ghcr.io/tess1o/geopulse-backend:2.6.0-native-compat@sha256:9f4b76df57a591f76200fcbba645a1f6cf603f913377ad0561be94949660c0e0
+    init: true
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    mem_limit: 768m
+    networks: [api, database]
+    depends_on:
+      db: {condition: service_healthy}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logs
+    entrypoint: ["/bin/sh", "/app/umbrel/start.sh"]
+    environment:
+      GEOPULSE_POSTGRES_URL: jdbc:postgresql://db:5432/geopulse
+      GEOPULSE_POSTGRES_USERNAME: geopulse
+      GEOPULSE_POSTGRES_PASSWORD: ${APP_DENNY_GEOPULSE_DB:?Missing database password}
+      # The separate restore connection creates the staging database and PostGIS extensions.
+      GEOPULSE_BACKUP_RESTORE_USERNAME: postgres
+      GEOPULSE_BACKUP_RESTORE_PASSWORD: ${APP_DENNY_GEOPULSE_DB_ADMIN:?Missing database administrator password}
+      GEOPULSE_PUBLIC_BASE_URL: https://${APP_DENNY_GEOPULSE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      GEOPULSE_AUTH_SECURE_COOKIES: "true"
+      GEOPULSE_CORS_ENABLED: "false"
+      GEOPULSE_FIRST_USER_ADMIN: "true"
+      GEOPULSE_HTTP_ACCESS_LOG_ENABLED: "false"
+      GEOPULSE_WEATHER_ENABLED: "false"
+      GEOPULSE_POI_ENABLED: "false"
+      GEOPULSE_MQTT_ENABLED: "false"
+      GEOPULSE_DB_POOL_MAX_SIZE: "8"
+    volumes:
+      - ${APP_DATA_DIR}/scripts/start.sh:/app/umbrel/start.sh:ro
+      - ${APP_DATA_DIR}/data/keys:/app/keys
+      - ${APP_DATA_DIR}/data/import:/data/geopulse-import
+      - ${APP_DATA_DIR}/data/backups:/data/geopulse-backups
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/system/health"]
+      start_period: 4m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  db:
+    image: imresamu/postgis:18-3.6-alpine@sha256:10a1b2f0af51c34166a8530e2fcb4b3335415f34ec95c8d3a3bb8e06031b2ae8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 256mb
+    logging: *logs
+    environment:
+      POSTGRES_DB: geopulse
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_GEOPULSE_DB_ADMIN:?Missing database administrator password}
+      GEOPULSE_DB_PASSWORD: ${APP_DENNY_GEOPULSE_DB:?Missing database password}
+    command: ["postgres", "-c", "timezone=UTC", "-c", "shared_buffers=128MB", "-c", "work_mem=8MB", "-c", "max_wal_size=512MB"]
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/scripts/init.sql:/docker-entrypoint-initdb.d/20-geopulse.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "geopulse", "-d", "geopulse"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+networks:
+  frontend: {}
+  api: {}
+  database:
+    internal: true
