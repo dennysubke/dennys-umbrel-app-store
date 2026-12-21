@@ -72,6 +72,15 @@ jobs:
               grep -Ei 'index|migrat|error|failed|cannot|denied|invalid|missing|fatal|done' |
               grep -Eiv 'password|secret|token|key|authorization|postgres://|[?].*=' | cut -c1-220 || true
           done
+      - name: Diagnose failed image builds after Umbrel rollback
+        if: failure()
+        run: |
+          if ! docker exec freehire-host docker image ls --format '{{.Repository}}' | grep -q '^denny-freehire'; then
+            docker cp denny-freehire/hooks/build freehire-host:/tmp/build
+            for target in backend web; do
+              docker exec freehire-host docker build --progress=plain --target "$target" /tmp/build
+            done
+          fi
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv freehire-host

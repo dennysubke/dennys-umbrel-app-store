@@ -61,7 +61,11 @@ for attempt in 1 2 3; do
     status=$?
   fi
   grep -Eiv 'password|secret|token|key|authorization' "$fixture/install.log" |
-    tail -40 | sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' >&2 || true
+    head -20 | sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' >&2 || true
+  host journalctl -u umbrel --no-pager -o cat -n 1400 |
+    grep -Ei '=> ERROR|failed|exit code|no such|unhealthy|permission denied|not found|^#|invalid|err_|unexpected|cannot|error:|denied|refused|timeout|does not exist' |
+    grep -Eiv 'password|secret|token|key|authorization|postgres://|cookie|[?].*=' |
+    sed -E 's/[a-zA-Z0-9_-]{32,}/[redacted]/g' | tail -65 | cut -c1-400 || true
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
     exit "$status"

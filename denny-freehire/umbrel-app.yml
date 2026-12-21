@@ -22,7 +22,7 @@ website: https://freehire.me
 repo: https://github.com/strelov1/freehire
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-freehire
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/405
 dependencies: []
 permissions: []
 gallery:

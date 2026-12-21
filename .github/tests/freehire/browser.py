@@ -38,6 +38,8 @@ with sync_playwright() as pw:
         # Only public catalogue views from the disposable host, before creating an account.
         views = Path(fixture, "views")
         views.mkdir(exist_ok=True)
+        context.add_init_script("""localStorage.setItem('hire.support-toast-dismissed','1');
+                                   localStorage.setItem('hire.onboarding','seen');""")
         page = context.new_page()
         for name, route in [("jobs", "/jobs"), ("employers", "/companies"), ("skills", "/insights"),
                             ("search", "/jobs?q=engineer"), ("home", "/")]:
@@ -62,7 +64,8 @@ with sync_playwright() as pw:
     print("Verified local account and private CV storage", stage)
     page = context.new_page()
     assert page.goto("/jobs", wait_until="domcontentloaded").ok
-    assert page.evaluate("window.isSecureContext")
+    assert page.evaluate("window.isSecureContext && !window.gtag")
+    assert "8.2M+" not in page.title()
     page.get_by_text(jobs[0]["title"], exact=False).first.wait_for(state="visible", timeout=35000)
     print("Rendered a real job from the local database")
     browser.close()

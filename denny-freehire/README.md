@@ -9,7 +9,7 @@ Search vacancies from employer career pages, review the original posting and tra
 3. Give the first import a few minutes. Open **Jobs** and try searching for a skill or filtering by country. Search requests run locally. Opening an employer link takes you to its external site.
 4. For saved jobs, CVs and application tracking, register inside Freehire with an email address and a unique password. Registration is open to people who can access the app. Accounts are local and separate from freehire.me. Save your password in a password manager.
 
-The package does not configure outbound email, password resets, OAuth, inbox integrations, paid AI services or automatic applications. Some options for these services may still be visible in the upstream interface. No Gmail account or API key is needed for local search and tracking.
+The package does not configure outbound email, password resets, OAuth, inbox integrations, paid AI services or automatic applications. Some options for these services may still be visible in the upstream interface. No Gmail account or API key is needed for local search and tracking. This build disables the hosted analytics scripts. Your browser can still request company logos from logo.freehire.me, load external badges and follow links to employer sites.
 
 ## Listings
 

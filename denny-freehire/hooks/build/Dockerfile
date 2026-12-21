@@ -14,7 +14,7 @@ RUN mkdir /out && go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/ \
 # Upstream's Dockerfile downloads x86_64 on both platforms.
 FROM source AS typst
 ARG TARGETARCH
-RUN case "$TARGETARCH" in \
+RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
       amd64) arch=x86_64; sha=59b207df01be2dab9f13e80f73d04d7ff8273ffd46b3dd1b9eef5c60f3eeabea ;; \
       arm64) arch=aarch64; sha=cdf50ffc7b8ba759ed02200632eda3d78eb8b99aacb6611f4f75684990647620 ;; \
       *) exit 1 ;; \
@@ -44,8 +44,9 @@ RUN pnpm install --frozen-lockfile && pnpm run build
 COPY --from=source /src/web /web
 WORKDIR /web
 # Stage the two large compiles consecutively on small home servers.
-RUN --mount=type=bind,from=binaries,source=/out,target=/tmp/compiled \
-    pnpm install --frozen-lockfile && pnpm run build && pnpm prune --prod
+COPY --from=binaries /out/migrate /tmp/build-order
+COPY local-web.cjs /tmp/local-web.cjs
+RUN node /tmp/local-web.cjs && pnpm install --frozen-lockfile && pnpm run build && pnpm prune --prod
 
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
 RUN apk add --no-cache nginx nginx-mod-http-brotli && chmod 0755 /var/lib/nginx
