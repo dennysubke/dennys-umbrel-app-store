@@ -1,0 +1,53 @@
+services:
+  app_proxy:
+    networks: [default, studio]
+    environment:
+      APP_HOST: denny-stemdeck_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+    networks: [studio]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /data
+      STEMDECK_DATA_DIR: /data
+      STEMDECK_JOBS_DIR: /data/jobs
+      STEMDECK_MODELS_DIR: /data/models
+      XDG_CACHE_HOME: /data/cache
+      TORCH_HOME: /data/models/torch
+      STEMDECK_FFMPEG: /usr/bin/ffmpeg
+      STEMDECK_FFPROBE: /usr/bin/ffprobe
+      STEMDECK_FPCALC: /usr/bin/fpcalc
+      STEMDECK_PERSIST_LIBRARY: "1"
+      STEMDECK_ALLOW_NETWORK: "1"
+      STEMDECK_DEMUCS_DEVICE: cpu
+      STEMDECK_MAX_PENDING_JOBS: "5"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMBA_CACHE_DIR: /data/cache/numba
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m,mode=1777
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8000/api/health',timeout=6))['status']=='ok'"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  studio: {}
