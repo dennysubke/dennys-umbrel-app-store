@@ -72,7 +72,7 @@ services:
       REDIS_PASSWORD: &redispass ${APP_DENNY_NOMAD_REDIS:?Missing Redis password}
       TZ: ${TZ:-Etc/UTC}
     volumes:
-      - ${APP_DATA_DIR}/data/storage:/app/storage
+      - ${APP_DATA_DIR}/data/content:/app/storage
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
       interval: 25s
@@ -131,7 +131,7 @@ services:
     entrypoint: ["/usr/bin/dumb-init", "--", "/usr/local/bin/kiwix-serve"]
     command: ["--library", "/data/kiwix-library.xml", "--monitorLibrary", "--address=all", "--port=8080", "--urlRootLocation=/library"]
     volumes:
-      - ${APP_DATA_DIR}/data/storage/zim:/data:ro
+      - ${APP_DATA_DIR}/data/content/zim:/data:ro
 
   education:
     <<: *base

@@ -16,7 +16,7 @@ Allow room for the service images and leave free space for downloads and tempora
 
 | Data directory | Contents |
 | --- | --- |
-| storage | ZIM archives, maps, uploads and download state |
+| content | ZIM archives, maps, uploads and download state |
 | mysql | Command Center database and preferences |
 | redis | Background job queue |
 | kolibri | Courses, accounts and progress |
@@ -29,4 +29,4 @@ Stop the app before copying the entire data directory. Keep an Umbrel backup tha
 
 The Umbrel proxy serves the Command Center, Kiwix at /library/ and Kolibri at /learn/ on HTTPS port 53846. No database or inference API is published on the host. A pre-start hook creates private data directories. Umbrel derives the application key, MySQL passwords and Redis password separately for each installation.
 
-Umbrel manages the bundled services and software updates. The app can update its downloaded content. This build omits the Docker socket, host monitoring, GPU passthrough and the Supply Depot installer. Features that require managing additional containers are unavailable. The connectivity check uses the endpoint in advanced settings unless INTERNET_STATUS_TEST_URL overrides it. Only import content and models from trusted sources.
+Umbrel manages the bundled services and software updates. The app can update its downloaded content. This build omits the Docker socket, host monitoring, GPU passthrough and the Supply Depot installer. Features that require managing additional containers are unavailable. Creator Packs that require the official release key are unavailable. The connectivity check uses the endpoint in advanced settings unless INTERNET_STATUS_TEST_URL overrides it. Only import content and models from trusted sources.

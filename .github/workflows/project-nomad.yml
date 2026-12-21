@@ -57,9 +57,10 @@ jobs:
       - name: Test the Command Center, offline reader, classroom and persistence over HTTPS
         run: bash .github/tests/project-nomad/install.sh
       - name: Save Command Center previews from the disposable host
-        if: success() && runner.arch == 'X64'
+        if: always() && runner.arch == 'X64'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          if-no-files-found: ignore
           name: project-nomad-previews
           retention-days: 2
           path: ${{ runner.temp }}/project-nomad/previews/*.png
