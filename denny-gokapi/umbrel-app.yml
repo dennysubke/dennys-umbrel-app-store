@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-gokapi
+name: Gokapi
+category: files
+version: "2.2.4"
+tagline: A file sharing app with expiring links and upload requests
+port: 53842
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gokapi/logo.png
+description: |-
+  Send a file that disappears after one download, or give your friends a week to grab a photo album. Set a download limit, an expiry date or both. Add a password before uploading if you want an extra check.
+
+  Need files from someone else? Create a File Request, add a note and set limits on the number and size of files. Guests can upload through the link without seeing your other files or signing in to Umbrel.
+
+  Open Gokapi over HTTPS and sign in as admin with the app password shown by Umbrel. Setup is automatic. Keep Require Umbrel login enabled to protect the management pages. Anyone who can reach your server and has a valid link can use it, subject to the limits you set.
+
+  Links use your Umbrel's local address by default. For remote sharing, first arrange a reachable HTTPS address and then set GOKAPI_PUBLIC_HOST in the app settings. Gokapi stores files locally with server-side encryption. The key stays on your Umbrel.
+releaseNotes: |-
+  First Community Store release of Gokapi 2.2.4 for AMD64 and ARM64. Includes automatic admin setup, local SQLite storage, password-protected downloads and guest file requests.
+developer: Forceu
+website: https://gokapi.readthedocs.io/
+repo: https://github.com/Forceu/Gokapi
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/408
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gokapi/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gokapi/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gokapi/3.webp
+path: /admin
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: GOKAPI_PUBLIC_HOST
+    services: [initialize]
+    note: Optional HTTPS hostname for shared links, such as files.example.org or files.example.org:8443. Omit the protocol and path. Leave blank for the local Umbrel address.
