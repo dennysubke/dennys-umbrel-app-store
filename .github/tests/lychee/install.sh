@@ -128,6 +128,7 @@ for phase in install import restart; do
     done
   fi
   host docker exec -u 1000 "$web" php -r '
+    require "vendor/autoload.php";
     $config = require "bootstrap/cache/config.php";
     if ($config["app"]["timezone"] !== $argv[1] ||
         $config["mail"]["default"] !== "array" ||
