@@ -1,0 +1,77 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-tapmap_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  monitor:
+    image: olalie/tapmap:v1.16.1@sha256:6a446ae753713b48c9965405275de2a8c54cf848dc38906143746f72cd56f1a7
+    # psutil needs the host socket tables. Keep the PID namespace private.
+    network_mode: host
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 45s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      TAPMAP_IN_DOCKER: "1"
+      TAPMAP_DATA_DIR: /data
+      # Werkzeug listens on a Unix socket only, never on a host TCP port.
+      TAPMAP_HOST: unix:///run/tapmap/http.sock
+      TAPMAP_LAUNCH_BROWSER: "false"
+      TAPMAP_CACHE_RETENTION_MIN: "0"
+      TAPMAP_LAT: ""
+      TAPMAP_LON: ""
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/tapmap:/data
+      - ${APP_DATA_DIR}/run:/run/tapmap
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(4); s.connect('/run/tapmap/http.sock'); s.sendall(b'GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n'); assert b' 200 ' in s.recv(64)"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    networks: [frontend]
+    depends_on:
+      monitor: {condition: service_healthy}
+    user: "1000:1000"
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/run:/run/tapmap:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      start_period: 20s
+      start_interval: 2s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "2m", max-file: "2"}
+
+networks:
+  frontend:
+    internal: true

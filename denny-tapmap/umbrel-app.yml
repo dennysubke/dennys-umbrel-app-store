@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-tapmap
+name: TapMap
+category: networking
+version: "1.16.1"
+tagline: A live world map of your Umbrel’s network connections
+port: 28387
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [monitor]
+    default: Etc/UTC
+    note: Time zone for daily reports and logs, for example Europe/Berlin.
+  - name: TAPMAP_CACHE_RETENTION_MIN
+    services: [monitor]
+    default: "0"
+    note: Minutes to keep inactive connections on the map. Zero keeps them until you clear the cache or restart. The 30-day history is separate.
+  - name: TAPMAP_LAT
+    services: [monitor]
+    note: Optional latitude from -90 to 90. Set both coordinates to skip public IP lookup. A nearby city is enough.
+  - name: TAPMAP_LON
+    services: [monitor]
+    note: Optional longitude from -180 to 180. Use a decimal point for both coordinates.
+backupIgnore:
+  - run/http.sock
+  - data/tapmap/tapmap.lock
+  - data/tapmap/tapmap.log
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tapmap/logo.png
+description: |-
+  See where your Umbrel connects on a live world map. Select a country to explore its history, check which providers appear most often and use the daily report to spot changes over the last 30 days.
+
+  Open TapMap from Umbrel and keep Require Umbrel login enabled. TapMap has no separate password. On first launch it downloads the free DB-IP Lite databases. It looks up locations locally and uses a public IP service for your own map marker unless you set both coordinates in the app settings.
+
+  TapMap sees connections in the host network. Apps on isolated Docker networks and other devices on your LAN are outside its view. Host process names are unavailable. Press O and select Show system processes to see listening ports.
+releaseNotes: |-
+  First Community Store release with Umbrel sign-in, persistent history and settings for the time zone, map cache and local marker.
+developer: Ola Lie
+website: https://olalie.github.io/tapmap/
+repo: https://github.com/olalie/tapmap
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/422
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tapmap/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tapmap/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tapmap/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
