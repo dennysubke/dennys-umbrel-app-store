@@ -1,0 +1,77 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-warracker_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/sassanix/warracker/main:1.1.0@sha256:66051d0db16ee8f6c2f50755d34ea1136231be4188fb21ca8f21afe70685ee41
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [frontend, database]
+    restart: on-failure
+    stop_grace_period: 45s
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: warracker
+      DB_USER: warracker
+      DB_PASSWORD: &dbpass ${APP_DENNY_WARRACKER_DB:?Missing database password}
+      SECRET_KEY: ${APP_DENNY_WARRACKER_SECRET:?Missing session key}
+      FRONTEND_URL: &origin https://${APP_DENNY_WARRACKER_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      APP_BASE_URL: *origin
+      FLASK_ENV: production
+      FLASK_DEBUG: "false"
+      MAX_UPLOAD_MB: "32"
+      NGINX_MAX_BODY_SIZE_VALUE: 32M
+      WARRACKER_MEMORY_MODE: optimized
+      OCR_LANGUAGES: eng+deu
+      SMTP_HOST: localhost
+      SMTP_PORT: "587"
+      SMTP_USE_TLS: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/data/uploads
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 30s
+      start_period: 2m
+      start_interval: 4s
+      timeout: 12s
+      retries: 5
+
+  db:
+    image: postgres:15.20-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_DB: warracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_WARRACKER_DB_ADMIN:?Missing database administrator password}
+      WARRACKER_DB_PASSWORD: *dbpass
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/scripts/init.sql:/docker-entrypoint-initdb.d/10-warracker.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'PGPASSWORD="$$WARRACKER_DB_PASSWORD" psql -h 127.0.0.1 -U warracker -d warracker -c "SELECT 1" >/dev/null']
+      interval: 15s
+      start_period: 1m
+      start_interval: 3s
+      timeout: 5s
+      retries: 8
+
+networks:
+  frontend: {}
+  database:
+    internal: true
