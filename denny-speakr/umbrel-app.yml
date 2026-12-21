@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-speakr
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/models/*
+category: ai
+name: Speakr
+version: "0.12.8"
+tagline: A voice recorder with local Whisper transcription and searchable notes
+description: |-
+  Record a meeting, interview or voice memo in your browser, or upload an audio or video file. Speakr transcribes the audio on your Umbrel. Search for a phrase, listen back, correct the transcript and keep your own notes alongside it.
+
+  Open Speakr over HTTPS. Sign in with admin@example.com and the app password shown by Umbrel. Trust your Umbrel certificate and allow microphone access to record in the browser.
+
+  The first start downloads about 153 MB from Hugging Face and PyPI for the multilingual Whisper Base model and its CPU runtime. Transcription then works without an API key, a GPU or an internet connection. Longer recordings can take a while on small devices.
+
+  To use summaries or chat, add a language model in Admin → System settings → Language models. Automatic speaker identification needs a different transcription service. If you connect an external provider, it can receive the audio or text it processes.
+releaseNotes: |-
+  The first Community Store package includes Speakr 0.12.8 Lite and local Whisper transcription on AMD64 and ARM64. Recordings, transcripts and account settings stay in persistent storage. Public links and self-registration are off by default.
+developer: Murtaza Nasir
+website: https://murtaza-nasir.github.io/speakr/
+dependencies: []
+repo: https://github.com/murtaza-nasir/speakr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+port: 18953
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-speakr/logo.png
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-speakr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-speakr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-speakr/3.webp
+path: ""
+defaultUsername: admin@example.com
+defaultPassword: ""
+deterministicPassword: true
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/398

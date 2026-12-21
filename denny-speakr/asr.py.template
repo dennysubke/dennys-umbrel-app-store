@@ -1,0 +1,72 @@
+"""Private Speakr ASR endpoint. Only one request uses the CPU model at a time."""
+import subprocess
+import tempfile
+import threading
+
+import numpy as np
+from flask import Flask, request
+
+from models import load_runtime
+
+runtime = tempfile.TemporaryDirectory()
+model_path = load_runtime(runtime.name)
+
+import _pywhispercpp as whisper
+from pywhispercpp.model import Model
+
+model = Model(model_path, context_params={"use_gpu": False}, n_threads=2,
+              no_context=True, print_progress=False, print_realtime=False,
+              print_timestamps=False, redirect_whispercpp_logs_to=None)
+languages = set(model.available_languages()) | {"auto"}
+lock = threading.Lock()
+app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 256 * 1024 * 1024
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "model": "base"}
+
+
+@app.get("/v1/models")
+def list_models():
+    return {"data": [{"id": "base", "owned_by": "local"}]}
+
+
+@app.post("/asr")
+def transcribe():
+    audio = request.files.get("audio_file")
+    if audio is None:
+        return {"error": "Missing audio_file"}, 400
+    language = request.args.get("language") or "auto"
+    if language not in languages:
+        return {"error": "Unsupported language"}, 400
+    prompt = ". ".join(filter(None, (request.args.get("initial_prompt"),
+                                     request.args.get("hotwords"))))[:1024]
+    # Speakr splits files longer than ten minutes. Bound decoded samples even
+    # when the media metadata understates the duration. Never truncate silently.
+    with lock, tempfile.NamedTemporaryFile() as source:
+        audio.save(source)
+        source.flush()
+        try:
+            pcm = subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+                "-i", source.name, "-vn", "-t", "621", "-ar", "16000", "-ac", "1",
+                "-f", "s16le", "pipe:1",
+            ], check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=180).stdout
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            return {"error": "Failed to decode audio"}, 422
+        if not pcm:
+            return {"error": "No audio samples"}, 422
+        if len(pcm) > 620 * 32000:
+            return {"error": "Audio too long. Enable ASR chunking in Speakr."}, 413
+        samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32)
+        samples /= 32768
+        segments = model.transcribe(samples, language=language, initial_prompt=prompt)
+        detected = whisper.whisper_lang_str(whisper.whisper_full_lang_id(model._ctx))
+        return {
+            "language": detected,
+            "text": " ".join(s.text.strip() for s in segments),
+            "segments": [{"start": s.t0 / 100, "end": s.t1 / 100, "text": s.text}
+                         for s in segments],
+        }

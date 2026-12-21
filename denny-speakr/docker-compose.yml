@@ -1,0 +1,120 @@
+x-image: &image learnedmachine/speakr:0.12.8-lite@sha256:1df487a0d2070f4c6e50283385a0c6183888eb00d03abd1f257214b3de5b3e49
+x-service: &service
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  entrypoint: ["python", "-Bu"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+x-speakr: &speakr
+  <<: *service
+  volumes:
+    - ${APP_DATA_DIR}/web.py:/package/umbrel_web.py:ro
+    - ${APP_DATA_DIR}/data/instance:/data/instance
+    - ${APP_DATA_DIR}/data/uploads:/data/uploads
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,noexec,size=512m,uid=1000,gid=1000,mode=0700
+
+x-settings: &settings
+  PYTHONPATH: /app:/package
+  HOME: /tmp
+  ALLOW_REGISTRATION: "false"
+  ENABLE_PUBLIC_SHARING: "false"
+  SESSION_COOKIE_SECURE: "true"
+  # HSTS would also upgrade unrelated HTTP apps on the same hostname.
+  HSTS_HEADER: ""
+  TRANSCRIPTION_CONNECTOR: asr_endpoint
+  ASR_BASE_URL: http://whisper:9000
+  ASR_DIARIZE: "false"
+  ASR_ASYNC_JOBS: "false"
+  ASR_ENABLE_CHUNKING: "true"
+  ASR_MAX_DURATION_SECONDS: "600"
+  ASR_TIMEOUT: "3600"
+  DEFAULT_AUTO_SUMMARIZATION: "false"
+  JOB_QUEUE_WORKERS: "1"
+  CONVERT_QUEUE_WORKERS: "1"
+  SUMMARY_QUEUE_WORKERS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-speakr_web_1
+      APP_PORT: "8899"
+      PROXY_AUTH_ADD: "true"
+
+  # No credentials or recordings are available to the downloader.
+  models:
+    image: *image
+    <<: *service
+    networks: [downloads]
+    command: ["-I", "/package/models.py"]
+    volumes:
+      - ${APP_DATA_DIR}/models.py:/package/models.py:ro
+      - ${APP_DATA_DIR}/data/models:/models
+
+  whisper:
+    image: *image
+    <<: *service
+    restart: on-failure
+    depends_on:
+      models: {condition: service_completed_successfully}
+    networks: [speech]
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /package
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "2"
+    command: ["-m", "gunicorn", "--bind", "0.0.0.0:9000", "--workers", "1", "--threads", "3", "--timeout", "3600", "--no-control-socket", "asr:app"]
+    volumes:
+      - ${APP_DATA_DIR}/asr.py:/package/asr.py:ro
+      - ${APP_DATA_DIR}/models.py:/package/models.py:ro
+      - ${APP_DATA_DIR}/data/models:/models:ro
+    tmpfs:
+      - /tmp:rw,exec,nosuid,nodev,size=384m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "python", "-IBc", "from urllib.request import urlopen; urlopen('http://127.0.0.1:9000/health', timeout=5).close()"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  initialize:
+    image: *image
+    <<: *speakr
+    network_mode: none
+    environment:
+      <<: *settings
+      ADMIN_USERNAME: admin
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+    command: ["/package/umbrel_web.py"]
+
+  web:
+    image: *image
+    <<: *speakr
+    restart: on-failure
+    stop_grace_period: 60s
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      whisper: {condition: service_healthy}
+    networks: [frontend, speech]
+    environment: *settings
+    command: ["-m", "gunicorn", "--bind", "0.0.0.0:8899", "--workers", "1", "--threads", "8", "--timeout", "600", "--no-control-socket", "umbrel_web:app"]
+    healthcheck:
+      test: ["CMD", "python", "-IBc", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8899/login', timeout=5).close()"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+networks:
+  frontend: {}
+  speech: {internal: true}
+  downloads: {}

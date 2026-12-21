@@ -1,0 +1,83 @@
+"""Cache pinned downloads. The offline worker rechecks them before loading."""
+import hashlib
+import os
+import platform
+import sys
+import time
+from pathlib import Path
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+CACHE = Path("/models")
+MODEL = "ggml-base.bin"
+FILES = {
+    MODEL: (
+        "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+        "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"),
+    "tqdm-4.70.2.whl": (
+        "https://files.pythonhosted.org/packages/62/3b/1be88874b4a3ba59026e1eb28bf3a1e9b56641162e86cbfd38baeb3282d9/tqdm-4.70.2-py3-none-any.whl",
+        "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e"),
+    "platformdirs-4.16.0.whl": (
+        "https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl",
+        "b1e850499b77dd0c1d949a34c72f54efa964c59e66eb94bcc9ea05ceeb33dc18"),
+}
+ARCH = platform.machine()
+FILES[f"pywhispercpp-1.5.1-{ARCH}.whl"] = {
+    "x86_64": (
+        "https://files.pythonhosted.org/packages/72/dc/fb7a441ea45bcc3449f06ad3d6f7f8c6c0705e4a3d62a70f0635c83481b7/pywhispercpp-1.5.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "a70839d9a1f569e1e5424f27ed01a32133d658beae4cd1459eb39de1e0483bba"),
+    "aarch64": (
+        "https://files.pythonhosted.org/packages/5a/4e/56ac240c213086272e688b24ca7dc757965c56481c4604528b68f4c90082/pywhispercpp-1.5.1-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "3fd5ce38397f27e1173423f82f14089da2f61a45b2f1fb307a943765f5c56b3e"),
+}[ARCH]
+
+
+def valid(path, digest):
+    if not path.is_file() or path.is_symlink():
+        return False
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest() == digest
+
+
+def download(name, url, digest):
+    path = CACHE / name
+    if valid(path, digest):
+        return
+    temp = path.with_suffix(".part")
+    for attempt in range(4):
+        try:
+            print(f"Downloading {name} (attempt {attempt + 1})")
+            temp.unlink(missing_ok=True)
+            with urlopen(url, timeout=90) as response, temp.open("xb") as dest:
+                while block := response.read(1024 * 1024):
+                    dest.write(block)
+                    if dest.tell() > 150_000_000:
+                        raise ValueError("Unexpected download size")
+            if not valid(temp, digest):
+                raise ValueError(f"Checksum mismatch for {name}")
+            temp.replace(path)
+            return
+        except Exception:
+            temp.unlink(missing_ok=True)
+            if attempt == 3:
+                raise
+            time.sleep(3 * (attempt + 1))
+
+
+def load_runtime(folder):
+    for name, (_, digest) in FILES.items():
+        path = CACHE / name
+        if not valid(path, digest):
+            raise RuntimeError(f"Invalid {name}. Restart Speakr to repair the model cache.")
+        if name.endswith(".whl"):
+            with ZipFile(path) as wheel:
+                wheel.extractall(folder)
+    sys.path.insert(0, folder)
+    return str(CACHE / MODEL)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    for name, (url, digest) in FILES.items():
+        download(name, url, digest)
+    print("Whisper Base and CPU runtime verified.")
