@@ -1,0 +1,98 @@
+x-runtime: &runtime
+  image: ghcr.io/raunot/rewindarr:5.21.0@sha256:e426df40d17175b8ca2c0afe6f8769f850b9954f2451585ae281b48da95d0105
+  user: "1000:1000"
+  restart: on-failure
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, rewindarr]
+    environment:
+      APP_HOST: denny-rewindarr_web_1
+      APP_PORT: 8383
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    <<: *runtime
+    networks: [rewindarr]
+    stop_grace_period: 30s
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "8383"
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+    tmpfs:
+      - /app/.next/cache:uid=1000,gid=1000,mode=0700,size=128m
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8383/api/health"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Only this optional client joins other app networks. Keep the setup
+  # page on its own network even when connecting to apps on this Umbrel.
+  media:
+    <<: *runtime
+    networks:
+      rewindarr:
+        aliases: [local-media]
+    healthcheck: {disable: true}
+    environment:
+      LOCAL_MEDIA: "Off"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$$LOCAL_MEDIA" = Off ]; then exec tail -f /dev/null; fi
+        exec node --input-type=module <<'JS'
+        import {lookup} from 'node:dns/promises'
+        import {createConnection, createServer, BlockList} from 'node:net'
+        import {networkInterfaces} from 'node:os'
+
+        const selected = process.env.LOCAL_MEDIA.split('+')
+        // This alias is on the Rewindarr network only.
+        const {address} = await lookup('local-media', {family: 4})
+        const targets = [
+          ['Tautulli', 'tautulli_web_1', 8181],
+          ['Tracearr', 'denny-tracearr_web_1', 3000],
+          ['Jellyfin', 'jellyfin_server_1', 8096],
+        ]
+        for (const [service, host, port] of targets) {
+          if (!selected.includes(service)) continue
+          createServer(async client => {
+            client.on('error', () => client.destroy())
+            try {
+              const remote = await lookup(host, {family: 4})
+              // Never send a credential off the attached Docker subnets if
+              // a service is stopped or external DNS supplies an answer.
+              const allowed = new BlockList()
+              for (const nic of Object.values(networkInterfaces()).flat()) {
+                if (nic.family !== 'IPv4' || nic.internal || nic.address === address) continue
+                const [ip, bits] = nic.cidr.split('/')
+                allowed.addSubnet(ip, Number(bits))
+              }
+              if (!allowed.check(remote.address) || client.destroyed) return client.destroy()
+              const upstream = createConnection({host: remote.address, port, timeout: 15000})
+              upstream.once('connect', () => upstream.setTimeout(0))
+              upstream.on('timeout', () => upstream.destroy())
+              upstream.on('error', () => client.destroy())
+              client.on('close', () => upstream.destroy())
+              upstream.on('close', () => client.destroy())
+              client.pipe(upstream).pipe(client)
+            } catch {
+              client.destroy()
+            }
+          }).listen(port, address)
+        }
+        JS
+
+networks:
+  rewindarr: {}

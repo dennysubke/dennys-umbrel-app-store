@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# The owner opts in through Umbrel. Only our stateless helper joins the
+# chosen frontend networks. No app needs the Docker socket or a host port.
+set -euo pipefail
+container=denny-rewindarr_media_1
+mode=$(docker inspect "$container" | jq -r '.[0].Config.Env[] | select(startswith("LOCAL_MEDIA=")) | ltrimstr("LOCAL_MEDIA=")')
+
+connect_media_network() {
+  local network=$1
+  if ! docker network inspect "$network" >/dev/null 2>&1; then
+    echo "$network is unavailable. Start the selected app, then restart Rewindarr." >&2
+    return 0
+  fi
+  if ! docker inspect "$container" | jq -e --arg network "$network" '.[0].NetworkSettings.Networks | has($network)' >/dev/null; then
+    docker network connect "$network" "$container"
+  fi
+}
+
+case "$mode" in
+  Tautulli|Jellyfin|Tracearr+Jellyfin) connect_media_network umbrel_main_network ;;
+esac
+case "$mode" in
+  Tracearr|Tracearr+Jellyfin) connect_media_network denny-tracearr_tracearr ;;
+esac
