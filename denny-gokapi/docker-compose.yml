@@ -1,0 +1,72 @@
+x-gokapi: &gokapi f0rc3/gokapi:v2.2.4@sha256:43cd93b9e1f02d760923f67f6e74e1c4d4a9cccb9b08fa42ad60770333f231eb
+
+services:
+  app_proxy:
+    networks: [default, transfers]
+    environment:
+      APP_HOST: denny-gokapi_web_1
+      APP_PORT: 53842
+      PROXY_AUTH_ADD: "true"
+      # Only recipient pages, their resources and Gokapi's scoped guest upload
+      # endpoints bypass Umbrel login. Keep all management APIs private.
+      PROXY_AUTH_WHITELIST: >-
+        /d,/d/*,/dh/*,/downloadFile,/h/*,/error,/publicUpload,
+        /api/uploadrequest/chunk/reserve,/api/uploadrequest/chunk/unreserve,
+        /api/uploadrequest/chunk/add,/api/uploadrequest/chunk/complete,
+        /assets/*,/css/min/*,/js/min/*,/favicon-apple-touch-icon.png,
+        /favicon-16x16.png,/favicon-32x32.png,/favicon.ico,/site.webmanifest
+
+  initialize:
+    image: *gokapi
+    network_mode: none
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      LAN_HOST: ${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      GOKAPI_PUBLIC_HOST: ""
+    command: ["/bin/sh", "/initialize.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/initialize.sh.template:/initialize.sh:ro
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/files:/app/data
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  web:
+    image: *gokapi
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    networks: [transfers]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      TMPDIR: /app/data
+      GOKAPI_MIN_FREE_SPACE: "1024"
+      GOKAPI_MIN_LENGTH_PASSWORD: "12"
+      GOKAPI_LENGTH_ID: "24"
+    command: ["/bin/sh", "-ec", "umask 077; test -s config/config.json && test -s data/gokapi.sqlite || exit 1; exec /app/gokapi"]
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config:ro
+      - ${APP_DATA_DIR}/data/files:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 6 http://127.0.0.1:53842/login | grep -q 'id=\"username\"'"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: *logs
+
+networks:
+  transfers: {internal: true}

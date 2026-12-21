@@ -1,0 +1,57 @@
+#!/bin/sh
+# Runs offline in the official image before the server can accept requests.
+set -eu
+umask 077
+fail() { echo "$1" >&2; exit 1; }
+host=${GOKAPI_PUBLIC_HOST:-${LAN_HOST:?Missing LAN host}}
+case "$host" in
+  *[!A-Za-z0-9.:-]*|.*|-*|*..*|*:*:*) fail 'Enter a hostname with an optional port, without a scheme or path.' ;;
+esac
+printf '%s\n' "$host" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[1-9][0-9]{0,4})?$' ||
+  fail 'Invalid sharing hostname.'
+case "$host" in *:*) [ "${host##*:}" -le 65535 ] || fail 'Invalid sharing port.' ;; esac
+
+config=config/config.json
+db=data/gokapi.sqlite
+url="https://$host/"
+if [ -e "$config" ] || [ -e "$db" ]; then
+  [ -s "$config" ] && [ -s "$db" ] ||
+    fail 'Incomplete Gokapi installation. Restore the configuration and database together.'
+  # Keep the existing key, password and settings when the share host changes.
+  if ! grep -Fq "\"ServerUrl\": \"$url\"" "$config"; then
+    sed -E "s|^([[:space:]]*\"ServerUrl\":[[:space:]]*)\"[^\"]*\"|\\1\"$url\"|" "$config" >config/update.json
+    grep -Fq "\"ServerUrl\": \"$url\"" config/update.json || fail 'Cannot update the share URL.'
+    mv config/update.json "$config"
+  fi
+  exit 0
+fi
+
+# Never generate a new key over a partially restored collection.
+existing=$(find data config -mindepth 1 ! -name .gitkeep -print)
+[ -z "$existing" ] ||
+  fail 'Found existing files without a database. Restore the matching Gokapi backup.'
+: "${INITIAL_PASSWORD:?Missing initial password}"
+key=$(head -c 32 /dev/urandom | base64)
+[ "${#key}" = 44 ] || fail 'Could not generate the local storage key.'
+cat >config/initial.json <<JSON
+{
+  "Authentication": {"Method": 0, "Username": "admin"},
+  "Port": ":53842",
+  "ServerUrl": "$url",
+  "RedirectUrl": "/admin",
+  "PublicName": "Gokapi",
+  "DataDir": "data",
+  "DatabaseUrl": "sqlite://./data/gokapi.sqlite",
+  "ConfigVersion": 22,
+  "MaxFileSizeMB": 102400,
+  "MaxMemory": 32,
+  "ChunkSize": 10,
+  "MaxParallelUploads": 2,
+  "Encryption": {"Level": 1, "Cipher": "$key"},
+  "PicturesAlwaysLocal": true
+}
+JSON
+# Gokapi generates fresh salts and creates its own super-admin and SQLite schema.
+GOKAPI_CONFIG_FILE=initial.json ./gokapi --deployment-password "$INITIAL_PASSWORD"
+test -s "$db"
+mv config/initial.json "$config"
