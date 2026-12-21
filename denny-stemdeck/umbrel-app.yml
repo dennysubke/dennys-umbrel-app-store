@@ -3,18 +3,18 @@ id: denny-stemdeck
 name: StemDeck
 category: media
 version: "0.22.6"
-tagline: A music studio for isolating instruments and practicing along with songs
+tagline: A music practice studio that splits songs into six tracks
 port: 18957
 requiresHttps: true
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stemdeck/logo.png
 description: |-
   Want to learn a bass line by ear? Drop a song into StemDeck and listen to just the bass. Slow down a tricky bar, loop it, then mute the bass and play your part with the rest of the band.
 
-  StemDeck separates a recording into vocals, drums, bass, guitar, piano and a track for everything else. Adjust the key, record a take in Advanced mode or export individual tracks and your own mix. The songs and settings share one library on your Umbrel.
+  StemDeck separates a recording into vocals, drums, bass, guitar, piano and a track for everything else. Adjust the key, record a take in Advanced mode or export individual tracks and your own mix. Everyone with access shares the same library and settings.
 
-  Open StemDeck over HTTPS and keep Require Umbrel login enabled. There is no separate StemDeck account. Use audio you have permission to process. Online search and link imports start disabled.
+  Open StemDeck over HTTPS and keep Require Umbrel login enabled. There is no separate StemDeck account. Use audio you have permission to process. Online search and link imports start disabled. Artist and lyrics lookups can send titles and names to music services.
 
-  The first separation downloads the model. Processing runs on your Umbrel's CPU and can take several minutes per song. Start with a short clip and leave space for the models and audio tracks.
+  Allow several minutes and several gigabytes of free space for the first installation. Umbrel builds the app locally and downloads the model on first use. Separation runs on the CPU and can take several minutes per song. Start with a short clip.
 releaseNotes: |-
   First Community Store release of StemDeck 0.22.6 for AMD64 and ARM64. Includes local CPU separation, persistent model storage and access through Umbrel's HTTPS proxy.
 developer: StemDeck

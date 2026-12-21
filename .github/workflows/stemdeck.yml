@@ -1,7 +1,5 @@
 name: Verify StemDeck on Umbrel
 on:
-  push:
-    branches: [add-stemdeck-0.22.6]
   pull_request:
     paths:
       - denny-stemdeck/**
@@ -12,7 +10,7 @@ on:
 permissions:
   contents: read
 jobs:
-  lint:
+  port:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -21,7 +19,7 @@ jobs:
           persist-credentials: false
       - name: Check app port against the official store
         run: |
-          tools="$RUNNER_TEMP/umbrel-lint"
+          tools="$RUNNER_TEMP/umbrel-official"
           mkdir -p "$tools"
           curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/964c3321aafcab1e1252911448b5dd6eab83eda5 -o "$RUNNER_TEMP/official.tar.gz"
           tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
@@ -30,7 +28,7 @@ jobs:
             exit 1
           fi
   install:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:
@@ -61,10 +59,8 @@ jobs:
         if: failure()
         run: |
           docker exec stemdeck-host docker ps -a --format '{{.Names}} {{.Status}}'
-          for service in web; do
-            docker exec stemdeck-host docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' denny-stemdeck_${service}_1 || true
-            docker exec stemdeck-host docker logs --tail 50 denny-stemdeck_${service}_1 2>&1 | grep -Ei 'error|failed|cannot|denied|invalid|missing' | grep -Eiv 'password|secret|token|key|authorization|setup=|postgres(ql)?://|ticket=|[?].*=' | cut -c1-220 || true
-          done
+          docker exec stemdeck-host docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' denny-stemdeck_web_1 || true
+          docker exec stemdeck-host docker logs --tail 50 denny-stemdeck_web_1 2>&1 | grep -Ei 'error|failed|cannot|denied|invalid|missing' | grep -Eiv 'password|secret|token|key|authorization|[?].*=' | cut -c1-220 || true
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv stemdeck-host
