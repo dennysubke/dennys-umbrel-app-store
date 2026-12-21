@@ -1,5 +1,4 @@
 x-common: &common
-  restart: on-failure
   networks: [station]
   logging:
     driver: json-file
@@ -17,6 +16,7 @@ services:
   # on the internal Icecast listener-auth callback. No host ports.
   caddy:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-caddy:1.38.0@sha256:c1ac95f650d8ecc99f4cbd30941ca365b1ba95b8263eec932bbfa745b1c2f33b
     networks: [entry, station]
     depends_on:
@@ -35,6 +35,7 @@ services:
 
   web:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-web:1.38.0@sha256:2ec7b086c597b3f4f6ffedf46db7025c55947614d16bdb6f14ec3dde6e48ad79
     init: true
     cap_drop: [ALL]
@@ -57,6 +58,7 @@ services:
 
   controller:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-controller:1.38.0@sha256:73076739dcd4a81df39d8218d54638da91824b2c5e4ff779a4a4c462110e200d
     init: true
     stop_grace_period: 45s
@@ -89,6 +91,7 @@ services:
   # private Icecast credentials once and supervises both audio processes.
   broadcast:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-broadcast:1.38.0@sha256:04bf413d9dd3da4d2fbaf0599ef17fa1b6124b367892550815f450a4871db4eb
     stop_grace_period: 30s
     environment:
@@ -107,6 +110,7 @@ services:
   # Source plugins receive only their own subtree, never the station keys.
   router:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-router:1.38.0@sha256:926e7267e88c1eb22144ed762cab38cb363593f09cdabaa704127830182cb7de
     user: "1000:1000"
     cap_drop: [ALL]
@@ -126,6 +130,7 @@ services:
 
   analyzer:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-analyzer:1.38.0@sha256:43511d7211bf4867ab6f2e52874fec9bbd4cfbea4b5de5b0b40476da20e6a675
     user: "10001:10001"
     cap_drop: [ALL]
@@ -148,6 +153,7 @@ services:
   # network. No configuration, keys or volumes are shared with this relay.
   local:
     <<: *common
+    restart: on-failure
     image: ghcr.io/perminder-klair/subwave-router:1.38.0@sha256:926e7267e88c1eb22144ed762cab38cb363593f09cdabaa704127830182cb7de
     user: "1000:1000"
     networks:
