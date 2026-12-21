@@ -133,18 +133,25 @@ umbrel apps.setSettings.mutate --appId "$app" --environment '[
   {"name":"MAILER_SMTP_FROM_EMAIL","value":"test@example.org"},
   {"name":"MAILER_SMTP_PASSWORD","value":"disposable-test-only"}
 ]' >/dev/null
-ready
-web sh -ec '
-  for file in /proc/[0-9]*/comm; do
-    if grep -q "^beam" "$file"; then
-      tr "\000" "\n" < "${file%/comm}/environ" > /tmp/ci-environment
-      grep -qx URL_HOST=events.example.org /tmp/ci-environment
-      grep -qx URL_PORT=443 /tmp/ci-environment
-      grep -qx MAILER_SMTP_USER=test@example.org /tmp/ci-environment
-      rm /tmp/ci-environment
-      exit 0
-    fi
-  done
-  exit 1
-'
+# The mutation can return while the old web container is still healthy.
+# Wait for the new settings as well as a successful readiness check.
+settings_ready() {
+  host docker inspect "$container" 2>/dev/null | jq -e '.[0] |
+    .State.Health.Status == "healthy" and
+    (.Config.Env | index("EVENTLETTER_PUBLIC_HOST=events.example.org") != null) and
+    (.Config.Env | index("MAILER_SMTP_HOST=smtp.invalid") != null)' >/dev/null
+}
+for attempt in {1..90}; do
+  if settings_ready; then break; fi
+  sleep 2
+done
+settings_ready
+web grep -qx persisted /uploads/ci-marker
+host docker logs "$container" 2>&1 | grep -F 'Access KeilaWeb.Endpoint at https://events.example.org' >/dev/null
+web sh /opt/start.sh eval '
+  "events.example.org" = System.fetch_env!("URL_HOST")
+  "443" = System.fetch_env!("URL_PORT")
+  "test@example.org" = System.fetch_env!("MAILER_SMTP_USER")
+  "password" = System.fetch_env!("MAILER_SMTP_AUTH_METHOD")
+' >/dev/null
 echo "Verified EventLetter on native $(uname -m)"
