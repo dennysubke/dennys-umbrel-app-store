@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-stemdeck
+name: StemDeck
+category: media
+version: "0.22.6"
+tagline: A music studio for isolating instruments and practicing along with songs
+port: 18957
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stemdeck/logo.png
+description: |-
+  Want to learn a bass line by ear? Drop a song into StemDeck and listen to just the bass. Slow down a tricky bar, loop it, then mute the bass and play your part with the rest of the band.
+
+  StemDeck separates a recording into vocals, drums, bass, guitar, piano and a track for everything else. Adjust the key, record a take in Advanced mode or export individual tracks and your own mix. The songs and settings share one library on your Umbrel.
+
+  Open StemDeck over HTTPS and keep Require Umbrel login enabled. There is no separate StemDeck account. Use audio you have permission to process. Online search and link imports start disabled.
+
+  The first separation downloads the model. Processing runs on your Umbrel's CPU and can take several minutes per song. Start with a short clip and leave space for the models and audio tracks.
+releaseNotes: |-
+  First Community Store release of StemDeck 0.22.6 for AMD64 and ARM64. Includes local CPU separation, persistent model storage and access through Umbrel's HTTPS proxy.
+developer: StemDeck
+website: https://stemdeck.app
+repo: https://github.com/stemdeckapp/stemdeck
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/404
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stemdeck/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stemdeck/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stemdeck/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: STEMDECK_MAX_PENDING_JOBS
+    services: [web]
+    default: "5"
+    options: ["1", "3", "5", "10", "20"]
+    note: Maximum number of pending file uploads. A smaller queue limits temporary disk use.
+  - name: OMP_NUM_THREADS
+    services: [web]
+    default: "2"
+    options: ["1", "2", "3", "4", "6", "8"]
+    note: CPU threads for OpenMP operations. Choose fewer threads to leave more CPU time for other apps.
