@@ -15,8 +15,7 @@ x-lychee: &lychee
     - ${APP_DATA_DIR}/data/uploads:/app/public/uploads
     - ${APP_DATA_DIR}/data/logs:/app/storage/logs
     - ${APP_DATA_DIR}/data/tmp:/app/storage/tmp
-    - ${APP_DATA_DIR}/data/theme/user.css:/app/public/dist/user.css
-    - ${APP_DATA_DIR}/data/theme/custom.js:/app/public/dist/custom.js
+    - ${APP_DATA_DIR}/data/theme:/app/public/dist/theme
 
 x-environment: &environment
   PUID: "1000"
@@ -82,8 +81,17 @@ services:
     environment:
       <<: *environment
       LYCHEE_MODE: web
-    # Limit Octane to two PHP workers even on hosts with many cores.
-    command: ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000", "--workers=2", "--caddyfile=/app/docker/Caddyfile"]
+    # Umbrel provisions directories under dataRoot. Keep the image's bundled
+    # fonts and other assets while persisting both user-editable files.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cd /app/public/dist
+        touch theme/user.css theme/custom.js
+        ln -sf theme/user.css user.css
+        ln -sf theme/custom.js custom.js
+        cd /app
+        exec /usr/local/bin/entrypoint.sh php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000 --workers=2 --caddyfile=/app/docker/Caddyfile
     depends_on:
       db: {condition: service_healthy}
     healthcheck:

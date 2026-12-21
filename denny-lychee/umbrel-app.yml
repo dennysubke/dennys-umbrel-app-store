@@ -10,7 +10,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Put a whole trip in one album, group photos by location or find a favorite shot by its tags. Lychee lets you browse your photos in a grid, check camera settings and turn an album into a slideshow.
 
-  Upload photos from your browser or choose an existing folder in Umbrel's app settings. In Lychee, use Import from server and select /import to copy the photos into your gallery. The source folder is read-only. Allow space for the copies and previews.
+  Upload photos from your browser or choose an existing folder in Umbrel's app settings. In Lychee, use Import from Server and select /import to copy the photos into your gallery. The source folder is read-only. Allow space for the copies and previews.
 
   Open Lychee through Umbrel and create your administrator account on the first visit. Sign in with that account to start adding photos. Keep Require Umbrel login enabled. Even public album links require access through Umbrel while this protection is on.
 releaseNotes: |-
@@ -35,7 +35,7 @@ storage:
 folderAccess:
   - id: photo-import
     name: Import photos
-    note: Optional. Choose a folder to make available at /import. Use Import from server in Lychee to copy photos. Leave deletion and symbolic links off.
+    note: Optional. Choose a folder to make available at /import. Use Import from Server in Lychee to copy photos. Leave deletion and symbolic links off.
     mounts:
       - service: web
         targetPath: /import

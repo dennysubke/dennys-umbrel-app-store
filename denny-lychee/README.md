@@ -13,7 +13,7 @@ Lychee album permissions apply after Umbrel authentication. A link to a public a
 ## Copy existing photos from Umbrel Files
 
 1. In Lychee's **Umbrel app settings**, choose **Import photos** and select a folder containing only photos you want Lychee to read. Save the settings and wait for the app to restart.
-2. In Lychee, open the target album. Choose **Import from server**, browse to `/import` and select the folder or a subfolder.
+2. In Lychee, open the target album. Choose **Import from Server**, browse to `/import` and select the folder or a subfolder.
 3. Leave deletion, mirroring and symbolic links off. Keep duplicate skipping enabled. Try a small folder first and verify the imported photos before starting a large batch.
 
 The web service and background worker see the selected folder read-only. Adding the folder alone does not start a scan. Imported copies and thumbnails take additional space. You can remove the folder grant after processing finishes. Back up the source separately.
