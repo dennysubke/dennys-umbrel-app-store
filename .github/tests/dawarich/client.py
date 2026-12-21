@@ -26,7 +26,8 @@ def check(response, status=200):
 def check_key_form(page, token):
     # A native form submission honors Referrer-Policy differently from fetch().
     # Follow the same link as the user, including a retry after a typo.
-    page.locator('a[href="/settings/api_key"]').click()
+    # The hidden onboarding dialog also contains this link.
+    page.get_by_role("link", name="Show API key and QR code", exact=True).click()
     form = page.locator('form[action="/settings/api_key"]')
     field = form.locator('input[name="current_password"]')
     field.wait_for()
