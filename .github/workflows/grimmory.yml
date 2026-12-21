@@ -14,10 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        scenario: [fresh, upgrade]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - name: Boot umbrelOS
         run: |
           docker run -d --name grimmory-host --hostname umbrel --privileged --network host --cgroupns host \
@@ -29,7 +33,9 @@ jobs:
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --with-deps chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Install, import an EPUB and reopen the book after a restart
+      - name: Test the library, BookDrop and persistence after a restart
+        env:
+          SCENARIO: ${{ matrix.scenario }}
         run: bash .github/tests/grimmory/install.sh
       - name: Show app state on failure
         if: failure()
