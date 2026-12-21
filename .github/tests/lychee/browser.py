@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         assert redirect.status in (301, 302, 303, 307, 308) and "/app-auth" in redirect.headers["location"]
     assert client.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}).ok
     page = context.new_page()
-    assert page.goto("/", wait_until="domcontentloaded").ok
+    assert page.goto("/" if phase == "install" else "/login", wait_until="domcontentloaded").ok
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     if phase == "install":
         page.locator("#username").fill("curator")
@@ -46,9 +46,18 @@ with sync_playwright() as pw:
         page.locator("#password_confirmation").fill(password)
         page.locator('button[type="submit"]').click()
         page.get_by_text("Admin account has been created.").wait_for()
-        assert page.goto("/gallery", wait_until="domcontentloaded").ok
+        assert page.goto("/login", wait_until="domcontentloaded").ok
         print("Created the Lychee administrator behind Umbrel HTTPS")
-    api("Auth::login", data={"username": "curator", "password": password, "remember_me": False})
+    # Let the login form finish its guest requests before Lychee rotates
+    # the session and CSRF cookies. Exercise the same sign-in as a user.
+    page.locator("form #username").fill("curator")
+    page.locator("form #password").fill(password)
+    page.wait_for_load_state("networkidle")
+    with page.expect_response(lambda r: r.url.endswith("/api/v2/Auth::login")) as login:
+        page.locator("form button").last.click()
+    assert login.value.ok, login.value.status
+    page.wait_for_url("**/gallery*", wait_until="networkidle")
+    print("Signed in through the Lychee form after", phase)
     assert api("Auth::user").json()["may_administrate"]
     assert any(c["name"] == "denny_lychee_session" and c["secure"] for c in context.cookies(origin))
     if phase == "install":
@@ -77,6 +86,7 @@ with sync_playwright() as pw:
     assert photo_file.read_text() in api(f"Album::photos?album_id={album}").text()
     assert page.goto("/gallery/" + album, wait_until="domcontentloaded").ok
     page.get_by_text("Field notes", exact=True).first.wait_for(state="visible", timeout=35000)
+    page.wait_for_load_state("networkidle")
     if phase == "import":
         imported = api("Import", data={
             "directories": ["/import"], "album_id": album, "delete_imported": False,
