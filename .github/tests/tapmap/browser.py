@@ -25,13 +25,19 @@ with sync_playwright() as pw:
     expect(page.locator("#modal_overlay")).not_to_have_class(re.compile("is-open"), timeout=15000)
     print("World map, connection polling and DB-IP passed")
 
+    def close_dialog():
+        # Dash finishes the server callback after the close click returns.
+        page.locator("#btn_close").click()
+        expect(page.locator("#modal_overlay")).not_to_have_class(re.compile("is-open"))
+        expect(page.locator("#modal_body")).to_be_empty()
+
     page.keyboard.press("o")
     page.locator("#toggle_open_ports_system input").check()
     expect(page.locator("#modal_body td").filter(has_text=re.compile("^" + port + "$")).first).to_be_visible(timeout=15000)
-    page.locator("#btn_close").click()
+    close_dialog()
     page.keyboard.press("d")
-    expect(page.locator("#modal_body")).to_contain_text("Daily Activity Report")
-    page.locator("#btn_close").click()
+    expect(page.locator("#modal_body h1")).to_have_text("Daily Activity Report", timeout=15000)
+    close_dialog()
     print("Host listener and daily report passed")
 
     page.locator("#btn_menu").click()
