@@ -1,0 +1,70 @@
+worker_processes 2;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events { worker_connections 1024; }
+http {
+  access_log off;
+  server_tokens off;
+  client_body_temp_path /tmp/body;
+  proxy_temp_path /tmp/proxy;
+  fastcgi_temp_path /tmp/fastcgi;
+  uwsgi_temp_path /tmp/uwsgi;
+  scgi_temp_path /tmp/scgi;
+  client_max_body_size 50m;
+
+  resolver 127.0.0.11 valid=10s ipv6=off;
+  upstream logtide_api {
+    zone logtide_api 64k;
+    server backend:8080 resolve;
+  }
+  upstream logtide_web {
+    zone logtide_web 64k;
+    server web:3000 resolve;
+  }
+  map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' '';
+  }
+
+  # Limit Umbrel's ingestion exceptions to the exact paths, even when a
+  # sender appends a suffix or a path that would normalize to another route.
+  map $request_uri $invalid_write_path {
+    default 0;
+    ~^/(api/v1/ingest(/single)?|(?:api/)?v1/otlp/(logs|traces|metrics))(\?|$) 0;
+    ~^/(api/v1/ingest|(?:api/)?v1/otlp/) 1;
+  }
+
+  server {
+    listen 8080;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    # A host-wide HSTS policy would affect unrelated apps on the same Umbrel.
+    proxy_hide_header Strict-Transport-Security;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    # SvelteKit sends a large Link header listing preload assets. Reserve
+    # room to read it, then omit that optional hint at the Umbrel gateway.
+    proxy_buffer_size 64k;
+    proxy_buffers 4 64k;
+    proxy_buffering off;
+    proxy_request_buffering off;
+
+    if ($invalid_write_path) { return 404; }
+    location ~ ^/(api/v1/ingest(/single)?|(?:api/)?v1/otlp/(logs|traces|metrics))$ {
+      if ($request_method !~ ^(POST|OPTIONS)$) { return 405; }
+      proxy_pass http://logtide_api;
+    }
+    location ~ ^/(api/|health$|mcp$) { proxy_pass http://logtide_api; }
+    location / {
+      proxy_hide_header Strict-Transport-Security;
+      proxy_hide_header Link;
+      proxy_pass http://logtide_web;
+    }
+  }
+}

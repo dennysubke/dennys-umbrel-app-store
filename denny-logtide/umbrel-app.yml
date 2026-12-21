@@ -1,0 +1,64 @@
+manifestVersion: "2.0"
+id: denny-logtide
+name: LogTide
+category: developer
+version: "1.9.2"
+tagline: A dashboard for searching logs and tracing requests across services
+port: 18956
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-logtide/logo.png
+description: |-
+  When a request fails, search the logs for its trace ID and follow it from one service to the next. The timeline shows how long each step took and which one returned an error. Compare the result with your service metrics or watch new log entries arrive in real time.
+
+  Sign in as umbrel@logtide.local with the password under Default credentials in Umbrel. Create your organization and first project, then copy the write key shown during setup. Connect a log sender or an OpenTelemetry exporter. LogTide starts empty and has no access to the Docker socket or the logs of other Umbrel apps.
+
+  Set alerts for repeated errors and check whether your services respond. Review the retention period and free disk space before sending large volumes of data. New organizations start with 30 days of log retention.
+
+  Keep Require Umbrel login enabled. Only the ingestion endpoints accept data from clients without an Umbrel session. Use HTTPS and a separate write key for each sender.
+releaseNotes: |-
+  First Community Store release of LogTide 1.9.2 for AMD64 and ARM64. Includes TimescaleDB, a background worker, automatic administrator setup and one HTTPS address for the dashboard, log ingestion and OpenTelemetry.
+developer: LogTide
+website: https://logtide.dev
+repo: https://github.com/logtide-dev/logtide
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/403
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-logtide/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-logtide/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-logtide/3.webp
+path: ""
+defaultUsername: umbrel@logtide.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: DEFAULT_ORG_RETENTION_DAYS
+    services: [backend, worker]
+    default: "30"
+    options: ["7", "14", "30", "60", "90", "180", "365"]
+    note: Initial log retention for new organizations. Change existing organizations in LogTide.
+  - name: SMTP_HOST
+    services: [backend, worker]
+    note: Optional outgoing mail server for alerts, invitations and password recovery.
+  - name: SMTP_PORT
+    services: [backend, worker]
+    default: "587"
+    note: Use your provider's submission port, usually 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_SECURE
+    services: [backend, worker]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true for implicit TLS on port 465.
+  - name: SMTP_USER
+    services: [backend, worker]
+    note: Mail server username if authentication is required.
+  - name: SMTP_PASS
+    services: [backend, worker]
+    note: Use a dedicated SMTP password. App settings are visible to the Umbrel owner.
+  - name: SMTP_FROM
+    services: [backend, worker]
+    note: A sender email address authorized by your mail provider.
