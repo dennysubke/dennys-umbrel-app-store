@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-project-nomad
+name: Project NOMAD
+category: files
+version: "1.35.3"
+tagline: An offline library with Wikipedia, maps, courses and local AI
+port: 53846
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-project-nomad/logo.png
+description: |-
+  Pick a region to explore, save a Wikipedia edition or download a course while you have internet access. You can then read, study and use your saved maps from devices on your local network, even when the internet is down.
+
+  Start with Easy Setup in the Command Center. A small English Wikipedia collection is included. Open Content Explorer for more books and reference material, or set up your own Kolibri classroom for lessons. Full archives and detailed maps can take tens or hundreds of gigabytes. Check free space before starting a download.
+
+  To use the AI assistant, download a model that fits your available memory. It runs locally on the CPU and can be slow on smaller devices. You can use the library and maps without an AI model.
+
+  Keep Require Umbrel login enabled. Everyone with access to the Command Center can manage its content. This community edition bundles Kiwix, Kolibri, Ollama and Qdrant. Umbrel manages the services and software updates. Installing additional Docker apps from the Supply Depot is disabled.
+releaseNotes: |-
+  First Umbrel release of Project NOMAD 1.35.3 for AMD64 and ARM64. Includes the Command Center, a starter Wikipedia archive, offline maps, a classroom and local AI. The services share one authenticated HTTPS address and require no access to the host Docker socket.
+developer: Crosstalk Solutions
+website: https://www.projectnomad.us
+repo: https://github.com/Crosstalk-Solutions/project-nomad
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/412
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-project-nomad/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-project-nomad/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-project-nomad/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: OLLAMA_KEEP_ALIVE
+    services: [ollama]
+    default: 2m
+    options: ["0", 2m, 5m, 15m]
+    note: How long to keep a model in memory after a reply. Choose 0 to release memory immediately.
+  - name: INTERNET_STATUS_TEST_URL
+    services: [command]
+    note: Optional URL for the connectivity check. Leave blank to use the setting in Project NOMAD.

@@ -1,0 +1,192 @@
+x-base: &base
+  stop_grace_period: 1m
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+
+x-user: &user
+  <<: *base
+  user: "1000:1000"
+  cap_drop: [ALL]
+
+x-origin: &origin https://${APP_DENNY_NOMAD_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+
+services:
+  app_proxy:
+    networks: [default, entrance]
+    environment:
+      APP_HOST: denny-project-nomad_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    <<: *user
+    restart: on-failure
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    networks: [entrance, content]
+    read_only: true
+    tmpfs: [/tmp]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      command: {condition: service_healthy}
+      library: {condition: service_started}
+      education: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 20s
+      start_period: 45s
+      start_interval: 4s
+      timeout: 6s
+      retries: 5
+
+  command:
+    <<: *user
+    restart: on-failure
+    image: ghcr.io/dennysubke/project-nomad-umbrel:1.35.3-umbrel.1@sha256:ab819f072ddd162a959df76f3e2f2207f74eaf6fadd3481ade6162fde95e4802
+    init: true
+    networks: [content, state, models, internet]
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      vector: {condition: service_started}
+      ollama: {condition: service_started}
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      HOST: 0.0.0.0
+      URL: *origin
+      APP_KEY: ${APP_DENNY_NOMAD_KEY:?Missing session key}
+      LOG_LEVEL: info
+      NOMAD_STORAGE_PATH: /app/storage
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: nomad
+      DB_USER: nomad
+      DB_PASSWORD: &dbpass ${APP_DENNY_NOMAD_DB:?Missing database password}
+      DB_SSL: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: &redispass ${APP_DENNY_NOMAD_REDIS:?Missing Redis password}
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/content:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 25s
+      start_period: 3m
+      start_interval: 4s
+      timeout: 8s
+      retries: 5
+
+  mysql:
+    <<: *base
+    restart: on-failure
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    networks: [state]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_NOMAD_DB_ADMIN:?Missing administrative password}
+      MYSQL_DATABASE: nomad
+      MYSQL_USER: nomad
+      MYSQL_PASSWORD: *dbpass
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u nomad -D nomad -e "SELECT 1" >/dev/null']
+      interval: 20s
+      start_period: 2m
+      start_interval: 4s
+      timeout: 8s
+      retries: 6
+
+  redis:
+    <<: *user
+    restart: on-failure
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [state]
+    environment:
+      REDISCLI_AUTH: *redispass
+    command: ["sh", "-ec", 'exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 20s
+      start_period: 45s
+      start_interval: 3s
+      timeout: 5s
+      retries: 6
+
+  library:
+    <<: *user
+    restart: on-failure
+    image: ghcr.io/kiwix/kiwix-serve:3.8.2@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5
+    networks: [content]
+    depends_on:
+      command: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    entrypoint: ["/usr/bin/dumb-init", "--", "/usr/local/bin/kiwix-serve"]
+    command: ["--library", "/data/kiwix-library.xml", "--monitorLibrary", "--address=all", "--port=8080", "--urlRootLocation=/library"]
+    volumes:
+      - ${APP_DATA_DIR}/data/content/zim:/data:ro
+
+  education:
+    <<: *base
+    restart: on-failure
+    image: learningequality/kolibri:0.19.4@sha256:722a5d64bdd695248f83bdccecbd4774ad85de7ddd99339a6f81a4959c597386
+    networks: [content, lessons]
+    environment:
+      KOLIBRI_URL_PATH_PREFIX: /learn/
+      KOLIBRI_ZIP_CONTENT_PORT: "8311"
+      KOLIBRI_ZIP_CONTENT_ORIGIN: *origin
+      KOLIBRI_ZIP_CONTENT_URL_PATH_PREFIX: /exercises/
+    volumes:
+      - ${APP_DATA_DIR}/data/kolibri:/kolibri
+
+  ollama:
+    <<: *user
+    restart: on-failure
+    image: ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+    networks: [models, downloads]
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=512m"]
+    environment:
+      HOME: /home/ollama
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: 2m
+    volumes:
+      - ${APP_DATA_DIR}/data/ollama:/home/ollama/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      start_period: 1m
+      start_interval: 4s
+      retries: 5
+
+  vector:
+    <<: *user
+    restart: on-failure
+    image: qdrant/qdrant:v1.16@sha256:0425e3e03e7fd9b3dc95c4214546afe19de2eb2e28ca621441a56663ac6e1f46
+    networks: [models]
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__STORAGE__STORAGE_PATH: /data/storage
+      QDRANT__STORAGE__SNAPSHOTS_PATH: /data/snapshots
+    volumes:
+      - ${APP_DATA_DIR}/data/qdrant:/data
+
+networks:
+  entrance: {}
+  content: {internal: true}
+  models: {internal: true}
+  state: {internal: true}
+  lessons: {}
+  downloads: {}
+  internet: {}
