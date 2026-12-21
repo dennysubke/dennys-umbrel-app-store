@@ -1,0 +1,29 @@
+# Build EventLetter 0.5.6 on the host architecture. Upstream's published
+# image only ships for AMD64. Both stages use the same Elixir / OTP ABI.
+FROM elixir:1.20-otp-29-alpine@sha256:abe52639bd088d302f8ee0ffdea81cc4d4e9323394292f286f031bb42d37ddaa AS base
+RUN apk add --no-cache openssl ca-certificates libstdc++
+
+FROM base AS build
+WORKDIR /src
+ENV MIX_ENV=prod ERL_FLAGS="+S 2:2" MAKEFLAGS="-j2" HEX_HTTP_TIMEOUT=120
+RUN apk add --no-cache git npm build-base cmake && \
+    git config --global url."https://github.com/".insteadOf ssh://git@github.com/ && \
+    mix local.hex --force && mix local.rebar --force
+ADD --checksum=sha256:bec981e9a08edbbb9a4506c539e0b7460d7e15fe1c62dbd6425cc630cb7becc6 https://codeload.github.com/TS-LU/eventletter/tar.gz/2474af392e15166fdc1d76ea10d0ca091c5f0c8c /tmp/eventletter.tar.gz
+RUN tar xzf /tmp/eventletter.tar.gz --strip-components=1 && \
+    mix deps.get --only prod --check-locked && mix deps.compile
+# Cookies are shared across ports. Keep sessions separate from Keila.
+RUN sed -i 's/key: "_keila_key"/key: "_eventletter_key"/' lib/keila_web/endpoint.ex && \
+    grep -q 'key: "_eventletter_key"' lib/keila_web/endpoint.ex && \
+    npm ci --allow-git=all --prefix assets --no-audit --no-fund && \
+    mix deps.clean mime --build && mix assets.deploy && mix release
+
+FROM base AS web
+WORKDIR /opt/app
+ENV HOME=/tmp RELEASE_TMP=/tmp/eventletter RELEASE_DISTRIBUTION=none ERL_CRASH_DUMP=/dev/null \
+    EVENTLETTER_REVISION=2474af392e15166fdc1d76ea10d0ca091c5f0c8c
+COPY --from=build /src/_build/prod/rel/keila/ ./
+COPY start.sh /opt/start.sh
+USER 1000:1000
+ENTRYPOINT ["/bin/sh", "/opt/start.sh"]
+CMD ["start"]

@@ -1,0 +1,83 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: denny-eventletter_web_1
+      APP_PORT: 4000
+      # EventLetter authenticates organisers. Guests use signed links
+      # to answer invitations and date polls without an Umbrel login.
+      PROXY_AUTH_ADD: "false"
+    networks: [default, frontend]
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}
+      dockerfile: Dockerfile
+      target: web
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    environment:
+      PORT: "4000"
+      URL_SCHEMA: https
+      URL_HOST: ${APP_DENNY_EVENTLETTER_HOST:?Missing LAN host}
+      URL_PORT: ${APP_PROXY_PORT:?Missing app port}
+      SECRET_KEY_BASE: ${APP_DENNY_EVENTLETTER_SECRET:?Missing session key}
+      DB_URL: postgres://eventletter:${APP_DENNY_EVENTLETTER_PG:?Missing database password}@db:5432/eventletter
+      KEILA_USER: admin@eventletter.invalid
+      KEILA_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+      DISABLE_REGISTRATION: "true"
+      ADMIN_API_ENABLED: "false"
+      EXPORTS: summary
+      BACKUP_KEEP_DAYS: "7"
+      SOURCE_CODE_URL: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-eventletter
+      DISABLE_UPDATE_CHECK: "true"
+      DISABLE_TZDATA_UPDATES: "true"
+      USER_CONTENT_DIR: /uploads
+      MAILER_SMTP_PORT: "587"
+      MAILER_SMTP_TLS_MODE: auto
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:4000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    networks: [database]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_EVENTLETTER_PG_ADMIN:?Missing database administrator password}
+      EVENTLETTER_DB_PASSWORD: ${APP_DENNY_EVENTLETTER_PG:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-eventletter.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$EVENTLETTER_DB_PASSWORD" psql -h 127.0.0.1 -U eventletter -d eventletter -c "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
+  database: {internal: true}

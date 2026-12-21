@@ -1,0 +1,66 @@
+manifestVersion: "2.0"
+id: denny-eventletter
+name: EventLetter
+category: social
+version: "0.5.6"
+tagline: A shared contact list for date polls, invitations and newsletters
+port: 5103
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eventletter/logo.png
+description: |-
+  Pick a date for your next club meeting, invite members and see who can make it. Everyone gets a personal link to vote or RSVP without creating an account. Use the same contacts for reminders, attendance lists and your next newsletter.
+
+  Installation builds EventLetter on your Umbrel and can take several minutes. Sign in over HTTPS as admin@eventletter.invalid with the password under Default credentials. Read the first-run notes and change your password under Account. The initial address has no mailbox.
+
+  Create a project and add a sender there to send invitations and newsletters. The SMTP settings in Umbrel are for account mail such as password resets. You can draft a poll before connecting a mail service.
+
+  EventLetter handles sign-in. Public account creation is disabled. Keep personal links private because anyone with a link can answer for that guest. Links work on your local network by default. Before inviting people elsewhere, set up a reachable HTTPS domain with WebSocket support and enter its hostname in the app settings.
+releaseNotes: |-
+  First Community Store package for EventLetter 0.5.6. Includes native builds for AMD64 and ARM64, PostgreSQL 17, persistent uploads and a separate session cookie so you can use Keila on the same Umbrel.
+developer: Tom Schockmel
+website: https://eventletter.org/
+repo: https://github.com/TS-LU/eventletter
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/409
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eventletter/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eventletter/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eventletter/3.webp
+path: ""
+defaultUsername: admin@eventletter.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: EVENTLETTER_PUBLIC_HOST
+    services: [web]
+    note: Optional HTTPS hostname for guest links and the editor, such as events.example.org. Use port 443 and enter the name alone. Leave blank for local use.
+  - name: MAILER_SMTP_HOST
+    services: [web]
+    note: SMTP server for account mail. Set the sender and password at the same time. Configure invitations in the project.
+  - name: MAILER_SMTP_FROM_EMAIL
+    services: [web]
+    note: Verified address for system messages.
+  - name: MAILER_SMTP_USER
+    services: [web]
+    note: SMTP username. Defaults to the sender address.
+  - name: MAILER_SMTP_PASSWORD
+    services: [web]
+    note: Dedicated SMTP password for account mail.
+  - name: MAILER_SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: MAILER_SMTP_TLS_MODE
+    services: [web]
+    default: auto
+    options: [auto, starttls, tls]
+    note: Auto uses implicit TLS on port 465 and STARTTLS on other ports.
+  - name: BACKUP_KEEP_DAYS
+    services: [web]
+    default: "7"
+    note: Set the number of days shown in the public registration privacy notice to match your backup policy. This does not create or delete backups.
