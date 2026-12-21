@@ -1,0 +1,145 @@
+x-harbor: &harbor ghcr.io/dennysubke/harbor-umbrel:app-1393ffd-1@sha256:6e5855e87e6484954e9960b05dd889cc0922dc0d81a2c32569f14a7cf08bd51a
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+x-env: &env
+  NODE_ENV: production
+  HOME: /tmp
+  PUBLIC_URL: https://${APP_DENNY_HARBOR_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+  DATABASE_URL: postgres://harbor:${APP_DENNY_HARBOR_DB:?Missing database password}@postgres:5432/harbor
+  BETTER_AUTH_SECRET: ${APP_DENNY_HARBOR_AUTH:?Missing session secret}
+  ENCRYPTION_KEY: ${APP_DENNY_HARBOR_KEY:?Missing encryption key}
+  UPLOAD_DIR: /app/data/uploads
+  SANDBOX_URL: http://sandbox:8000
+  SANDBOX_TOKEN: ${APP_DENNY_HARBOR_SANDBOX:?Missing sandbox secret}
+  TRUST_PROXY: "true"
+  ALLOW_SIGNUP: "false"
+  LOG_LEVEL: warn
+x-uploads: &uploads ${APP_DATA_DIR}/data/uploads:/app/data/uploads
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-harbor_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  postgres:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_USER: harbor
+      POSTGRES_DB: harbor
+      POSTGRES_PASSWORD: ${APP_DENNY_HARBOR_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "harbor", "-d", "harbor"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  sandbox:
+    image: ghcr.io/dennysubke/harbor-umbrel:sandbox-1393ffd-1@sha256:a94940bd26cc74f4608406348d78f4b2aef0c890c8cf986fedb92cd5a48fa089
+    restart: on-failure
+    networks: [jobs]
+    read_only: true
+    init: true
+    logging: *logs
+    environment:
+      SANDBOX_TOKEN: ${APP_DENNY_HARBOR_SANDBOX:?Missing sandbox secret}
+    tmpfs:
+      - /work:size=2g,mode=0711
+      - /tmp:size=256m,mode=1777
+    # The upstream runner assigns a separate unprivileged UID to each session.
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, KILL, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import json, os, urllib.request
+          request = urllib.request.Request('http://127.0.0.1:8000/health', headers={'Authorization': 'Bearer ' + os.environ['SANDBOX_TOKEN']})
+          status = json.load(urllib.request.urlopen(request, timeout=5))
+          assert status['ok'] and all(status['packages'].values())
+      start_period: 45s
+      start_interval: 4s
+      interval: 1m
+      timeout: 10s
+      retries: 3
+
+  web:
+    image: *harbor
+    command: ["node", "apps/server/dist/index.js"]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    read_only: true
+    networks: [frontend, database, jobs]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment: *env
+    volumes: [*uploads]
+    tmpfs:
+      - /tmp:size=256m,uid=1000,gid=1000,mode=0700
+    depends_on:
+      postgres: {condition: service_healthy}
+      sandbox: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/ready"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  worker:
+    image: *harbor
+    command: ["node", "apps/worker/dist/index.js"]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    read_only: true
+    networks: [frontend, database, jobs]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment: *env
+    volumes: [*uploads]
+    tmpfs:
+      - /tmp:size=256m,uid=1000,gid=1000,mode=0700
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://web:3000/ready | grep -q '\"worker\":true'"]
+      start_period: 2m
+      start_interval: 5s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+networks:
+  frontend: {}
+  database:
+    internal: true
+  jobs:
+    internal: true
