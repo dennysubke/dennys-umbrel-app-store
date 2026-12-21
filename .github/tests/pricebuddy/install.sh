@@ -114,8 +114,8 @@ ready() {
   host docker inspect "${app}_initialize_1" | jq -e '.[0].State.ExitCode == 0' >/dev/null
   host docker network inspect "${app}_database" | jq -e '.[0].Internal' >/dev/null
   host docker exec -u www-data "$web" php artisan schedule:list | grep 'buddy:fetch-due'
-  host docker top "$web" -eo args | grep -F 'artisan queue:work'
-  host docker top "$web" -eo args | grep -F 'artisan schedule:work'
+  host docker top "$web" -eo pid,args | grep -F 'artisan queue:work'
+  host docker top "$web" -eo pid,args | grep -F 'artisan schedule:work'
   for service in web initialize; do
     if host docker logs "${app}_${service}_1" 2>&1 | grep -F -e "$app_password" -e 'DB_PASSWORD=' -e 'APP_KEY=' >/dev/null; then
       echo 'Unexpected credentials in startup log' >&2
@@ -124,24 +124,32 @@ ready() {
   done
 }
 
+check_browser_service() {
+  # Exercise the browser on a local fixture. No external shop or API key needed.
+  host docker exec "$web" sh -ec 'mkdir -p /tmp/test-shop; echo "<title>Desk lamp</title><div id=price></div><script>document.getElementById(\"price\").textContent=19.95</script>" >/tmp/test-shop/index.html'
+  host docker exec -d "$web" php -S 0.0.0.0:9011 -t /tmp/test-shop
+  host docker exec "$web" curl -sS --retry 2 --retry-connrefused --max-time 10 http://127.0.0.1:9011/ >/dev/null
+  host docker exec "$web" curl -sS --max-time 100 -G http://scraper:3000/api/article \
+      --data-urlencode 'url=http://web:9011/' --data-urlencode 'full-content=true' > "$fixture/response.json"
+  if ! jq -e '.title == "Desk lamp" and (.fullContent | contains(">19.95<"))' "$fixture/response.json" >/dev/null; then
+    jq -r '.detail[0].msg // "Missing rendered price"' "$fixture/response.json" | head -c 800
+    return 1
+  fi
+  echo 'Browser rendered the fixture price with JavaScript'
+}
+
+rendered=false
 for phase in install restart; do
   ready
+  if [[ $phase == install ]]; then
+    if check_browser_service; then rendered=true; fi
+  fi
   docker exec -i pricebuddy-host docker exec -i -u www-data -e "PHASE=$phase" "$web" php <.github/tests/pricebuddy/product.php
   printf '%s\n%s\n' "$password" "$app_password" | python3 -u .github/tests/pricebuddy/browser.py "$domain" "$phase"
   if [[ $phase == install ]]; then
-    # Exercise the browser on a local fixture. No external shop or API key needed.
-    host docker exec "$web" sh -ec 'mkdir -p /tmp/test-shop; echo "<title>Desk lamp</title><div id=price></div><script>document.getElementById(\"price\").textContent=19.95</script>" >/tmp/test-shop/index.html'
-    host docker exec -d "$web" php -S 0.0.0.0:9011 -t /tmp/test-shop
-    host docker exec "$web" curl -sS --retry 2 --retry-connrefused --max-time 10 http://127.0.0.1:9011/ >/dev/null
-    host docker exec "$web" curl -sS --max-time 100 -G http://scraper:3000/api/article \
-      --data-urlencode 'url=http://web:9011/' --data-urlencode 'full-content=true' > "$fixture/response.json"
-    if ! jq -e '.title == "Desk lamp" and (.fullContent | contains(">19.95<"))' "$fixture/response.json" >/dev/null; then
-      jq -r '.detail[0].msg // "Missing rendered price"' "$fixture/response.json" | head -c 800
-      exit 1
-    fi
-    echo 'Browser rendered the fixture price with JavaScript'
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null
   fi
 done
+[[ $rendered == true ]]
 echo "Verified PriceBuddy on native $arch"
