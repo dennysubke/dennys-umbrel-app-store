@@ -22,7 +22,7 @@ PAGE = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=Tr
 SECURITY = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-    "Referrer-Policy": "no-referrer",
+    "Referrer-Policy": "same-origin",
     "X-Content-Type-Options": "nosniff",
 }
 COOKIE = "__Host-brg-setup"
