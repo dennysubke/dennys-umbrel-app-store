@@ -23,7 +23,7 @@ x-environment: &environment
   APP_ENV: production
   APP_DEBUG: "false"
   APP_NAME: Lychee
-  APP_TIMEZONE: UTC
+  TIMEZONE: UTC
   APP_URL: https://${APP_DENNY_LYCHEE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
   APP_KEY: base64:${APP_DENNY_LYCHEE_KEY:?Missing Lychee application key}
   APP_FORCE_HTTPS: "true"
@@ -39,7 +39,7 @@ x-environment: &environment
   DB_PASSWORD: &dbpass ${APP_DENNY_LYCHEE_DB:?Missing Lychee database password}
   CACHE_STORE: database
   QUEUE_CONNECTION: database
-  MAIL_MAILER: array
+  MAIL_DRIVER: array
   DISABLE_IMPORT_FROM_SERVER: "false"
 
 services:
@@ -78,6 +78,9 @@ services:
   web:
     <<: *lychee
     networks: [frontend, backend]
+    # The upstream FrankenPHP executable declares NET_BIND_SERVICE as a file
+    # capability. It must be in the bounding set even when serving on port 8000.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, NET_BIND_SERVICE]
     environment:
       <<: *environment
       LYCHEE_MODE: web

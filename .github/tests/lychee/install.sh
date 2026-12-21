@@ -119,12 +119,25 @@ for phase in install import restart; do
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
   host docker network inspect "${app}_backend" | jq -e '.[0].Internal' >/dev/null
+  zone=UTC
   if [[ $phase != install ]]; then
+    zone=Europe/Berlin
     for unit in "$web" "$worker"; do
       host docker inspect "$unit" | jq -e 'any(.[0].Mounts[]; .Destination == "/import" and .RW == false)' >/dev/null
       host docker exec -u 1000 "$unit" test -r /import/source.png
     done
   fi
+  host docker exec -u 1000 "$web" php -r '
+    $config = require "bootstrap/cache/config.php";
+    if ($config["app"]["timezone"] !== $argv[1] ||
+        $config["mail"]["default"] !== "array" ||
+        $config["cache"]["default"] !== "database" ||
+        $config["queue"]["default"] !== "database" ||
+        $config["app"]["debug"] ||
+        !is_writable("public/dist/user.css") ||
+        !is_writable("public/dist/custom.js")) exit(1);
+  ' "$zone"
+  test "$(host docker exec "$worker" printenv TIMEZONE)" = "$zone"
   printf '%s\n' "$password" "$admin" | python3 -u .github/tests/lychee/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     test "$(photo_count)" = 1
@@ -133,6 +146,7 @@ for phase in install import restart; do
     host chown 1000:1000 "$source_dir/source.png"
     original=$(host sha256sum "$source_dir/source.png")
     umbrel apps.setSettings.mutate --appId "$app" \
+      --environment '[{"name":"TIMEZONE","value":"Europe/Berlin"}]' \
       --folderAccess '[{"id":"photo-import","sourcePath":"/Home/Lychee-import"}]' >/dev/null
     for attempt in {1..90}; do
       if host docker exec "$worker" test -s /import/source.png 2>/dev/null; then break; fi

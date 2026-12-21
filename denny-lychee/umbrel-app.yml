@@ -44,7 +44,7 @@ folderAccess:
         targetPath: /import
         readOnly: true
 environment:
-  - name: APP_TIMEZONE
+  - name: TIMEZONE
     services: [web, worker]
     default: UTC
     note: Time zone for Lychee and its background jobs. Use an IANA name such as Europe/Berlin.
