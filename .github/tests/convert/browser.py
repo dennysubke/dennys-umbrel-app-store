@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     response = api.get("/", max_redirects=0)
     assert response.status == 302 and urljoin(origin + "/", response.headers["location"]) == origin + "/convert/"
     assert api.get("/convert/cache.json").json()
-    assert api.post("/convert/", data=b"test").status in (403, 405)
+    assert api.post("/convert/", data=b"test").status == 405
 
     unexpected = []
     context.route("**/*", check_route)
