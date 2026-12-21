@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-rewindarr
+name: Rewindarr
+category: media
+version: "5.21.0"
+tagline: A personal viewing recap for Plex and Jellyfin
+port: 28383
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for finish times, for example Europe/Berlin. Each viewer's recap uses their own time zone.
+  - name: LOCAL_MEDIA
+    services: [media]
+    default: "Off"
+    options: ["Off", Tautulli, Tracearr, Jellyfin, Tracearr+Jellyfin]
+    note: Choose apps on this Umbrel only. Use http://local-media:8181 for Tautulli, :3000 for Tracearr or :8096 for Jellyfin. You still need an API key from your statistics source.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rewindarr/logo.png
+description: |-
+  Which film did you watch most, and how much of your year went to music? Rewindarr turns your Plex or Jellyfin history into a personal slideshow. Pick a year or a custom date range, then save the highlights as an image.
+
+  See what’s playing now, compare watch time across libraries and look up past plays. Connect Seerr to see requests alongside your viewing history.
+
+  You need a source of play history. Use Tautulli or Tracearr with Plex. For Jellyfin, use Tracearr and enter your Jellyfin server address. Bring the statistics service’s URL and API key to the setup screen.
+
+  If these apps run on the same Umbrel, choose them under LOCAL_MEDIA in Rewindarr’s Umbrel settings first. Leave it off for external servers. Keep the Umbrel login enabled during setup. It also protects shared links.
+releaseNotes: |-
+  First Community Store release. Rewindarr 5.21.0 lets you set separate browser links for Jellyfin and Seerr and send a Rewind invitation to one viewer or everyone.
+developer: Rauno Tegelmann and contributors
+website: https://rewindarr.eu
+repo: https://github.com/RaunoT/rewindarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/418
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rewindarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rewindarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rewindarr/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
