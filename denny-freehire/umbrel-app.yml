@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-freehire
+name: Freehire
+category: files
+version: "2026.12.19"
+tagline: A job search engine with filters and an application tracker
+port: 18958
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-freehire/logo.png
+description: |-
+  Find a remote engineering role or see who is hiring near you. Filter listings by location, seniority and skills, then open the original posting on the employer's careers site.
+
+  Freehire starts with ten employers on Greenhouse, including GitLab, N26 and HelloFresh. Your Umbrel refreshes the listings every six hours and searches them locally. This is a separate catalogue from freehire.me. You can add more Greenhouse boards using the package guide.
+
+  Browse after signing in to Umbrel. To save roles, build a CV or track applications, create a local Freehire account with an email address and password. Keep Require Umbrel login enabled and save your password. Email delivery, password recovery, hosted AI features and automatic applications are not configured.
+
+  Installation builds Freehire on your device. Allow several gigabytes of free space and time for the first build and import. Internet access is needed for downloads and job updates.
+releaseNotes: |-
+  First Community Store package based on the 19 December 2026 deployment. Includes local job and company search, a private document store and native PDF tools for AMD64 and ARM64.
+developer: Ilya Strelov and contributors
+website: https://freehire.me
+repo: https://github.com/strelov1/freehire
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/405
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-freehire/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-freehire/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-freehire/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: FREEHIRE_REFRESH_HOURS
+    services: [catalog]
+    default: "6"
+    options: ["3", "6", "12", "24"]
+    note: Hours between imports from the employers' public Greenhouse job boards.

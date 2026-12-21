@@ -1,0 +1,206 @@
+x-base: &base
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+
+x-runtime: &runtime
+  <<: *base
+  init: true
+  restart: on-failure
+  stop_grace_period: 1m
+  user: "1000:1000"
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=256m,mode=1777"]
+
+x-backend: &backend
+  <<: *runtime
+  build:
+    context: ${APP_DATA_DIR}/hooks/build
+    target: backend
+
+x-data: &data
+  DATABASE_URL: postgres://hire:${APP_DENNY_FREEHIRE_DB:?Missing database password}@db:5432/hire?sslmode=disable
+  REDIS_URL: redis://cache:6379/0
+  MEILI_URL: http://search:7700
+  MEILI_MASTER_KEY: ${APP_DENNY_FREEHIRE_SEARCH:?Missing search key}
+
+services:
+  app_proxy:
+    networks: [default, entrance]
+    environment:
+      APP_HOST: denny-freehire_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    <<: *runtime
+    build:
+      context: ${APP_DATA_DIR}/hooks/build
+      target: web
+    networks: [entrance, frontend]
+    depends_on:
+      app: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/robots.txt').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      start_period: 1m
+      start_interval: 4s
+      timeout: 10s
+      retries: 5
+
+  app:
+    <<: *backend
+    networks: [frontend, database, storage]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      search: {condition: service_healthy}
+      bucket: {condition: service_completed_successfully}
+    environment:
+      <<: *data
+      PORT: "8080"
+      ENV: production
+      FRONTEND_ORIGIN: https://${APP_DENNY_FREEHIRE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      COOKIE_SECURE: "true"
+      JWT_SECRET: ${APP_DENNY_FREEHIRE_JWT:?Missing session key}
+      S3_ENDPOINT: http://objects:9000
+      S3_BUCKET: freehire
+      S3_ACCESS_KEY: freehire-app
+      S3_SECRET_KEY: ${APP_DENNY_FREEHIRE_STORAGE:?Missing storage key}
+      S3_REGION: us-east-1
+      AWS_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      start_period: 3m
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 6
+
+  catalog:
+    <<: *backend
+    networks: [database, outbound]
+    command: ["/bin/sh", "/app/catalog.sh"]
+    depends_on:
+      app: {condition: service_healthy}
+    environment:
+      <<: *data
+      FREEHIRE_REFRESH_HOURS: "6"
+      MEILI_DATA_DIR: /state
+      REINDEX_MIN_FREE_GB: "2"
+      INGEST_RUN_TIMEOUT_SECONDS: "1200"
+    volumes:
+      - ${APP_DATA_DIR}/data/catalog:/state
+
+  db:
+    <<: *base
+    image: pgvector/pgvector:0.8.2-pg18@sha256:42e7f6b4e1eceb02ff14e3e6bc6108bbe259abbe83879dc1845d0da1ddeb555d
+    networks: [database]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: hire
+      POSTGRES_DB: hire
+      POSTGRES_PASSWORD: ${APP_DENNY_FREEHIRE_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hire", "-d", "hire"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  search:
+    <<: *base
+    image: getmeili/meilisearch:v1.49.0@sha256:bdc7d7e7939911c40d88d6bcd01f9c72c81f7293135916d48bce241569f721bd
+    networks: [database]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    user: "1000:1000"
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${APP_DENNY_FREEHIRE_SEARCH:?Missing search key}
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: 384MiB
+      MEILI_MAX_INDEXING_THREADS: "2"
+    volumes:
+      - ${APP_DATA_DIR}/data/search:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  cache:
+    <<: *runtime
+    image: redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3
+    networks: [database]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    tmpfs: ["/data:rw,uid=1000,gid=1000,mode=0700,size=16m"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  prepare:
+    <<: *base
+    image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+    network_mode: none
+    restart: "no"
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    command: ["sh", "-ec", "chown 10001:10001 /data && chmod 700 /data"]
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+
+  objects:
+    <<: *base
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    networks: [storage]
+    restart: unless-stopped
+    user: "10001:10001"
+    cap_drop: [ALL]
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+    environment:
+      RUSTFS_ACCESS_KEY: freehire-admin
+      RUSTFS_SECRET_KEY: ${APP_DENNY_FREEHIRE_ADMIN:?Missing object admin key}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+    tmpfs: ["/logs:uid=10001,gid=10001,mode=0750,size=32m"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  bucket:
+    <<: *base
+    image: rustfs/rc:v0.1.36@sha256:ab024bfebee49a750ce886b4c70963ccd9ddaa03f491704a90710641d7a26699
+    networks: [storage]
+    restart: "no"
+    cap_drop: [ALL]
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    depends_on:
+      objects: {condition: service_healthy}
+    environment:
+      ADMIN_KEY: ${APP_DENNY_FREEHIRE_ADMIN:?Missing object admin key}
+      APP_KEY: ${APP_DENNY_FREEHIRE_STORAGE:?Missing storage key}
+    volumes:
+      - ${APP_DATA_DIR}/hooks/bucket.sh:/bootstrap.sh:ro
+
+networks:
+  entrance: {internal: true}
+  frontend: {internal: true}
+  database: {internal: true}
+  storage: {internal: true}
+  outbound: {}
