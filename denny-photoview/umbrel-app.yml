@@ -1,0 +1,61 @@
+manifestVersion: "2.0"
+id: denny-photoview
+name: Photoview
+category: files
+version: "2.4.0"
+tagline: A photo gallery that turns existing folders into albums
+port: 18960
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photoview/logo.png
+description: |-
+  Browse a trip by date, open a folder as an album or check the lens and exposure behind a favorite shot. Photoview reads photos and videos where you keep them. Your folder structure stays intact.
+
+  Before creating your account, open Photoview's app settings in Umbrel. Choose a Photo library folder and save. Open Photoview, create your administrator account and enter /photos as the Photo path. In Settings, choose Scan all users to build the gallery. You can schedule future scans there.
+
+  The selected folder is read-only. Previews and converted videos take additional space. Face recognition is off by default. The optional Places map needs a public Mapbox token. Keep Require Umbrel login enabled. With this protection, shared links also require an Umbrel login.
+releaseNotes: |-
+  First Community Store release of Photoview 2.4.0 for AMD64 and ARM64. Includes a local SQLite database, persistent previews and read-only access to a folder you select in Umbrel Files.
+developer: Photoview contributors
+website: https://photoview.github.io/
+repo: https://github.com/photoview/photoview
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-photoview
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photoview/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photoview/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photoview/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: photo-library
+    name: Photo library
+    note: Choose the folder containing your photos and videos. Save before setup, then enter /photos as the Photo path in Photoview.
+    mounts:
+      - service: web
+        targetPath: /photos
+        readOnly: true
+environment:
+  - name: PHOTOVIEW_DISABLE_FACE_RECOGNITION
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Set to false before scanning to group faces locally. This uses additional memory and CPU.
+  - name: PHOTOVIEW_DISABLE_VIDEO_ENCODING
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true to skip video processing on devices with limited resources.
+  - name: PHOTOVIEW_DISABLE_RAW_PROCESSING
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true to skip RAW processing with Darktable.
+  - name: MAPBOX_TOKEN
+    services: [web]
+    note: Optional public Mapbox token for Places. Browsers can read it. Use a URL-restricted public token only.

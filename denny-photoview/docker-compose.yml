@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks: [default, gallery]
+    environment:
+      APP_HOST: denny-photoview_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: photoview/photoview:2.4.0@sha256:8151a70c28e9d211cb5565f796f5b22ceb9f8d03ca1266478d3b8ff9cd868e7b
+    networks: [gallery]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /home/photoview
+      PHOTOVIEW_LISTEN_IP: "0.0.0.0"
+      PHOTOVIEW_LISTEN_PORT: "8080"
+      PHOTOVIEW_SERVE_UI: "1"
+      PHOTOVIEW_DATABASE_DRIVER: sqlite
+      PHOTOVIEW_SQLITE_PATH: /home/photoview/database/photoview.db
+      PHOTOVIEW_MEDIA_CACHE: /home/photoview/media-cache
+      PHOTOVIEW_DISABLE_FACE_RECOGNITION: "true"
+      PHOTOVIEW_DISABLE_VIDEO_ENCODING: "false"
+      PHOTOVIEW_DISABLE_RAW_PROCESSING: "false"
+    # Umbrel mounts only the folder chosen in app settings at /photos, read-only.
+    volumes:
+      - ${APP_DATA_DIR}/data:/home/photoview
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 7 -H 'Content-Type: application/json'
+          --data '{"query":"{ siteInfo { initialSetup } }"}'
+          http://127.0.0.1:8080/api/graphql | grep -Eq '"initialSetup":[[:space:]]*(true|false)'
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  gallery: {internal: true}
