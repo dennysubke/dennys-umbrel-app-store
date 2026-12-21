@@ -1,0 +1,36 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-convert_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    # Upstream publishes rolling builds. The index fixes both platforms to 2765ef0.
+    image: ghcr.io/p2r3/convert:latest@sha256:3d8a352e8bb4851ecfe8fbe89f351e4d81d7e009855fa8140221807166b2b11f
+    user: "1000:1000"
+    restart: on-failure
+    networks: [frontend]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    entrypoint: ["nginx", "-c", "/etc/nginx/umbrel.conf", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/umbrel.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/convert/"]
+      start_period: 15s
+      start_interval: 2s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  frontend:
+    internal: true

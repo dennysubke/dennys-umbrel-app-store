@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-convert
+name: Convert to it!
+category: files
+version: "2765ef0"
+tagline: A file converter that runs entirely in your browser
+port: 53947
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-convert/logo.png
+description: |-
+  Turn a PNG into a WebP image or extract audio from a video. Drop in a file, check the detected format, then choose the format you want. Convert to it! can chain several tools together when there is no direct conversion.
+
+  Your Umbrel serves the app. Your browser processes the files and saves the results to your device. The app needs no separate account and has no access to your Umbrel folders.
+
+  Open the app over HTTPS in a current browser that trusts your Umbrel certificate. Larger jobs use more memory on the device running the browser. Keep the tab open until you have downloaded the result.
+releaseNotes: |-
+  First Community Store release of Convert to it! Includes the format search, batch conversion for files of the same type and local downloads.
+developer: p2r3 and contributors
+website: https://convert.to.it/
+repo: https://github.com/p2r3/convert
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/417
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-convert/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-convert/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-convert/3.webp
+path: "/convert/"
+defaultUsername: ""
+defaultPassword: ""
