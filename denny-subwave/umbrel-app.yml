@@ -13,11 +13,23 @@ environment:
     services: [controller, broadcast, router]
     default: Etc/UTC
     note: Time zone for scheduled shows and recordings, for example Europe/Berlin. Leave the station time zone on Auto to follow this setting.
+  - name: LOCAL_MUSIC
+    services: [local]
+    default: "Off"
+    options: ["Off", Navidrome, Jellyfin]
+    note: For a music server on this Umbrel, choose its name here. In SUB/WAVE use http://local-services:4533 for Navidrome or http://local-services:8096 for Jellyfin.
+  - name: LOCAL_OLLAMA
+    services: [local]
+    default: "Off"
+    options: ["Off", "On"]
+    note: Turn on for Ollama on this Umbrel, then enter http://local-services:11434 as the Ollama URL in SUB/WAVE.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subwave/logo.png
 description: |-
   Pick a host for the morning show, set the mood for late nights and let friends request a song in their own words. SUB/WAVE turns your music collection into a live radio station. Everyone who tunes in hears the same track at the same time.
 
-  Open /onboarding and sign in as admin with the password shown in Umbrel. Try the demo library or connect Navidrome, Jellyfin or Plex. For the AI DJ, connect a local model through Ollama or enter a supported provider’s API key. Hosted providers may charge for use.
+  The setup wizard opens on first launch. Sign in as admin with the password shown in Umbrel. Try the demo library or connect Navidrome, Jellyfin or Plex. For the AI DJ, connect a local model through Ollama or enter a supported provider’s API key. Hosted providers may charge for use.
+
+  If your music server or Ollama runs on this Umbrel, enable the matching connection in Umbrel’s app settings first. Leave LOCAL_MUSIC and LOCAL_OLLAMA off for external servers.
 
   Choose a voice, write a station ident and plan shows on the weekly schedule. Open /listen for the player and /admin to manage the station. The Umbrel login protects the player and the audio stream as well as the console.
 releaseNotes: |-
@@ -27,7 +39,7 @@ website: https://www.getsubwave.com
 repo: https://github.com/perminder-klair/subwave
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/420
 dependencies: []
 permissions: []
 gallery:
