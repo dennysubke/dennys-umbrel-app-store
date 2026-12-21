@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+umask 077
+mkdir -p "${RELEASE_TMP:?}"
+
+# Phoenix uses one canonical origin for links and LiveView.
+if [ -n "${EVENTLETTER_PUBLIC_HOST:-}" ]; then
+  case "${EVENTLETTER_PUBLIC_HOST:?}" in
+    *[!A-Za-z0-9.-]*|.*|*.|*..*|-*|*-|*.-*|*-.*)
+      echo 'Enter a hostname without scheme, port or path.' >&2
+      exit 1 ;;
+  esac
+  export URL_HOST="${EVENTLETTER_PUBLIC_HOST:?}" URL_PORT=443
+fi
+
+# EventLetter requires a system mailer even on a fresh installation.
+# Keep account mail local until all credentials have been provided.
+if [ -z "${MAILER_SMTP_HOST:-}" ] || [ -z "${MAILER_SMTP_FROM_EMAIL:-}" ] || [ -z "${MAILER_SMTP_PASSWORD:-}" ]; then
+  unset MAILER_SMTP_PASSWORD MAILER_SMTP_USER
+  export MAILER_SMTP_HOST=127.0.0.1 MAILER_SMTP_PORT=1 MAILER_SMTP_AUTH_METHOD=none
+  export MAILER_SMTP_FROM_EMAIL=noreply@eventletter.invalid
+else
+  if [ -z "${MAILER_SMTP_USER:-}" ]; then
+    export MAILER_SMTP_USER="${MAILER_SMTP_FROM_EMAIL:?}"
+  fi
+  export MAILER_SMTP_AUTH_METHOD=password
+fi
+exec /opt/app/bin/keila "$@"
