@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks: [default, giftmanager]
+    environment:
+      APP_HOST: denny-giftmanager_web_1
+      APP_PORT: 5000
+
+  web:
+    image: icbest/giftmanager:v2.10.1@sha256:9ed169e4dd607512bdaeaf1b4255ec0d29070db2e177371d2a439fdd7b569f7e
+    networks: [giftmanager]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SECRET_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      TZ: ${TZ:-Etc/UTC}
+      HOME: /tmp
+    # The upstream settings file defaults to 587 even for implicit TLS.
+    # Serialize writes to the JSON files, including simultaneous purchases.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        if [ "$${SMTP_SECURITY:-starttls}" = ssl ] && [ -z "$${SMTP_PORT:-}" ]; then
+          export SMTP_PORT=465
+        fi
+        exec gunicorn app:app --workers 1 --threads 1 --no-control-socket --bind 0.0.0.0:5000
+    volumes:
+      - ${APP_DATA_DIR}/data/giftmanager:/app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/login', timeout=5).close()"
+      interval: 30s
+      timeout: 8s
+      start_period: 45s
+      start_interval: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  # Permit optional email and product previews while isolating the web port.
+  giftmanager: {}
