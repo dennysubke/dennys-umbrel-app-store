@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks: [default, keeper]
+    environment:
+      APP_HOST: denny-keeper_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+      # Calendar readers use secret feed URLs. API and MCP clients use Keeper
+      # tokens. Leave sign-up, browser consent and token management behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/api/cal/feed_*,/api/v1/*,/mcp,/.well-known/oauth-protected-resource,/.well-known/oauth-authorization-server,/.well-known/oauth-authorization-server/api/auth,/.well-known/openid-configuration,/.well-known/openid-configuration/api/auth,/api/auth/.well-known/oauth-authorization-server,/api/auth/.well-known/openid-configuration,/api/auth/jwks,/api/auth/oauth2/register,/api/auth/oauth2/token,/api/auth/oauth2/revoke"
+      PROXY_AUTH_BLACKLIST: "/api/v1/agent-feedback"
+
+  web:
+    image: ghcr.io/ridafkih/keeper-standalone:2.34.16@sha256:a104164627b827dde6290458ac689e2f108f7e328aca0f16ea12071fd5474e22
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [keeper]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BETTER_AUTH_URL: https://${APP_DENNY_KEEPER_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      TRUSTED_ORIGINS: https://${APP_DENNY_KEEPER_HOST}:${APP_PROXY_PORT}
+      BETTER_AUTH_SECRET: ${APP_DENNY_KEEPER_AUTH:?Missing session key}
+      ENCRYPTION_KEY: ${APP_DENNY_KEEPER_KEY:?Missing calendar key}
+      # The image's initialization script and its long-running services read
+      # different variables. Both must use the same PostgreSQL password.
+      POSTGRES_PASSWORD: ${APP_DENNY_KEEPER_DB:?Missing database password}
+      DATABASE_URL: postgresql://keeper:${APP_DENNY_KEEPER_DB}@127.0.0.1:5432/keeper
+      COMMERCIAL_MODE: "false"
+      WORKER_JOB_QUEUE_ENABLED: "true"
+      WORKER_CONCURRENCY: "4"
+      INGEST_FLEET_CONCURRENCY: "4"
+      BLOCK_PRIVATE_RESOLUTION: "true"
+      AGENT_FEEDBACK_DISABLED: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/api/health && curl -fsS -o /dev/null -H 'Accept: text/html' http://127.0.0.1/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+      start_interval: 4s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  keeper: {}

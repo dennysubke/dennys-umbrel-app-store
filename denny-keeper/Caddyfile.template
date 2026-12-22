@@ -1,0 +1,21 @@
+# Umbrel terminates HTTPS. Keep the public scheme on the app's internal HTTP
+# hop so OAuth discovery advertises the same origin as the browser.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:80 {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3001 {
+			header_up X-Forwarded-Proto https
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

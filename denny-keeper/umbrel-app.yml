@@ -1,0 +1,53 @@
+manifestVersion: "2.0"
+id: denny-keeper
+name: Keeper.sh
+category: files
+version: "2.34.16"
+tagline: A calendar hub that syncs work and personal schedules
+port: 28403
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keeper/logo.png
+description: |-
+  Block time on your work calendar for a private appointment without sharing its title, location or notes. Keeper.sh syncs the calendars you choose and can show just “Busy” on the receiving calendar.
+
+  Create a local username and password, then choose Add a calendar. Connect iCloud, Fastmail or CalDAV, or subscribe to a read-only iCal link. Google Calendar and Outlook require your own OAuth credentials and a compatible HTTPS address. Add them in Umbrel’s app settings.
+
+  View your week in one place or create separate iCal feeds for family and colleagues. Anyone with a feed link can read the events it includes. Keep Require Umbrel login enabled to protect account creation and the dashboard.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Keeper.sh 2.34.16 splits large Outlook calendar requests into smaller batches and explains when iCloud needs an app-specific password.
+developer: Rida F'kih
+website: https://www.keeper.sh
+repo: https://github.com/ridafkih/keeper.sh
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/440
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keeper/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keeper/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keeper/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: PRIVATE_RESOLUTION_WHITELIST
+    services: [web]
+    note: Optional comma-separated hosts for local CalDAV or ICS servers. Include the port when it appears in the calendar URL.
+  - name: BETTER_AUTH_URL
+    services: [web]
+    note: Optional custom HTTPS origin for OAuth callbacks and feeds. Leave unset to use the Umbrel hostname and port.
+  - name: GOOGLE_CLIENT_ID
+    services: [web]
+    note: Optional OAuth client ID for Google Calendar.
+  - name: GOOGLE_CLIENT_SECRET
+    services: [web]
+    note: Client secret for your Google OAuth application.
+  - name: MICROSOFT_CLIENT_ID
+    services: [web]
+    note: Optional application ID for Outlook or Microsoft 365.
+  - name: MICROSOFT_CLIENT_SECRET
+    services: [web]
+    note: Client secret value for your Microsoft application.
