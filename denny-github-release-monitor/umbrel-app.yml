@@ -1,0 +1,86 @@
+manifestVersion: "2.0"
+id: denny-github-release-monitor
+name: GitHub Release Monitor
+category: developer
+version: "2.6.2"
+tagline: A release tracker with email and Apprise alerts
+port: 28404
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-github-release-monitor/logo.png
+description: |-
+  Follow new releases from GitHub, GitLab, Codeberg and your own Forgejo server in one dashboard. Read release notes, pin important projects and mark updates as seen. Highlight security fixes or follow beta versions for individual repositories.
+
+  Keep Require Umbrel login enabled. It protects the dashboard and all its settings. You can start with a public GitHub repository URL without creating another account or adding a token.
+
+  Add repositories one per line or import a JSON or Docker Compose file. To get alerts, configure an SMTP server or an Apprise endpoint in Umbrel’s app settings. Choose a separate message for each release or group updates from the same check.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Version 2.6.2 includes security updates for Next.js, Better Auth, Nodemailer and Node.js.
+developer: Timo Hohmann
+website: https://github.com/iamspido/github-release-monitor
+repo: https://github.com/iamspido/github-release-monitor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/441
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-github-release-monitor/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-github-release-monitor/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-github-release-monitor/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: GITHUB_ACCESS_TOKEN
+    services: [web]
+    note: Optional GitHub token for higher API limits. Public repositories need no extra permissions.
+  - name: APPRISE_URL
+    services: [web]
+    note: Full Apprise notification endpoint, including /notify or /notify/your-key.
+  - name: MAIL_HOST
+    services: [web]
+    note: SMTP server hostname for email alerts.
+  - name: MAIL_PORT
+    services: [web]
+    note: Port supplied by your SMTP provider, typically 587 or 465.
+  - name: MAIL_USERNAME
+    services: [web]
+    note: Username if the SMTP server requires authentication.
+  - name: MAIL_PASSWORD
+    services: [web]
+    note: SMTP password or provider app password.
+  - name: MAIL_FROM_ADDRESS
+    services: [web]
+    note: Sender address authorized by your email provider.
+  - name: MAIL_FROM_NAME
+    services: [web]
+    note: Optional display name for the sender.
+  - name: MAIL_TO_ADDRESS
+    services: [web]
+    note: Email address that should receive release alerts.
+  - name: GITLAB_ADDITIONAL_HOSTS
+    services: [web]
+    note: Comma-separated list of trusted GitLab hosts in addition to gitlab.com.
+  - name: GITLAB_ACCESS_TOKENS
+    services: [web]
+    note: Comma-separated host=token pairs for GitLab.
+  - name: GITLAB_DEPLOY_TOKENS
+    services: [web]
+    note: Comma-separated host=username:token pairs for GitLab deploy tokens.
+  - name: CODEBERG_ACCESS_TOKEN
+    services: [web]
+    note: Optional read token for private Codeberg projects.
+  - name: FORGEJO_ADDITIONAL_BASE_URLS
+    services: [web]
+    note: Comma-separated trusted Forgejo base URLs, including scheme and any subpath.
+  - name: FORGEJO_ACCESS_TOKENS
+    services: [web]
+    note: Comma-separated base-url=token pairs for private Forgejo repositories.
+  - name: TZ
+    services: [web]
+    note: Optional time zone for scheduled checks and alerts, for example Europe/Berlin.
+  - name: BETTER_AUTH_URL
+    services: [web]
+    note: Optional custom HTTPS origin for links in notifications. Defaults to the Umbrel address.

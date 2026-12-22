@@ -1,0 +1,58 @@
+services:
+  app_proxy:
+    networks: [default, monitor]
+    environment:
+      APP_HOST: denny-github-release-monitor_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/iamspido/github-release-monitor:2.6.2@sha256:b9affdef5caa93a46c040523c1013b14ebce5239b3141b578bee1cb20f1e8ee3
+    networks: [monitor]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      HTTPS: "true"
+      # Umbrel is the only login. Never whitelist an application route.
+      AUTHENTICATION_METHOD: External
+      AUTH_ENABLE_SIGNUP: "false"
+      AUTH_ENABLE_PASSKEY: "false"
+      AUTH_TRUST_PROXY_HEADERS: "false"
+      BETTER_AUTH_URL: https://${APP_DENNY_GRM_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      BETTER_AUTH_SECRET: ${APP_DENNY_GRM_AUTH:?Missing session key}
+      # The locale middleware calls the HTTP listener inside this container.
+      SETTINGS_LOCALE_ALLOWED_ORIGINS: http://127.0.0.1:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/monitor:/app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=1000,gid=1000,mode=0700
+      - /app/.next/cache:rw,noexec,nosuid,nodev,size=32m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000/api/settings-locale')
+          .then(async r => process.exit(r.ok && (await r.json()).locale ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 45s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  monitor: {}
