@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Create missing folders as the Files user. Never change ownership or
+# permissions on the user's existing collections.
+root="${UMBREL_ROOT:?Missing Umbrel root}/home/Downloads/SoulSync"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- \
+  "$root/Incoming" "$root/Import" "$root/Music" "$root/Playlists" \
+  "$root/MusicVideos" "$root/Podcasts" "$root/Audiobooks" "$root/Samples" \
+  "$root/Movies" "$root/TV" "$root/YouTube" "$root/Games"
