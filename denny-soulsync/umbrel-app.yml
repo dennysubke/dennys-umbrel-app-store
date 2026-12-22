@@ -1,0 +1,77 @@
+manifestVersion: "2.0"
+id: denny-soulsync
+name: SoulSync
+category: media
+version: "3.7.4"
+tagline: A media library and player that keeps your playlists in sync
+port: 28390
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: existing-music
+    name: Existing music (read-only)
+    note: Optional. Select an existing collection and add /existing under Additional music libraries in SoulSync. Turn on Read-only for that path.
+    mounts:
+      - service: web
+        targetPath: /existing
+        readOnly: true
+  - id: umbrel-downloads:SoulSync/Music
+    name: Music library
+    note: SoulSync files and tags music here. Use /app/Transfer in the setup wizard. Select a dedicated writable folder.
+    mounts:
+      - service: web
+        targetPath: /app/Transfer
+        readOnly: false
+  - id: umbrel-downloads:SoulSync/Import
+    name: Import inbox
+    note: Put copies of tracks here for review in Import. SoulSync can move files out of /app/Staging.
+    mounts:
+      - service: web
+        targetPath: /app/Staging
+        readOnly: false
+  - id: umbrel-downloads:SoulSync/Incoming
+    name: Incoming downloads
+    note: Set /app/downloads to the dedicated folder where your download client saves completed files. Keep it separate from the music library.
+    mounts:
+      - service: web
+        targetPath: /app/downloads
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled syncs and library scans, for example Europe/Berlin.
+  - name: SOULSYNC_CONNECT_DISABLE
+    services: [web]
+    default: "1"
+    options: ["1", "0"]
+    note: Leave at 1 for browser use. After enabling password login, choose 0 for SoulSync Connect on TCP 29390. This separate listener uses SoulSync authentication and contacts the pairing service.
+backupIgnore:
+  - data/logs
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulsync/logo.png
+description: |-
+  Follow an artist, see which albums are missing and keep a local copy of your favorite playlists in sync. SoulSync organizes your music, movies, shows, podcasts and audiobooks. Play them in your browser and keep separate listening histories for everyone at home.
+
+  Open Set up SoulSync, choose Usernames and passwords and create your administrator profile. Choose No server to use the built-in player, or connect Plex, Jellyfin or Navidrome. Keep Require Umbrel login enabled.
+
+  Keep the default folder paths. To listen without copying, select Existing music in Umbrel and add /existing under Additional music libraries. In Umbrel Files, place copies of your tracks in Home → Downloads → SoulSync → Import. Review them in Import before filing them in Music. SoulSync can rename, move and delete files in its selected folders.
+
+  Review the suggested online sources during setup. Metadata, recommendations and downloads can contact third parties. Some providers require an account or a separate download client. Only use media you have permission to access. SoulSync Connect is off by default.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. SoulSync 3.7.4 adds a games library, TV previews and activity history across media types.
+developer: BoulderBadgeDad and SoulSync contributors
+website: https://www.ssync.net/
+repo: https://github.com/Nezreka/SoulSync
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/425
+dependencies: []
+permissions: [STORAGE_DOWNLOADS, GPU]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulsync/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulsync/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-soulsync/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,65 @@
+services:
+  app_proxy:
+    networks: [default, media]
+    environment:
+      APP_HOST: denny-soulsync_web_1
+      APP_PORT: 8008
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: boulderbadgedad/soulsync:3.7.4@sha256:f2f9f52e8ac2a4a38c3865146b0c898b8dbd4744b473ecca236e22c1dc6050f2
+    networks: [media]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "077"
+      TZ: Etc/UTC
+      SOULSYNC_CONFIG_PATH: /app/config/config.json
+      # Opt in from Umbrel only after securing the administrator profile.
+      SOULSYNC_CONNECT_DISABLE: "1"
+      SOULSYNC_CONNECT_TLS_PORT: "29390"
+      SOULSYNC_CONNECT_PUBLISHED_PORT: "29390"
+    ports:
+      # Dedicated TLS listener for paired devices, inactive by default.
+      - "29390:29390/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/database:/app/data
+      - ${APP_DATA_DIR}/data/logs:/app/logs
+      - ${APP_DATA_DIR}/data/scripts:/app/scripts
+      - ${APP_DATA_DIR}/data/storage:/app/storage
+      - ${APP_DATA_DIR}/data/games:/app/games
+      # Match the paths offered by the Docker setup wizard. Keep the
+      # import inbox separate from both downloads and organized music.
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Incoming:/app/downloads
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Import:/app/Staging
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Music:/app/Transfer
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Playlists:/app/Playlists
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/MusicVideos:/app/MusicVideos
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Podcasts:/app/podcasts
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Audiobooks:/app/audiobooks
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Samples:/app/samples
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Movies:/media/movies
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/TV:/media/tv
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/YouTube:/media/youtube
+      - ${UMBREL_ROOT}/home/Downloads/SoulSync/Games:/media/games
+    # Keep upstream's liveness probe during long library upgrades.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://localhost:8008/api/startup-status"]
+      start_period: 90s
+      start_interval: 5s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  media: {}
