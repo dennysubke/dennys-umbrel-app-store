@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks: [default, suggestarr]
+    environment:
+      APP_HOST: denny-suggestarr_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ciuse99/suggestarr:v3.8.0@sha256:5245450a1e8c49f738c68461dbfe36769c802ab34e51b786ed8ae112e547e27e
+    networks: [suggestarr]
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SUGGESTARR_PORT: "5000"
+      TZ: Etc/UTC
+      PYTHONDONTWRITEBYTECODE: "1"
+      HOME: /tmp
+    # Keep settings, API keys and watch history private on disk.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        exec /app/docker_entrypoint.sh --no-access-log
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config/config_files
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      # The readiness probe requires a TMDB key even during onboarding.
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:5000/api/health/live"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  # Isolate first-run admin creation while retaining outbound media API access.
+  suggestarr: {}
