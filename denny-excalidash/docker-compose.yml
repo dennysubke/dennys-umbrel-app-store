@@ -1,0 +1,89 @@
+services:
+  app_proxy:
+    networks: [default, excalidash]
+    environment:
+      APP_HOST: denny-excalidash_web_1
+      APP_PORT: 8080
+
+  web:
+    image: zimengxiong/excalidash-frontend:0.7.1@sha256:d9e3892c1608dede49a75096098752414d8a9ec0327e37a6075ca3c81ebbbf5e
+    networks: [excalidash]
+    restart: on-failure
+    stop_grace_period: 30s
+    depends_on:
+      backend: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BACKEND_URL: backend:8000
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 3s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  # Only the mount point needs to change owner. The image runs as UID 1001.
+  storage:
+    image: &backend_image zimengxiong/excalidash-backend:0.7.1@sha256:8580a92080613ba7c00783a384d6dc60b545fe95e887c90a142e8bcba2321086
+    user: "0:0"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown 1001:1001 /data && chmod 700 /data"]
+    volumes:
+      - ${APP_DATA_DIR}/data/workspace:/data
+
+  backend:
+    image: *backend_image
+    networks: [excalidash]
+    user: "1001:1001"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    depends_on:
+      storage: {condition: service_completed_successfully}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PORT: "8000"
+      NODE_ENV: production
+      TZ: Etc/UTC
+      DATABASE_PROVIDER: sqlite
+      DATABASE_URL: file:/app/prisma/dev.db
+      BACKUP_DIR: /app/prisma/backups
+      AUTH_MODE: local
+      FRONTEND_URL: https://${APP_DENNY_EXCALIDASH_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      # The private nginx frontend passes the scheme used at Umbrel ingress.
+      TRUST_PROXY: "1"
+      JWT_SECRET: ${APP_DENNY_EXCALIDASH_JWT:?Missing JWT secret}
+      CSRF_SECRET: ${APP_DENNY_EXCALIDASH_CSRF:?Missing CSRF secret}
+      API_KEY_HASH_PEPPER: ${APP_DENNY_EXCALIDASH_PEPPER:?Missing API key pepper}
+      UPDATE_CHECK_OUTBOUND: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/workspace:/app/prisma
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 3s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  excalidash:
+    internal: true
