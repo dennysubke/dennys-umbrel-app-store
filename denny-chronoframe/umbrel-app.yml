@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-chronoframe
+name: ChronoFrame
+category: files
+version: "1.3.3"
+tagline: A photo gallery with albums, Live Photos and an interactive map
+port: 28395
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Server time zone for logs and dates, for example Europe/Berlin.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chronoframe/logo.png
+description: |-
+  Browse a trip as a wall of photos, open a shot to check its camera settings and histogram, or find it on a map. ChronoFrame reads EXIF data, creates previews and pairs Live Photos with their videos. You can also hide albums or protect them with passwords.
+
+  Open ChronoFrame from Umbrel and create your administrator account. Choose Local storage and use /app/data/storage to keep your photos on Umbrel. You can leave the map token blank and upload photos right away. Open Dashboard → Photos to start.
+
+  Keep Require Umbrel login enabled. It protects the setup wizard, gallery and shared links. Anyone with access to the gallery can see public photos. Check your privacy settings before uploading pictures with GPS data. Place lookup can send coordinates to an external service.
+
+  To use the built-in maps, add a MapTiler key for MapLibre or a public Mapbox token. The gallery and albums work without a map service.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. ChronoFrame 1.3.3 preserves HEIC originals when downloading photos and bundles multiple downloads into a ZIP file.
+developer: HoshinoSuzumi and contributors
+website: https://docs.chronoframe.art/
+repo: https://github.com/HoshinoSuzumi/chronoframe
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/431
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chronoframe/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chronoframe/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chronoframe/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
