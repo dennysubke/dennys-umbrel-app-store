@@ -1,0 +1,56 @@
+manifestVersion: "2.0"
+id: denny-open-dronelog
+name: Open DroneLog
+category: files
+version: "4.0.0"
+tagline: A drone logbook for replaying flights and tracking battery health
+port: 28399
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: flight-logs
+    name: Flight logs
+    note: Select a folder of flight logs, then use Sync under Import. Open DroneLog can only read this folder.
+    mounts:
+      - service: web
+        targetPath: /flight-logs
+        readOnly: true
+environment:
+  - name: KEEP_UPLOADED_FILES
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Keep a copy of each file uploaded in the browser. Turning this off leaves existing copies in place.
+  - name: SESSION_TTL_HOURS
+    services: [web]
+    default: "24"
+    options: ["1", "8", "24", "72", "168"]
+    note: Hours before you need to unlock a protected profile again. Restarting the app ends active sessions.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-dronelog/logo.png
+description: |-
+  How much charge did your drone have left when it turned for home? Replay a flight on the map and follow the altitude, speed and battery readings along the route. Compare batteries across flights and see how much time each drone has spent in the air.
+
+  Open the Default profile with the password under Default credentials in Umbrel. This is also the master password for creating and deleting profiles. Keep Require Umbrel login enabled.
+
+  Expand Import and drop in a DJI TXT, Litchi CSV, Airdata CSV or DroneDeploy flight log. You can also choose a read-only folder in Umbrel’s app settings and use Sync to import new logs.
+
+  Your logbook and uploaded originals are stored on your Umbrel by default. Encrypted DJI logs may need an online key request. Map, place and weather services can receive location information. If you enable Flight Chat, your chosen AI provider receives the questions and relevant flight data.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Open DroneLog 4.0.0 adds a scrollable telemetry timeline, readings for dual batteries and maintenance notes for aircraft and batteries.
+developer: Arpan Ghosh and contributors
+website: https://opendronelog.com
+repo: https://github.com/arpanghosh8453/open-dronelog
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/436
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-dronelog/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-dronelog/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-open-dronelog/3.webp
+path: "/"
+defaultUsername: default
+defaultPassword: ""
+deterministicPassword: true
