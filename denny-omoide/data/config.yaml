@@ -1,0 +1,18 @@
+# Initial profile. Later changes are saved by Omoide in this directory.
+general:
+  update_check_repo: null
+  write_location_to_files: false
+  write_xmp_sidecars: false
+  enable_people: false
+scan:
+  auto_scan: false
+  auto_clean_on_scan: false
+  auto_cleanup_without_review: false
+processors:
+  prefer_gpu: false
+  image_embedding_processor_active: false
+  face_processor_active: false
+  media_batch_size: 24
+  embedding_batch_size: 2
+tagging:
+  auto_tagging: false

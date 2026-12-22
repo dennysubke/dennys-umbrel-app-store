@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-omoide
+name: Omoide
+category: files
+version: "1.1.2"
+tagline: A photo and video library with local AI search
+port: 28405
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-omoide/logo.png
+description: |-
+  Find a picture by describing it, like a snowy mountain above a flower meadow. Omoide can also search scenes inside videos. Browse by date, build albums, add tags and mark favorites while keeping your existing folders.
+
+  In Omoide’s app settings on Umbrel, choose a folder under Media library and save. Open Omoide and select Tasks → Scan for New Files. Omoide reads the selected folder without changing the originals. Its database and previews use separate storage.
+
+  To search by description, enable Image Embedding Processor under Configuration → Processors, save and run Tasks → Process Unindexed Media. AI models download on demand and run locally on the CPU. Face recognition and automatic tagging are optional.
+
+  Keep Require Umbrel login enabled. Omoide has no separate sign-in. It is licensed under PolyForm Noncommercial 1.0.0.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Omoide 1.1.2 adds camera filters and lets you include or exclude specific people in searches. You can also correct face matches directly in the photo viewer.
+developer: EinAeffchen
+website: https://github.com/EinAeffchen/Omoide
+repo: https://github.com/EinAeffchen/Omoide
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/442
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-omoide/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-omoide/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-omoide/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
+folderAccess:
+  - id: media-library
+    name: Media library
+    note: Choose the folder containing your photos and videos. After saving, open Tasks → Scan for New Files in Omoide. Originals are read-only.
+    mounts:
+      - service: web
+        targetPath: /app/media
+        readOnly: true
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for dates and logs, for example Europe/Berlin.

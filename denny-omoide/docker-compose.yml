@@ -1,0 +1,43 @@
+services:
+  app_proxy:
+    networks: [default, omoide]
+    environment:
+      APP_HOST: denny-omoide_web_1
+      APP_PORT: 8123
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/einaeffchen/omoide:1.1.2-cpu@sha256:5d13000ce2e49eb0191b1fc0d6f392497b2ca761719703550e3cc42a7faa03ac
+    networks: [omoide]
+    init: true
+    user: "1000:1000"
+    restart: on-failure
+    stop_signal: SIGINT
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DOMAIN: https://${APP_DENNY_OMOIDE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      OMOIDE_GENERAL__DOMAIN: https://${APP_DENNY_OMOIDE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      HOME: /app/data
+      TZ: ${TZ:-Etc/UTC}
+    # Umbrel adds the selected folder at /app/media as a read-only mount.
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "6", "-o", "/dev/null", "http://127.0.0.1:8123/"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 2m
+      start_interval: 4s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Permit outbound model downloads without attaching the server to Umbrel's shared network.
+  omoide: {}
