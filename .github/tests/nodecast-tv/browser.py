@@ -42,7 +42,11 @@ with sync_playwright() as pw:
     assert api.get("/api/auth/me").json()["role"] == "admin"
     print("Both logins and secure session passed on", phase)
 
+    # The static navigation is visible before the asynchronous /auth/me
+    # check has finished. The dashboard renders after handlers are bound.
+    expect(page.locator("#home-content")).to_be_visible(timeout=30000)
     page.locator('.nav-link[data-page="settings"]').click()
+    expect(page.locator("#tab-sources")).to_be_visible(timeout=15000)
     for kind, name, suffix in (("m3u", "Test channels", "/tv.m3u"), ("epg", "Test guide", "/guide.xml")):
         if first:
             page.locator("#add-" + kind).click()
