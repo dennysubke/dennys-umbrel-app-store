@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-nodecast-tv
+name: NodeCast TV
+category: media
+version: "2.2.8"
+tagline: An IPTV player for live TV, movies and series in your browser
+port: 28389
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Server time zone for scheduled source refreshes, for example Europe/Berlin. The TV guide uses your browser’s local time.
+backupIgnore:
+  - data/nodecast/cache
+  - data/transcode-cache
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodecast-tv/logo.png
+description: |-
+  See what’s on across your favorite channels, switch to a live broadcast or pick up a movie where you left off. NodeCast TV plays IPTV streams in your browser and keeps your favorites and viewing history on Umbrel.
+
+  Bring your own M3U playlist or Xtream Codes account. No channels or subscriptions are included. Movies, series and guide data depend on your provider.
+
+  Open NodeCast TV through Umbrel and create the first administrator account. In Settings → Sources, choose Add M3U or Add Xtream. Use Add EPG for a separate XMLTV guide. Keep Require Umbrel login enabled.
+
+  If an HTTP stream fails to play over HTTPS, enable Force Backend Proxy under Settings → Transcoding → Network. Transcoding can use substantial CPU and disk space. On compatible hardware you can select a GPU encoder in Transcoding.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Version 2.2.8 adds two-factor authentication, Enigma2 channel switching and embedded text subtitles. Live TV keeps playing while you browse the guide.
+developer: technomancer702 and contributors
+website: https://github.com/technomancer702/nodecast-tv
+repo: https://github.com/technomancer702/nodecast-tv
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/424
+dependencies: []
+permissions: [GPU]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodecast-tv/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodecast-tv/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodecast-tv/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""

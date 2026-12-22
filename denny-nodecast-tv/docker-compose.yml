@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks: [default, streaming]
+    environment:
+      APP_HOST: denny-nodecast-tv_web_1
+      APP_PORT: 3000
+      # Protect first-run account creation as well as playback.
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/technomancer702/nodecast-tv:2.2.8@sha256:92eab8088e88cfaca81422e139471b17b0ec178f8ffa428a7a4be35eb078100d
+    networks: [streaming]
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TZ: Etc/UTC
+      AUTH_COOKIE_SECURE: "true"
+      # Umbrel preserves Host and forwards the HTTPS scheme. Leave APP_ORIGIN
+      # unset so the app checks requests against the actual Umbrel address.
+    volumes:
+      - ${APP_DATA_DIR}/data/nodecast:/app/data
+      - ${APP_DATA_DIR}/data/transcode-cache:/app/transcode-cache
+    healthcheck:
+      test: ["CMD", "node", "scripts/healthcheck.cjs"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  streaming: {}
