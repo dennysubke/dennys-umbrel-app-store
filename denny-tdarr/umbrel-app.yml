@@ -1,0 +1,71 @@
+manifestVersion: "2.0"
+id: denny-tdarr
+name: Tdarr
+category: media
+version: "3.14.00"
+tagline: A media library manager for automatic transcoding and health checks
+port: 28410
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tdarr/logo.png
+description: |-
+  Find videos that take up too much space, check files for errors and convert only the ones that need it. Tdarr can change a video codec, switch containers or keep specific audio tracks and subtitles. Each library has its own rules and schedule.
+
+  Open Tdarr over HTTPS and sign in as admin with the password shown by Umbrel. The built-in node runs on your Umbrel. Start with one CPU worker. Hardware acceleration depends on your device, driver and chosen encoder.
+
+  Tdarr can replace original files. Start with copies in Files → Downloads → Tdarr → Media. In Libraries, set Source to /media and Transcode Cache to /temp. For a separate copy, configure your workflow to write to /output and keep the source. Back up your videos before enabling automatic jobs.
+
+  To inspect an existing collection safely, select it as the read-only library in Umbrel app settings. Use /library as its source and turn off Transcodes for that library.
+
+  Tdarr offers a free personal edition. Some features and business use require a paid plan. See the Tdarr license before installing.
+releaseNotes: |-
+  The first Umbrel package includes Tdarr Server 3.14.00 and a local node for AMD64 and ARM64. It adds a preconfigured admin login, separate media and output folders and an optional read-only library.
+developer: HaveAGitGat
+website: https://tdarr.io
+repo: https://github.com/HaveAGitGat/Tdarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+  - GPU
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tdarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tdarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tdarr/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ${APP_PASSWORD}
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/447
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+  - data/logs/*
+folderAccess:
+  - id: media
+    name: Working copies
+    note: Tdarr can overwrite or delete files in /media. Use copies here. Defaults to Downloads/Tdarr/Media.
+    mounts:
+      - service: web
+        targetPath: /media
+        readOnly: false
+  - id: output
+    name: Converted videos
+    note: Choose a separate folder for /output and set your flow to use it. Defaults to Downloads/Tdarr/Output.
+    mounts:
+      - service: web
+        targetPath: /output
+        readOnly: false
+  - id: library
+    name: Read-only library
+    note: Optionally mount an existing collection at /library for scans and health checks. Disable Transcodes for this source.
+    mounts:
+      - service: web
+        targetPath: /library
+        readOnly: true
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled work and logs, for example Europe/Berlin.
