@@ -1,0 +1,83 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-rackula_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/rackulalives/rackula:v26.12.2-persist@sha256:e412cf1fd3c4292edf82fd057b82182f5e3458d4a9d5d4505a60c0399c2fa2f8
+    networks: [frontend, storage]
+    user: "101:101"
+    restart: on-failure
+    depends_on:
+      api: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/sh", "/start-web.sh"]
+    environment:
+      API_HOST: api
+      API_PORT: "3001"
+      API_WRITE_TOKEN: ${APP_DENNY_RACKULA_WRITE_TOKEN:?Missing Rackula write token}
+      RACKULA_AUTH_MODE: none
+      RACKULA_STORAGE_MODE: server
+      RACKULA_TRUST_PROXY: "1"
+      RACKULA_LISTEN_PORT: "8080"
+    volumes:
+      - ${APP_DATA_DIR}/start-web.sh:/start-web.sh:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=101,gid=101,mode=0700
+      - /etc/nginx/conf.d:rw,noexec,nosuid,nodev,size=1m,uid=101,gid=101,mode=0700
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  api:
+    image: ghcr.io/rackulalives/rackula-api:26.12.2@sha256:b71e033897cdd9addb545a63dfedb46aadbb4d42a8a7f5f83142f4476fc7bd7f
+    networks: [storage]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["/bin/sh", "-ec", "umask 077; exec bun src/index.ts"]
+    environment:
+      DATA_DIR: /data
+      RACKULA_API_PORT: "3001"
+      RACKULA_API_WRITE_TOKEN: ${APP_DENNY_RACKULA_WRITE_TOKEN:?Missing Rackula write token}
+      RACKULA_AUTH_MODE: none
+      RACKULA_TRUST_PROXY: "true"
+      CORS_ORIGIN: https://${APP_DENNY_RACKULA_HOST:?Missing Umbrel host}:${APP_PROXY_PORT:?Missing Umbrel port}
+      ALLOW_INSECURE_CORS: "false"
+      RACKULA_MAX_LAYOUTS: "100"
+      RACKULA_MAX_ASSETS_PER_LAYOUT: "50"
+    volumes:
+      - ${APP_DATA_DIR}/data/rackula:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  frontend: {}
+  storage:
+    internal: true
