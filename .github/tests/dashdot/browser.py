@@ -14,6 +14,8 @@ owner = sys.stdin.readline().strip()
 expect.set_options(timeout=45000)
 counts = Counter()
 info = {}
+storage = []
+polling = []
 
 
 def received(frame):
@@ -30,7 +32,13 @@ def received(frame):
     if event == "network-load" and min(data["up"], data["down"]) >= 0:
         counts["network"] += 1
     if event == "storage-load" and isinstance(data, list):
+        storage[:] = data
         counts["storage"] += 1
+
+
+def keep_poll(request):
+    if request.method == "GET" and urlsplit(request.url).path == "/socket/" and "transport=polling" in request.url:
+        polling.append(request)
 
 
 with sync_playwright() as pw:
@@ -45,6 +53,7 @@ with sync_playwright() as pw:
     page = context.new_page()
     page.set_default_timeout(45000)
     page.on("websocket", lambda socket: socket.on("framereceived", received))
+    page.on("requestfinished", keep_poll)
     page.on("pageerror", lambda e: print("Page error", e.name))
     page.goto("/", wait_until="domcontentloaded")
     if "/app-auth" in page.url:
@@ -62,8 +71,24 @@ with sync_playwright() as pw:
     expect(cores).to_have_attribute("aria-checked", "true")
     page.get_by_title("Dark Mode", exact=True).click()
     expect(page.locator(".recharts-surface").first).to_be_visible()
-    # The first snapshot may have arrived via polling before the WebSocket upgrade.
-    # Reload with the saved switches and check a fresh snapshot through the UI.
+    # One-minute disk readings are normally in the initial Engine.IO poll.
+    # Inspect the snapshot before reloading discards the response bodies.
+    page.remove_listener("requestfinished", keep_poll)
+    for request in polling:
+        response = request.response()
+        if response and response.ok:
+            for packet in response.text().split("\x1e"):
+                received(packet)
+    assert info["ram"]["size"] > 0 and info["cpu"]["threads"] > 0
+    assert info["config"]["server"]["enable_integrations"] is False
+    assert info["config"]["network"]["speed_test"]["from_path"] == "/app/no-speedtest.json"
+    drives = info["storage"]
+    print("Storage entries", len(drives), "with usage", sum(value >= 0 for value in storage))
+    assert counts["storage"] and len(storage) == len(drives) > 0
+    assert all(drive["size"] > 0 for drive in drives)
+    # Unmounted devices return -1. At least one filesystem must be measured.
+    assert any(value >= 0 for value in storage)
+    counts.clear()
     page.reload(wait_until="domcontentloaded")
     expect(cores).to_have_attribute("aria-checked", "true")
     deadline = time.monotonic() + 40
@@ -71,9 +96,5 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
     print("Validated live frames on", phase, dict(counts))
     assert min(counts[k] for k in ("cpu", "ram", "network")) >= 3
-    if info:
-        assert info["ram"]["size"] > 0 and info["cpu"]["threads"] > 0
-        assert info["config"]["server"]["enable_integrations"] is False
-        assert info["config"]["network"]["speed_test"]["from_path"] == "/app/no-speedtest.json"
     assert "NaN" not in page.locator("body").inner_text()
     browser.close()
