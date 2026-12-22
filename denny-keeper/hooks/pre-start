@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+pg="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/postgres"
+# initdb requires an empty directory on first launch.
+if [ ! -L "$pg" ] && [ -f "$pg/.gitkeep" ] && [ ! -s "$pg/.gitkeep" ]; then
+  rm -f -- "$pg/.gitkeep"
+fi
