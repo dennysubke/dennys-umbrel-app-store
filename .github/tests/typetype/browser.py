@@ -1,5 +1,6 @@
 """Exercise a new installation and a cold restart through Umbrel HTTPS."""
 import sys
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -54,14 +55,15 @@ with sync_playwright() as pw:
         with page.expect_response(lambda r: r.request.method == "POST" and
                                   urlsplit(r.url).path == "/api/auth/register") as pending:
             form.locator('button[type="submit"]').click()
-        result = pending.value
-        assert result.ok, result.status
+        assert pending.value.ok, pending.value.status
         assert not get("auth/register/status")["bootstrapAvailable"]
         print("Created the first user through the web form")
-    else:
-        result = client.post("/api/auth/login", headers={"Origin": origin},
-                             data={"email": email, "password": password})
-        assert result.ok, result.status
+    # Registration navigates to the import screen, which can discard the
+    # response body in Chromium. Test a new login on both runs instead.
+    page.close()
+    result = client.post("/api/auth/login", headers={"Origin": origin},
+                         data={"email": email, "password": password})
+    assert result.ok, result.status
     assert any(c["name"] == "refresh_token" and c["secure"] and c["httpOnly"]
                for c in context.cookies(origin))
     headers = {"Authorization": "Bearer " + result.json()["accessToken"], "Origin": origin}
@@ -71,4 +73,29 @@ with sync_playwright() as pw:
         assert created.status == 201, created.status
     assert any(p["name"] == playlist for p in get("playlists", headers))
     print("Verified admin role, secure cookie and saved playlist on", phase)
+    if phase == "restart":
+        url = "/api/downloader/jobs/fixture/artifact"
+        sample = Path(".github/tests/opencut/sample.webm").read_bytes()
+        download = client.get(url, headers=headers)
+        assert download.status == 200 and download.body() == sample
+        stream = url + "?download=0"
+        chunk = client.get(stream, headers={**headers, "Range": "bytes=0-63"})
+        assert chunk.status == 206 and chunk.body() == sample[:64]
+        player = context.new_page()
+        player.goto("/api/health")
+        size = player.evaluate("""async url => {
+            const video = document.createElement('video')
+            video.muted = true
+            document.body.append(video)
+            video.src = url
+            const done = new Promise((resolve, reject) => {
+                video.onended = () => resolve([video.videoWidth, video.videoHeight])
+                video.onerror = () => reject(new Error('Cannot decode restored media'))
+                setTimeout(() => reject(new Error('Video timed out')), 15000)
+            })
+            await video.play()
+            return done
+        }""", stream)
+        assert size == [320, 180]
+        print("Restored file, byte ranges and VP9 playback through Umbrel HTTPS verified")
     browser.close()

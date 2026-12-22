@@ -4,6 +4,7 @@ on:
     paths:
       - denny-typetype/**
       - .github/tests/typetype/**
+      - .github/tests/opencut/sample.webm
       - .github/tests/putzonaut/umbrel-git-server.cjs
       - .github/workflows/typetype.yml
   workflow_dispatch:

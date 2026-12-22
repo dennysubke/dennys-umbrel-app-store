@@ -124,6 +124,21 @@ check_app() {
 }
 
 check_app install
+
+# Seed a completed local download only on this disposable host. This tests
+# real database restoration, storage paths and streaming without a provider.
+docker exec -i typetype-host docker exec -i "${app}_downloader_1" sh -ec '
+  mkdir -p /app/data/artifacts/fixture
+  cat > /app/data/artifacts/fixture/sample.webm
+' < .github/tests/opencut/sample.webm
+docker exec -i typetype-host docker exec -i "${app}_db_1" \
+  psql -v ON_ERROR_STOP=1 -U downloader -d typetype_downloader <<'SQL'
+INSERT INTO downloader_jobs
+  (id, cache_key, url, status, title, options, progress, artifact, storage, queued_at, finished_at)
+VALUES
+  ('fixture', 'fixture', 'https://example.invalid/sample.webm', 'done', 'Sample', '{}', '{}',
+   '/app/data/artifacts/fixture/sample.webm', 'local', now(), now());
+SQL
 umbrel apps.stop.mutate --appId "$app" >/dev/null
 umbrel apps.start.mutate --appId "$app" >/dev/null
 check_app restart
