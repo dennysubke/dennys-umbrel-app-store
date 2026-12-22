@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-excalidash
+storage:
+  dataRoot: data
+environment:
+  - name: SNAPSHOT_RETENTION_DAYS
+    services: [backend]
+    default: "2"
+    options: ["2", "7", "14", "30"]
+    note: How many days to keep older versions of drawings. Longer histories use more disk space.
+  - name: BACKUP_SCHEDULE
+    services: [backend]
+    note: Optional cron schedule for local SQLite copies. For a daily copy at 04:00 UTC enter 0 4 * * *. Leave blank to disable.
+  - name: BACKUP_RETENTION_DAYS
+    services: [backend]
+    default: "14"
+    options: ["3", "7", "14", "30"]
+    note: How many days to keep scheduled database copies on the same drive.
+category: files
+name: ExcaliDash
+version: "0.7.1"
+tagline: An Excalidraw workspace with live editing and version history
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excalidash/logo.png
+description: |-
+  Sketch a floor plan, map out a project or draw a diagram together. ExcaliDash saves your Excalidraw boards on your Umbrel. Group them into collections, search by name and restore earlier versions when you want to revisit an idea.
+
+  On first launch, choose Enable Authentication. Open the ExcaliDash app settings in Umbrel and go to Advanced → View logs. Find the latest “One-time admin setup code” and enter it within 15 minutes to create your administrator account. Restart the app for a fresh code if it expires.
+
+  Import existing .excalidraw files or start with a blank canvas. Give others permission to view or edit a drawing and watch their changes as they happen. Shared links require Umbrel login by default. Keep your Umbrel password private.
+
+  The app keeps two days of drawing history by default. You can extend this period or schedule local database copies in the Umbrel app settings.
+releaseNotes: |-
+  This first Community Store release includes ExcaliDash 0.7.1 with local accounts, live collaboration, drawing history and optional scheduled SQLite backups.
+developer: Zimeng Xiong
+website: https://excalidash.xyz
+repo: https://github.com/ZimengXiong/ExcaliDash
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 28407
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excalidash/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excalidash/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-excalidash/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/444
