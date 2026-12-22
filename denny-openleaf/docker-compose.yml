@@ -1,0 +1,64 @@
+services:
+  app_proxy:
+    networks: [default, editor]
+    environment:
+      APP_HOST: denny-openleaf_web_1
+      APP_PORT: 3000
+
+  # Only the installer can go online. It never mounts the notes directory.
+  setup:
+    image: &node node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+    networks: [download]
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    entrypoint: ["/bin/sh", "/setup/install.sh"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    volumes:
+      - ${APP_DATA_DIR}/setup:/setup:ro
+      - ${APP_DATA_DIR}/data/cache:/cache
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: *node
+    networks: [editor]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 60s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      AWS_EC2_METADATA_DISABLED: "true"
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    command: ["node", "/cache/current/serve.mjs"]
+    volumes:
+      - ${APP_DATA_DIR}/data/cache:/cache:ro
+      - ${APP_DATA_DIR}/data/documents:/documents
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 40s
+      start_interval: 3s
+    logging: *logs
+
+networks:
+  download: {}
+  editor:
+    internal: true

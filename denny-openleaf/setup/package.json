@@ -1,0 +1,13 @@
+{
+  "name": "local-notepad-runtime",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1175.0",
+    "@aws-sdk/lib-dynamodb": "3.1175.0",
+    "@aws-sdk/util-dynamodb": "3.996.9",
+    "dynalite": "4.0.0"
+  },
+  "devDependencies": {
+    "pnpm": "12.21.0"
+  }
+}

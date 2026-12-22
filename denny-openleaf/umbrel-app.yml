@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-openleaf
+storage:
+  dataRoot: data
+category: files
+name: openleaf
+version: "0.12.0"
+tagline: A browser notepad that saves each note at its own address
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openleaf/logo.png
+description: |-
+  Open a blank page and start typing. Each note gets its own address and saves automatically on your Umbrel. Bookmark the full address to get back to it. Opening openleaf from the dashboard gives you a new page each time.
+
+  Type / to add a checklist, table or quote. Use Markdown shortcuts for headings, add code with syntax highlighting or write equations in LaTeX. The download button opens the print dialog so you can save a PDF.
+
+  Keep Require Umbrel login enabled. Anyone who can access the app and knows or guesses a page address can read and edit that note. There are no separate accounts or private pages. Avoid sensitive information.
+
+  This is a beta release. The first installation needs internet access and may take several minutes while your Umbrel prepares the editor. No AWS account is required.
+releaseNotes: |-
+  The first community package brings openleaf 0.12.0 to AMD64 and ARM64 with automatic local saves, a built-in database and PDF export through your browser.
+developer: Aashish Richhariya
+website: https://www.openleaf.xyz/info
+repo: https://github.com/AashishRichhariya/openleaf
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 28408
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openleaf/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openleaf/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openleaf/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/445
+backupIgnore:
+  - data/cache/*
