@@ -2,6 +2,7 @@
 import io
 import sys
 import zipfile
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -46,17 +47,34 @@ with sync_playwright() as pw:
                                 data={"password": owner}, headers={"Origin": base}).ok
     page = context.new_page()
     page.set_default_timeout(45000)
-    page.goto("/Dashboard", wait_until="domcontentloaded")
+    # Report only paths and HTTP status codes. Query strings may carry credentials.
+    def report(response):
+        url = urlsplit(response.url)
+        if response.request.resource_type == "document" or response.status >= 400:
+            print("Browser", response.status, url.scheme, url.path[:100])
+
+    page.on("response", report)
+    page.on("pageerror", lambda e: print("Page error", e.name))
+    page.goto("/FirstTimeSetup", wait_until="domcontentloaded")
+    assert urlsplit(page.url).scheme == "https"
+    if "/app-auth" in page.url:
+        page.locator('input[type="password"]').fill(owner)
+        page.get_by_role("button", name="Open LANCommander").click()
+        page.wait_for_url(origin + "/FirstTimeSetup")
     if first:
-        page.get_by_role("button", name="Connect", exact=True).click()
-        page.get_by_role("button", name="Next", exact=True).click()
+        expect(page.locator(".first-time-setup")).to_be_visible()
+        page.locator(".first-time-setup-actions button[type=submit]").click()
+        page.wait_for_url("**/FirstTimeSetup/Paths")
+        page.locator(".first-time-setup-actions button[type=submit]").click()
+        page.wait_for_url("**/FirstTimeSetup/Metadata")
         page.get_by_role("button", name="Skip", exact=True).click()
-        page.locator('form input:not([type="hidden"]):visible').first.fill(username)
-        fields = page.locator('form input[type="password"]:visible')
+        page.wait_for_url("**/FirstTimeSetup/Administrator")
+        page.locator('.first-time-setup input:not([type="hidden"]):visible').first.fill(username)
+        fields = page.locator('.first-time-setup input[type="password"]:visible')
         expect(fields).to_have_count(2)
         for i in range(2):
             fields.nth(i).fill(password)
-        page.get_by_role("button", name="Create", exact=True).click()
+        page.locator(".first-time-setup-actions button[type=submit]").click()
     page.locator('#account input[autocomplete="username"]').fill(username)
     page.locator('#account input[autocomplete="current-password"]').fill(password)
     page.locator("#login-submit").click()

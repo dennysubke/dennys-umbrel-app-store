@@ -29,13 +29,13 @@ website: https://lancommander.app
 repo: https://github.com/LANCommander/LANCommander
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-lancommander
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/437
 dependencies: []
 permissions: []
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lancommander/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lancommander/2.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lancommander/3.webp
-path: /Dashboard
+path: /FirstTimeSetup
 defaultUsername: ""
 defaultPassword: ""

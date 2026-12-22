@@ -13,7 +13,7 @@ Only distribute files you are allowed to share. Review any installation and laun
 
 ## Connect a player
 
-Trust the Umbrel local HTTPS certificate on the player's machine. Enter **https://umbrel.local:28400** in LANCommander Launcher 2.2.2, replacing `umbrel.local` with the Umbrel hostname shown in your browser. Omit `/Dashboard`. Sign in with the player's LANCommander account. A player does not need your Umbrel password.
+Trust the Umbrel local HTTPS certificate on the player's machine. Enter **https://umbrel.local:28400** in LANCommander Launcher 2.2.2, replacing `umbrel.local` with the Umbrel hostname shown in your browser. Omit the path after the port. Sign in with the player's LANCommander account. A player does not need your Umbrel password.
 
 The server uses the same HTTPS port for the web dashboard and the launcher. Discovery broadcasts and the legacy IPX relay are disabled. The base image supports AMD64 and ARM64. The package does not configure Wine, SteamCMD, host Docker management or ports for dedicated game servers. The launcher runs games locally on the player's computer.
 
