@@ -1,0 +1,88 @@
+services:
+  app_proxy:
+    networks: [default, snippets]
+    environment:
+      APP_HOST: denny-bytestash_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: "true"
+      # Native clients authenticate with ByteStash. Keep login, shares, key
+      # management, public snippets and the admin panel behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/api/snippets,/api/snippets/*,/mcp"
+
+  web:
+    image: ghcr.io/jordan-dalby/bytestash:1.6.3@sha256:2eaa8009da4a308273dc73c3e61e92430b406d7c4eee8182ce1a8ca345d4fab0
+    networks: [snippets]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      UMBREL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      ALLOW_NEW_ACCOUNTS: "false"
+      ALLOW_PASSWORD_CHANGES: "true"
+      DISABLE_ACCOUNTS: "false"
+      DISABLE_INTERNAL_ACCOUNTS: "false"
+      OIDC_ENABLED: "false"
+      DEBUG: "false"
+      TOKEN_EXPIRY: 24h
+    volumes:
+      - ${APP_DATA_DIR}/data/snippets:/data/snippets
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=0700
+    # Provision the first account before opening the HTTP listener. A marker
+    # lets an interrupted installation resume without changing existing users.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        cd /app
+        if [ ! -s /data/snippets/snippets.db ] || [ -e /data/snippets/.initializing ]; then
+          touch /data/snippets/.initializing
+          node --input-type=module <<'JS'
+        import { initializeDatabase, shutdownDatabase } from './src/config/database.js'
+        import accounts from './src/services/userService.js'
+        import users from './src/repositories/userRepository.js'
+        const db = await initializeDatabase({ backup: false })
+        try {
+          await db.run('BEGIN IMMEDIATE')
+          if (await users.count() === 0) {
+            const owner = await accounts.createUser('admin', process.env.UMBREL_PASSWORD)
+            await users.setAdmin(owner.id, true)
+          }
+          await db.run('COMMIT')
+        } catch (error) {
+          await db.run('ROLLBACK')
+          throw error
+        } finally {
+          await shutdownDatabase()
+        }
+        JS
+          rm /data/snippets/.initializing
+        fi
+        unset UMBREL_PASSWORD
+        exec node src/app.js
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:5000/api/auth/config')
+          .then(async r => process.exit(r.ok && (await r.json()).hasUsers ? 0 : 1))
+          .catch(() => process.exit(1))
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  snippets: {}
