@@ -1,0 +1,43 @@
+manifestVersion: "2.0"
+id: denny-suggestarr
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled jobs. Enter a region and city such as Europe/Berlin.
+category: media
+name: SuggestArr
+version: "3.8.0"
+tagline: A movie and TV recommendation tool for Plex, Jellyfin and Emby
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-suggestarr/logo.png
+description: |-
+  Pick a show you enjoyed and find something similar for your next movie night. SuggestArr uses your watch history to recommend movies and series. It can skip titles you already own or have requested.
+
+  Create your administrator account on first launch. You’ll need Plex, Jellyfin or Emby, a TMDB API key and a place to send requests. Connect Seerr or use Radarr for movies and Sonarr for TV shows. These services can run on another device.
+
+  Schedule a weekly search, filter by country or rating and set a limit for each viewer. Requests can go out automatically. Turn on “Require approval before delivery” to review suggestions first.
+
+  Optionally, connect an AI provider to search in your own words. Your provider may receive your prompts and viewing history.
+releaseNotes: |-
+  SuggestArr 3.8.0 lets each viewer review their own suggestions and caps the number awaiting approval per person. It also adds Floppy watch history, country filters and Trakt Smart Lists.
+developer: Giuseppe Barchetta
+website: https://giuseppe99barchetta.github.io/SuggestArr/
+repo: https://github.com/giuseppe99barchetta/SuggestArr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 28409
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-suggestarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-suggestarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-suggestarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/446
+backupIgnore:
+  - data/config/app.log*
+  - data/config/.__app.lock
