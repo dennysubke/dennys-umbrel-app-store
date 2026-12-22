@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-subtrackr
+name: SubTrackr
+category: finance
+version: "0.8.2"
+tagline: A subscription tracker with renewal and cancellation reminders
+port: 28392
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for renewal and cancellation reminders, for example Europe/Berlin.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subtrackr/logo.png
+description: |-
+  How much do your subscriptions cost each month? Enter a price and billing cycle for each service. SubTrackr shows your monthly and annual totals, groups spending by category and puts upcoming renewals on a calendar.
+
+  To avoid paying for another term, enter the notice period and select “I plan to cancel this subscription”. Set up email, ntfy, Gotify or another notification service to receive reminders before the deadline.
+
+  Open SubTrackr from Umbrel, choose your currency in Settings and select Add. Keep Require Umbrel login enabled. SubTrackr starts with one shared collection and no separate password. To add a local login, configure email first and open Settings → Security.
+
+  You can export your records as CSV, JSON or iCal. Calendar subscriptions and API clients use private links or keys that work without an Umbrel session. Keep them private.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. SubTrackr 0.8.2 keeps the edit, duplicate and delete buttons visible on wide subscription lists and adds an Arabic translation.
+developer: bscott and contributors
+website: https://github.com/bscott/subtrackr
+repo: https://github.com/bscott/subtrackr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/428
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subtrackr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subtrackr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subtrackr/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
