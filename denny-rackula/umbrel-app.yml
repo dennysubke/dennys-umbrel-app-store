@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-rackula
+name: Rackula
+category: networking
+version: "26.12.2"
+tagline: A drag-and-drop planner for server and network racks
+port: 28397
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: RACKULA_MAX_LAYOUTS
+    services: [api]
+    default: "100"
+    options: ["100", "250", "500", "1000"]
+    note: Maximum number of layouts on your Umbrel. Raising this limit lets you create more layouts.
+  - name: RACKULA_MAX_ASSETS_PER_LAYOUT
+    services: [api]
+    default: "50"
+    options: ["50", "100", "250", "500"]
+    note: Maximum number of custom device images per layout. Front and rear images count separately.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackula/logo.png
+description: |-
+  Will a new switch fit above your NAS? Drag equipment into a rack and check the front and rear views side by side. Switch between labels and hardware images to see where each device sits and how much space is left.
+
+  Open Rackula from Umbrel and select Add a rack. Set the height and width, search for your hardware under Devices, then drag each item into place. You can also define custom devices and add photos, hostnames and notes.
+
+  Rackula saves layouts and custom images on your Umbrel. Open Layouts to continue from another browser. Use Search → Export to download a diagram as PNG, SVG or PDF, or a device list as CSV.
+
+  Keep Require Umbrel login enabled. Everyone who can open the app can view, change and delete all layouts. Rackula has no separate login in this installation.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Rackula 26.12.2 adds 46 IBM devices, fixes the rear view of half-depth equipment and saves custom device images to disk.
+developer: Gareth Evans and contributors
+website: https://racku.la
+repo: https://github.com/RackulaLives/Rackula
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/433
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackula/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackula/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackula/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
