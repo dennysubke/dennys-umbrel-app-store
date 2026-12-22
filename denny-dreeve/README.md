@@ -27,7 +27,7 @@ To return to file uploads, select `files` and clear all three Strava values. Thi
 ## Backups and recovery
 
 - Enable local backups under **Settings → Scheduled actions** or run `bin/console app:backup:create` in the web container. Dreeve keeps the seven newest archives by default. Copy important backups to a separate device.
-- The web and daemon containers share the SQLite database, files, render cache, watch folder and backups under `data/`. For a full filesystem copy, stop Dreeve first. Back up the entire directory and keep a separate record of your settings.
+- The web and daemon containers share `data/database/`, `data/files/`, `data/build/` (render cache), `data/watch/` (pending imports) and `data/backups/`. For a full filesystem copy, stop Dreeve first. Back up the entire directory and keep a separate record of your settings.
 - To restore a full directory copy, stop Dreeve, preserve the current directory separately and put the saved directory back with its original ownership (UID and GID 1000). Start Dreeve and check the dashboard.
 - For a Dreeve archive, follow the [upstream restore procedure](https://docs.dreeve.app/maintenance/backup-and-restore/) with both services stopped. Use the service name `web` in place of `app` in an Umbrel-configured Compose environment. The archive covers the database and stored files. Pending imports and Umbrel settings require a separate copy.
 

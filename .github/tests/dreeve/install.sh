@@ -108,6 +108,8 @@ check_services() {
       (.NetworkSettings.Networks | keys == ["denny-dreeve_dreeve"]) and
       ([.Mounts[] | select(.Type == "bind" and .RW) | .Destination] | sort ==
       ["/var/www/backups","/var/www/build","/var/www/storage/database","/var/www/storage/files","/var/www/watch"]) and
+      any(.Mounts[]; .Destination == "/var/www/storage/database" and (.Source | endswith("/data/database"))) and
+      any(.Mounts[]; .Destination == "/var/www/storage/files" and (.Source | endswith("/data/files"))) and
       all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
     image=$(host docker inspect -f '{{.Image}}' "$name")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"

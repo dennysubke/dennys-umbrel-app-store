@@ -61,6 +61,11 @@ jobs:
         if: failure()
         run: |
           docker exec dreeve-host docker ps -a --format '{{.Names}} {{.Status}}'
+          for service in web daemon; do
+            name="denny-dreeve_${service}_1"
+            docker exec dreeve-host docker inspect -f '{{range .Mounts}}{{.Destination}} {{.RW}}{{println}}{{end}}' "$name" || true
+            docker exec dreeve-host docker logs --tail 150 "$name" 2>&1 | grep -Eo 'SQLSTATE\[[A-Z0-9]+\]|Permission denied|Read-only file system|unable to open database file|Cron configured|Successfully migrated|Allowed memory size' | sort -u || true
+          done
       - name: Remove disposable test host
         if: always()
         run: docker rm -fv dreeve-host

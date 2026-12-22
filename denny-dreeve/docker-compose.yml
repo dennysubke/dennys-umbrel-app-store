@@ -31,8 +31,9 @@ services:
       UMBREL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
     volumes: &volumes
       - ${APP_DATA_DIR}/data/build:/var/www/build
-      - ${APP_DATA_DIR}/data/storage/database:/var/www/storage/database
-      - ${APP_DATA_DIR}/data/storage/files:/var/www/storage/files
+      # umbrelOS rewrites legacy /data/storage sources. Keep the two host paths flat.
+      - ${APP_DATA_DIR}/data/database:/var/www/storage/database
+      - ${APP_DATA_DIR}/data/files:/var/www/storage/files
       - ${APP_DATA_DIR}/data/watch:/var/www/watch
       - ${APP_DATA_DIR}/data/backups:/var/www/backups
     tmpfs: &tmpfs
@@ -57,7 +58,8 @@ services:
       - dreeve
     command: ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/admin/login"]
+      # A page request can trigger external OAuth checks during Strava setup.
+      test: ["CMD-SHELL", "test -s storage/database/dreeve.db && curl -fsS -o /dev/null http://127.0.0.1:2019/metrics"]
       start_period: 90s
       start_interval: 4s
       interval: 30s
