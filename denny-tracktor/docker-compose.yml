@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks: [default, garage]
+    environment:
+      APP_HOST: denny-tracktor_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/javedh-dev/tracktor:2.2.0@sha256:c512f2dccbadede99eaa9f870c42e20319d866786a3a60672cfd9b97b9f0b9dd
+    networks: [garage]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      APP_SECRET: ${APP_SEED:?Missing Umbrel app seed}
+      TRACKTOR_DISABLE_AUTH: "false"
+      TRACKTOR_DEMO_MODE: "false"
+      HTTP_MODE: https
+      # The Umbrel gateway sets both headers. Keep the backend off the shared network.
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+      CORS_ORIGINS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      BODY_SIZE_LIMIT: "67108864"
+      DB_PATH: /data/tracktor.db
+      UPLOADS_DIR: /data/uploads
+      LOG_DIR: /tmp
+      LOG_LEVEL: warn
+      LOG_REQUESTS: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/tracktor:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(async r=>process.exit(r.ok && (await r.json()).success ? 0 : 1)).catch(()=>process.exit(1))"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 7s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  garage: {}
