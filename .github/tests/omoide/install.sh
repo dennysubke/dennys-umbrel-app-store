@@ -113,7 +113,9 @@ umbrel files.createDirectory.mutate --path /Home/Omoide >/dev/null
 umbrel files.createDirectory.mutate --path /Home/Omoide/Trip >/dev/null
 host docker cp "$container:/app/static/brand/icon-512.png" "$source_dir/omoide.png"
 web ffmpeg -loglevel error -nostdin -f lavfi -i testsrc2=s=320x240:r=8:d=3 -c:v mpeg4 -threads 1 /tmp/clip.mp4
-host docker cp "$container:/tmp/clip.mp4" "$source_dir/clip.mp4"
+# docker cp cannot see the running container's tmpfs. Read the file inside it.
+host sh -ec 'docker exec "$1" cat /tmp/clip.mp4 > "$2/clip.mp4"' sh "$container" "$source_dir"
+host test -s "$source_dir/clip.mp4"
 host chown 1000:1000 "$source_dir/omoide.png" "$source_dir/clip.mp4"
 host touch -d '5 minutes ago' "$source_dir/omoide.png" "$source_dir/clip.mp4"
 originals=$(host sha256sum "$source_dir/omoide.png" "$source_dir/clip.mp4")

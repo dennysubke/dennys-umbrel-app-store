@@ -17,7 +17,7 @@ Open **Configuration → Processors**, turn on **Image Embedding Processor** and
 
 To group faces, turn on **Enable People** under **General** and **Face Processor** under **Processors**. Save, run **Process Unindexed Media** and then **Cluster Persons**. For automatic tags, enable **Auto Tagging** under **Tagging**.
 
-The first scan runs with these features disabled to avoid large model downloads. Enabling them requires internet access to obtain the models. Processing runs locally and can use substantial CPU, RAM and disk space. Start with a small collection, especially on a Raspberry Pi.
+The first scan runs with these features disabled to avoid large model downloads. Enabling them requires internet access to obtain the models. The default multilingual search model alone takes about 1.5 GB of disk space. Processing runs locally and can use substantial CPU and memory. Start with a small collection, especially on a Raspberry Pi.
 
 ## Storage and privacy
 
