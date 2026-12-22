@@ -1,0 +1,4 @@
+# Dashdot fills in the remaining settings and detected drives at first start.
+general:
+  always_show_percentages: true
+  page_title: Dashdot
