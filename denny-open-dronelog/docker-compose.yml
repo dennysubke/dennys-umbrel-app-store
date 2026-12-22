@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks: [default, logbook]
+    environment:
+      APP_HOST: denny-open-dronelog_web_1
+      APP_PORT: 8080
+
+  web:
+    image: ghcr.io/arpanghosh8453/open-dronelog:4.0.0@sha256:24ec0de583413a4d0f66384c6316a8370c334d712aa6f76fe8827354a16ba271
+    networks: [logbook]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/bash", "/opt/umbrel/start.sh"]
+    environment:
+      HOST: 127.0.0.1
+      PORT: "3001"
+      DATA_DIR: /data/drone-logbook
+      HOME: /tmp
+      RUST_LOG: warn
+      DEFAULT_PROFILE_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      PROFILE_CREATION_PASS: ${APP_PASSWORD:?Missing Umbrel app password}
+      KEEP_UPLOADED_FILES: "true"
+      SESSION_TTL_HOURS: "24"
+      ODL_MCP_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/runtime:/opt/umbrel:ro
+      - ${APP_DATA_DIR}/data/logbook:/data/drone-logbook
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:8080/api/profiles/has_master_password')
+          .then(async r => process.exit(r.ok && await r.json() === true ? 0 : 1))
+          .catch(() => process.exit(1))
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  logbook: {}
