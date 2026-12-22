@@ -1,0 +1,73 @@
+x-sharkord: &sharkord
+  image: sharkord/sharkord:v0.0.35@sha256:1e86c8df8fc14fd34c27403059092f96bcad8d1c92450153c52e5f3cb4ed83af
+  user: "1000:1000"
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+
+services:
+  app_proxy:
+    networks: [default, chat]
+    environment:
+      APP_HOST: denny-sharkord_web_1
+      APP_PORT: 4991
+      # Invitations and member accounts must work without the device owner's login.
+      PROXY_AUTH_ADD: "false"
+
+  setup:
+    <<: *sharkord
+    network_mode: none
+    restart: "no"
+    entrypoint: ["bun", "/opt/umbrel/setup.mjs"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/bootstrap:/opt/umbrel:ro
+      - ${APP_DATA_DIR}/data/sharkord:/data
+      - ${APP_DATA_DIR}/data/recovery:/recovery
+
+  web:
+    <<: *sharkord
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    # The upstream server can exit with status 0 if its media worker dies.
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [chat]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        test -s /data/server/db.sqlite
+        exec /entrypoint.sh
+    environment:
+      SHARKORD_DATA_PATH: /data/server
+      SHARKORD_PORT: "4991"
+      SHARKORD_WEBRTC_PORT: "14991"
+      SHARKORD_WEBRTC_ANNOUNCED_ADDRESS: ${APP_DENNY_SHARKORD_LAN_IP:?Missing LAN IPv4 address}
+      SHARKORD_ALLOWED_ORIGINS: https://${APP_DENNY_SHARKORD_HOST}:${APP_PROXY_PORT},https://${APP_DENNY_SHARKORD_LAN_IP}:${APP_PROXY_PORT}
+    # Keep IP geolocation lookups for member sessions local.
+    extra_hosts:
+      - "ipinfo.io:127.0.0.1"
+    ports:
+      - "14991:14991/udp"
+      - "14991:14991/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data/sharkord:/data
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:4991/healthz'); if (!r.ok || (await r.json()).status !== 'ok') process.exit(1)"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 3s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  chat: {}

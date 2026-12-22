@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-sharkord
+name: Sharkord
+category: social
+version: "0.0.35"
+tagline: A group chat server with voice, video and screen sharing
+port: 4991
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: SHARKORD_WEBRTC_ANNOUNCED_ADDRESS
+    services: [web]
+    note: IPv4 address or DNS name for calls. Defaults to your Umbrel’s LAN address. For remote calls use a directly reachable address.
+  - name: SHARKORD_WEBRTC_INTERNAL_ANNOUNCED_ADDRESS
+    services: [web]
+    note: Set this to your Umbrel’s LAN IPv4 address if you also advertise a public address. All callers will see both addresses.
+  - name: SHARKORD_ALLOWED_ORIGINS
+    services: [web]
+    note: Optional comma-separated HTTPS origins for cross-origin browser clients. Include the port for nonstandard HTTPS ports.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharkord/logo.png
+description: |-
+  Give your group a place to talk on your own Umbrel. Plan the next game night in a text channel, keep replies together in threads or jump into a voice room to share your screen. Send direct messages, upload files and choose who can join each channel.
+
+  Trust Umbrel’s HTTPS certificate on each device. Sign in with the identity admin and the password shown under Default credentials in Umbrel. Change the password, save a new recovery code and open Server Settings → Invites to invite friends. Each member signs in with a separate Sharkord account. New accounts require an invitation.
+
+  Voice, video and screen sharing use port 14991 over UDP and TCP directly on your local network. For remote calls, see the package README. Store backups securely. The server stores messages without end-to-end encryption.
+
+  Location lookups are blocked to keep member IP addresses private. This can leave gaps in the login history. Sharkord is in alpha. Back up your data before updating.
+releaseNotes: |-
+  This first Community Store package includes automatic owner setup on AMD64 and ARM64. Sharkord 0.0.35 adds account recovery codes, microphone stereo input and audio bitrate controls.
+developer: Sharkord Team
+website: https://sharkord.com
+repo: https://github.com/Sharkord/sharkord
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/435
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharkord/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharkord/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharkord/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
