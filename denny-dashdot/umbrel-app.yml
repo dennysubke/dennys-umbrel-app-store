@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-dashdot
+name: Dashdot
+category: networking
+version: "8.0.0"
+tagline: A live dashboard for CPU, memory, storage and network traffic
+port: 28401
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashdot/logo.png
+description: |-
+  See how your Umbrel handles a backup or a busy media library. Dashdot plots processor load, memory use and network traffic alongside disk space and uptime. Switch on Show All Cores to see whether a single core is doing most of the work. With multiple drives, Split View shows how full each one is.
+
+  Open Dashdot from Umbrel and give the charts a few seconds to fill in. You can switch between light and dark mode. Live charts start fresh after a restart. Network graphs use local traffic counters. Automatic internet speed tests are off.
+
+  Keep Require Umbrel login enabled. Dashdot has no separate password. A privileged agent can access the entire host to read hardware, processes and mounts. The web server runs separately without these privileges. Install only if you trust the agent and keep the dashboard private.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Dashdot 8.0.0 reads host mounts directly and separates the hardware agent from the web server. The two services exchange readings over a local Unix socket.
+developer: Maurice el-Banna
+website: https://getdashdot.com
+repo: https://github.com/MauriceNino/dashdot
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/438
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashdot/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashdot/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashdot/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""

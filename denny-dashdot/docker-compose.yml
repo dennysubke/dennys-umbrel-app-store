@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    networks: [default, dashboard]
+    environment:
+      APP_HOST: denny-dashdot_web_1
+      APP_PORT: 3001
+
+  # Only the collector enters the host namespaces to read mounts and
+  # interface counters. It streams readings over a Unix socket, never TCP.
+  agent:
+    image: mauricenino/dashdot:8.0.0@sha256:020db10d28a297ac8ed96e89a60eb9a975308922d40744374aa481aa172fd1eb
+    restart: on-failure
+    privileged: true
+    pid: host
+    network_mode: none
+    environment:
+      DASHDOT_ROLE: agent
+      # Keep the network graphs without starting an external speed test.
+      DASHDOT_CONFIG: |
+        network:
+          speed_test:
+            from_path: /app/no-speedtest.json
+          labels:
+            speed_up: false
+            speed_down: false
+            public_ip: false
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/no-speedtest.json:/app/no-speedtest.json:ro
+      - readings:/run/dashdot
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /run/dashdot/agent.sock"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  web:
+    image: mauricenino/dashdot:8.0.0@sha256:020db10d28a297ac8ed96e89a60eb9a975308922d40744374aa481aa172fd1eb
+    restart: on-failure
+    networks: [dashboard]
+    depends_on:
+      agent:
+        condition: service_healthy
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DASHDOT_ROLE: web
+      DASHDOT_CONFIG: |
+        server:
+          enable_integrations: false
+    volumes:
+      - readings:/run/dashdot:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/"]
+      start_period: 20s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  dashboard:
+    internal: true
+
+volumes:
+  readings:
