@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-kinopeer
+name: Kinopeer
+category: media
+version: "1.5.0"
+tagline: A qBittorrent interface for movies and TV shows
+port: 28398
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: KINOPEER_ERROR_REPORTS
+    services: [web]
+    default: "off"
+    options: ["off", "on"]
+    note: Allow Kinopeer to send error reports and performance data to Sentry.
+  - name: KINOPEER_USAGE_STATISTICS
+    services: [web]
+    default: "off"
+    options: ["off", "on"]
+    note: Allow Kinopeer to send usage statistics to PostHog.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kinopeer/logo.png
+description: |-
+  Find a film by title, compare releases by resolution, audio and size, then send just the files you want to qBittorrent. The Downloads screen shows each title with its poster, progress and remaining time. You can pause transfers and name files for Jellyfin or Plex.
+
+  Install qBittorrent and Prowlarr from the Umbrel App Store and add your indexers in Prowlarr. Kinopeer reads the Prowlarr API key on startup. If you changed the qBittorrent login, enter it when prompted. Keep Require Umbrel login enabled. Anyone with access can manage and delete downloads.
+
+  Title searches go through Kinopeer’s TMDB proxy unless you add your own TMDB API key in Settings. Error reports and usage statistics are off by default.
+
+  Kinopeer includes no indexers or media and does not play video. Only download material you have permission to use.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Kinopeer 1.5.0 makes file selection easier on phones. Swipe down to close a panel and return to the previous one.
+developer: Alfred Shakhov and contributors
+website: https://kinopeer.com
+repo: https://github.com/kinopeer/kinopeer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/434
+dependencies:
+  - qbittorrent
+  - prowlarr
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kinopeer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kinopeer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kinopeer/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""

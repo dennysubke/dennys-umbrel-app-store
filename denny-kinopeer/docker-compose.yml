@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-kinopeer_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/kinopeer/kinopeer:1.5.0@sha256:cf43c724e159fe287f129c742d50d17d9ec8a47f8617d52edb933049002cb259
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 20s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
+    # Use the two official apps' API routes through Umbrel. This keeps
+    # Kinopeer's own listener off the shared application network.
+    extra_hosts:
+      - "umbrel-gateway:host-gateway"
+    environment:
+      KINOPEER_INSTALL: umbrel
+      KINOPEER_AUTH: "off"
+      KINOPEER_ERROR_REPORTS: "off"
+      KINOPEER_USAGE_STATISTICS: "off"
+      KINOPEER_UPDATE_CHECK: "off"
+      QBITTORRENT_URL: http://umbrel-gateway:8094
+      # Fallback for a new Umbrel install. A login saved in Kinopeer takes precedence.
+      QBITTORRENT_USERNAME: admin
+      QBITTORRENT_PASSWORD: adminadmin
+      PROWLARR_URL: http://umbrel-gateway:9696
+      PROWLARR_API_KEY: ${APP_DENNY_KINOPEER_PROWLARR_KEY:-}
+    volumes:
+      - ${APP_DATA_DIR}/data/kinopeer:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=1000,gid=1000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      start_period: 20s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  frontend: {}
