@@ -1,0 +1,22 @@
+name: Verify LANCommander on Umbrel
+on:
+  push:
+    branches: [add/lancommander-2.2.2]
+    paths:
+      - .github/workflows/lancommander.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check LANCommander base image and both native platforms
+        run: |
+          set -euo pipefail
+          image=lancommander/lancommander:v2.2.2
+          docker buildx imagetools inspect "$image"
+          docker buildx imagetools inspect --raw "$image" > index.json
+          jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | contains(["amd64","arm64"])' index.json
+          echo "Index sha256:$(sha256sum index.json | cut -d' ' -f1)"
