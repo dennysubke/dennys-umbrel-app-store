@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks: [default, subscriptions]
+    environment:
+      APP_HOST: denny-subtrackr_web_1
+      APP_PORT: 8080
+      # Feed readers use a secret URL. API clients use keys. Keep the UI,
+      # settings, key management and all browser exports behind Umbrel login.
+      PROXY_AUTH_WHITELIST: "/ical/*,/api/v1/subscriptions,/api/v1/subscriptions/*,/api/v1/stats,/api/v1/export/csv,/api/v1/export/json"
+
+  web:
+    image: ghcr.io/bscott/subtrackr:0.8.2@sha256:92862eb3e8f99f36545f654593bea87aa044a76a5b15a61717c72795b3d6a40a
+    networks: [subscriptions]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Gin writes request paths (including calendar secrets) to stdout.
+    # Keep server diagnostics on stderr and restrict new database files.
+    command: ["/bin/sh", "-ec", "umask 077; exec ./subtrackr >/dev/null"]
+    environment:
+      TZ: Etc/UTC
+      GIN_MODE: release
+      PORT: "8080"
+      DATABASE_PATH: /app/data/subtrackr.db
+    volumes:
+      - ${APP_DATA_DIR}/data/subtrackr:/app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8080/healthz"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  subscriptions: {}
