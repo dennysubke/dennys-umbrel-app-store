@@ -101,9 +101,13 @@ check_services() {
       if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then break; fi
       sleep 2
     done
-    host docker inspect "$name" | jq -e '.[0] | .State.Health.Status == "healthy" and
+    host docker inspect "$name" | jq -e --arg web "$web" '
+      def caps: (. // []) | map(ascii_upcase | sub("^CAP_"; "")) | sort;
+      .[0] | .State.Health.Status == "healthy" and
       .Config.User == "1000:1000" and (.HostConfig.Privileged | not) and .HostConfig.ReadonlyRootfs and
-      .HostConfig.CapDrop == ["ALL"] and any(.HostConfig.SecurityOpt[]; startswith("no-new-privileges")) and
+      (.HostConfig.CapDrop | caps) == ["ALL"] and
+      (.HostConfig.CapAdd | caps) == (if .Name == ("/" + $web) then ["NET_BIND_SERVICE"] else [] end) and
+      any(.HostConfig.SecurityOpt[]; startswith("no-new-privileges")) and
       (.HostConfig.PortBindings | length == 0) and
       (.NetworkSettings.Networks | keys == ["denny-dreeve_dreeve"]) and
       ([.Mounts[] | select(.Type == "bind" and .RW) | .Destination] | sort ==
