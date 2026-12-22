@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-tracktor
+name: Tracktor
+category: files
+version: "2.2.0"
+tagline: A vehicle logbook for fuel costs, service history and reminders
+port: 28391
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled notifications, for example Europe/Berlin.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracktor/logo.png
+description: |-
+  How much did you spend on fuel and repairs this year? Tracktor keeps a log for each vehicle and shows the cost per kilometre across your garage. Record a fill-up or a charging session, attach a receipt and check how consumption changes over time.
+
+  Save service records, insurance policies and inspection dates with each vehicle. Set reminders for the next oil change or renewal. You can also send notifications by email, Gotify or webhook if you configure a provider.
+
+  Open Tracktor over HTTPS and choose a username and password. Select Sign up, then log in with the same details. Registration closes after the first account. Keep Require Umbrel login enabled.
+
+  In Settings, choose your language, currency and units. Select Add Vehicle on the dashboard to get started. Back up your records and attachments regularly.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Tracktor 2.2.0 improves fuel imports, fixes mileage calculations and lets you choose which day starts the week.
+developer: Javed Hussain and contributors
+website: https://javedh-dev.github.io/tracktor/
+repo: https://github.com/javedh-dev/tracktor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/426
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracktor/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracktor/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tracktor/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
