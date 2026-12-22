@@ -1,0 +1,59 @@
+manifestVersion: "2.0"
+id: denny-dreeve
+name: Dreeve
+category: files
+version: "5.9.7"
+tagline: A fitness dashboard for tracking workouts, routes and personal bests
+port: 28394
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web, daemon]
+    default: Etc/UTC
+    note: Time zone for activity dates and scheduled tasks, for example Europe/Berlin.
+  - name: IMPORT_MODE
+    services: [web, daemon]
+    default: files
+    options: [files, stravaApi]
+    note: Use files for FIT, TCX and GPX uploads. Choose stravaApi only after setting up your own Strava API application.
+  - name: STRAVA_CLIENT_ID
+    services: [web, daemon]
+    note: Optional Strava application client ID. Leave unset for file imports.
+  - name: STRAVA_CLIENT_SECRET
+    services: [web, daemon]
+    note: Private Strava application secret. Leave unset for file imports.
+  - name: STRAVA_REFRESH_TOKEN
+    services: [web, daemon]
+    note: Use the token from the authorization flow in Dreeve. Leave unset until you complete that step.
+  - name: APP_URL
+    services: [web, daemon]
+    note: Defaults to the Umbrel HTTPS address. Override only if using another hostname. Include the scheme and port, without a subpath.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dreeve/logo.png
+description: |-
+  How far did you ride last month? When did you run your fastest 5K? Dreeve brings your activities together on a dashboard with distance, pace, elevation and heart rate. Explore routes on a heatmap, compare your best efforts and see how many kilometres you have put on each bike or pair of shoes.
+
+  Open Dreeve from Umbrel and sign in as admin with the password under Default credentials. Save your athlete profile, then choose File upload and add your FIT, TCX or GPX files. Dreeve checks for new files every five minutes. Select Return to app after the first import.
+
+  File imports work without a Strava account. You can switch to Strava sync in Umbrel’s app settings if you have a paid Strava subscription and your own API credentials. Only one import mode runs at a time.
+
+  Keep Require Umbrel login enabled. Dreeve protects the admin panel with a password, but anyone with access to the dashboard can see your activities and GPS routes.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Dreeve 5.9.7 adds stricter checks for the admin session secret. Umbrel supplies a unique secret and a separate admin password. The background service handles imports and scheduled backups.
+developer: Robin Ingelbrecht and contributors
+website: https://dreeve.app
+repo: https://github.com/dreeveapp/dreeve
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/430
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dreeve/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dreeve/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dreeve/3.webp
+path: "/"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true

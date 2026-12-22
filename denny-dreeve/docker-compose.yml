@@ -1,0 +1,103 @@
+services:
+  app_proxy:
+    networks: [default, dreeve]
+    environment:
+      APP_HOST: denny-dreeve_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: &image ghcr.io/dreeveapp/dreeve:v5.9.7@sha256:24bd01dda37506b1f84a1fb2854c9d2b58886335b3ec72cd71860003675d01ff
+    networks: [dreeve]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_URL: &url https://${APP_DENNY_DREEVE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      APP_SECRET: &secret ${APP_DENNY_DREEVE_SECRET:?Missing session secret}
+      TZ: Etc/UTC
+      IMPORT_MODE: files
+      FRANKENPHP_NUM_WORKERS: "2"
+      # The upstream entrypoint writes a timezone ini file before starting PHP.
+      PHP_INI_DIR: /tmp/php
+      PHP_INI_SCAN_DIR: /usr/local/etc/php/conf.d:/tmp/php/conf.d
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_DATA_HOME: /tmp/data
+      ADMIN_USERNAME: admin
+      UMBREL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes: &volumes
+      - ${APP_DATA_DIR}/data/build:/var/www/build
+      - ${APP_DATA_DIR}/data/storage/database:/var/www/storage/database
+      - ${APP_DATA_DIR}/data/storage/files:/var/www/storage/files
+      - ${APP_DATA_DIR}/data/watch:/var/www/watch
+      - ${APP_DATA_DIR}/data/backups:/var/www/backups
+    tmpfs: &tmpfs
+      - /tmp:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=0700
+      - /var/www/var:rw,noexec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=0700
+    entrypoint: &start
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        mkdir -p /tmp/php/conf.d
+        # Dreeve provides its own defaults for unset Strava values but rejects empty strings.
+        [ -n "$$STRAVA_CLIENT_ID" ] || unset STRAVA_CLIENT_ID
+        [ -n "$$STRAVA_CLIENT_SECRET" ] || unset STRAVA_CLIENT_SECRET
+        [ -n "$$STRAVA_REFRESH_TOKEN" ] || unset STRAVA_REFRESH_TOKEN
+        if [ "$$1" = frankenphp ]; then
+          hash=$$(php -r 'echo password_hash(getenv("UMBREL_PASSWORD"), PASSWORD_BCRYPT);')
+          unset UMBREL_PASSWORD
+          export ADMIN_PASSWORD_HASH="$$hash"
+        fi
+        exec docker-entrypoint.sh "$$@"
+      - dreeve
+    command: ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/admin/login"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 4
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  daemon:
+    image: *image
+    networks: [dreeve]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 2m
+    depends_on:
+      web: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_URL: *url
+      APP_SECRET: *secret
+      TZ: Etc/UTC
+      IMPORT_MODE: files
+      PHP_INI_DIR: /tmp/php
+      PHP_INI_SCAN_DIR: /usr/local/etc/php/conf.d:/tmp/php/conf.d
+    volumes: *volumes
+    tmpfs: *tmpfs
+    entrypoint: *start
+    command: ["bin/console", "app:daemon:run"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -s storage/database/dreeve.db && pgrep -f '^php .*app:daemon:run' >/dev/null"]
+      start_period: 60s
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging: *logs
+
+networks:
+  dreeve: {}
