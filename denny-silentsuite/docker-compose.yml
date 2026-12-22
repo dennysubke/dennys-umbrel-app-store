@@ -30,7 +30,7 @@ services:
       retries: 10
 
   web:
-    image: ghcr.io/silentsuite-io/silentsuite-web-selfhost:v0.5.26-beta@sha256:ad1bfe6c08a6b2d54f7162ac38eaf828b3c5d066ea488a94bd3a82ce2e755a53
+    image: ghcr.io/silentsuite-io/silentsuite-web-selfhost:v0.5.27-beta@sha256:932490a46ca3eb4c5298c9d193a8f13b908b2ab5a3003ea5b3f7eeab7e60ce8a
     restart: on-failure
     networks: [frontend]
     cap_drop: [ALL]
@@ -46,7 +46,7 @@ services:
       start_period: 15s
 
   server:
-    image: ghcr.io/silentsuite-io/silentsuite-server:v0.5.26-beta@sha256:7feaaae98cfea326ac9c7dc417d87671aeeddeed53ed3e0fbe5c5990ae06e0c9
+    image: ghcr.io/silentsuite-io/silentsuite-server:v0.5.27-beta@sha256:cc7ab2219d0a36bcfe4f96efdd62818633b0b622885100f7863c23dac6de887d
     restart: on-failure
     stop_grace_period: 30s
     networks: [frontend, database]
