@@ -1,0 +1,52 @@
+services:
+  app_proxy:
+    networks: [default, tdarr]
+    environment:
+      APP_HOST: denny-tdarr_web_1
+      APP_PORT: 8265
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/haveagitgat/tdarr:3.14.00@sha256:ed671e45a30d3d28ea0d29358953db17a61c7174990202015ee84f68dcbcdc34
+    networks: [tdarr]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "022"
+      TZ: Etc/UTC
+      serverIP: 0.0.0.0
+      serverPort: "8266"
+      webUIPort: "8265"
+      internalNode: "true"
+      nodeName: Umbrel
+      serverURL: http://127.0.0.1:8266
+      inContainer: "true"
+      openBrowser: "false"
+      auth: "true"
+      seededAdminPassword: "${APP_PASSWORD:?Missing Umbrel app password}"
+      ffmpegVersion: "8"
+      maxLogSizeMB: "10"
+    volumes:
+      - ${APP_DATA_DIR}/data/server:/app/server
+      - ${APP_DATA_DIR}/data/configs:/app/configs
+      - ${APP_DATA_DIR}/data/logs:/app/logs
+      - ${APP_DATA_DIR}/data/cache:/temp
+      - ${UMBREL_ROOT}/home/Downloads/Tdarr/Media:/media
+      - ${UMBREL_ROOT}/home/Downloads/Tdarr/Output:/output
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8265/api/v2/status"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Only the Umbrel proxy needs to reach the web UI. The node stays local.
+  tdarr: {}

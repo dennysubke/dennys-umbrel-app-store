@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Create only the default folders as the Files user. Never chown an existing library.
+umask 077
+root="${UMBREL_ROOT}/home/Downloads/Tdarr"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$root/Media" "$root/Output"
