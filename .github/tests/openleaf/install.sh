@@ -19,9 +19,16 @@ git -C "$repo" init -q --initial-branch=main
 git -C "$repo" add .
 git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install openleaf'
 npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-server@1.0.0
-node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
-server_pid=$!
-trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+# Serve the fixture on Umbrel's own loopback. Only the URL file needs writes.
+host_ip=$(docker inspect -f '{{.NetworkSettings.Networks.testlan.IPAddress}}' openleaf-host)
+[[ $host_ip =~ ^10\.211\.53\.[0-9]+$ ]]
+touch "$fixture/url"
+docker run -d --name openleaf-repo --network container:openleaf-host \
+  --user "$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  -v "$fixture/repositories:/fixture/repositories:ro" -v "$fixture/node_modules:/fixture/node_modules:ro" \
+  -v "$fixture/url:/fixture/url" -v "$PWD/.github/tests/putzonaut/umbrel-git-server.cjs:/server.cjs:ro" \
+  node:26.13.1-bookworm@sha256:893ea48106e988a5f91e69629d6472600daa9d0494adf7db87eb0b886ce82255 \
+  node /server.cjs /fixture
 # Only inspect the empty, disposable test host. Never dump a configured host's logs.
 boot_errors() {
   host journalctl -u umbrel --no-pager -o cat -n 180 |
@@ -32,7 +39,7 @@ boot_errors() {
 wait_for_umbrel() {
   local deadline=$((SECONDS + $1))
   while (( SECONDS < deadline )); do
-    if [[ -s $fixture/url ]] && curl -sS --max-time 3 -o /dev/null http://127.0.0.1/ 2>/dev/null &&
+    if [[ -s $fixture/url ]] && curl -sS --max-time 3 -o /dev/null "http://$host_ip/" 2>/dev/null &&
        timeout 12 docker exec openleaf-host umbreld client user.exists.query >/dev/null 2>&1; then
       return 0
     fi
@@ -82,7 +89,7 @@ jq -e '.requiresHttps and .port == 28408' <<< "$details" >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
-printf '127.0.0.1 %s\n' "$domain" | sudo tee -a /etc/hosts >/dev/null
+printf '%s %s\n' "$host_ip" "$domain" | sudo tee -a /etc/hosts >/dev/null
 export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
 umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$NODE_EXTRA_CA_CERTS"
 mkdir -p "$HOME/.pki/nssdb"
