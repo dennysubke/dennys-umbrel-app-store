@@ -1,0 +1,64 @@
+manifestVersion: "2.0"
+id: denny-giftmanager
+storage:
+  dataRoot: data
+environment:
+  - name: EMAIL_PROVIDER
+    services: [web]
+    default: mailjet
+    options: [mailjet, smtp]
+    note: Email is optional. Choose a provider here and set the sender in GiftManager under Email Settings.
+  - name: SMTP_HOST
+    services: [web]
+    note: Hostname of your outgoing mail server.
+  - name: SMTP_SECURITY
+    services: [web]
+    default: starttls
+    options: [starttls, ssl]
+    note: Choose starttls for a TLS upgrade or ssl for TLS from the start.
+  - name: SMTP_PORT
+    services: [web]
+    note: Leave blank for 587 with starttls or 465 with ssl. Enter a port to override the default.
+  - name: SMTP_USERNAME
+    services: [web]
+    note: Username for your SMTP provider if it requires authentication.
+  - name: SMTP_PASSWORD
+    services: [web]
+    note: Use a dedicated SMTP password. Anyone who can view these settings may see it.
+  - name: MAILJET_API_KEY
+    services: [web]
+    note: API key for optional Mailjet delivery.
+  - name: MAILJET_API_SECRET
+    services: [web]
+    note: Use a dedicated Mailjet secret. Anyone who can view these settings may see it.
+category: social
+name: GiftManager
+version: "2.10.1"
+tagline: A shared wish list and Secret Santa organizer
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-giftmanager/logo.png
+description: |-
+  Save gift ideas with links, prices and notes. When you buy a gift, mark it as purchased so others can pick something else. You can hide your name and keep the surprise for the recipient.
+
+  Create your administrator account the first time you open GiftManager. Use Add User to give each person their own login. On a trusted network, you can then turn off Require Umbrel login for this app in Umbrel settings so family members can sign in directly. Keep your Umbrel password private.
+
+  Group people by family, make a joint wish list or share a link with guests. For Secret Santa, pick the participants, exclude pairs and draw names. Each person can check their assignment in GiftManager without email.
+
+  Your lists, accounts and settings are stored on your Umbrel. The browser loads some styles and scripts from external sites. Email delivery through SMTP or Mailjet is optional.
+releaseNotes: |-
+  GiftManager 2.10.1 respects each buyer’s choice to stay anonymous. It also warns you if someone else bought a gift while you had the list open.
+developer: icbestCA
+website: https://gift.icbest.ca/
+repo: https://github.com/icbestCA/giftmanager
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 28406
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-giftmanager/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-giftmanager/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-giftmanager/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/443
