@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks: [default, notes]
+    environment:
+      APP_HOST: denny-kept_web_1
+      APP_PORT: 6767
+      # Phone clients use Kept bearer tokens. Keep the web UI, the first
+      # administrator, restore and server backup operations behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/api/*"
+      PROXY_AUTH_BLACKLIST: "/api/setup/admin,/api/setup/restore,/api/setup/2fa/*,/api/admin/*"
+
+  web:
+    image: ghcr.io/ericerkz/kept:1.9.12@sha256:58d1a007863bc1c87acdc7cab198d3ccd2d2c6507ee7ff405338ccf9a16e0054
+    networks: [notes]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["/bin/sh", "-ec", "umask 077; exec node server/server.js"]
+    environment:
+      NODE_ENV: production
+      PORT: "6767"
+      SQLITE_PATH: /app/data/kept.sqlite
+      TZ: Etc/UTC
+      KEPT_ALLOW_RESTORE: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data/kept:/app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:6767/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  notes: {}

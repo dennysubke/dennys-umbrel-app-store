@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-kept
+name: Kept
+category: files
+version: "1.9.12"
+tagline: A note-taking app with shared checklists and reminders
+port: 28393
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled database backups, for example Europe/Berlin.
+  - name: KEPT_ALLOW_RESTORE
+    services: [web]
+    default: "0"
+    options: ["0", "1"]
+    note: Set to 1 only while restoring a server backup before the first account is created. Return to 0 afterwards.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kept/logo.png
+description: |-
+  Keep a recipe next to a shopping list, pin your travel plans and set a reminder for the day you leave. Kept stores notes, photos, sketches and files on your Umbrel. Use colours, labels and binders to find them again.
+
+  Open Kept from Umbrel and create the first administrator account. Leave Require Umbrel login enabled during setup. If you already use Google Keep, choose Import from Google Keep and select your Google Takeout archive.
+
+  To sync your phone, choose your own server in Kept for iOS or Android. Enter the full HTTPS address you use to open Kept, including the port, and sign in with your Kept account. Your device must trust the server certificate. The mobile API uses Kept credentials directly.
+
+  Share a note or an entire binder with other users on your server. Choose who can edit it and who can only read it. You can work offline and sync changes when you reconnect.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Kept 1.9.12 adds view-only sharing for notes and binders, an optional minimalist icon and a setting to prevent accidental ticks in the notes overview.
+developer: ericerkz and contributors
+website: https://keepitkept.xyz
+repo: https://github.com/ericerkz/kept
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/429
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kept/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kept/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kept/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
