@@ -22,10 +22,15 @@ npm install --prefix "$fixture" --ignore-scripts --no-audit --no-fund node-git-s
 node .github/tests/putzonaut/umbrel-git-server.cjs "$fixture" &
 server_pid=$!
 trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-# A slow or failed boot must be detected before account creation. While the
-# host is still empty, retry the Umbrel daemon once. Never reset an app test.
+# Only inspect the empty, disposable test host. Never dump a configured host's logs.
+boot_errors() {
+  host journalctl -u umbrel --no-pager -o cat -n 180 |
+    grep -Ei 'error|exception|denied|cannot|failed to|unsupported|not found|refused|already in use|^ *at ' |
+    grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' |
+    sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | tail -32 | cut -c1-220 || true
+}
 wait_for_umbrel() {
-  local deadline=$((SECONDS + 100))
+  local deadline=$((SECONDS + $1))
   while (( SECONDS < deadline )); do
     if [[ -s $fixture/url ]] && curl -sS --max-time 3 -o /dev/null http://127.0.0.1/ 2>/dev/null &&
        timeout 12 docker exec openleaf-host umbreld client user.exists.query >/dev/null 2>&1; then
@@ -35,14 +40,16 @@ wait_for_umbrel() {
   done
   return 1
 }
-if ! wait_for_umbrel; then
-  echo 'The empty test host is still unavailable. Restarting its Umbrel service.'
-  host systemctl is-active docker umbrel || true
+if ! wait_for_umbrel 85; then
+  echo 'The empty test host is still unavailable. Checking services before a restart.'
+  host systemctl is-active docker umbrel avahi-daemon || true
+  host systemctl show umbrel -p NRestarts -p ExecMainStatus || true
+  boot_errors
   host systemctl reset-failed umbrel || true
   host systemctl restart --no-block umbrel
-  if ! wait_for_umbrel; then
+  if ! wait_for_umbrel 45; then
     host systemctl --failed --no-pager || true
-    host journalctl -u umbrel --no-pager -p warning -n 25 || true
+    boot_errors
     echo 'Umbrel did not start. No application was installed.' >&2
     exit 1
   fi
