@@ -15,6 +15,20 @@ Dashdot expands `data/config/dashdot.yaml` on first launch. Stop the app before 
 
 For example, set `cpu.temps.enabled` to `true` if your processor exposes temperature sensors. Use `network.use_interface` to select a different interface and `storage.devices` to adjust the drive list. Use the actual host mount paths from the agent's report. The web service controls its own server settings. The package overrides the speed test source and hides the external speed and public IP fields.
 
+### If a drive shows no usage
+
+Look for **Storage** in the agent log. For a drive that Dashdot detects but cannot match to its filesystem, edit the existing drive entry in `storage.devices`. Set `mounts` to the exact paths reported for that drive, for example `mounts: [/data]` if the report lists `/data` on that disk. Avoid assigning the same filesystem to several drives.
+
+If you run umbrelOS in a container, the root filesystem may be an overlay with no matching physical device. To see the overlay in **Split View**, add the following item to the existing `storage.devices` list, keeping the other entries. Replace `/` with the reported path when measuring another virtual filesystem.
+
+```yaml
+- id: GuestVolume
+  virtual: true
+  mounts: [/]
+```
+
+Dashdot excludes virtual entries from the combined disk chart. [Upstream storage troubleshooting](https://getdashdot.com/docs/faq).
+
 ## Host access
 
 The collector runs with full host privileges and shares the host PID namespace. It uses this access to read host mount points, drive details, sensors and interface counters. Treat the collector image and its configuration as trusted system software. Install only on a trusted device.

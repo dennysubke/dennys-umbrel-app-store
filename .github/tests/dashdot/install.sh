@@ -122,7 +122,19 @@ check_app() {
 }
 
 check_app install
-host docker exec "$agent" sed -i 's/^  page_title: Dashdot$/  page_title: RestartCheck/' /app/config/dashdot.yaml
+# A Docker overlay has no physical drive of its own. Exercise Dashdot's
+# supported virtual-drive mapping and compare its capacity to the guest OS.
+host docker exec "$agent" node -e '
+  const fs = require("node:fs")
+  const file = "/app/config/dashdot.yaml"
+  const config = fs.readFileSync(file, "utf8")
+    .replace("page_title: Dashdot", "page_title: RestartCheck")
+    .replace(/^  devices:$/m, "  devices:\n    - id: GuestVolume\n      virtual: true\n      mounts: [/]")
+  if (!config.includes("GuestVolume")) throw Error("No detected drives in the config")
+  fs.writeFileSync(file, config)
+'
+export GUEST_SIZE
+GUEST_SIZE=$(host df -B1 --output=size / | tail -1 | tr -d '[:space:]')
 umbrel apps.stop.mutate --appId "$app" >/dev/null
 umbrel apps.start.mutate --appId "$app" >/dev/null
 check_app restart

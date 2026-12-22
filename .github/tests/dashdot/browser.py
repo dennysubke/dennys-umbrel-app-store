@@ -1,5 +1,6 @@
 """Check the real dashboard, Umbrel login and live Socket.IO events over HTTPS."""
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -86,8 +87,17 @@ with sync_playwright() as pw:
     print("Storage entries", len(drives), "with usage", sum(value >= 0 for value in storage))
     assert counts["storage"] and len(storage) == len(drives) > 0
     assert all(drive["size"] > 0 for drive in drives)
-    # Unmounted devices return -1. At least one filesystem must be measured.
-    assert any(value >= 0 for value in storage)
+    # Native drive auto-detection is exercised directly in native.sh.
+    # This guest uses a Docker overlay with no matching block device.
+    assert any(not d.get("virtual") for d in drives)
+    if phase == "restart":
+        index = next(i for i, d in enumerate(drives) if d.get("virtual") and d["mounts"] == ["/"])
+        expected = int(os.environ["GUEST_SIZE"])
+        assert abs(drives[index]["size"] - expected) < 1024 * 1024
+        assert 0 < storage[index] <= drives[index]["size"]
+        page.get_by_title("Split View", exact=True).click()
+        expect(page.get_by_text("GuestVolume", exact=False).first).to_be_visible()
+        print("Verified guest filesystem capacity and nonzero usage in split view")
     counts.clear()
     page.reload(wait_until="domcontentloaded")
     expect(cores).to_have_attribute("aria-checked", "true")
