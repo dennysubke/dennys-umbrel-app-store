@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-crosswatch
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled syncs. Use a region and city such as Europe/Berlin.
+category: media
+name: CrossWatch
+version: "0.17.0"
+tagline: A watchlist and history sync tool for media servers and trackers
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-crosswatch/logo.png
+description: |-
+  Pause a film on one media server and pick it up on another. CrossWatch can sync playback progress, watch history, ratings and watchlists between services such as Plex, Jellyfin, Emby, Trakt and SIMKL. Each pair of services supports different features.
+
+  Create a local CrossWatch account on first launch. Connect your services in Settings, choose a source and destination and select what to sync. You can also keep a copy of your history on Umbrel with the built-in tracker.
+
+  Start with a one-way sync and use Interactive Sync to review changes before applying them. A two-way sync can remove entries on either service. Once the results look right, set a schedule or use Watcher to report playback as you watch.
+
+  Keep the Umbrel login enabled. Only the media webhooks for Plex, Jellyfin and Emby accept requests without an Umbrel session. Keep their secret URLs private.
+releaseNotes: |-
+  CrossWatch 0.17.0 adds an episode calendar and highlights season premieres. It also improves matching for Plex, Jellyfin and Emby and moves more data from memory to disk. The developer recommends SSD storage.
+developer: Cenodude
+website: https://www.crosswatch.app/
+repo: https://github.com/cenodude/CrossWatch
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+port: 28411
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-crosswatch/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-crosswatch/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-crosswatch/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/448
