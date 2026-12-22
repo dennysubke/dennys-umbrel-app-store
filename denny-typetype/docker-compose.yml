@@ -1,0 +1,182 @@
+x-common: &common
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+
+x-check: &check
+  interval: 30s
+  timeout: 5s
+  start_period: 60s
+  start_interval: 3s
+  retries: 5
+
+services:
+  app_proxy:
+    networks: [default, entry]
+    environment:
+      APP_HOST: denny-typetype_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/typetype-video/typetype:1.24.1@sha256:6e68f0482a7b26126c527f7be7a6860ab73c3d7e663fe342c0e7cfcdb5ceefc0
+    networks: [entry, media]
+    depends_on:
+      server: {condition: service_healthy}
+    environment:
+      TYPETYPE_SERVER_HOST: server
+      TYPETYPE_TOKEN_HOST: token
+      TYPETYPE_DOWNLOADER_HOST: downloader
+      TYPETYPE_LIVE_HOST: live
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/api/version/web && wget -qO /dev/null http://127.0.0.1/api/health && wget -qO /dev/null http://downloader:18093/health"]
+    # nginx access logs can contain signed media URLs.
+    logging: {driver: none}
+
+  server:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/typetype-video/typetype-server-go:1.24.1@sha256:9263b8d99c5610f925c8c2c4d674aa4619e708a1aeb230e55be061552e7739c7
+    networks: [media, storage]
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      token: {condition: service_healthy}
+      live: {condition: service_healthy}
+      downloader: {condition: service_started}
+    environment:
+      ALLOWED_ORIGINS: https://${APP_DENNY_TYPETYPE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      AUTH_ALLOW_INSECURE_COOKIES: "false"
+      JWT_SECRET: ${APP_DENNY_TYPETYPE_JWT:?Missing session key}
+      DATABASE_URL: jdbc:postgresql://db:5432/typetype
+      DATABASE_USER: typetype
+      DATABASE_PASSWORD: ${APP_DENNY_TYPETYPE_API_DB:?Missing database password}
+      DRAGONFLY_URL: redis://cache:6379
+      DOWNLOADER_SERVICE_URL: http://downloader:18093
+      SUBTITLE_SERVICE_URL: http://token:8081
+      YOUTUBE_REMOTE_LOGIN_ENABLED: "false"
+      YOUTUBE_SESSION_ENCRYPTION_KEY: ${APP_DENNY_TYPETYPE_YOUTUBE:?Missing YouTube key}
+      BILIBILI_SESSION_ENCRYPTION_KEY: ${APP_DENNY_TYPETYPE_BILIBILI:?Missing BiliBili key}
+      PLUGIN_SECRET_ENCRYPTION_KEY: ${APP_DENNY_TYPETYPE_PLUGINS:?Missing plugin key}
+      TWITCH_SERVICE_URL: http://live:8080
+      TWITCH_SERVICE_SECRET: ${APP_DENNY_TYPETYPE_LIVE:?Missing live service secret}
+      TWITCH_TOKEN_ENCRYPTION_KEY: ${APP_DENNY_TYPETYPE_TWITCH:?Missing Twitch key}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "/ko-app/typetype-server", "health"]
+
+  # Give Chromium its own shared memory instead of access to the host IPC namespace.
+  token:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/typetype-video/typetype-token:1.24.1@sha256:5f2caa09bd597bba0fa5b9ddfe3ca46c9a169c350e4e171e5f1cfbcfc88b3b1d
+    networks: [media]
+    user: "1000:1000"
+    init: true
+    cap_drop: [ALL]
+    shm_size: 512m
+    environment:
+      HOME: /tmp
+      NODE_ENV: production
+      YOUTUBE_REMOTE_LOGIN_ENABLED: "false"
+    healthcheck:
+      <<: *check
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health"]
+
+  live:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/typetype-video/typetype-live:1.24.1@sha256:d9d4ae8234045ca5ea9bc39da86ca57c8705c432b9107bea5142677607898813
+    networks: [media]
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    mem_limit: 128m
+    environment:
+      LIVE_SECRET: ${APP_DENNY_TYPETYPE_LIVE:?Missing live service secret}
+      LIVE_SIGNING_KEY: ${APP_DENNY_TYPETYPE_SIGNING:?Missing signing key}
+      LIVE_PUBLIC_BASE: /live
+      LIVE_SEGMENT_CACHE: 48MiB
+      GOMEMLIMIT: 100MiB
+    healthcheck:
+      <<: *check
+      test: ["CMD", "/typetype-live", "health"]
+
+  downloader:
+    <<: *common
+    restart: on-failure
+    image: ghcr.io/typetype-video/typetype-downloader:1.24.1@sha256:2be7a97f8d16481f2e16e1b8103165315f097d270bab03b685e820cfdd6548dd
+    networks: [media, storage]
+    user: "1000:1000"
+    init: true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      token: {condition: service_healthy}
+    environment:
+      HTTP_PORT: "18093"
+      PUBLIC_BASE_URL: /api/downloader
+      TYPETYPE_API_BASE: http://server:8080
+      DB_URL: jdbc:postgresql://db:5432/typetype_downloader
+      DB_USER: downloader
+      DB_PASSWORD: ${APP_DENNY_TYPETYPE_DL_DB:?Missing downloader password}
+      REDIS_HOST: cache
+      STORAGE_BACKEND: local
+      DATA_DIR: /app/data
+      MAX_CONCURRENT_WORKERS: "1"
+      DOWNLOAD_WORKERS: "4"
+      MUXER: avformat
+    volumes:
+      - ${APP_DATA_DIR}/data/downloads:/app/data
+
+  db:
+    <<: *common
+    restart: on-failure
+    image: postgres:17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
+    networks: [storage]
+    stop_grace_period: 1m
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_TYPETYPE_PG:?Missing PostgreSQL administrator password}
+      TYPETYPE_API_PASSWORD: ${APP_DENNY_TYPETYPE_API_DB:?Missing database password}
+      TYPETYPE_DL_PASSWORD: ${APP_DENNY_TYPETYPE_DL_DB:?Missing downloader password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-typetype.sql:ro
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+
+  # Upstream's ARM64-compatible cache runs on both architectures.
+  cache:
+    <<: *common
+    restart: on-failure
+    image: redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [storage]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /data:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=0700
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "redis-cli", "ping"]
+
+networks:
+  entry: {internal: true}
+  media: {}
+  storage: {internal: true}

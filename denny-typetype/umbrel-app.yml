@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-typetype
+name: TypeType
+category: media
+version: "1.24.1"
+tagline: A video player for YouTube, Twitch, NicoNico and BiliBili
+port: 28402
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-typetype/logo.png
+description: |-
+  Pick up a video where you left off, see the latest uploads from channels you follow or tune in to a Twitch stream. TypeType brings YouTube, Twitch, NicoNico and BiliBili into one web player. Your playlists, subscriptions and watch history stay on your Umbrel.
+
+  Create your first TypeType account with a name, email address and password. This account becomes the administrator. You can then import subscriptions or start a new collection. Keep Require Umbrel login enabled and use the web app. Native clients cannot sign in through Umbrel’s login screen.
+
+  Streaming requires an internet connection. Video availability depends on each provider and your region. Downloads use local disk space, so remove jobs you no longer need.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Includes Twitch and local downloads. TypeType 1.24.1 removes all plays of a video when you delete it from your history and restores missing author names in some YouTube comments.
+developer: TypeType
+website: https://typetype.video
+repo: https://github.com/TypeType-Video/TypeType
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/439
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-typetype/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-typetype/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-typetype/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
