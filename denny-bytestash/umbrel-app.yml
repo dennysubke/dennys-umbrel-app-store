@@ -1,0 +1,48 @@
+manifestVersion: "2.0"
+id: denny-bytestash
+name: ByteStash
+category: developer
+version: "1.6.3"
+tagline: A searchable library for code snippets with multiple files
+port: 28396
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: ALLOW_NEW_ACCOUNTS
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true to let people who can open ByteStash register. Switch back to false after they sign up.
+  - name: TOKEN_EXPIRY
+    services: [web]
+    default: 24h
+    options: [1h, 8h, 24h, 7d]
+    note: How long a new ByteStash sign-in stays valid.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bytestash/logo.png
+description: |-
+  Save a function next to its tests or keep a Docker Compose file with its configuration. ByteStash groups related files in one snippet and highlights each language. Search inside your code, filter by language or category and pin the snippets you use most.
+
+  Open ByteStash from Umbrel and sign in as admin with the password under Default credentials. You can change it in ByteStash. Registration is closed by default.
+
+  Create a link that expires or requires a ByteStash account. With Require Umbrel login enabled, visitors also need access to Umbrel, even for public snippets and shared links.
+
+  To connect a development tool, open your user menu and select API Keys. The snippets API and the /mcp endpoint accept ByteStash keys directly over HTTPS. Only give keys to clients you trust with read and write access to your code.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. ByteStash 1.6.3 adds Catalan and rejects anonymous sessions and API keys when accounts are enabled.
+developer: Jordan Dalby and contributors
+website: https://github.com/jordan-dalby/ByteStash
+repo: https://github.com/jordan-dalby/ByteStash
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/432
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bytestash/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bytestash/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bytestash/3.webp
+path: "/"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
