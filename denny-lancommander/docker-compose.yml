@@ -8,7 +8,7 @@ services:
       # routes. Setup, registration, Blazor and admin pages stay behind Umbrel.
       PROXY_AUTH_WHITELIST: >-
         /,/api/Settings,/api/Auth/Login,/api/Auth/Validate,/api/Auth/Refresh,/api/Auth/Logout,/api/Auth/AuthenticationProviders,
-        /api/Games,/api/Games/*,/api/Library,/api/Library/*,/api/Depot,/api/Depot/*,/api/Media/*,/api/Archives/*,/Download/Archive/*,
+        /api/Games,/api/Games/*,/api/Library,/api/Library/*,/api/Depot,/api/Depot/*,/api/Media/*,/api/Archives/Contents/*,/Download/Archive/*,
         /api/Profile,/api/Profile/*,/api/Saves/*,/api/Redistributables/*,/api/Tools/*,/api/Keys/*,/api/Modules,/api/Modules/*,
         /api/Launcher/*,/api/PlaySessions,/api/PlaySessions/*,/api/Servers,/api/Servers/*,/api/Tags,/api/Tags/*,
         /api/Upload/*,/api/Issue,/api/Issue/*,/api/Matches,/api/Matches/*,/api/Metadata/*,/api/Chat/*,/rpc,/rpc/*,/hubs/chat,/hubs/chat/*

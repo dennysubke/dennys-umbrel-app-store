@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     context = browser.new_context(base_url=origin, locale="en-US")
     client = pw.request.new_context(base_url=origin)
     for path in ("/Dashboard", "/Login", "/FirstTimeSetup", "/FirstTimeSetup/Administrator",
-                 "/_blazor/negotiate", "/api/Auth/Register", "/api/Logs", "/_validate"):
+                 "/_blazor/negotiate", "/api/Auth/Register", "/api/Archives", "/api/Logs", "/_validate"):
         r = client.get(path, max_redirects=0)
         assert r.status in (301, 302, 303, 307, 308) and "/app-auth" in r.headers["location"], path
     ping = client.head("/", headers={"X-Ping": "umbrel123"}, max_redirects=0)
@@ -99,11 +99,19 @@ with sync_playwright() as pw:
             "File": {"name": "library.zip", "mimeType": "application/zip", "buffer": payload},
         })
         assert part.ok, part.status
-    records = client.get("/api/Archives/", headers=headers).json()
+    # The test upload is not linked to a game. Read its ID through the
+    # administrator session, keeping the global archive index behind Umbrel.
+    listing = context.request.get("/api/Archives", headers=headers, max_redirects=0)
+    assert listing.ok and "application/json" in listing.headers.get("content-type", ""), (
+        listing.status, listing.headers.get("content-type"), urlsplit(listing.headers.get("location", "")).path)
+    records = listing.json()
     assert len(records) == 1
+    if first:
+        assert value(records[0], "objectKey") == key
     url = "/Download/Archive/" + value(records[0], "id")
-    assert client.get(url, max_redirects=0).status == 401
+    denied = client.get(url, max_redirects=0)
+    assert denied.status == 401, denied.status
     download = client.get(url, headers=headers, max_redirects=0)
-    assert download.ok and download.body() == payload
+    assert download.ok and download.body() == payload, (download.status, len(download.body()))
     print("Verified launcher login, library, hub negotiation and authenticated ZIP download on", phase)
     browser.close()
