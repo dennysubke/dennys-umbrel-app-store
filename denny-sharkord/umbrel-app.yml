@@ -26,7 +26,7 @@ description: |-
 
   Voice, video and screen sharing use port 14991 over UDP and TCP directly on your local network. For remote calls, see the package README. Store backups securely. The server stores messages without end-to-end encryption.
 
-  Sharkord is in alpha. Back up your data before updating.
+  Location lookups are blocked to keep member IP addresses private. This can leave gaps in the login history. Sharkord is in alpha. Back up your data before updating.
 releaseNotes: |-
   This first Community Store package includes automatic owner setup on AMD64 and ARM64. Sharkord 0.0.35 adds account recovery codes, microphone stereo input and audio bitrate controls.
 developer: Sharkord Team

@@ -83,10 +83,12 @@ async function configure() {
   await rpc('mutation', 'users.update', { name: 'Admin', profileColor: '#22b8cf' })
   await rpc('mutation', 'others.updateSettings', {
     description: 'A private server on Umbrel', allowNewUsers: false,
-    storageSignedUrlsEnabled: true, serverWizardCompleted: true
+    // Login history in 0.0.35 depends on IPinfo. With the lookup blocked,
+    // a returning user can otherwise get the welcome dialog on every login.
+    showWelcomeDialog: false, storageSignedUrlsEnabled: true, serverWizardCompleted: true
   })
   const settings = await rpc('query', 'others.getSettings')
-  if (settings.allowNewUsers !== false || !settings.storageSignedUrlsEnabled) {
+  if (settings.allowNewUsers !== false || settings.showWelcomeDialog !== false || !settings.storageSignedUrlsEnabled) {
     throw new Error('Private server settings did not take effect.')
   }
   ws.close()

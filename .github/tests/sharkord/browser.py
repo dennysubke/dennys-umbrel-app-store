@@ -27,8 +27,9 @@ def sign_in(identity, secret, link="/"):
     page.get_by_test_id("connect-button").click()
     if link != "/":
         page.get_by_text("I've saved it", exact=True).click()
-        page.get_by_role("button", name="Skip", exact=True).click()
     page.get_by_test_id("server-view").wait_for()
+    # Both new and returning members should land directly in the server.
+    page.get_by_test_id("server-menu-trigger").click(trial=True)
     return page
 
 
