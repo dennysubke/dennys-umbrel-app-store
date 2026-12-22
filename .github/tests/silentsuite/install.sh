@@ -14,7 +14,13 @@ if git grep -nE '(^|[^[:alnum:]])13042([^[:alnum:]]|$)' -- 'denny-*/umbrel-app.y
   exit 1
 fi
 
-cp -r "$app" umbrel-app-store.yml "$repo/"
+cp umbrel-app-store.yml "$repo/"
+if [[ ${SCENARIO:-fresh} == upgrade ]]; then
+  # On a PR the merge commit's first parent contains the published package.
+  git archive HEAD^1 -- "$app" | tar -xf - -C "$repo"
+else
+  cp -r "$app" "$repo/"
+fi
 git -C "$repo" init -q --initial-branch=main
 git -C "$repo" add .
 git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install SilentSuite'
@@ -67,7 +73,14 @@ for attempt in 1 2 3; do
   echo 'Registry download interrupted. Retrying after a short delay.'
   sleep "$((attempt * 15))"
 done
-echo "Umbrel installed $app"
+check_version() {
+  local version
+  version=$(sed -n 's/^version: "\(.*\)"$/\1/p' "$repo/$app/umbrel-app.yml")
+  echo "Checking $app $version on $(uname -m)"
+  umbrel apps.list.query | jq -e --arg app "$app" --arg version "$version" \
+    'any(.[]; .id == $app and .version == $version)' >/dev/null
+}
+check_version
 umbrel apps.details.query --appId "$app" > "$fixture/details.json"
 jq -e '.requiresHttps and .port == 13042 and (.credentials.password | length >= 32)' "$fixture/details.json" >/dev/null
 
@@ -124,6 +137,21 @@ verify install
 umbrel apps.setSettings.mutate --appId "$app" \
   --environment '[{"name":"ETEBASE_DISABLE_SIGNUP","value":"true"}]' >/dev/null
 wait_ready true
+if [[ ${SCENARIO:-fresh} == upgrade ]]; then
+  git -C "$repo" rm -qr -- "$app"
+  cp -r "$app" "$repo/"
+  git -C "$repo" add "$app"
+  git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Update SilentSuite' --allow-empty
+  # Refresh the loopback store without waiting for the next polling interval.
+  umbrel appStore.removeRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+  umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+  umbrel apps.update.mutate --appId "$app"
+  check_version
+  wait_ready true
+  umbrel apps.details.query --appId "$app" | jq -e --slurpfile before "$fixture/details.json" \
+    '.credentials.password == $before[0].credentials.password' >/dev/null
+  verify upgrade
+fi
 umbrel apps.stop.mutate --appId "$app"
 umbrel apps.start.mutate --appId "$app"
 wait_ready true

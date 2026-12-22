@@ -1,6 +1,12 @@
 # SilentSuite on Umbrel
 
-[SilentSuite 0.5.26-beta](https://github.com/silentsuite-io/silentsuite/releases/tag/v0.5.26-beta) combines a calendar, task lists, contacts and optional Markdown notes. This package runs the self-hosted web client and Etebase sync server on your Umbrel. It supports AMD64 and ARM64.
+[SilentSuite 0.5.27-beta](https://github.com/silentsuite-io/silentsuite/releases/tag/v0.5.27-beta) combines a calendar, task lists, contacts and optional Markdown notes. This package runs the self-hosted web client and Etebase sync server on your Umbrel. It supports AMD64 and ARM64.
+
+## Update an existing installation
+
+[Back up the app data](#storage-and-recovery) before updating. Install the update from the Umbrel App Store and let the sync server finish its database migrations. Open the same HTTPS address and use your existing account. You only need the installation password to register a new account.
+
+The web app can renew an expired sync session automatically. Update Android and the desktop Bridge separately to use session renewal on those clients. Signing out or revoking a device still requires a new sign-in.
 
 ## Create your account
 
@@ -29,6 +35,6 @@ Keep **Require Umbrel login** enabled. Web pages, installation authorization and
 
 PostgreSQL 16 stores accounts and encrypted records in `data/postgres`. The Django secret and uploaded content live in `data/server`. Back up both together and keep your Umbrel recovery information safe. Stop the app before a manual filesystem copy. Restore the complete app data with the original Umbrel secrets. A new Umbrel seed changes the derived database credentials, registration key and two-factor encryption key. Backups cannot replace your account password.
 
-The package follows [SilentSuite’s Umbrel integration](https://github.com/silentsuite-io/silentsuite/tree/v0.5.26-beta/self-host/umbrel/silentsuite) and uses the [release image manifest](https://github.com/silentsuite-io/silentsuite/releases/download/v0.5.26-beta/umbrel-images.json). Nginx keeps the UI and API on one origin. The sync server uses a dedicated PostgreSQL role and a temporary configuration file. No service publishes an extra host port.
+The package follows [SilentSuite’s Umbrel integration](https://github.com/silentsuite-io/silentsuite/tree/v0.5.27-beta/self-host/umbrel/silentsuite) and uses the [release image manifest](https://github.com/silentsuite-io/silentsuite/releases/download/v0.5.27-beta/umbrel-images.json). Nginx keeps the UI and API on one origin. The sync server uses a dedicated PostgreSQL role and a temporary configuration file. No service publishes an extra host port.
 
-[Upstream source and AGPL license](https://github.com/silentsuite-io/silentsuite/tree/v0.5.26-beta) · [Package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues)
+[Upstream source and AGPL license](https://github.com/silentsuite-io/silentsuite/tree/v0.5.27-beta) · [Package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues)

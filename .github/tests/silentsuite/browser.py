@@ -67,6 +67,7 @@ with sync_playwright() as pw:
         assert client.get(path, max_redirects=0).status in (302, 303, 307, 308, 401, 403), path
     assert client.get("/api/v1/authentication/is_etebase/", max_redirects=0).status == 200
     assert client.get("/api/v1/collection/", max_redirects=0).status in (401, 403)
+    assert client.post("/api/v1/authentication/refresh_session/", max_redirects=0).status in (401, 403)
     assert client.post(dashboard + "/trpc/user.login", data={"password": sys.stdin.read()},
                        headers={"Origin": dashboard}).ok
     refused = client.post("/api/v1/owner/login/", headers={"Origin": origin},

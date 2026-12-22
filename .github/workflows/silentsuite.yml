@@ -32,11 +32,13 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        scenario: ${{ fromJSON(github.event_name == 'pull_request' && '["fresh", "upgrade"]' || '["fresh"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          fetch-depth: 2
           persist-credentials: false
       - name: Boot a disposable umbrelOS 2.1.1 host
         run: |
@@ -52,6 +54,8 @@ jobs:
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify protected signup, encrypted sync and persistence
+        env:
+          SCENARIO: ${{ matrix.scenario }}
         run: bash .github/tests/silentsuite/install.sh
       - name: Inspect service status on failure
         if: failure()
