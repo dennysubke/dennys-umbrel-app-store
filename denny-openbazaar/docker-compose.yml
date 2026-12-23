@@ -1,0 +1,61 @@
+services:
+  app_proxy:
+    networks: [default, openbazaar]
+    environment:
+      APP_HOST: denny-openbazaar_web_1
+      APP_PORT: 8790
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/openbazaar/ob-node:0.1.0-alpha.25@sha256:71f8aa5524834b403ca83cdb9790e271ce6fd2943ebcb8c442bb4ffbef95f209
+    # Use the node's embedded Tor client, as in the upstream home node package.
+    # Its HTTPS web gateway supports passkeys and the full shop even after pairing.
+    entrypoint: ["ob-node"]
+    command:
+      - serve
+      - "8787"
+      - --network
+      - testnet4
+      - --remote
+      - --web-dir
+      - /usr/share/openbazaar/web
+      - --web-listen
+      - 0.0.0.0:8790
+      - --web-origin
+      - https://${APP_DENNY_OPENBAZAAR_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      - --data-dir
+      - /data
+      - --vault
+      - passphrase
+      - --tor
+      - --xmr-daemon
+      - default
+      - --lightning
+    networks: [openbazaar]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      HOME: /data
+      OB_VAULT_PASSPHRASE: ${APP_DENNY_OPENBAZAAR_VAULT:?Missing node vault passphrase}
+    volumes:
+      - ${APP_DATA_DIR}/data/node:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,noexec,size=64m
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8787 && exec 4<>/dev/tcp/127.0.0.1/8790"]
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  openbazaar: {}
