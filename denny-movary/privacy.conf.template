@@ -1,0 +1,2 @@
+# Playback URLs contain personal tokens. Omit request paths from nginx access logs.
+access_log off;
