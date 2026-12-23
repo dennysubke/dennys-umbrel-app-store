@@ -1,0 +1,55 @@
+name: Verify Mailpit on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-mailpit/**
+      - .github/tests/mailpit/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/mailpit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.1.1 host
+        run: |
+          # Keep Umbrel's HTTP, HTTPS and app listeners separate from runner services.
+          docker network create --subnet 10.211.57.0/24 testlan
+          docker run -d --name mailpit-host --hostname umbrel --privileged --network testlan --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.1@sha256:c517d38ca41b1b6e54248091f4817008039ae3ecd736eafc4198e2dca1808b91 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Test SMTP delivery, the protected inbox and persistence over HTTPS
+        run: bash .github/tests/mailpit/install.sh
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker inspect mailpit-host >/dev/null 2>&1 || exit 0
+          docker exec mailpit-host docker ps -a --format '{{.Names}} {{.Status}}'
+          docker exec mailpit-host docker logs --tail 60 denny-mailpit_web_1 2>&1 |
+              grep -Ei 'error|fatal|permission denied|read-only|unavailable|not found|exited|exception' |
+              grep -Eiv 'password|secret|token|key|authorization|://|cookie|sqlstate|stacktrace' |
+              sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | head -10 | cut -c1-160 || true
+      - name: Remove disposable test host
+        if: always()
+        run: |
+          docker rm -fv mailpit-repo mailpit-host || true
+          docker network rm testlan || true
