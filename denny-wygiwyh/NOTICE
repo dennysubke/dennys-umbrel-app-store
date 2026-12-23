@@ -1,0 +1,11 @@
+WYGIWYH 0.29.1 — eitchtee and contributors
+GNU Affero General Public License, version 3
+https://github.com/eitchtee/WYGIWYH/tree/0.29.1
+
+The original WYGIWYH symbol is rendered in gold on a charcoal 256 × 256 tile.
+https://github.com/eitchtee/WYGIWYH/blob/0.29.1/app/static/img/logo-icon.svg
+The three gallery views show the unmodified interface with synthetic data from
+the project's load_demo_data command on a separate local instance.
+
+Umbrel packaging and Django cookie settings, 23 December 2026
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-wygiwyh

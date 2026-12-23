@@ -1,0 +1,49 @@
+manifestVersion: "2.0"
+id: denny-wygiwyh
+name: WYGIWYH
+category: finance
+version: "0.29.1"
+tagline: A multi-currency tracker for income, expenses and investments
+port: 28429
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wygiwyh/logo.png
+description: |-
+  How much of this month's income is still available after rent, groceries and upcoming bills? WYGIWYH (What You Get Is What You Have) keeps past savings separate from the money you have left to spend this month.
+
+  Trust your Umbrel HTTPS certificate and keep Require Umbrel login enabled. Sign in with owner@wygiwyh.invalid and the initial password shown by Umbrel. Open Edit profile to change both the email address and password. Under Management, add a currency and then your first account.
+
+  Enter payments by hand or import CSV, Excel and QIF statements. Attach receipts, set up recurring transactions and use rules to sort purchases into categories. Compare balances in different currencies, see how your net worth changes and review investments by asset class.
+
+  Your records and attachments stay on Umbrel. Bank sync and automatic exchange rates are optional and contact the providers you configure. The Umbrel login also protects API endpoints and shared links, so external clients and guests may need an Umbrel session.
+releaseNotes: |-
+  First Community Store release of WYGIWYH 0.29.1 for AMD64 and ARM64. Includes transaction rules, investment charts and split expense exports. This version fixes access checks for shared investment strategies and legacy API tokens.
+developer: eitchtee
+website: https://wygiwyh.herculino.com
+repo: https://github.com/eitchtee/WYGIWYH
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/472
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wygiwyh/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wygiwyh/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wygiwyh/3.webp
+path: ""
+defaultUsername: owner@wygiwyh.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+environment:
+  - name: SESSION_EXPIRY_TIME
+    services: [web]
+    default: "86400"
+    options: ["3600", "14400", "28800", "86400", "604800", "2678400"]
+    note: WYGIWYH login lifetime in seconds. The default is one day.
+  - name: TZ
+    services: [web, worker]
+    default: UTC
+    note: Time zone for background tasks, for example Europe/Berlin. Set your display time zone in WYGIWYH Settings.
