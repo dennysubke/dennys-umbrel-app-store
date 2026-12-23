@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-surmai_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/rohitkumbhar/surmai:v0.6.6@sha256:b00816d2235b30433421bb6179d8498c0b541697e7acd84f301999d9ba938426
+    networks: [frontend]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PB_DATA_DIRECTORY: /pb_data
+      SURMAI_ADMIN_EMAIL: admin@surmai.local
+      SURMAI_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing Surmai initial password}
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/pb_data:/pb_data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=512m
+    # Match the upstream local startup sequence. Stop on a failed migration
+    # and let PocketBase receive the shutdown signal directly.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        /pb/surmai-backend migrate up
+        unset SURMAI_ADMIN_PASSWORD
+        exec /pb/surmai-backend serve --http=0.0.0.0:8080
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/site-settings.json"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}

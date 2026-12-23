@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-surmai
+name: Surmai
+category: files
+version: "0.6.6"
+tagline: A shared travel planner for itineraries, bookings and expenses
+port: 28423
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-surmai/logo.png
+description: |-
+  Plan a trip together and keep the details handy on the road. Add a train ride, a hotel and a museum visit to see them in order on your daily itinerary. Attach tickets and booking confirmations so you can find them even when you lose reception.
+
+  Invite other travelers to help with the plan. Set a budget, record expenses in different currencies and split a bill between the people who shared it. Export your itinerary to a calendar or print it as a PDF.
+
+  Keep Require Umbrel login enabled. Sign in to Surmai as admin@surmai.local with the password Umbrel shows when you open the app. In Settings, open Datasets and load the places, airports and airlines you need for searches and time zones.
+
+  Trust your Umbrel HTTPS certificate on each device. Open a trip online and look for Available offline before you leave. Anyone you invite also needs access through Umbrel.
+
+  Surmai is in alpha. Back up your trips and documents before updating. Maps and currency rates use external services. Email imports and AI features are optional and off by default.
+releaseNotes: |-
+  This first Umbrel package includes Surmai 0.6.6 for AMD64 and ARM64. This version prevents edits to traveler profiles while offline. Trip plans and uploaded documents are stored together on your Umbrel.
+developer: Rohit Kumbhar
+website: https://surmai.app
+repo: https://github.com/rohitkumbhar/surmai
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/466
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-surmai/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-surmai/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-surmai/3.webp
+path: ""
+defaultUsername: admin@surmai.local
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled server tasks, for example Europe/Berlin. Each destination keeps its own time zone.
