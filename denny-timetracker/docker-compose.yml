@@ -1,0 +1,98 @@
+x-origin: &origin https://${APP_DENNY_TIMETRACKER_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-timetracker_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/drytrix/timetracker:5.25.0@sha256:4d1a0e81c4d6ccdf36cd9cfec06551384936d624d9c86fe530bcccb9c7c583df
+    networks: [frontend, backend]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      TZ: Etc/UTC
+      CURRENCY: EUR
+      AUTH_METHOD: local
+      ADMIN_USERNAMES: admin
+      ALLOW_SELF_REGISTER: "false"
+      UMBREL_INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+      GUNICORN_CMD_ARGS: --config /etc/timetracker/umbrel.py
+      SECRET_KEY: ${APP_DENNY_TIMETRACKER_SESSION:?Missing session key}
+      SETTINGS_ENCRYPTION_KEY: ${APP_DENNY_TIMETRACKER_KEY:?Missing settings key}
+      APP_BASE_URL: *origin
+      PREFERRED_URL_SCHEME: https
+      WTF_CSRF_ENABLED: "true"
+      WTF_CSRF_SSL_STRICT: "true"
+      WTF_CSRF_TRUSTED_ORIGINS: *origin
+      SESSION_COOKIE_SECURE: "true"
+      REMEMBER_COOKIE_SECURE: "true"
+      CSRF_COOKIE_SECURE: "true"
+      DATABASE_URL: postgresql+psycopg2://timetracker:${APP_DENNY_TIMETRACKER_DB:?Missing database password}@db:5432/timetracker
+      POSTGRES_HOST: db
+      POSTGRES_DB: timetracker
+      POSTGRES_USER: timetracker
+      POSTGRES_PASSWORD: ${APP_DENNY_TIMETRACKER_DB:?Missing database password}
+      DATA_DIR: /data
+      BACKUP_FOLDER: /data/backups
+      LOG_FILE: /app/logs/timetracker.log
+      XDG_CACHE_HOME: /tmp/cache
+      ENABLE_TELEMETRY: "false"
+      ENABLE_TRACING: "false"
+      ENABLE_METRICS: "false"
+      METRICS_TOKEN: ${APP_DENNY_TIMETRACKER_METRICS:?Missing metrics token}
+      AI_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/umbrel.py:/etc/timetracker/umbrel.py:ro
+      - ${APP_DATA_DIR}/data/timetracker:/data
+      - ${APP_DATA_DIR}/data/uploads:/app/app/static/uploads
+      - ${APP_DATA_DIR}/data/logs:/app/logs
+      - ${APP_DATA_DIR}/data/instance:/app/instance
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=384m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/_ready"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  db:
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_DB: timetracker
+      POSTGRES_USER: timetracker
+      POSTGRES_PASSWORD: ${APP_DENNY_TIMETRACKER_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "timetracker", "-d", "timetracker"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
