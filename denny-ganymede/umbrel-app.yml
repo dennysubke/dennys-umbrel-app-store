@@ -1,0 +1,57 @@
+manifestVersion: "2.0"
+id: denny-ganymede
+storage:
+  dataRoot: data
+folderAccess:
+  - id: archive
+    name: Twitch archive
+    note: Choose a dedicated writable folder for your videos and chat files. The default is Downloads/Ganymede. Move existing files yourself before switching.
+    mounts:
+      - service: web
+        targetPath: /data/videos
+        readOnly: false
+environment:
+  - name: TWITCH_CLIENT_ID
+    services: [web]
+    note: Register a dedicated application in the Twitch Developer Console and enter its Client ID here.
+  - name: TWITCH_CLIENT_SECRET
+    services: [web]
+    note: Enter the matching Twitch application secret. Keep this setting private. Anyone with access to app settings can see it.
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for scheduled tasks, for example Europe/Berlin.
+category: media
+name: Ganymede
+version: "5.1.1"
+tagline: A Twitch archive for live streams, past broadcasts and chat
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ganymede/logo.png
+description: |-
+  Save Twitch broadcasts on your Umbrel and replay the chat in sync with the video. Follow a channel to record new streams automatically, filter by title or category, and organize highlights into playlists.
+
+  Sign in as admin with the password shown by Umbrel. To record from Twitch, register an application at https://dev.twitch.tv/console/apps and save its Client ID and Client Secret in Ganymede’s Umbrel app settings. Keep Require Umbrel login enabled.
+
+  Videos and chat files go to Files → Downloads → Ganymede. You can choose a different archive folder in Umbrel. Allow at least 50 GB of free space to start. Long streams and rendered chat videos can use much more. Only archive content you have permission to save.
+releaseNotes: |-
+  Ganymede 5.1.1 fixes chat conversion for live streams and saved broadcasts. This Umbrel package includes PostgreSQL, a private initial admin password and a configurable archive folder.
+developer: Zibbp
+website: https://github.com/Zibbp/ganymede
+repo: https://github.com/Zibbp/ganymede
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+port: 28412
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ganymede/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ganymede/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ganymede/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ${APP_PASSWORD}
+backupIgnore:
+  - data/logs/*
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/449

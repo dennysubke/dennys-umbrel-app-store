@@ -1,0 +1,116 @@
+services:
+  app_proxy:
+    networks: [default, ganymede]
+    environment:
+      APP_HOST: denny-ganymede_web_1
+      APP_PORT: 4000
+      PROXY_AUTH_ADD: "true"
+
+  db:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: ganymede
+      POSTGRES_USER: ganymede
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ganymede", "-d", "ganymede"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  # Only this private, one-shot service ever starts with the upstream login.
+  setup:
+    image: &ganymede ghcr.io/zibbp/ganymede:5.1.1@sha256:325cbb1f72d257c3e5690283d5068743f91350603893aebb174abba6e8835a3e
+    networks: [database]
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    user: "1000:1000"
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["python3", "-B", "/setup/initialize.py"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ganymede
+      DB_USER: ganymede
+      DB_PASS: ${APP_SEED:?Missing Umbrel app seed}
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+      CONFIG_DIR: /data/config
+      TWITCH_CLIENT_ID: ""
+      TWITCH_CLIENT_SECRET: ""
+      PATH_MIGRATION_ENABLED: "false"
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/setup:/setup:ro
+      - ${APP_DATA_DIR}/data/config:/data/config
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    logging: *logs
+
+  web:
+    image: *ganymede
+    networks: [ganymede, database]
+    depends_on:
+      db: {condition: service_healthy}
+      setup: {condition: service_completed_successfully}
+    # The upstream supervisor can exit successfully after a child fails.
+    restart: unless-stopped
+    stop_grace_period: 90s
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      SKIP_CHOWN: "true"
+      TZ: Etc/UTC
+      CONFIG_DIR: /data/config
+      LOGS_DIR: /data/logs
+      TEMP_DIR: /data/temp
+      VIDEOS_DIR: /data/videos
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ganymede
+      DB_USER: ganymede
+      DB_PASS: ${APP_SEED:?Missing Umbrel app seed}
+      DB_MAX_CONNS: "5"
+      TWITCH_CLIENT_ID: ""
+      TWITCH_CLIENT_SECRET: ""
+      REQUIRE_LOGIN: "true"
+      # Match the Next.js server render to the browser on protected pages.
+      NEXT_PUBLIC_REQUIRE_LOGIN: "true"
+      SHOW_SSO_LOGIN_BUTTON: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+      MAX_CHAT_DOWNLOAD_EXECUTIONS: "1"
+      MAX_CHAT_RENDER_EXECUTIONS: "1"
+      MAX_VIDEO_DOWNLOAD_EXECUTIONS: "1"
+      MAX_VIDEO_CONVERT_EXECUTIONS: "1"
+      MAX_VIDEO_SPRITE_THUMBNAIL_EXECUTIONS: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/data/config
+      - ${APP_DATA_DIR}/data/logs:/data/logs
+      - ${APP_DATA_DIR}/data/temp:/data/temp
+      - ${UMBREL_ROOT}/home/Downloads/Ganymede:/data/videos
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:4000/health && curl -fsS -o /dev/null http://127.0.0.1:4000/login && supervisorctl -c /opt/app/supervisord.conf status worker | grep -q RUNNING"]
+      start_period: 120s
+      start_interval: 4s
+      interval: 30s
+      timeout: 12s
+      retries: 5
+    logging: *logs
+
+networks:
+  ganymede: {}
+  database:
+    internal: true
