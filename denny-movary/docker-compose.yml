@@ -25,9 +25,9 @@ services:
       TMDB_ENABLE_IMAGE_CACHING: "1"
     volumes:
       - ${APP_DATA_DIR}/privacy.conf:/etc/nginx/conf.d/privacy.conf:ro
-      - ${APP_DATA_DIR}/data/storage:/app/storage
+      - ${APP_DATA_DIR}/data/movary:/app/storage
       # Mount only the public cache where Movary normally creates its storage symlink.
-      - ${APP_DATA_DIR}/data/storage/app/public:/app/public/storage
+      - ${APP_DATA_DIR}/data/movary/app/public:/app/public/storage
     tmpfs:
       - /run:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
       - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m

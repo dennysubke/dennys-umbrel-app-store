@@ -63,6 +63,8 @@ jobs:
         run: |
           docker inspect movary-host >/dev/null 2>&1 || exit 0
           docker exec movary-host docker ps -a --format '{{.Names}} {{.Status}}'
+          docker exec movary-host docker inspect denny-movary_web_1 --format "{{range .Mounts}}{{.Destination}} writable={{.RW}} {{end}}" || true
+          docker exec movary-host docker exec denny-movary_web_1 ls -ldn /app/storage /app/public/storage /tmp /run || true
           docker exec movary-host docker logs --tail 120 "denny-movary_web_1" 2>&1 |
               grep -Ei 'error|failed|cannot|permission|refused|not found|unable|exited|read-only' |
               grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' |

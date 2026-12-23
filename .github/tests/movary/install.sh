@@ -128,12 +128,15 @@ for phase in install restart; do
   host docker inspect "$service" | jq -e '.[0] |
     .State.Running and (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
     .Config.User == "1000:1000" and .HostConfig.ReadonlyRootfs and .HostConfig.CapDrop == ["ALL"] and
+    any(.Mounts[]; .Destination == "/app/storage" and (.Source | endswith("/data/movary"))) and
     any(.HostConfig.SecurityOpt[]; startswith("no-new-privileges")) and
     (.NetworkSettings.Networks | keys | all(startswith("denny-movary_")))' >/dev/null
   host docker exec "$service" sh -ec '
     test -s /app/storage/movary.sqlite
     test -w /app/storage
     test -w /app/public/storage
+    test -d /app/storage/app/public
+    test "$(stat -c %d:%i /app/public/storage)" = "$(stat -c %d:%i /app/storage/app/public)"
     test ! -f /app/public/storage/movary.sqlite
     test "$(cat /app/VERSION)" = 0.84.2
     test "${#APPLICATION_SECRET}" -eq 64

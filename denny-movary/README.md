@@ -23,8 +23,8 @@ Only the four player-specific paths under `/webhooks/` accept events without an 
 
 ## Storage and recovery
 
-The upstream container runs database migrations and the job worker. SQLite, account settings, watch history, reviews and the image cache are stored under `data/storage`. Only `data/storage/app/public` is mounted into the web root. The database and logs are outside it.
+The upstream container runs database migrations and the job worker. SQLite, account settings, watch history, reviews and the image cache are stored under `data/movary`. Only `data/movary/app/public` is mounted into the web root. The database and logs are outside it.
 
-Stop Movary before a manual backup. Save the entire `data/storage` directory and protect your Umbrel recovery information. The application secret depends on your Umbrel seed and the app ID. Restore both the original data and the same secret on the matching app version. A CSV export covers personal lists only. Movary is still pre-1.0, so take a backup before updating.
+Stop Movary before a manual backup. Save the entire `data/movary` directory and protect your Umbrel recovery information. The application secret depends on your Umbrel seed and the app ID. Restore both the original data and the same secret on the matching app version. A CSV export covers personal lists only. Movary is still pre-1.0, so take a backup before updating.
 
 [Movary 0.84.2](https://github.com/leepeuker/movary/releases/tag/0.84.2) · [Documentation](https://docs.movary.org/) · [Backup guide](https://docs.movary.org/backup-and-restore/) · [Store support](https://github.com/dennysubke/dennys-umbrel-app-store/issues) · [Credits](NOTICE)
