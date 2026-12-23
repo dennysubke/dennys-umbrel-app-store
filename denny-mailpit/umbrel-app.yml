@@ -1,0 +1,57 @@
+manifestVersion: "2.0"
+id: denny-mailpit
+name: Mailpit
+category: developer
+version: "1.35.1"
+tagline: An SMTP inbox for capturing and previewing test emails
+port: 8025
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailpit/logo.png
+description: |-
+  Test a welcome email, password reset or receipt without sending it to a real customer. Mailpit catches messages from your app and shows them in a live inbox on your Umbrel. Forwarding and relay are off.
+
+  In your development app, set the SMTP host to your Umbrel's private IPv4 address and the port to 1025. Leave the username and password blank and turn off TLS. Anyone who can reach this port can submit test mail. Use sample data on a trusted network and never forward port 1025 to the internet.
+
+  Open Mailpit from Umbrel to preview the HTML on desktop or mobile, read the plain text, inspect headers and attachments, or check which email clients support your design. Send to a test address like alex+signup@example.test to tag the message automatically.
+
+  Keep Require Umbrel login enabled to protect the inbox and API. By default, Mailpit keeps up to 500 messages for seven days and accepts messages up to 10 MB each. You can adjust these limits in app settings.
+releaseNotes: |-
+  First Community Store release of Mailpit 1.35.1 for AMD64 and ARM64. Includes local SQLite storage, automatic cleanup and a private IPv4 SMTP listener.
+developer: Ralph Slooten
+website: https://mailpit.axllent.org
+repo: https://github.com/axllent/mailpit
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/457
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailpit/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailpit/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mailpit/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: MP_MAX_MESSAGES
+    services: [web]
+    default: "500"
+    options: ["100", "500", "1000", "2500", "5000"]
+    note: Mailpit periodically removes the oldest messages above this count.
+  - name: MP_MAX_AGE
+    services: [web]
+    default: "7d"
+    options: ["1h", "24h", "3d", "7d", "14d", "30d"]
+    note: Delete older messages even if the inbox is below its message limit.
+  - name: MP_MAX_MESSAGE_SIZE
+    services: [web]
+    default: "10"
+    options: ["1", "5", "10", "25", "50"]
+    note: Maximum size in MB of a complete message, including encoded attachments.
+  - name: MP_BLOCK_REMOTE_CSS_AND_FONTS
+    services: [web]
+    default: "true"
+    options: ["true", "false"]
+    note: Block remote stylesheets and fonts in previews. External images can still load.

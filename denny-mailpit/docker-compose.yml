@@ -1,0 +1,43 @@
+services:
+  app_proxy:
+    networks: [default, mailpit]
+    environment:
+      APP_HOST: denny-mailpit_web_1
+      APP_PORT: 8025
+
+  web:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    networks: [mailpit]
+    user: "1000:1000"
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,noexec,size=64m
+    ports:
+      - "${APP_DENNY_MAILPIT_IP:?Missing SMTP bind address}:1025:1025/tcp"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+      MP_MAX_AGE: "7d"
+      MP_MAX_MESSAGE_SIZE: "10"
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_SMTP_DISABLE_RDNS: "true"
+      MP_BLOCK_REMOTE_CSS_AND_FONTS: "true"
+      MP_QUIET: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/mailpit:/data
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      start_period: 20s
+      start_interval: 2s
+      interval: 30s
+      timeout: 5s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  mailpit: {}
