@@ -1,0 +1,60 @@
+services:
+  app_proxy:
+    networks: [default, tymeslot]
+    environment:
+      APP_HOST: denny-tymeslot_web_1
+      APP_PORT: 4000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: luka1thb/tymeslot:1.64.0@sha256:78bbe7f0f04ffdcf4f165603b2e0f31a382736b534b18a04e3444dec3981c5af
+    networks: [tymeslot]
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      DEPLOYMENT_TYPE: docker
+      PHX_HOST: ${APP_TYMESLOT_HOST:?Missing Umbrel hostname}
+      PORT: "4000"
+      LISTEN_IP: "0.0.0.0"
+      URL_SCHEME: https
+      URL_PORT: "28413"
+      EMAIL_ADAPTER: test
+      SMTP_PORT: "587"
+      ALLOW_PRIVATE_IPS_FOR_CALENDAR: "false"
+      # Keep private video endpoints off even if the owner enables LAN calendars.
+      ALLOW_PRIVATE_IPS_FOR_VIDEO: "false"
+      ALLOW_PRIVATE_IPS_FOR_WEBHOOKS: "false"
+      GOOGLE_STATE_SECRET: ${APP_TYMESLOT_GOOGLE_STATE:?Missing Google state key}
+      OUTLOOK_STATE_SECRET: ${APP_TYMESLOT_OUTLOOK_STATE:?Missing Outlook state key}
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/app/data
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    # The upstream entrypoint prepares both mounts and drops to postgres and app.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+      - /run/postgresql:rw,nosuid,nodev,noexec,mode=1777
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    healthcheck:
+      # The release has bash and PostgreSQL tools but no HTTP client.
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/4000
+          printf 'GET /healthcheck HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          head -n 1 <&3 | grep -q '^HTTP/1\.[01] 200 '
+      interval: 30s
+      timeout: 10s
+      start_period: 2m
+      start_interval: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  tymeslot: {}

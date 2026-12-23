@@ -1,0 +1,89 @@
+manifestVersion: "2.0"
+id: denny-tymeslot
+storage:
+  dataRoot: data
+category: files
+name: Tymeslot
+version: "1.64.0"
+tagline: A scheduling app with booking pages and two-way calendar sync
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tymeslot/logo.png
+description: |-
+  Set your available hours, choose how long each meeting lasts and share a booking page. Guests see open times in their own time zone. Tymeslot checks your connected calendars for conflicts and adds confirmed appointments to your calendar.
+
+  Keep Require Umbrel login on during setup. Sign up with your email and a new password. The first account becomes the administrator. Connect a writable calendar to finish setup. You can use iCloud or CalDAV, including Nextcloud and Radicale. Google Calendar and Outlook require your own OAuth credentials.
+
+  Email delivery is off by default. Set up SMTP in the Umbrel app settings for invitations, reminders and password resets. The Umbrel login also protects booking links. Before allowing guest access, close registration in Tymeslot, configure email and follow the HTTPS instructions in the package README.
+releaseNotes: |-
+  Tymeslot 1.64.0 adds an error dashboard for administrators and fixes issues with sign-in links, guest invitations and large calendar or media uploads. This package includes PostgreSQL and keeps calendar credentials encrypted on your Umbrel.
+developer: Tymeslot
+website: https://tymeslot.app
+repo: https://github.com/Tymeslot/tymeslot
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+port: 28413
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tymeslot/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tymeslot/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tymeslot/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: ALLOW_PRIVATE_IPS_FOR_CALENDAR
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable only for a trusted LAN CalDAV server. This lets every Tymeslot host reach private calendar addresses. Close registration first.
+  - name: EMAIL_ADAPTER
+    services: [web]
+    default: test
+    options: [test, smtp]
+    note: Choose smtp after creating your first account and entering the sender and relay details. The test option discards all messages.
+  - name: EMAIL_FROM_ADDRESS
+    services: [web]
+    note: Sender address authorized by your email provider.
+  - name: EMAIL_FROM_NAME
+    services: [web]
+    default: Tymeslot
+    note: Display name on outgoing email.
+  - name: SMTP_HOST
+    services: [web]
+    note: Outgoing mail server hostname without a protocol or port.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_USERNAME
+    services: [web]
+    note: Account name for your outgoing mail server.
+  - name: SMTP_PASSWORD
+    services: [web]
+    note: Use an app password. Anyone with access to Umbrel app settings can see it.
+  - name: PHX_HOST
+    services: [web]
+    note: Leave unset for the automatic Umbrel hostname. For a public HTTPS proxy, enter its domain without a scheme, port or path.
+  - name: URL_PORT
+    services: [web]
+    default: "28413"
+    note: External HTTPS port for links and live pages. Use 443 for a standard HTTPS domain.
+  - name: WS_ALLOWED_ORIGINS
+    services: [web]
+    note: Leave unset for automatic origins. For multiple addresses, list all exact HTTPS origins separated by commas, including nonstandard ports.
+  - name: GOOGLE_CLIENT_ID
+    services: [web]
+    note: Optional Google OAuth client ID for Calendar and Meet. Register your HTTPS callbacks first.
+  - name: GOOGLE_CLIENT_SECRET
+    services: [web]
+    note: Matching Google client secret. Keep app settings private.
+  - name: OUTLOOK_CLIENT_ID
+    services: [web]
+    note: Optional Microsoft application ID for Outlook and Teams. Register your HTTPS callbacks first.
+  - name: OUTLOOK_CLIENT_SECRET
+    services: [web]
+    note: Matching Microsoft client secret value. Keep app settings private.
+backupIgnore:
+  - data/app/erl_crash.dump
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/450
