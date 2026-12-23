@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-openbazaar
+name: OpenBazaar
+category: crypto
+version: "0.1.0-alpha.25"
+tagline: A peer-to-peer marketplace for testing your own online store
+port: 8790
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbazaar/logo.png
+description: |-
+  Run an OpenBazaar home node on your Umbrel. Browse demo products, save favorites, create listings and manage orders from your browser. The node stays online when you close the tab.
+
+  This alpha uses test coins only. Never send real funds or reuse a wallet recovery phrase. Bitcoin uses testnet4, Monero uses stagenet and Lightning uses Mutinynet signet.
+
+  Open the app from your Umbrel dashboard with a browser that trusts your Umbrel HTTPS certificate and supports passkeys. Choose Sign in, then Create a passkey. The first passkey claims the node. Keep Require Umbrel login enabled and finish setup before sharing access. The initial public view may mention Tor Browser. Sign in to load your node's catalog.
+
+  Choose a separate wallet passphrase and write down the backup words privately. Select Start shopping or Set up my store. To connect the OpenBazaar app on another device, open Settings → Home node → Pair a new device. Approve only if all four emoji match.
+
+  OpenBazaar uses its own Tor services for the marketplace and paired devices. Treat published listings and your store profile as public. No port forwarding or separate Bitcoin node is required.
+releaseNotes: |-
+  First Community Store release of OpenBazaar 0.1.0-alpha.25 for AMD64 and ARM64. Includes the HTTPS storefront, passkey sign-in, persistent node storage and built-in Tor. Test networks only.
+developer: OpenBazaar
+website: https://openbazaar.org
+repo: https://github.com/OpenBazaar/openbazaar-rs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/460
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbazaar/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbazaar/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbazaar/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
