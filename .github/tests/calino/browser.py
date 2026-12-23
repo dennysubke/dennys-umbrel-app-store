@@ -45,12 +45,14 @@ def calendar(page):
         page.get_by_placeholder("Event title", exact=True).fill(title)
         page.get_by_placeholder("Add a location", exact=True).fill(place)
         click("Create")
-        expect(page.get_by_text(title, exact=True).first).to_be_visible()
+        # Compact month cards can render the title and location in one text node.
+        appointment = page.locator("main").get_by_role("button", name=title).first
+        expect(appointment).to_be_visible()
         page.reload()
-        expect(page.get_by_text(title, exact=True).first).to_be_visible()
+        expect(appointment).to_be_visible()
     page.goto("/today")
     today = page.locator('[data-component="today-view"]')
-    expect(today.get_by_text(title, exact=True).first).to_be_visible()
+    expect(today).to_contain_text(title)
     expect(today).to_contain_text(place)
     click("Settings")
     click("Data")
