@@ -49,6 +49,7 @@ services:
       ALLOW_IFRAME_EMBED: "false"
       SECURE_SESSION_COOKIE: "true"
       RELEASE_DISTRIBUTION: none
+      PINCHFLAT_RUNTIME_DIR: /run/pinchflat
       RELEASE_TMP: /tmp/release
       ERL_CRASH_DUMP: /tmp/erl_crash.dump
       TMPFILE_PATH: /work
@@ -56,9 +57,10 @@ services:
       - ${APP_DATA_DIR}/data/config:/config
       - ${APP_DATA_DIR}/data/work:/work
       - ${UMBREL_ROOT}/home/Downloads/Pinchflat-NGX:/downloads
-    # The upstream launcher seeds and runs its private yt-dlp copy here.
+    # Only the private runtime needs exec for the copy of yt-dlp seeded at boot.
     tmpfs:
-      - /tmp:uid=1000,gid=1000,mode=0700,nosuid,nodev,size=256m
+      - /run/pinchflat:rw,exec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=192m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8945/healthcheck"]
       start_period: 90s

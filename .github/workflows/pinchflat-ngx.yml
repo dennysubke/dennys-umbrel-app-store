@@ -44,6 +44,13 @@ jobs:
         run: |
           docker inspect pinchflat-ngx-host >/dev/null 2>&1 || exit 0
           docker exec pinchflat-ngx-host docker ps -a --format '{{.Names}} {{.Status}}'
+          # Only show sanitized process and filesystem errors from the empty test instance.
+          for service in web gateway; do
+            docker exec pinchflat-ngx-host docker logs --tail 140 "denny-pinchflat-ngx_${service}_1" 2>&1 |
+              grep -Ei 'error|failed|cannot|permission|refused|not found|unable|exited|read-only' |
+              grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' |
+              sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | tail -20 | cut -c1-220 || true
+          done
       - name: Remove disposable test host
         if: always()
         run: |

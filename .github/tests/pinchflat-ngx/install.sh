@@ -110,6 +110,7 @@ wait_for_service() {
   local name=$1
   for attempt in {1..100}; do
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
+    if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
   echo "$name did not become healthy" >&2
@@ -139,7 +140,8 @@ for phase in install restart; do
     test -s /config/db/pinchflat.db
     test "$(stat -c %a /config/.secret_key_base)" = 600
     test -w /work
-    test -x /tmp/pinchflat-runtime-1000/bin/yt-dlp
+    test -x /run/pinchflat/bin/yt-dlp
+    /run/pinchflat/bin/yt-dlp --version
     test -d /app/releases/2026.12.1
     if [ "$1" = install ]; then
       mkdir /downloads/Demo
