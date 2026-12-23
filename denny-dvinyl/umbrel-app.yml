@@ -1,0 +1,70 @@
+manifestVersion: "2.0"
+id: denny-dvinyl
+name: DVinyl
+category: media
+version: "4.0.1"
+tagline: A catalog for your records, books, movies and games
+port: 3099
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dvinyl/logo.png
+description: |-
+  Check which pressing you own before buying another copy. DVinyl shows your albums by cover, records the details of each edition and lets you arrange virtual shelves to match the ones at home. Keep a wishlist for your next trip to the record shop.
+
+  Add books, films, video games, LEGO sets, board games and trading cards to the same catalog. You can also create your own item types with custom fields. Import an existing collection from a CSV file or scan barcodes with your phone.
+
+  Keep Require Umbrel login enabled. On first launch, create your DVinyl administrator account. Trust your Umbrel HTTPS certificate on your phone before using the camera.
+
+  You can start without an API key. For music lookups, enter your Discogs token in the Umbrel app settings, then enable Music under Modules in DVinyl. Other sources have their own settings. Online searches send queries or barcodes to the selected services.
+
+  Your database and uploaded images stay on Umbrel. Use the Backup tab in Instance admin to download a ZIP with images or schedule local backups.
+releaseNotes: |-
+  This first Umbrel release runs DVinyl 4.0.1 on AMD64 and ARM64. Scan mode now works across item types, Discogs imports handle mixed formats more accurately and the app supports twelve currencies.
+developer: Kyonew
+website: https://kyonew.me/dvinyl
+repo: https://github.com/Kyonew/DVinyl
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/463
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dvinyl/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dvinyl/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dvinyl/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: DISCOGS_TOKEN
+    services: [web]
+    note: Optional Discogs personal access token for record searches, track lists and price estimates.
+  - name: HARDCOVER_API_KEY
+    services: [web]
+    note: Optional Hardcover key for book searches. Open Library works without a key.
+  - name: TMDB_API_KEY
+    services: [web]
+    note: Optional TMDB API key or read access token for movies and TV shows.
+  - name: TWITCH_CLIENT_ID
+    services: [web]
+    note: Optional Twitch application ID for IGDB game searches. Set the client secret as well.
+  - name: TWITCH_CLIENT_SECRET
+    services: [web]
+    note: Client secret for the same Twitch application.
+  - name: SCREENSCRAPER_USER
+    services: [web]
+    note: Optional ScreenScraper account for a higher retro game lookup quota. Also set the password.
+  - name: SCREENSCRAPER_PASSWORD
+    services: [web]
+    note: Password for the optional ScreenScraper account.
+  - name: REBRICKABLE_API_KEY
+    services: [web]
+    note: Optional Rebrickable key for LEGO sets.
+  - name: BGG_API_KEY
+    services: [web]
+    note: Optional BoardGameGeek token for board games and expansions.
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Server time zone, for example Europe/Berlin. Backup filenames use UTC.

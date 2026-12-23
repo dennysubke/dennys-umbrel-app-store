@@ -1,0 +1,61 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-dvinyl_web_1
+      APP_PORT: 3099
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: kyonew/dvinyl:4.0.1@sha256:759c852c8fba6a46048492f6a12755a2392decac2caf2ec43594c0b337abc638
+    networks: [frontend]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PROD: "true"
+      VINYL_PORT: "3099"
+      DB_DRIVER: sqlite
+      SQLITE_PATH: /app/data/dvinyl.sqlite
+      BACKUP_DIR: /backups
+      PASSJWT: ${APP_DENNY_DVINYL_JWT:?Missing DVinyl signing key}
+      SESSION_SECRET: ${APP_DENNY_DVINYL_SESSION:?Missing DVinyl session secret}
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/sqlite:/app/data
+      - ${APP_DATA_DIR}/data/uploads:/app/public/uploads
+      - ${APP_DATA_DIR}/data/backups:/backups
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777,size=128m
+    # DVinyl regenerates custom type definitions under plugins/ from SQLite.
+    # Give it a fresh writable copy of the source on each boot. Keep dependencies,
+    # views and static assets in the image so updates always use the bundled files.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        mkdir /tmp/dvinyl
+        cd /app
+        cp -R app.ts package.json tsconfig.json config controllers core middleware models plugins routes utils /tmp/dvinyl/
+        ln -s /app/node_modules /app/locales /app/public /app/public-tpl /app/views /tmp/dvinyl/
+        cd /tmp/dvinyl
+        exec node --import tsx app.ts
+    healthcheck:
+      # /setup queries the user table and redirects to /login once configured.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3099/setup"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
