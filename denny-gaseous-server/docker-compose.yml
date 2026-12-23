@@ -1,0 +1,78 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-gaseous-server_web_1
+      APP_PORT: 5198
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: gaseousgames/gaseousserver:v2.0.0@sha256:95dbdf0b43e17b924ec7f875908eff4cc654e71a667ad2d23a2d4dc39c61e4e0
+    networks: [frontend, database]
+    depends_on:
+      db: {condition: service_healthy}
+    # Run the published executable as the Files user. The stock wrapper
+    # creates an OS account and recursively chowns the library at each start.
+    entrypoint: ["/App/gaseous-server"]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /home/gaseous
+      USER: gaseous
+      TZ: Etc/UTC
+      GASEOUS_CONFIG_PATH: /home/gaseous/.gaseous-server
+      webport: "5198"
+      dbhost: db
+      dbport: "3306"
+      dbname: gaseous
+      dbuser: gaseous
+      dbpass: ${APP_DENNY_GASEOUS_SERVER_DB:?Missing Gaseous database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/gaseous:/home/gaseous/.gaseous-server
+      - ${UMBREL_ROOT}/home/Downloads/Gaseous:/roms:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777,size=256m
+    # Version 2 listens on 5198. Its image still probes port 80.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5198/api/v1.1/System/Version"]
+      start_period: 3m
+      start_interval: 5s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: mariadb:11.4.14@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    networks: [database]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MARIADB_DATABASE: gaseous
+      MARIADB_USER: gaseous
+      MARIADB_PASSWORD: ${APP_DENNY_GASEOUS_SERVER_DB:?Missing Gaseous database password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_GASEOUS_SERVER_ROOT:?Missing MariaDB root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: *logs
+
+networks:
+  frontend: {}
+  database:
+    internal: true

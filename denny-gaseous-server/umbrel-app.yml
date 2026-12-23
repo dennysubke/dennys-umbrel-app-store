@@ -1,0 +1,53 @@
+manifestVersion: "2.0"
+id: denny-gaseous-server
+name: Gaseous Server
+category: media
+version: "2.0.0"
+tagline: A ROM manager with a built-in browser emulator
+port: 5198
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:Gaseous
+    name: ROM collection
+    note: Choose an existing ROM folder or use Downloads/Gaseous. Add /roms as a new library inside Gaseous to scan it. The folder is read-only.
+    mounts:
+      - service: web
+        targetPath: /roms
+        readOnly: true
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the server and background jobs, for example Europe/Berlin.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gaseous-server/logo.png
+description: |-
+  Browse your retro games by cover, filter them by platform or genre and play supported titles in your browser. Gaseous keeps track of play time, favorites and saved games for each player.
+
+  On first launch, select Get Started and create your administrator account. For automatic matches and cover art without your own API key, choose Hasheous and Internet Game Database. Online matching sends ROM hashes to Hasheous. Choose Local Only and disable metadata lookups if you prefer to match games yourself.
+
+  Use Upload to add games to the managed library. To scan an existing collection, put games in Files → Downloads → Gaseous or select a folder in the Umbrel app settings. In Gaseous, go to Settings → Libraries → New Library and enter /roms as the path. Gaseous can read that folder without changing the original files.
+
+  Keep Require Umbrel login enabled. Bring your own games and any required BIOS files. No games or BIOS files are included.
+releaseNotes: |-
+  Gaseous Server 2.0.0 adds a mobile-friendly interface, Hasheous identification and support for automatic cartridge saves on compatible systems. This first Umbrel package includes MariaDB and read-only access to a folder of your choice.
+developer: Gaseous Project
+website: https://github.com/gaseous-project/gaseous-server/wiki
+repo: https://github.com/gaseous-project/gaseous-server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/462
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gaseous-server/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gaseous-server/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gaseous-server/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/gaseous/Data/Temp/*
+  - data/gaseous/Logs/*
