@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-movary
+name: Movary
+category: media
+version: "0.84.2"
+tagline: A movie diary for ratings, watchlists and viewing history
+port: 28432
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-movary/logo.png
+description: |-
+  Log a film after you watch it, give it a score out of ten and add a note about the screening. Movary remembers repeat viewings and shows which actors, directors and genres turn up most often in your history.
+
+  Keep a watchlist for movie night or bring in your history from Letterboxd, Trakt or Netflix. Each person can have a separate account. An administrator can add more viewers under Settings → Server → Users.
+
+  For movie search, posters and metadata you need your own TMDB API Key (v3) from https://www.themoviedb.org/settings/api. Trust the Umbrel HTTPS certificate, open Movary and create the first administrator with a password of at least 15 characters. Enter the key under Settings → Server → General, choose your time zone and click Submit.
+
+  Keep Require Umbrel login enabled. Plex, Jellyfin, Emby and Kodi can log plays through personal webhook URLs. Anyone with one of these URLs can submit activity, so keep it private. The diary and cached images stay on your Umbrel. Movie searches and metadata requests go to TMDB.
+releaseNotes: |-
+  First Community Store release of Movary 0.84.2 for AMD64 and ARM64. This version fixes issues in Letterboxd imports, Mastodon posting, watch locations and user administration.
+developer: Lee Peuker and contributors
+website: https://movary.org
+repo: https://github.com/leepeuker/movary
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/476
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-movary/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-movary/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-movary/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data

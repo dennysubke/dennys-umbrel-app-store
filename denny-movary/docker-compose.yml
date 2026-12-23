@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-movary_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # These endpoints authenticate each playback event with a personal Movary token.
+      PROXY_AUTH_WHITELIST: "/webhooks/plex/*,/webhooks/jellyfin/*,/webhooks/emby/*,/webhooks/kodi/*"
+
+  web:
+    image: leepeuker/movary:0.84.2@sha256:bb7b9a2f1d9d90bd7781b42ac34a253012e4a3ca358a6d0fc3c0ed021201f445
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APPLICATION_SECRET: ${APP_DENNY_MOVARY_SECRET:?Missing Movary application secret}
+      APPLICATION_URL: https://${APP_DENNY_MOVARY_HOST:?Missing Umbrel hostname}:28432
+      DATABASE_MODE: sqlite
+      ENABLE_REGISTRATION: "0"
+      TMDB_ENABLE_IMAGE_CACHING: "1"
+    volumes:
+      - ${APP_DATA_DIR}/privacy.conf:/etc/nginx/conf.d/privacy.conf:ro
+      - ${APP_DATA_DIR}/data/storage:/app/storage
+      # Mount only the public cache where Movary normally creates its storage symlink.
+      - ${APP_DATA_DIR}/data/storage/app/public:/app/public/storage
+    tmpfs:
+      - /run:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m
+      - /var/log/nginx:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "7", "-o", "/dev/null", "http://127.0.0.1:8080/fpm-ping"]
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
