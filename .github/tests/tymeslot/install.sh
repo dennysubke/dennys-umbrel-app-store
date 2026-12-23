@@ -113,9 +113,15 @@ mkdir -p "$fixture/demo"
 export SCREEN_DIR="$fixture/demo"
 umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .appProxyAuth.enabled)' >/dev/null
 
+# setSettings returns before the old container is replaced. Do not accept
+# a healthy instance until it has the environment we are about to test.
 wait_for_app() {
   for attempt in {1..100}; do
-    if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$web" 2>/dev/null || true) == healthy ]]; then return 0; fi
+    if host docker inspect "$web" 2>/dev/null |
+      jq -e --arg setting "ALLOW_PRIVATE_IPS_FOR_CALENDAR=$1" '.[0] |
+        .State.Health.Status == "healthy" and any(.Config.Env[]; . == $setting)' >/dev/null; then
+      return 0
+    fi
     sleep 2
   done
   echo 'Tymeslot did not become healthy' >&2
@@ -123,7 +129,7 @@ wait_for_app() {
 }
 
 check_container() {
-  wait_for_app
+  wait_for_app "$1"
   host docker inspect "$web" | jq -e '.[0] |
     .HostConfig.ReadonlyRootfs and (.HostConfig.Privileged | not) and
     (.HostConfig.PortBindings // {} | length == 0) and
@@ -141,7 +147,8 @@ check_container() {
     test "$EMAIL_ADAPTER" = test
     test "$ALLOW_PRIVATE_IPS_FOR_CALENDAR" = "$2"
     test "$ALLOW_PRIVATE_IPS_FOR_VIDEO" = false
-    test -n "$GOOGLE_STATE_SECRET" && test -n "$OUTLOOK_STATE_SECRET"
+    test -n "$GOOGLE_STATE_SECRET"
+    test -n "$OUTLOOK_STATE_SECRET"
     test "$GOOGLE_STATE_SECRET" != "$OUTLOOK_STATE_SECRET"
     test -s /var/lib/postgresql/data/pgdata/PG_VERSION
     test -w /app/data/uploads
