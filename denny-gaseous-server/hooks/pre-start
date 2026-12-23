@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+# Create only the default folder and leave existing collections untouched.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Gaseous"
