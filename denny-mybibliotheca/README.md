@@ -16,9 +16,10 @@ Keep a catalog of your books and a journal of your reading sessions. Each reader
 | App data directory | Contents |
 | --- | --- |
 | `data/app` | Covers, uploads, settings, session files, database selection and in-app backups |
+| `data/migration_backups` | Backups made by the legacy import wizard. Setup also creates empty subdirectories here. |
 | `data/postgres` | PostgreSQL 17 database with accounts, books and reading history |
 
-Use the [in-app backup tools](https://docs.mybibliotheca.org/stable/backups/) and keep a copy off the device. For a full manual backup, stop MyBibliotheca in Umbrel and copy both directories together with their ownership and permissions. Keep the Umbrel recovery information safe. The database password, session secret and password salt are derived separately from Umbrel. Restore both directories together with the original Umbrel secrets before starting the same package version. Redis only holds disposable cache data.
+Use the [in-app backup tools](https://docs.mybibliotheca.org/stable/backups/) and keep a copy off the device. For a full manual backup, stop MyBibliotheca in Umbrel and copy all three directories together with their ownership and permissions. Keep the Umbrel recovery information safe. The database password, session secret and password salt are derived separately from Umbrel. Restore all three directories together with the original Umbrel secrets before starting the same package version. Redis only holds disposable cache data.
 
 Treat backups as private. They can contain personal notes, account data and settings. For older Kuzu libraries, complete the [upstream migration](https://docs.mybibliotheca.org/stable/migration/) on the original installation before transferring data. This package starts a fresh PostgreSQL installation.
 
@@ -26,7 +27,7 @@ Treat backups as private. They can contain personal notes, account data and sett
 
 The web app runs as UID and GID 1000 with a read-only root filesystem. Only the Umbrel proxy joins the shared network. The web service has outbound access for book lookups. PostgreSQL and Redis share an internal network with it. No service publishes a host port directly. The proxy also protects API routes, so unattended clients that cannot sign in to Umbrel may be unable to connect.
 
-All three image versions are pinned by multi-platform digest for Linux AMD64 and ARM64. The app defaults to two web workers. In Umbrel's app settings, choose one on a memory-constrained device or increase the count for a busier library. The Redis cache has a 128 MiB limit.
+All three image versions are pinned by multi-platform digest for Linux AMD64 and ARM64. The app starts with one web worker to conserve memory and initialize the schema once. After setup, increase the worker count in Umbrel's app settings for a busier library. The Redis cache has a 128 MiB limit.
 
 The package mounts a corrected [reading calendar template](templates/reading_journey.html) read-only over the [3.0.4 file](https://github.com/pickles4evaaaa/mybibliotheca/blob/v3.0.4/app/templates/stats/reading_journey.html). It removes a stray CSS fragment and duplicate event handlers, keeps the selected session's own notes visible and restores the pattern, season and year controls. The unfinished two-year comparison is omitted. Review this override at the next upstream update. The original image and database schema are unchanged.
 

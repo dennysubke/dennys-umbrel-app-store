@@ -33,11 +33,13 @@ services:
       KUZU_DB_PATH: /app/data/kuzu
       GRAPH_DATABASE_ENABLED: "true"
       AUTO_MIGRATE: "false"
-      WORKERS: "2"
+      WORKERS: "1"
       LOG_LEVEL: WARNING
       HOME: /tmp
     volumes:
       - ${APP_DATA_DIR}/data/app:/app/data
+      # Step 3 prepares a backup directory even when creating an empty library.
+      - ${APP_DATA_DIR}/data/migration_backups:/app/migration_backups
       # The release template contains CSS inside JavaScript. Retire this overlay after the upstream fix.
       - ${APP_DATA_DIR}/templates/reading_journey.html:/app/app/templates/stats/reading_journey.html:ro
     tmpfs:

@@ -140,12 +140,13 @@ for phase in install restart; do
     any(.Mounts[]; .Destination == "/app/data" and .RW)' >/dev/null
   host docker exec "$web" sh -ec '
     test -w /app/data
+    test -w /app/migration_backups
     test -s /app/data/persistence_state.json
     test -n "$POSTGRES_PASSWORD" && test -n "$SECRET_KEY" && test -n "$SECURITY_PASSWORD_SALT"
     test "$POSTGRES_PASSWORD" != "$SECRET_KEY"
     test "$POSTGRES_PASSWORD" != "$SECURITY_PASSWORD_SALT"
     test "$SECRET_KEY" != "$SECURITY_PASSWORD_SALT"
-    test "$WORKERS" = 2
+    test "$WORKERS" = 1
     python -c "import os, redis; assert redis.from_url(os.environ[\"CACHE_REDIS_URL\"]).ping()"
   '
   printf '%s\n%s\n' "$password" "$account" | \
@@ -154,6 +155,7 @@ for phase in install restart; do
   # Check the PostgreSQL client tools used for in-app backups on the actual image.
   host docker exec "$web" sh -ec '
     test -s /app/data/system_config.json
+    test -n "$(find /app/migration_backups -mindepth 1 -type d -print -quit)"
     export PGPASSWORD="$POSTGRES_PASSWORD"
     pg_dump -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -Fc -f /tmp/library.dump "$POSTGRES_DB"
     pg_restore --list /tmp/library.dump > /tmp/contents

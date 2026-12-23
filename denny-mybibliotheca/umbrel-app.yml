@@ -37,6 +37,6 @@ storage:
 environment:
   - name: WORKERS
     services: [web]
-    default: "2"
+    default: "1"
     options: ["1", "2", "4", "6"]
-    note: Number of web workers. Choose one to conserve memory or increase it to serve more readers at once.
+    note: One worker keeps memory use low during setup. Increase this after setup to serve more readers at once.
