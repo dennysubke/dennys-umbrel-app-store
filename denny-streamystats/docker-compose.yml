@@ -1,0 +1,111 @@
+x-runtime: &runtime
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+x-connection: &connection
+  NODE_ENV: production
+  POSTGRES_HOST: db
+  POSTGRES_DB: streamystats
+  POSTGRES_USER: streamystats
+  POSTGRES_PASSWORD: ${APP_DENNY_STREAMYSTATS_DB:?Missing application database password}
+  INTERNAL_API_KEY: ${APP_DENNY_STREAMYSTATS_INTERNAL:?Missing internal API key}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-streamystats_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    <<: *runtime
+    restart: on-failure
+    image: ghcr.io/fredrikburmester/streamystats-nextjs:v2.23.0@sha256:2967d8908c39db2e3cf2442a414a556f57c53a7d588aead721daf2b20f2a8f3a
+    networks: [frontend, backend]
+    extra_hosts: &local_jellyfin
+      - "${APP_DENNY_STREAMYSTATS_HOST:?Missing Umbrel hostname}:host-gateway"
+    stop_grace_period: 30s
+    depends_on:
+      db: {condition: service_healthy}
+      worker: {condition: service_healthy}
+    environment:
+      <<: *connection
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      JOB_SERVER_URL: http://worker:3005
+      SESSION_SECRET: ${APP_DENNY_STREAMYSTATS_SESSION:?Missing session key}
+      NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${APP_DENNY_STREAMYSTATS_ACTIONS:?Missing server actions key}
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/cache:/app/apps/nextjs-app/.next/cache
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    <<: *runtime
+    restart: on-failure
+    image: ghcr.io/fredrikburmester/streamystats-job-server:v2.23.0@sha256:b177d7ab7b2c5fba5232fed94011b3b02c9e18434243cff35f224d468ef579bc
+    networks: [outbound, backend]
+    extra_hosts: *local_jellyfin
+    stop_grace_period: 1m
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *connection
+      HOST: 0.0.0.0
+      PORT: "3005"
+      NEXTJS_URL: http://web:3000
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    # The upstream entrypoint runs the database migrations before listening.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3005/health"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  db:
+    <<: *runtime
+    restart: on-failure
+    image: tensorchord/vchord-postgres:pg17-v1.1.1@sha256:22fb63e5a505601bf80975c858591558ca1b48952c1cbb3e9124c51b68f8aa8d
+    networks: [backend]
+    stop_grace_period: 1m
+    shm_size: 1g
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: streamystats
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_STREAMYSTATS_POSTGRES:?Missing PostgreSQL administrator password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      STREAMYSTATS_DB_PASSWORD: ${APP_DENNY_STREAMYSTATS_DB:?Missing application database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/20-streamystats.sql:ro
+    tmpfs:
+      - /run/postgresql:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "streamystats", "-d", "streamystats"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+networks:
+  frontend: {}
+  outbound: {}
+  backend: {internal: true}

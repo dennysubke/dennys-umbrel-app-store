@@ -1,0 +1,15 @@
+Streamystats 2.23.0 by Fredrik Burmester and contributors
+The project declares the MIT license in its package metadata.
+https://github.com/fredrikburmester/streamystats/blob/v2.23.0/package.json
+
+The store icon uses the original Streamystats application icon.
+https://github.com/fredrikburmester/streamystats/blob/v2.23.0/apps/nextjs-app/app/icon.png
+
+The gallery features the project's dashboard, client statistics and
+series recommendations. Screenshots come from the upstream README.
+https://github.com/fredrikburmester/streamystats/blob/v2.23.0/README.md#screenshots
+Film and series artwork belongs to its respective owners.
+Jellyfin is a separate project. No media or server credentials are bundled.
+
+Umbrel packaging and database initialization
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-streamystats
