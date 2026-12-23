@@ -1,0 +1,154 @@
+x-libredesk: &libredesk libredesk/libredesk:v2.10.0@sha256:84a1640e169a0aa67c985b3530a8c7790171480ad6ddc6b8d53efb4467b478d2
+x-postgres: &postgres postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+x-config: &config
+  LIBREDESK_APP__ENV: prod
+  LIBREDESK_APP__LOG_LEVEL: info
+  LIBREDESK_APP__CHECK_UPDATES: "false"
+  LIBREDESK_APP__ENCRYPTION_KEY: ${APP_DENNY_LIBREDESK_KEY:?Missing encryption key}
+  LIBREDESK_DB__HOST: postgres
+  LIBREDESK_DB__PASSWORD: ${APP_DENNY_LIBREDESK_DB:?Missing database password}
+  LIBREDESK_REDIS__ADDRESS: redis:6379
+  LIBREDESK_REDIS__PASSWORD: ${APP_DENNY_LIBREDESK_REDIS:?Missing Redis password}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-libredesk_web_1
+      APP_PORT: 9000
+      PROXY_AUTH_ADD: "true"
+
+  postgres:
+    image: *postgres
+    networks: [backend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_DB: libredesk
+      POSTGRES_USER: libredesk
+      POSTGRES_PASSWORD: ${APP_DENNY_LIBREDESK_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "libredesk", "-d", "libredesk"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [backend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_LIBREDESK_REDIS:?Missing Redis password}
+    command: ["sh", "-ec", 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      start_period: 60s
+      start_interval: 3s
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  setup:
+    image: *libredesk
+    user: "1000:1000"
+    networks: [backend]
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      <<: *config
+      # Umbrel generates a 64-character hex string. Supply all required classes.
+      LIBREDESK_SYSTEM_USER_PASSWORD: "Ld1!${APP_PASSWORD:?Missing initial password}"
+    command:
+      - sh
+      - -ec
+      - |
+        ./libredesk --install --idempotent-install --yes
+        exec ./libredesk --upgrade --yes
+
+  # LibreDesk loads these values from PostgreSQL after reading its environment.
+  # Only replace the factory defaults, preserving later changes in Admin.
+  configure:
+    image: *postgres
+    user: "1000:1000"
+    networks: [backend]
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      PGPASSWORD: ${APP_DENNY_LIBREDESK_DB:?Missing database password}
+      ROOT_URL: "https://${APP_DENNY_LIBREDESK_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        exec psql -X -w -v ON_ERROR_STOP=1 -h postgres -U libredesk -d libredesk -v origin="$$ROOT_URL" <<'SQL'
+        UPDATE settings SET value = to_jsonb(:'origin'::text)
+          WHERE key = 'app.root_url' AND value = '"http://localhost:9000"'::jsonb;
+        UPDATE settings SET value = to_jsonb(:'origin' || '/images/pwa-icon-192.png')
+          WHERE key = 'app.favicon_url' AND value = '"http://localhost:9000/favicon.ico"'::jsonb;
+        SQL
+
+  web:
+    image: *libredesk
+    networks: [frontend, backend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,noexec,size=128m
+    depends_on:
+      configure: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    environment:
+      <<: *config
+      LIBREDESK_APP__STATIC_DIR: /custom
+      LIBREDESK_APP__SERVER__SESSION_LIFETIME: "9h"
+      LIBREDESK_SSRF__ENABLED: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/libredesk/uploads
+      - ${APP_DATA_DIR}/static:/custom:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/health"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+
+networks:
+  frontend: {}
+  backend:
+    internal: true

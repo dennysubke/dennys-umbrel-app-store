@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>First sign-in · LibreDesk</title>
+  <link rel="icon" href="/images/pwa-icon-192.png">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 1rem;
+      background: light-dark(#eff5f2,#111815); font: 1rem/1.55 system-ui,sans-serif; color: light-dark(#17342c,#ecf5f0) }
+    main { background: light-dark(white,#1b2823); border: 1px solid #718a802f; width: min(100%,29rem);
+      padding: clamp(1.35rem,6vw,2.4rem); border-radius: 1.5rem; box-shadow: 0 15px 50px #00271a0b }
+    img { width: 3.25rem; border-radius: .9rem; background: #245844 }
+    h1 { font-size: 1.6rem; letter-spacing: -.04em; line-height: 1.2; margin: .85rem 0 1.25rem }
+    code { background: #7a9d8b27; padding: .1rem .25rem; font-size: 1.08rem; border-radius: .3rem; font-weight: bold }
+    a { display: block; margin-top: 1.6rem; padding: .75rem; background: #236449; text-align: center;
+      color: white; text-decoration: none; font-weight: 600; border-radius: .7rem }
+    a:hover { background: #164933 }
+    small { display: block; margin-top: 1rem; text-align: center }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/images/pwa-icon-192.png" alt="">
+    <h1>Sign in to LibreDesk</h1>
+    <p>For your first sign-in, enter <code>System</code> in the email field.</p>
+    <p>In the password field, type <code>Ld1!</code> and paste the app password shown by Umbrel immediately after it, with no spaces.</p>
+    <p>If you changed the password or have your own agent account, use your regular credentials.</p>
+    <a href="/">Continue to LibreDesk</a>
+    <small>Bookmark the next page to skip this guide.</small>
+  </main>
+  <script>
+    // Go straight to the inbox when the browser already has a session.
+    fetch('/api/v1/agents/me', {cache: 'no-store'}).then(async response => {
+      if (response.ok && (await response.json()).data?.id) location.replace('/inboxes/assigned')
+    }).catch(() => {})
+  </script>
+</body>
+</html>
