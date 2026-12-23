@@ -1,0 +1,94 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-medikeep_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/afairgiant/medikeep:v0.76.1@sha256:4f41afc3dc69ca1b7df106c21bc23be136760b67de894d01503e4c6dceae8a27
+    networks: [frontend, backend]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    command: ["/bin/sh", "-ec", "umask 077 && exec /app/entrypoint.sh"]
+    environment:
+      TZ: Etc/UTC
+      HOME: /tmp
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: medical_records
+      DB_USER: medikeep
+      DB_PASSWORD: ${APP_DENNY_MEDIKEEP_DB:?Missing database password}
+      SECRET_KEY: ${APP_DENNY_MEDIKEEP_SECRET:?Missing application secret}
+      ADMIN_DEFAULT_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+      ALLOW_USER_REGISTRATION: "false"
+      AUTH_COOKIE_SECURE: "true"
+      CORS_ALLOWED_ORIGINS: ""
+      ALLOW_PRIVATE_INTEGRATION_URLS: "false"
+      RELEASE_CHECK_ENABLED: "false"
+      WHATS_NEW_POPUP_ENABLED: "false"
+      DEBUG: "false"
+      ENABLE_API_DOCS: "false"
+      LOG_LEVEL: WARNING
+      LOG_ROTATION_METHOD: python
+      LOG_ROTATION_BACKUP_COUNT: "3"
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+      - ${APP_DATA_DIR}/data/backups:/app/backups
+      - ${APP_DATA_DIR}/data/logs:/app/logs
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=512m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/health"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  db:
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    networks: [backend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    environment:
+      POSTGRES_DB: medical_records
+      POSTGRES_USER: postgres
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_PASSWORD: ${APP_DENNY_MEDIKEEP_POSTGRES:?Missing PostgreSQL password}
+      MEDIKEEP_DB_PASSWORD: ${APP_DENNY_MEDIKEEP_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-medikeep.sql:ro
+    tmpfs:
+      - /var/run/postgresql:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "medikeep", "-d", "medical_records"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
