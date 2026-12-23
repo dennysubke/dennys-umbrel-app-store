@@ -1,0 +1,58 @@
+services:
+  app_proxy:
+    networks: [default, kutt]
+    environment:
+      APP_HOST: denny-kutt_web_1
+      APP_PORT: 3000
+      # Short addresses live at /<alias>. Guests also need the password form
+      # and /api/links/<uuid>/protected. Keep setup and the management UI
+      # behind Umbrel. The v2 links API requires a Kutt key or session.
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: >-
+        /,/create-admin,/login,/login/*,/logout,/signup,/admin,/admin/*,/settings,/stats,/link/*,
+        /reset-password,/reset-password/*,/verify/*,/verify-email/*,/create-user,/add-domain,/add-domain-form,
+        /confirm-link-delete,/confirm-link-ban,/confirm-user-delete,/confirm-user-ban,
+        /confirm-domain-delete,/confirm-domain-delete-admin,/confirm-domain-ban,
+        /api/auth/*,/api/users/*,/api/domains/*,/api/links,/api/links/admin,/api/links/admin/*,
+        /api/v2/auth/*,/api/v2/users/*,/api/v2/domains/*,/api/v2/links/admin,/api/v2/links/admin/*
+
+  web:
+    image: kutt/kutt:v3.2.7@sha256:d9b9df8751d65b94ec3c25b80932175e16205cc8c8c48e8ab0ecce3a0d8f4e36
+    networks: [kutt]
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Run the image's migrations directly so npm needs no writable home.
+    command: ["sh", "-ec", "node node_modules/knex/bin/cli.js migrate:latest && exec node server/server.js --production"]
+    environment:
+      PORT: "3000"
+      DEFAULT_DOMAIN: "${APP_DENNY_KUTT_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}"
+      JWT_SECRET: "${APP_SEED:?Missing Kutt signing secret}"
+      DB_CLIENT: better-sqlite3
+      DB_FILENAME: /var/lib/kutt/data.sqlite
+      CUSTOM_DOMAIN_USE_HTTPS: "true"
+      TRUST_PROXY: "true"
+      ENABLE_RATE_LIMIT: "true"
+      DISALLOW_REGISTRATION: "true"
+      DISALLOW_ANONYMOUS_LINKS: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/kutt:/var/lib/kutt
+      - ${APP_DATA_DIR}/umbrel.css:/kutt/custom/css/umbrel.css:ro
+      - ${APP_DATA_DIR}/welcome.hbs:/kutt/custom/views/partials/auth/welcome.hbs:ro
+      - ${APP_DATA_DIR}/links-header.hbs:/kutt/server/views/partials/links/thead.hbs:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  kutt: {}
