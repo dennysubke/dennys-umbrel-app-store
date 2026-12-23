@@ -122,13 +122,14 @@ wait_for_app
 host docker inspect "$web" | jq -e 'all(.[0].Mounts[]; .Destination != "/app/gallery/Umbrel-Photos")' >/dev/null
 # A two-color 160 x 80 PNG makes rotation measurable on both architectures.
 echo 'iVBORw0KGgoAAAANSUhEUgAAAKAAAABQAQMAAACkk+x3AAAABlBMVEVTSKL/wowDxk+6AAAAHUlEQVQ4y2NggIP/cMAwKjgqOCo4KjgqOCpIX0EAzXkdDrDeaMgAAAAASUVORK5CYII=' | base64 -d > "$fixture/sample.png"
-umbrel files.createDirectory.mutate --path /Home/Photos >/dev/null
-source_path=/home/umbrel/umbrel/home/Photos/Coast.png
-docker cp "$fixture/sample.png" "imagor-studio-host:$source_path"
-host chown 1000:1000 "$source_path"
+umbrel files.createDirectory.mutate --path /Home/StudioSources >/dev/null
+source_path=/home/umbrel/umbrel/home/StudioSources/Coast.png
+# Write through the running Umbrel host so its mounted home directory is visible.
+docker exec -i --user 1000:1000 imagor-studio-host sh -ec 'cat > "$1"' sh "$source_path" <"$fixture/sample.png"
+host cat "$source_path" | cmp - "$fixture/sample.png"
 umbrel apps.setSettings.mutate --appId "$app" \
   --environment '[{"name":"VIPS_CACHE_SIZE","value":"67108864"}]' \
-  --folderAccess '[{"id":"existing-photos","sourcePath":"/Home/Photos"}]' >/dev/null
+  --folderAccess '[{"id":"existing-photos","sourcePath":"/Home/StudioSources"}]' >/dev/null
 
 for phase in install restart; do
   for attempt in {1..45}; do
