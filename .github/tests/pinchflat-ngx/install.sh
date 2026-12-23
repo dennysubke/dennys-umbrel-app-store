@@ -141,7 +141,6 @@ for phase in install restart; do
     test "$(stat -c %a /config/.secret_key_base)" = 600
     test -w /work
     test -x /run/pinchflat/bin/yt-dlp
-    /run/pinchflat/bin/yt-dlp --version
     test -d /app/releases/2026.12.1
     if [ "$1" = install ]; then
       mkdir /downloads/Demo
@@ -154,6 +153,22 @@ for phase in install restart; do
     ffprobe -loglevel error -show_entries stream=codec_name /downloads/Demo/Harbour.mp4 | grep -q mpeg4
   ' sh "$phase" '{"id":"harbour1234","title":"Harbour lights","upload_date":"20260102","channel_id":"UC1234567890123456789012"}'
   printf '%s\n' "$password" | python3 -u .github/tests/pinchflat-ngx/browser.py "$domain" "$phase"
+  # Startup can replace the yt-dlp zipapp while Python is reading its modules.
+  # Wait for the update, then require a successful check of one stable inode.
+  host docker exec "$web" sh -ec '
+    exe=/run/pinchflat/bin/yt-dlp
+    for attempt in $(seq 1 45); do
+      set -- "$exe".update-*
+      if [ -e "$1" ]; then sleep 1; continue; fi
+      before=$(stat -c %i "$exe")
+      status=0
+      "$exe" --version || status=$?
+      if [ "$before" = "$(stat -c %i "$exe")" ]; then exit "$status"; fi
+      sleep 1
+    done
+    echo "yt-dlp did not finish updating" >&2
+    exit 1
+  '
   if [[ $phase == install ]]; then
     # Umbrel changes the mount. It does not relocate an existing archive.
     umbrel files.createDirectory.mutate --path /Home/PinchflatTests >/dev/null
