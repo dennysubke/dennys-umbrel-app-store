@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-calino
+name: Calino
+category: files
+version: "0.45.0"
+tagline: A calendar for events and tasks with CalDAV and JMAP sync
+port: 28426
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calino/logo.png
+description: |-
+  Put family plans and work meetings on the same calendar. Give each calendar a color, drag an appointment to a new time or turn a weekly chore into a recurring task. The Today view shows your next appointment, the time between meetings and the tasks due today.
+
+  Trust your Umbrel HTTPS certificate and keep Require Umbrel login enabled. Choose Skip for now to start a local calendar without an account. To sync across devices, connect an existing CalDAV or JMAP server over HTTPS. The server must allow browser requests from your Calino address, including its port. CardDAV can sync your contacts.
+
+  Your Umbrel serves the web app. Each browser profile stores its own data and account credentials. Umbrel backups do not include local events. Export them under Settings → Data before clearing site data or changing devices. The browser may contact Google Fonts for typefaces and GitHub for update checks.
+releaseNotes: |-
+  First Community Store release of Calino 0.45.0 for AMD64 and ARM64. The new Today view shows free time and a preview of tomorrow. You can also review sync conflicts in the sidebar and choose which version to keep.
+developer: Ivan Malinovski
+website: https://calino.io
+repo: https://github.com/Ivan-Malinovski/calino
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/469
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calino/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calino/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calino/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
