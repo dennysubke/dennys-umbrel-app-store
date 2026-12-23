@@ -1,0 +1,167 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-fittrackee_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: fittrackee/fittrackee:v1.4.0@sha256:0284cdd858df1897951a18614a4d68aaa5a5643e97b49992dbdb130631089f81
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=384m
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      UI_URL: https://${APP_DENNY_FITTRACKEE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      DATABASE_URL: postgresql://fittrackee:${APP_DENNY_FITTRACKEE_DB:?Missing database password}@db:5432/fittrackee
+      REDIS_URL: redis://:${APP_DENNY_FITTRACKEE_REDIS:?Missing Redis password}@redis:6379/0
+      APP_SECRET_KEY: ${APP_DENNY_FITTRACKEE_SECRET:?Missing application secret}
+      JWT_SECRET_KEY: ${APP_DENNY_FITTRACKEE_JWT:?Missing JWT secret}
+      JWT_SESSION_DURATION: "60"
+      FLASK_APP: fittrackee
+      FLASK_SKIP_DOTENV: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      HOME: /tmp
+      # FitTrackee appends /uploads to this directory.
+      UPLOAD_FOLDER: /usr/src/app
+      STATICMAP_CACHE_DIR: /usr/src/app/.staticmap_cache
+      ENABLE_HEATMAP: "true"
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial owner password}
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/usr/src/app/uploads
+      - ${APP_DATA_DIR}/data/tiles:/usr/src/app/.staticmap_cache
+      - ${APP_DATA_DIR}/first_run.py:/usr/src/app/first_run.py:ro
+      - ${APP_DATA_DIR}/umbrel_web.py:/usr/src/app/umbrel_web.py:ro
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        ftcli db upgrade
+        python first_run.py
+        unset INITIAL_PASSWORD
+        exec gunicorn -b 0.0.0.0:5000 umbrel_web:app --workers 1 --timeout 180 --error-logfile - --no-control-socket
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5000/api/check-db"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  worker:
+    image: fittrackee/fittrackee:v1.4.0@sha256:0284cdd858df1897951a18614a4d68aaa5a5643e97b49992dbdb130631089f81
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=384m
+    networks: [backend, outbound]
+    depends_on:
+      web: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      UI_URL: https://${APP_DENNY_FITTRACKEE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      DATABASE_URL: postgresql://fittrackee:${APP_DENNY_FITTRACKEE_DB:?Missing database password}@db:5432/fittrackee
+      REDIS_URL: redis://:${APP_DENNY_FITTRACKEE_REDIS:?Missing Redis password}@redis:6379/0
+      APP_SECRET_KEY: ${APP_DENNY_FITTRACKEE_SECRET:?Missing application secret}
+      JWT_SECRET_KEY: ${APP_DENNY_FITTRACKEE_JWT:?Missing JWT secret}
+      JWT_SESSION_DURATION: "60"
+      FLASK_APP: fittrackee
+      FLASK_SKIP_DOTENV: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      HOME: /tmp
+      # FitTrackee appends /uploads to this directory.
+      UPLOAD_FOLDER: /usr/src/app
+      STATICMAP_CACHE_DIR: /usr/src/app/.staticmap_cache
+      ENABLE_HEATMAP: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/usr/src/app/uploads
+      - ${APP_DATA_DIR}/data/tiles:/usr/src/app/.staticmap_cache
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        exec dramatiq fittrackee.tasks:broker --processes 1 --threads 2
+
+  db:
+    image: ghcr.io/baosystems/postgis:18-3.7@sha256:33dc892c3ec28845dd63e562cdfaef69c8b1aaa99abbde08faab3eee2b768974
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [backend]
+    shm_size: 256mb
+    environment:
+      POSTGRES_DB: fittrackee
+      POSTGRES_USER: postgres
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_PASSWORD: ${APP_DENNY_FITTRACKEE_POSTGRES:?Missing PostgreSQL password}
+      FITTRACKEE_DB_PASSWORD: ${APP_DENNY_FITTRACKEE_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/20-fittrackee.sql:ro
+    tmpfs:
+      - /run/postgresql:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fittrackee", "-d", "fittrackee"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [backend]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_FITTRACKEE_REDIS:?Missing Redis password}
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        exec redis-server - --appendonly yes --save "" <<EOF
+        requirepass $${REDISCLI_AUTH}
+        EOF
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+networks:
+  frontend: {}
+  outbound: {}
+  backend:
+    internal: true
