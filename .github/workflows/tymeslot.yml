@@ -1,8 +1,10 @@
 name: Verify Tymeslot on Umbrel
 on:
-  push:
-    branches: [add-tymeslot]
-    paths: [.github/workflows/tymeslot.yml]
+  pull_request:
+    paths:
+      - denny-tymeslot/**
+      - .github/workflows/tymeslot.yml
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
