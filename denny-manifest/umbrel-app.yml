@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-manifest
+name: Manifest LLM Gateway
+category: ai
+version: "6.34.2"
+tagline: An AI gateway for routing requests and tracking model costs
+port: 2099
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-manifest/logo.png
+description: |-
+  Give each app its own Manifest key and connect it to one OpenAI-compatible address. Choose a default model, add fallbacks for busy providers and switch models without changing the app. Compare token usage and costs across keys, tag projects and set spending limits.
+
+  On first launch, create your administrator account. Add a provider using your own credentials or connect Ollama on your Umbrel. Download a model in Ollama first. Manifest does not include models or paid credits.
+
+  In your client, use the gateway URL shown in the key settings, usually https://umbrel.local:2099/v1, and the Manifest key. Your client needs to trust Umbrel's local certificate authority. Keep Require Umbrel login enabled for the dashboard. The four model API routes accept Manifest keys directly.
+
+  Requests go to the providers you choose. New keys log prompts and replies by default. Turn off Enable logs in Advanced settings when creating a key to skip recording. Umbrel keeps recordings for seven days by default. Usage history is separate. Hosted Autofix is off unless you enable it in Umbrel.
+releaseNotes: |-
+  First Community Store release of Manifest LLM Gateway 6.34.2 for AMD64 and ARM64. Includes automatic database setup, persistent storage, local Ollama support and separate credentials for sessions, encryption and PostgreSQL.
+developer: MNFST, Inc.
+website: https://manifest.build
+repo: https://github.com/mnfst/llm-gateway
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/459
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-manifest/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-manifest/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-manifest/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: REQUEST_RECORDING_RETENTION_DAYS
+    services: [web]
+    default: "7"
+    options: ["1", "3", "7", "14", "30", "90"]
+    note: Delete older request recordings after this many days. Shortening this period can remove existing files.
+  - name: MANIFEST_CONCURRENCY_MAX
+    services: [web]
+    default: "10"
+    options: ["1", "2", "5", "10", "20", "50"]
+    note: Maximum simultaneous requests per workspace. A lower value can help on small devices.
+  - name: AUTOFIX_GLOBAL_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Allow keys with Autofix enabled to send eligible failed requests to Manifest's external repair service.
