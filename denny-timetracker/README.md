@@ -36,4 +36,6 @@ To restore on the same Umbrel, stop the app, preserve the current files and rest
 
 The [TimeTracker 5.25.0 image](https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.25.0) and PostgreSQL 16.16 are pinned to multi-platform digests for AMD64 and ARM64. Only the proxy joins Umbrel's shared network. The database stays on an internal network. The web service runs as UID and GID 1000 with a read-only root filesystem. The Gunicorn startup hook gives TimeTracker its own session cookies and sets the initial password on the empty local admin account before serving requests. Restarts preserve password changes.
 
+The same hook handles two compatibility issues in version 5.25.0. It converts calendar bounds to the application's local time before comparing them with a running timer. It also waits for Chart.js before drawing the two summary charts. Check these workarounds against the next upstream release.
+
 The [clock icon](https://github.com/DRYTRIX/TimeTracker/blob/v5.25.0/app/static/images/timetracker-logo.svg) comes from DRYTRIX. The catalog version extends its background gradient to the edges. See the [upstream source](https://github.com/DRYTRIX/TimeTracker/tree/v5.25.0) and [GPL-3.0 license](LICENSE).

@@ -1,6 +1,7 @@
 """Test a disposable TimeTracker install with synthetic data over Umbrel HTTPS."""
 
 import sys
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect, sync_playwright
@@ -76,14 +77,26 @@ def verify(page, api):
         assert response.ok, (path, response.status)
         return response
 
+    now = datetime.now(timezone.utc)
     if phase == "install":
         client = submit("/clients/create", name="Harbor Press", billable="on").json()
         item = submit("/projects/create", name=project, client_id=str(client["id"]),
                       hourly_rate="85", budget_amount="4800", billable="on").json()
+        yesterday = (now - timedelta(days=1)).date().isoformat()
+        submit("/timer/manual", project_id=str(item["id"]), start_date=yesterday,
+               start_time="09:00", end_date=yesterday, end_time="10:30", billable="on",
+               notes="Sketch the route")
         submit("/timer/start", project_id=str(item["id"]), notes="Illustrate the trail map")
     state = api.get("/timer/status").json()
     assert state["active"] and state["timer"]["project_name"] == project
-    print(phase, "verified running project timer")
+    bounds = {"start": (now - timedelta(days=3)).isoformat(), "end": (now + timedelta(days=1)).isoformat(),
+              "include_holidays": "false"}
+    calendar = api.get("/api/calendar/data", params=bounds)
+    assert calendar.ok, calendar.status
+    entries = calendar.json()["time_entries"]
+    assert any(e.get("is_running") and e["id"] == state["timer"]["id"] for e in entries)
+    assert any(e["notes"] == "Sketch the route" for e in entries)
+    print(phase, "verified running timer and manual entry in the calendar")
     if phase == "restart":
         submit("/timer/stop")
         assert not api.get("/timer/status").json()["active"]
@@ -92,7 +105,12 @@ def verify(page, api):
         for path in ("/projects", "/reports", "/invoices"):
             r = api.get(path, max_redirects=0)
             assert r.status == 200, (path, r.status)
-        print("Verified saved hours, projects, reports and invoicing pages")
+        page.goto("/reports/summary", wait_until="domcontentloaded")
+        page.wait_for_function("""() => ['summaryProjectChart', 'summaryTrendChart'].every(
+            id => window.Chart?.getChart(id)?.data.datasets[0].data.length > 0)""")
+        pdf = api.get("/reports/summary/export/pdf")
+        assert pdf.ok and pdf.body().startswith(b"%PDF-")
+        print("Verified saved hours, project charts, PDF report and invoicing pages")
 
 
 with sync_playwright() as pw:

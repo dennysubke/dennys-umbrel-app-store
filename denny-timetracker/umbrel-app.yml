@@ -16,7 +16,7 @@ description: |-
 
   Your records and uploads stay on Umbrel. Usage statistics are disabled for this package, even if the setup checkbox is selected. TimeTracker may contact GitHub to check for updates. Integrations such as email and payment services require separate configuration.
 releaseNotes: |-
-  First Community Store release of TimeTracker 5.25.0 for AMD64 and ARM64. Includes PostgreSQL, secure cookies, a unique initial administrator password and persistent storage for settings, receipts and invoices.
+  First Community Store release of TimeTracker 5.25.0 for AMD64 and ARM64. Includes PostgreSQL, secure cookies, a unique initial administrator password and persistent storage for settings, receipts and invoices. This package also fixes the calendar view while a timer is running and restores both charts in the summary report.
 developer: DRYTRIX
 website: https://timetracker.drytrix.com
 repo: https://github.com/DRYTRIX/TimeTracker
