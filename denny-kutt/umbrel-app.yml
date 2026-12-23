@@ -1,0 +1,75 @@
+manifestVersion: "2.0"
+id: denny-kutt
+name: Kutt
+category: files
+version: "3.2.7"
+tagline: A URL shortener with custom links, QR codes and visit statistics
+port: 28419
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kutt/logo.png
+description: |-
+  Turn a long registration URL into a short link like /rsvp. Pick a name, copy the link or display a QR code for guests to scan. Change the destination later and the same printed code will still work.
+
+  Add a password to a private album or set a link to expire after an event. View traffic over time and see which websites sent visitors. Kutt stores your links and statistics on your Umbrel.
+
+  On first launch, trust your Umbrel's HTTPS certificate, create a Kutt admin account and sign in with it. Keep Require Umbrel login enabled to protect setup and administration. Public sign-ups and anonymous link creation are disabled. Password resets by email require an SMTP server.
+
+  Short links use your Umbrel's local address by default. Recipients need network access to your Umbrel and must trust its HTTPS certificate. They can open links without an Umbrel account. For public links, set up your own HTTPS domain and reverse proxy before changing DEFAULT_DOMAIN in the app settings.
+releaseNotes: |-
+  First Community Store release of Kutt 3.2.7 for AMD64 and ARM64. Includes persistent SQLite storage, HTTPS links and optional SMTP settings.
+developer: The Devs Network
+website: https://kutt.to
+repo: https://github.com/thedevs-network/kutt
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/456
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kutt/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kutt/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kutt/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: DEFAULT_DOMAIN
+    services: [web]
+    note: Uses your Umbrel hostname and port by default. To use an existing HTTPS endpoint, enter its hostname and optional port without a scheme, path or trailing slash.
+  - name: SITE_NAME
+    services: [web]
+    default: Kutt
+    note: Name displayed in the header and browser tab.
+  - name: LINK_LENGTH
+    services: [web]
+    default: "6"
+    options: ["6", "7", "8", "10", "12"]
+    note: Number of characters in new automatically generated links.
+  - name: MAIL_ENABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Enable password reset emails after configuring SMTP.
+  - name: MAIL_HOST
+    services: [web]
+    note: SMTP server hostname.
+  - name: MAIL_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: MAIL_SECURE
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Use true for implicit TLS on port 465. Leave false for STARTTLS.
+  - name: MAIL_USER
+    services: [web]
+    note: SMTP username.
+  - name: MAIL_PASSWORD
+    services: [web]
+    note: SMTP app password. Keep access to your Umbrel settings private.
+  - name: MAIL_FROM
+    services: [web]
+    note: Sender address verified with your mail provider. Defaults to the SMTP username.

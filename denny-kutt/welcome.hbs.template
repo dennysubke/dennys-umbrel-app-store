@@ -1,0 +1,3 @@
+{{! Load the authenticated page once instead of swapping the entire document into the form. }}
+<div class="login-signup-message"><a href="/">Continue to Kutt</a></div>
+<script>window.location.replace("/");</script>

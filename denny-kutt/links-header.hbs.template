@@ -1,0 +1,26 @@
+{{! Kutt 3.2.7 looks for a clear button beside the search input on page load. }}
+<thead>
+  <tr class="controls links-controls">
+    <th class="search">
+      <div class="search-input-wrapper">
+        <input class="table-input search" id="search" name="search" type="text"
+               placeholder="Search..." aria-label="Search links"
+               hx-on:input="onSearchChange(event)" hx-on:keyup="resetTableNav()" />
+        <button type="button" class="clear" aria-label="Clear search" onclick="clearSeachInput(event)">
+          {{> icons/x}}
+        </button>
+      </div>
+      <input id="total" name="total" type="hidden" value="{{total}}" />
+      <input id="limit" name="limit" type="hidden" value="10" />
+      <input id="skip" name="skip" type="hidden" value="0" />
+    </th>
+    {{> links/nav}}
+  </tr>
+  <tr>
+    <th class="original-url">Original URL</th>
+    <th class="created-at">Created at</th>
+    <th class="short-link">Short link</th>
+    <th class="views">Views</th>
+    <th class="actions"></th>
+  </tr>
+</thead>

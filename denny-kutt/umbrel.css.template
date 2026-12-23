@@ -1,0 +1,9 @@
+/* Leave room for the Umbrel hostname, port and alias in the links table. */
+#main-table-wrapper:not(.admin-table-wrapper) table .original-url { flex: 5 5 0; }
+#main-table-wrapper:not(.admin-table-wrapper) table .short-link { flex: 5 5 0; }
+#main-table-wrapper:not(.admin-table-wrapper) td.short-link a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#main-table-wrapper:not(.admin-table-wrapper) th.search input.search { padding-right: 2rem; }
