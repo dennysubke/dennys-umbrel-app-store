@@ -1,0 +1,1275 @@
+{# MyBibliotheca v3.0.4, MIT, see LICENSE. Remove the broken duplicate
+   calendar script and keep a single handler per reading session. #}
+{% extends "base.html" %}
+
+{% block title %}Reading Journey Calendar - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 text-primary">
+                        <i class="bi bi-calendar3"></i>
+                        Reading Journey Calendar
+                    </h1>
+                    <p class="text-muted mb-0">Your reading activity in calendar view</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('stats.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Stats
+                    </a>
+                </div>
+            </div>
+
+            <!-- Enhanced Stats Summary with Activity Patterns -->
+            <div class="row mb-4">
+                <div class="col-md-2">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ stats.total_logs }}</h5>
+                            <p class="card-text text-muted">Reading Sessions</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">{{ stats.month_name }} {{ stats.year }}</h5>
+                            <p class="card-text text-muted">Current Period</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning">{{ stats.active_days }}</h5>
+                            <p class="card-text text-muted">Active Days</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">{{ ((stats.active_days / 30) * 100)|round(1) }}%</h5>
+                            <p class="card-text text-muted">Activity Rate</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="activity-streak-display">
+                                <h5 class="card-title text-warning streak-counter">{{ stats.current_streak or 0 }}</h5>
+                                <p class="card-text text-muted">Day Streak</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="reading-intensity-meter">
+                                <h5 class="card-title text-danger intensity-level">{{ stats.intensity_level or 'Low' }}</h5>
+                                <p class="card-text text-muted">Activity Level</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Heatmap Controls -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="card-title mb-0">
+                                    <i class="bi bi-bar-chart-fill"></i> Activity Heatmap Controls
+                                </h6>
+                                <div class="btn-group btn-group-sm" role="group" id="heatmapViewToggle">
+                                    <input type="radio" class="btn-check" name="heatmapView" id="currentYear" value="current" {% if not request.args.get('year') %}checked{% endif %}>
+                                    <label class="btn btn-outline-primary" for="currentYear">Current Year</label>
+                                    <input type="radio" class="btn-check" name="heatmapView" id="previousYear" value="previous" {% if request.args.get('year') %}checked{% endif %}>
+                                    <label class="btn btn-outline-primary" for="previousYear">Previous Year</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-2">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-muted me-3">Intensity:</small>
+                                        <div class="heatmap-legend d-flex align-items-center">
+                                            <small class="text-muted me-2">Less</small>
+                                            <div class="legend-square" data-intensity="0"></div>
+                                            <div class="legend-square" data-intensity="1"></div>
+                                            <div class="legend-square" data-intensity="2"></div>
+                                            <div class="legend-square" data-intensity="3"></div>
+                                            <div class="legend-square" data-intensity="4"></div>
+                                            <small class="text-muted ms-2">More</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex justify-content-end">
+                                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="togglePatternHighlighting()">
+                                            <i class="bi bi-pattern"></i> Patterns
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="toggleSeasonalOverlay()">
+                                            <i class="bi bi-sun"></i> Seasonal
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Container -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-calendar-week"></i> {{ calendar_data.month_name }} {{ calendar_data.year }}
+                        </h5>
+                        <div class="text-muted small">
+                            {{ stats.total_logs }} reading sessions
+                        </div>
+                    </div>
+
+                    <!-- Calendar Navigation -->
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('stats.reading_journey', year=(calendar_data.year-1 if calendar_data.month == 1 else calendar_data.year), month=(calendar_data.month-1 if calendar_data.month > 1 else 12)) }}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-chevron-left"></i> Previous
+                                </a>
+                                <a href="{{ url_for('stats.reading_journey') }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Today
+                                </a>
+                                <a href="{{ url_for('stats.reading_journey', year=(calendar_data.year+1 if calendar_data.month == 12 else calendar_data.year), month=(calendar_data.month+1 if calendar_data.month < 12 else 1)) }}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Next <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <p class="text-muted small mb-0 text-end">
+                                Click on book covers to view reading session details
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Calendar Grid -->
+                    <div class="calendar-container">
+                        <!-- Calendar Header (Days of Week) -->
+                        <div class="calendar-header">
+                            <div class="calendar-day-header">Sun</div>
+                            <div class="calendar-day-header">Mon</div>
+                            <div class="calendar-day-header">Tue</div>
+                            <div class="calendar-day-header">Wed</div>
+                            <div class="calendar-day-header">Thu</div>
+                            <div class="calendar-day-header">Fri</div>
+                            <div class="calendar-day-header">Sat</div>
+                        </div>
+
+                        <!-- Calendar Days with Enhanced Heatmap Visualization -->
+                        <div class="calendar-grid">
+                            {% for day in calendar_data.days %}
+                            <div class="calendar-day {% if not day.is_current_month %}other-month{% endif %} {% if day.logs or day.clusters %}has-activity{% endif %}"
+                                 data-day="{{ day.day or '' }}"
+                                 data-activity-count="{{ (day.logs|length) + (day.clusters|map(attribute='count')|sum or 0) }}"
+                                 data-activity-intensity="{{ day.activity_intensity or 0 }}"
+                                 data-day-of-week="{{ day.day_of_week or 0 }}"
+                                 data-is-weekend="{{ (day.is_weekend or false)|lower }}"
+                                 style="--activity-intensity: {{ day.activity_intensity or 0 }}; --day-pattern: {{ day.day_pattern or 'normal' }};">
+                                {% if day.day %}
+                                <div class="day-number">{{ day.day }}</div>
+
+                                <!-- Activity Intensity Indicator -->
+                                {% if day.logs or day.clusters %}
+                                <div class="activity-indicator"
+                                     data-intensity="{{ day.activity_intensity or 0 }}"
+                                     title="Activity Level: {{ day.activity_intensity or 0 }}/4">
+                                </div>
+                                {% endif %}
+
+                                <!-- Individual Reading Logs (1-2 logs) -->
+                                {% for log in day.logs %}
+                                <div class="calendar-log"
+                                     data-log-id="{{ log.id }}"
+                                     data-book-title="{{ log.title }}"
+                                     data-book-authors="{{ log.authors_text }}"
+                                     data-log-date="{{ log.log_date }}"
+                                     data-reading-status="{{ log.reading_status }}"
+                                     data-notes="{{ log.personal_notes or '' }}"
+                                     data-pages-current="{{ log.pages_read or '' }}"
+                                     data-pages-total="{{ log.page_count or '' }}"
+                                     data-progress-percent="{{ log.progress_percentage or '' }}"
+                                     data-start-page="{{ log.start_page or '' }}"
+                                     data-end-page="{{ log.end_page or '' }}"
+                                     data-time-read="{{ log.time_read or '' }}"
+                                     onclick="showLogDetails(this)"
+                                     style="cursor: pointer;"
+                                     title="{{ log.title }} by {{ log.authors_text }}{% if log.pages_read %} - {{ log.pages_read }} pages{% endif %}{% if log.time_read %} - {{ log.time_read }} min{% endif %}
+📅 {{ log.log_date }}
+Click for details"
+                                     data-bs-toggle="tooltip"
+                                     data-bs-placement="top">
+                                    {% if log.cover_url %}
+                                    <img src="{{ log.cover_url }}"
+                                         alt="{{ log.title }}"
+                                         class="log-cover-small"
+                                         style="border: 2px solid {{ log.status_color }};">
+                                    {% else %}
+                                    <div class="log-placeholder-small"
+                                         style="background: {{ log.status_color }}; color: white;">
+                                        {{ log.display_title or log.title[:3] }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+
+                                <!-- Clusters (3+ logs) -->
+                                {% for cluster in day.clusters %}
+                                <div class="calendar-cluster"
+                                     data-cluster-count="{{ cluster.count }}"
+                                     data-cluster-date="{{ cluster.date }}"
+                                     data-cluster-logs="{{ cluster.logs | map(attribute='id') | join(',') }}"
+                                     onclick="showClusterDetails(this)"
+                                     style="cursor: pointer;"
+                                     title="Click to view {{ cluster.count }} reading sessions">
+                                    <div class="cluster-circle-small">
+                                        {{ cluster.count }}
+                                    </div>
+                                </div>
+                                <!-- Store cluster log data as hidden elements -->
+                                {% for log in cluster.logs %}
+                                <div class="d-none cluster-log-data"
+                                     data-cluster-date="{{ cluster.date }}"
+                                     data-log-id="{{ log.id }}"
+                                     data-book-title="{{ log.title }}"
+                                     data-book-authors="{{ log.authors_text }}"
+                                     data-log-date="{{ log.log_date }}"
+                                     data-reading-status="{{ log.reading_status }}"
+                                     data-notes="{{ log.personal_notes or '' }}"
+                                     data-pages-current="{{ log.pages_read or '' }}"
+                                     data-pages-total="{{ log.page_count or '' }}"
+                                     data-progress-percent="{{ log.progress_percentage or '' }}"
+                                     data-start-page="{{ log.start_page or '' }}"
+                                     data-end-page="{{ log.end_page or '' }}"
+                                     data-time-read="{{ log.time_read or '' }}"
+                                     data-cover-url="{{ log.cover_url or '' }}">
+                                </div>
+                                {% endfor %}
+                                {% endfor %}
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reading Log Details Modal -->
+            <div class="modal fade" id="logDetailsModal" tabindex="-1" aria-labelledby="logDetailsModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="logDetailsModalLabel">Reading Session Details</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" id="logDetailsContent">
+                            <!-- Log details will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="bi bi-info-circle"></i> Reading Status Legend
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-2 d-flex align-items-center mb-2">
+                                    <div style="width: 16px; height: 16px; background: #28a745; border-radius: 50%; margin-right: 8px;"></div>
+                                    <span class="small">Read</span>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center mb-2">
+                                    <div style="width: 16px; height: 16px; background: #17a2b8; border-radius: 50%; margin-right: 8px;"></div>
+                                    <span class="small">Reading</span>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center mb-2">
+                                    <div style="width: 16px; height: 16px; background: #ffc107; border-radius: 50%; margin-right: 8px;"></div>
+                                    <span class="small">Plan to Read</span>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center mb-2">
+                                    <div style="width: 16px; height: 16px; background: #fd7e14; border-radius: 50%; margin-right: 8px;"></div>
+                                    <span class="small">On Hold</span>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center mb-2">
+                                    <div style="width: 16px; height: 16px; background: #dc3545; border-radius: 50%; margin-right: 8px;"></div>
+                                    <span class="small">Did Not Finish</span>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center mb-2">
+                                    <div style="width: 16px; height: 16px; background: #6c757d; border-radius: 50%; margin-right: 8px;"></div>
+                                    <span class="small">Other</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Enhanced Calendar Grid Styling with Heatmap Features */
+.calendar-container {
+    background: #f8f9fa;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #343a40;
+    color: white;
+}
+
+.calendar-day-header {
+    padding: 15px 8px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-right: 1px solid #495057;
+}
+
+.calendar-day-header:last-child {
+    border-right: none;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: #dee2e6;
+}
+
+/* Enhanced Calendar Day with Heatmap Intensity */
+.calendar-day {
+    background: white;
+    min-height: 140px;
+    padding: 10px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+/* Heatmap Intensity Colors using CSS Custom Properties */
+.calendar-day[data-activity-intensity="0"] {
+    background: #f8f9fa;
+}
+
+.calendar-day[data-activity-intensity="1"] {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+    border-color: rgba(33, 150, 243, 0.1);
+}
+
+.calendar-day[data-activity-intensity="2"] {
+    background: linear-gradient(135deg, #bbdefb 0%, #e3f2fd 100%);
+    border-color: rgba(33, 150, 243, 0.2);
+}
+
+.calendar-day[data-activity-intensity="3"] {
+    background: linear-gradient(135deg, #90caf9 0%, #bbdefb 100%);
+    border-color: rgba(33, 150, 243, 0.3);
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.1);
+}
+
+.calendar-day[data-activity-intensity="4"] {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    border-color: #1976d2;
+    color: white;
+    box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+}
+
+/* Weekend Pattern Highlighting */
+.calendar-day[data-is-weekend="true"] {
+    background: linear-gradient(45deg, transparent 25%, rgba(255, 193, 7, 0.1) 25%, rgba(255, 193, 7, 0.1) 50%, transparent 50%, transparent 75%, rgba(255, 193, 7, 0.1) 75%);
+    background-size: 8px 8px;
+}
+
+/* Seasonal Overlay Patterns */
+.calendar-day.seasonal-spring {
+    background-image: radial-gradient(circle at 20% 80%, rgba(76, 175, 80, 0.1) 0%, transparent 50%);
+}
+
+.calendar-day.seasonal-summer {
+    background-image: radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.1) 0%, transparent 50%);
+}
+
+.calendar-day.seasonal-autumn {
+    background-image: radial-gradient(circle at 20% 20%, rgba(255, 152, 0, 0.1) 0%, transparent 50%);
+}
+
+.calendar-day.seasonal-winter {
+    background-image: radial-gradient(circle at 80% 80%, rgba(33, 150, 243, 0.1) 0%, transparent 50%);
+}
+
+/* Day of Week Pattern Recognition */
+.calendar-day:nth-child(7n+1) { /* Sundays */
+    border-left: 3px solid rgba(244, 67, 54, 0.3);
+}
+
+.calendar-day:nth-child(7n) { /* Saturdays */
+    border-right: 3px solid rgba(244, 67, 54, 0.3);
+}
+
+/* Pattern Highlighting */
+.calendar-day.pattern-highlight {
+    animation: patternPulse 2s ease-in-out infinite;
+}
+
+@keyframes patternPulse {
+    0%, 100% {
+        background-color: rgba(156, 39, 176, 0.1);
+        transform: scale(1);
+    }
+    50% {
+        background-color: rgba(156, 39, 176, 0.2);
+        transform: scale(1.02);
+    }
+}
+
+.calendar-day:hover {
+    transform: scale(1.02);
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.calendar-day.other-month {
+    background: #f8f9fa;
+    color: #6c757d;
+    opacity: 0.6;
+}
+
+.calendar-day.has-activity {
+    border: 2px solid rgba(33, 150, 243, 0.2);
+}
+
+/* Activity Intensity Indicator */
+.activity-indicator {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.activity-indicator[data-intensity="1"] {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    box-shadow: 0 0 4px rgba(76, 175, 80, 0.4);
+}
+
+.activity-indicator[data-intensity="2"] {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    box-shadow: 0 0 6px rgba(255, 152, 0, 0.4);
+}
+
+.activity-indicator[data-intensity="3"] {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    box-shadow: 0 0 8px rgba(244, 67, 54, 0.4);
+}
+
+.activity-indicator[data-intensity="4"] {
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+    box-shadow: 0 0 10px rgba(156, 39, 176, 0.4);
+    animation: intensePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes intensePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+.day-number {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #343a40;
+    margin-bottom: 4px;
+    align-self: flex-start;
+    position: relative;
+    z-index: 2;
+}
+
+.other-month .day-number {
+    color: #adb5bd;
+}
+
+/* Enhanced Calendar Day on High Intensity */
+.calendar-day[data-activity-intensity="4"] .day-number {
+    color: white;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Heatmap Legend Styling */
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-square {
+    width: 16px;
+    height: 16px;
+    border-radius: 2px;
+    border: 1px solid #dee2e6;
+    transition: transform 0.2s ease;
+}
+
+.legend-square:hover {
+    transform: scale(1.1);
+}
+
+.legend-square[data-intensity="0"] {
+    background: #f8f9fa;
+}
+
+.legend-square[data-intensity="1"] {
+    background: #e3f2fd;
+}
+
+.legend-square[data-intensity="2"] {
+    background: #bbdefb;
+}
+
+.legend-square[data-intensity="3"] {
+    background: #90caf9;
+}
+
+.legend-square[data-intensity="4"] {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+/* Activity Streak Display */
+.activity-streak-display .streak-counter {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+/* Reading Intensity Meter */
+.reading-intensity-meter .intensity-level {
+    position: relative;
+}
+
+.reading-intensity-meter .intensity-level::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #4caf50 0%, #ff9800 50%, #f44336 100%);
+    opacity: 0.7;
+}
+
+/* Reading Log Items in Calendar */
+.calendar-log {
+    cursor: pointer;
+    margin: 3px 2px;
+    transition: all 0.3s ease;
+    max-width: fit-content;
+    position: relative;
+    z-index: 3;
+    display: inline-block;
+}
+
+.calendar-log:hover {
+    transform: scale(1.08);
+    z-index: 10;
+}
+
+/* Arrange logs in a flexible grid within each day */
+.calendar-day {
+    gap: 2px;
+}
+
+.calendar-day .day-number {
+    margin-bottom: 6px;
+}
+
+/* Container for logs within a day */
+.calendar-day .calendar-logs-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.log-cover-small {
+    width: 40px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    image-rendering: auto;
+}
+
+.log-cover-small:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    z-index: 5;
+}
+
+.log-placeholder-small {
+    width: 40px;
+    height: 56px;
+    border-radius: 4px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.log-placeholder-small:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    z-index: 5;
+}
+
+/* Cluster styling */
+.calendar-cluster {
+    cursor: pointer;
+    margin: 2px;
+    transition: transform 0.2s ease;
+    max-width: fit-content;
+    position: relative;
+    z-index: 3;
+}
+
+.calendar-cluster:hover {
+    transform: scale(1.1);
+    z-index: 10;
+}
+
+.cluster-circle-small {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,123,255,0.3);
+    border: 2px solid white;
+    transition: all 0.2s ease;
+}
+
+.cluster-circle-small:hover {
+    background: linear-gradient(135deg, #0056b3 0%, #003d82 100%);
+    box-shadow: 0 4px 10px rgba(0,123,255,0.4);
+    transform: scale(1.1);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .log-cover-small, .log-placeholder-small {
+        width: 35px;
+        height: 49px;
+    }
+
+    .calendar-day {
+        min-height: 130px;
+        padding: 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    .calendar-container {
+        font-size: 0.8rem;
+    }
+
+    .calendar-day {
+        min-height: 100px;
+        padding: 6px;
+    }
+
+    .log-cover-small, .log-placeholder-small {
+        width: 30px;
+        height: 42px;
+    }
+
+    .day-number {
+        font-size: 0.75rem;
+    }
+
+    .log-cover-small, .log-placeholder-small {
+        width: 20px;
+        height: 28px;
+    }
+
+    .cluster-circle-small {
+        width: 20px;
+        height: 20px;
+        font-size: 0.65rem;
+    }
+
+    .activity-indicator {
+        width: 8px;
+        height: 8px;
+    }
+
+    .heatmap-legend {
+        gap: 2px;
+    }
+
+    .legend-square {
+        width: 12px;
+        height: 12px;
+    }
+}
+
+/* Year Comparison Mode */
+.year-comparison-mode .calendar-day {
+    background: linear-gradient(to right, var(--current-year-bg, #f8f9fa) 50%, var(--previous-year-bg, #f8f9fa) 50%);
+    border-left: 3px solid var(--current-year-color, transparent);
+    border-right: 3px solid var(--previous-year-color, transparent);
+}
+
+.year-comparison-mode .calendar-day::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    background: #dee2e6;
+    z-index: 1;
+}
+
+/* Pattern highlighting animations */
+.pattern-weekends .calendar-day[data-is-weekend="true"] {
+    animation: weekendHighlight 3s ease-in-out infinite;
+}
+
+@keyframes weekendHighlight {
+    0%, 100% {
+        background-color: rgba(255, 193, 7, 0.1);
+    }
+    50% {
+        background-color: rgba(255, 193, 7, 0.3);
+    }
+}
+
+/* Goal progress ring animation */
+.goal-progress-ring {
+    position: relative;
+    width: 40px;
+    height: 40px;
+}
+
+.goal-progress-ring svg {
+    transform: rotate(-90deg);
+}
+
+.goal-progress-ring .progress-circle {
+    fill: none;
+    stroke: #e9ecef;
+    stroke-width: 3;
+}
+
+.goal-progress-ring .progress-bar {
+    fill: none;
+    stroke: #28a745;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+    animation: progressFill 2s ease-in-out forwards;
+}
+
+@keyframes progressFill {
+    from {
+        stroke-dasharray: 0 100;
+    }
+    to {
+        stroke-dasharray: var(--progress-value, 0) 100;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize enhanced heatmap features
+    initializeHeatmapControls();
+    initializePatternRecognition();
+
+
+    // Initialize existing functionality
+    initializeTooltips();
+
+
+
+    // Apply initial heatmap intensity calculations
+    calculateActivityIntensity();
+});
+
+function initializeHeatmapControls() {
+    const heatmapToggle = document.getElementById('heatmapViewToggle');
+    if (heatmapToggle) {
+        heatmapToggle.addEventListener('change', function(e) {
+            const view = e.target.value;
+            switch(view) {
+                case 'current':
+                    showCurrentYearHeatmap();
+                    break;
+                case 'previous':
+                    showPreviousYearHeatmap();
+                    break;
+            }
+        });
+    }
+}
+
+function initializePatternRecognition() {
+    // Calculate and highlight reading patterns
+    const calendarDays = document.querySelectorAll('.calendar-day');
+    const dayPatterns = new Map();
+
+    calendarDays.forEach(day => {
+        const dayOfWeek = parseInt(day.dataset.dayOfWeek) || 0;
+        const activityCount = parseInt(day.dataset.activityCount) || 0;
+
+        if (!dayPatterns.has(dayOfWeek)) {
+            dayPatterns.set(dayOfWeek, []);
+        }
+        dayPatterns.get(dayOfWeek).push(activityCount);
+    });
+
+    // Find patterns and store them
+    window.readingPatterns = {
+        dayPatterns: dayPatterns,
+        weekendPattern: calculateWeekendPattern(),
+        monthlyTrends: calculateMonthlyTrends()
+    };
+}
+
+function calculateActivityIntensity() {
+    const calendarDays = document.querySelectorAll('.calendar-day[data-activity-count]');
+    const activityCounts = Array.from(calendarDays).map(day =>
+        parseInt(day.dataset.activityCount) || 0
+    ).filter(count => count > 0);
+
+    if (activityCounts.length === 0) return;
+
+    const maxActivity = Math.max(...activityCounts);
+    const intensityThresholds = [
+        0,
+        Math.ceil(maxActivity * 0.25),
+        Math.ceil(maxActivity * 0.5),
+        Math.ceil(maxActivity * 0.75),
+        maxActivity
+    ];
+
+    calendarDays.forEach(day => {
+        const count = parseInt(day.dataset.activityCount) || 0;
+        let intensity = 0;
+
+        for (let i = 1; i < intensityThresholds.length; i++) {
+            if (count >= intensityThresholds[i]) {
+                intensity = i;
+            }
+        }
+
+        day.dataset.activityIntensity = intensity;
+        const existing = day.querySelector('.activity-indicator');
+        if (existing) {
+            existing.dataset.intensity = intensity;
+            existing.title = `Activity Level: ${intensity}/4`;
+        }
+
+        // Add activity indicator if there's activity
+        if (count > 0 && !day.querySelector('.activity-indicator')) {
+            const indicator = document.createElement('div');
+            indicator.className = 'activity-indicator';
+            indicator.dataset.intensity = intensity;
+            indicator.title = `Activity Level: ${intensity}/4`;
+            day.appendChild(indicator);
+        }
+    });
+}
+
+function togglePatternHighlighting() {
+    const calendarContainer = document.querySelector('.calendar-container');
+    calendarContainer.classList.toggle('pattern-weekends');
+
+    // Highlight days with above-average activity
+    const calendarDays = document.querySelectorAll('.calendar-day');
+    const averageActivity = calculateAverageActivity();
+
+    calendarDays.forEach(day => {
+        const activityCount = parseInt(day.dataset.activityCount) || 0;
+        if (activityCount > averageActivity) {
+            day.classList.toggle('pattern-highlight');
+        }
+    });
+}
+
+function toggleSeasonalOverlay() {
+    const calendarDays = document.querySelectorAll('.calendar-day');
+    const isActive = document.querySelector('.calendar-day.' + getSeasonClass({{ calendar_data.month or 1 }})) !== null;
+
+    calendarDays.forEach(day => {
+        if (isActive) {
+            day.classList.remove('seasonal-spring', 'seasonal-summer', 'seasonal-autumn', 'seasonal-winter');
+        } else {
+            const month = {{ calendar_data.month or 1 }};
+            const seasonClass = getSeasonClass(month);
+            day.classList.add(seasonClass);
+        }
+    });
+}
+
+function showCurrentYearHeatmap() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('year');
+    window.location.href = url;
+}
+
+function showPreviousYearHeatmap() {
+    const previousYear = new Date().getFullYear() - 1;
+    window.location.href = updateUrlParameter('year', previousYear);
+}
+
+function getSeasonClass(month) {
+    if (month >= 3 && month <= 5) return 'seasonal-spring';
+    if (month >= 6 && month <= 8) return 'seasonal-summer';
+    if (month >= 9 && month <= 11) return 'seasonal-autumn';
+    return 'seasonal-winter';
+}
+
+function calculateWeekendPattern() {
+    const weekendDays = document.querySelectorAll('.calendar-day[data-is-weekend="true"]');
+    const totalWeekendActivity = Array.from(weekendDays).reduce((sum, day) => {
+        return sum + (parseInt(day.dataset.activityCount) || 0);
+    }, 0);
+
+    const weekdayDays = document.querySelectorAll('.calendar-day[data-is-weekend="false"]');
+    const totalWeekdayActivity = Array.from(weekdayDays).reduce((sum, day) => {
+        return sum + (parseInt(day.dataset.activityCount) || 0);
+    }, 0);
+
+    return {
+        weekendActivity: totalWeekendActivity,
+        weekdayActivity: totalWeekdayActivity,
+        weekendPreference: totalWeekendActivity > totalWeekdayActivity
+    };
+}
+
+function calculateMonthlyTrends() {
+    const days = document.querySelectorAll('.calendar-day[data-day]');
+    const weekTrends = [];
+
+    for (let week = 0; week < 6; week++) {
+        const weekDays = Array.from(days).slice(week * 7, (week + 1) * 7);
+        const weekActivity = weekDays.reduce((sum, day) => {
+            return sum + (parseInt(day.dataset.activityCount) || 0);
+        }, 0);
+        weekTrends.push(weekActivity);
+    }
+
+    return weekTrends;
+}
+
+function calculateAverageActivity() {
+    const calendarDays = document.querySelectorAll('.calendar-day[data-activity-count]');
+    const totalActivity = Array.from(calendarDays).reduce((sum, day) => {
+        return sum + (parseInt(day.dataset.activityCount) || 0);
+    }, 0);
+
+    return totalActivity / Math.max(calendarDays.length, 1);
+}
+
+function updateUrlParameter(param, value) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set(param, value);
+    return `${window.location.pathname}?${urlParams.toString()}`;
+}
+
+// Initialize existing functionality
+function initializeTooltips() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+}
+
+function navigateMonth(direction) {
+    const urlParams = new URLSearchParams(window.location.search);
+    let year = parseInt(urlParams.get('year')) || {{ calendar_data.year }};
+    let month = parseInt(urlParams.get('month')) || {{ calendar_data.month }};
+
+    month += direction;
+    if (month > 12) {
+        month = 1;
+        year++;
+    } else if (month < 1) {
+        month = 12;
+        year--;
+    }
+
+    urlParams.set('year', year);
+    urlParams.set('month', month);
+
+    window.location.href = '{{ url_for("stats.reading_journey") }}?' + urlParams.toString();
+}
+
+function calendarText(value) {
+    const span = document.createElement('span');
+    span.textContent = value || '';
+    return span.innerHTML;
+}
+
+function showLogDetails(logElement) {
+    if (!logElement) return;
+
+    const bookTitle = calendarText(logElement.dataset.bookTitle);
+    const bookAuthors = calendarText(logElement.dataset.bookAuthors);
+    const logDate = logElement.dataset.logDate;
+    const readingStatus = logElement.dataset.readingStatus;
+    const notes = calendarText(logElement.dataset.notes) || '';
+    const pagesCurrent = calendarText(logElement.dataset.pagesCurrent) || '';
+    const pagesTotal = calendarText(logElement.dataset.pagesTotal) || '';
+    const progressPercent = calendarText(logElement.dataset.progressPercent) || '';
+    const startPage = calendarText(logElement.dataset.startPage) || '';
+    const endPage = calendarText(logElement.dataset.endPage) || '';
+    const timeRead = calendarText(logElement.dataset.timeRead) || '';
+
+    // Build progress information
+    let progressInfo = '';
+    if (pagesCurrent && pagesTotal) {
+        progressInfo = `Page ${pagesCurrent} of ${pagesTotal}`;
+        if (progressPercent) {
+            progressInfo += ` (${progressPercent}%)`;
+        }
+    } else if (progressPercent) {
+        progressInfo = `${progressPercent}% complete`;
+    }
+
+    // Build session metrics
+    let metricsHtml = '';
+    const metrics = [];
+
+    if (startPage && endPage) {
+        metrics.push(`<strong>Pages:</strong> ${startPage} - ${endPage}`);
+    } else if (pagesCurrent) {
+        metrics.push(`<strong>Pages Read:</strong> ${pagesCurrent}`);
+    }
+
+    if (timeRead && parseFloat(timeRead) > 0) {
+        const timeFormatted = parseFloat(timeRead) >= 60
+            ? `${Math.floor(parseFloat(timeRead) / 60)}h ${Math.round(parseFloat(timeRead) % 60)}m`
+            : `${Math.round(parseFloat(timeRead))}m`;
+        metrics.push(`<strong>Time Read:</strong> ${timeFormatted}`);
+    }
+
+    if (progressInfo) {
+        metrics.push(`<strong>Progress:</strong> ${progressInfo}`);
+    }
+
+    if (metrics.length > 0) {
+        metricsHtml = `
+            <div class="row mt-2">
+                ${metrics.map(metric => `<div class="col-md-6"><small>${metric}</small></div>`).join('')}
+            </div>
+        `;
+    }
+
+    const modalContent = `
+        <div class="modal fade" id="logDetailsModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reading Session Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h6 class="fw-bold">${bookTitle}</h6>
+                        ${bookAuthors ? `<p class="text-muted mb-2">by ${bookAuthors}</p>` : ''}
+                        <hr>
+                        <p><strong>Date:</strong> ${new Date(logDate).toLocaleDateString()}</p>
+                        <p><strong>Status:</strong> ${formatStatus(readingStatus)}</p>
+                        ${metricsHtml}
+                        ${notes ? `<div class="mt-3"><strong>Notes:</strong><div class="border rounded p-2 mt-1">${notes}</div></div>` : ''}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Remove existing modal
+    const existingModal = document.getElementById('logDetailsModal');
+    if (existingModal) existingModal.remove();
+
+    // Add new modal to body
+    document.body.insertAdjacentHTML('beforeend', modalContent);
+
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('logDetailsModal'));
+    modal.show();
+}
+
+function showClusterDetails(clusterElement) {
+    const clusterDate = clusterElement.dataset.clusterDate;
+    const clusterCount = clusterElement.dataset.clusterCount;
+
+    // Find all log data for this cluster
+    const logDataElements = document.querySelectorAll(`[data-cluster-date="${clusterDate}"].cluster-log-data`);
+
+    let logsHtml = '';
+    logDataElements.forEach((logData, index) => {
+        const bookTitle = calendarText(logData.dataset.bookTitle);
+        const bookAuthors = calendarText(logData.dataset.bookAuthors);
+        const logDate = logData.dataset.logDate;
+        const readingStatus = logData.dataset.readingStatus;
+        const notes = calendarText(logData.dataset.notes) || '';
+        const pagesCurrent = calendarText(logData.dataset.pagesCurrent) || '';
+        const pagesTotal = calendarText(logData.dataset.pagesTotal) || '';
+        const progressPercent = calendarText(logData.dataset.progressPercent) || '';
+        const startPage = calendarText(logData.dataset.startPage) || '';
+        const endPage = calendarText(logData.dataset.endPage) || '';
+        const timeRead = calendarText(logData.dataset.timeRead) || '';
+
+        // Build metrics for this log
+        const metrics = [];
+
+        if (startPage && endPage) {
+            metrics.push(`Pages: ${startPage} - ${endPage}`);
+        } else if (pagesCurrent) {
+            metrics.push(`Pages Read: ${pagesCurrent}`);
+        }
+
+        if (timeRead && parseFloat(timeRead) > 0) {
+            const timeFormatted = parseFloat(timeRead) >= 60
+                ? `${Math.floor(parseFloat(timeRead) / 60)}h ${Math.round(parseFloat(timeRead) % 60)}m`
+                : `${Math.round(parseFloat(timeRead))}m`;
+            metrics.push(`Time: ${timeFormatted}`);
+        }
+
+        if (progressPercent) {
+            metrics.push(`Progress: ${progressPercent}%`);
+        }
+
+        let metricsText = metrics.length > 0 ? ` • ${metrics.join(' • ')}` : '';
+
+        logsHtml += `
+            <div class="border rounded p-3 mb-3 ${index === logDataElements.length - 1 ? 'mb-0' : ''}">
+                <h6 class="fw-bold mb-1">${bookTitle}</h6>
+                ${bookAuthors ? `<p class="text-muted small mb-2">by ${bookAuthors}</p>` : ''}
+                <div class="row">
+                    <div class="col-md-6">
+                        <small><strong>Status:</strong> ${formatStatus(readingStatus)}</small>
+                    </div>
+                    <div class="col-md-6">
+                        ${metricsText ? `<small>${metricsText}</small>` : ''}
+                    </div>
+                </div>
+                ${notes ? `<div class="mt-2"><small><strong>Notes:</strong></small><div class="border rounded p-2 mt-1 small">${notes}</div></div>` : ''}
+            </div>
+        `;
+    });
+
+    const modalContent = `
+        <div class="modal fade" id="clusterDetailsModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">${clusterCount} Reading Sessions</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted mb-3">Sessions on ${new Date(clusterDate).toLocaleDateString()}</p>
+                        ${logsHtml}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Remove existing modal
+    const existingModal = document.getElementById('clusterDetailsModal');
+    if (existingModal) existingModal.remove();
+
+    // Add new modal to body
+    document.body.insertAdjacentHTML('beforeend', modalContent);
+
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('clusterDetailsModal'));
+    modal.show();
+}
+
+function formatStatus(status) {
+    const labels = {
+        'read': 'Read',
+        'reading': 'Reading',
+        'plan_to_read': 'Plan to Read',
+        'on_hold': 'On Hold',
+        'did_not_finish': 'Did Not Finish'
+    };
+    return labels[status] || 'Unknown';
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'Unknown';
+    try {
+        return new Date(dateString).toLocaleDateString();
+    } catch {
+        return dateString;
+    }
+}
+</script>
+{% endblock %}

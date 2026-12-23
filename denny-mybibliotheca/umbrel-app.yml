@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-mybibliotheca
+name: MyBibliotheca
+category: files
+version: "3.0.4"
+tagline: A personal library and reading journal for your books
+port: 28416
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mybibliotheca/logo.png
+description: |-
+  Pick a book from your shelf, record the pages you read and jot down a thought for next time. MyBibliotheca keeps track of what you own, what you want to read and how much time you spend reading. Each reader can keep their own notes, ratings and history.
+
+  Add books by hand, scan an ISBN with your camera or import a collection from Goodreads, StoryGraph or a CSV file. Open Stats to see your reading streaks and activity over time.
+
+  On first launch, create your administrator account. In step 2, enter a Google Books API key or tick the box to skip it. Lookups can be slower without a key. Choose Fresh Start for an empty library. You can import books later.
+
+  Keep Require Umbrel login enabled. Trust your Umbrel's HTTPS certificate before using the camera. Online lookups send search terms or ISBNs to external book services.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64, with PostgreSQL storage and a private Redis cache. MyBibliotheca 3.0.4 keeps other readers' history intact when you remove a shared book from your shelf. It also limits reading suggestions to your own books and keeps personal notes out of shared library responses.
+developer: pickles4evaaaa
+website: https://docs.mybibliotheca.org/stable/
+repo: https://github.com/pickles4evaaaa/mybibliotheca
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/453
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mybibliotheca/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mybibliotheca/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mybibliotheca/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: WORKERS
+    services: [web]
+    default: "2"
+    options: ["1", "2", "4", "6"]
+    note: Number of web workers. Choose one to conserve memory or increase it to serve more readers at once.
