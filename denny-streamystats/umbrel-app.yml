@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-streamystats
+name: Streamystats
+category: media
+version: "2.23.0"
+tagline: A dashboard for live Jellyfin streams and watch history
+port: 28431
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-streamystats/logo.png
+description: |-
+  See what's playing on your Jellyfin server and which devices need transcoding. Compare watch time by day, explore a viewer's history and find the films and series your household returns to most often.
+
+  You need an existing Jellyfin server. Create a dedicated key under Dashboard → API Keys in Jellyfin. Trust your Umbrel HTTPS certificate, keep Require Umbrel login enabled and open Streamystats. Enter the Jellyfin URL and the key, choose Create and sign in with your Jellyfin account.
+
+  For Jellyfin on this Umbrel, use http://umbrel.local:8096 with your actual Umbrel hostname. For a remote server, use its trusted HTTPS address. Leave off the trailing slash. The first sync can take a while on large libraries.
+
+  Streamystats collects playback data through Jellyfin's API. You can import older history from Jellystat or Playback Reporting. AI features are optional and can send library or viewing data to the provider you choose.
+releaseNotes: |-
+  First Community Store release of Streamystats 2.23.0 for AMD64 and ARM64. This version adds date filters to most-watched queries in AI chat and improves the speed of viewer statistics.
+developer: Fredrik Burmester and contributors
+website: https://github.com/fredrikburmester/streamystats
+repo: https://github.com/fredrikburmester/streamystats
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/475
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-streamystats/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-streamystats/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-streamystats/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
