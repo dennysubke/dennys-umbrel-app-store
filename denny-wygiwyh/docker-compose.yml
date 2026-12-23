@@ -1,0 +1,135 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-wygiwyh_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: eitchtee/wygiwyh:0.29.1@sha256:43ee784b6d0d1d322f24b48e8dd3a437e4fe6839e3da76ca78f0bcda9b5d1975
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [frontend, backend]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DJANGO_SETTINGS_MODULE: umbrel_settings
+      DJANGO_ALLOWED_HOSTS: "${APP_DENNY_WYGIWYH_HOST:?Missing host} 127.0.0.1 localhost"
+      URL: https://${APP_DENNY_WYGIWYH_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      HTTPS_ENABLED: "true"
+      SECRET_KEY: ${APP_DENNY_WYGIWYH_SECRET:?Missing Django key}
+      SQL_DATABASE: wygiwyh
+      SQL_USER: wygiwyh
+      SQL_HOST: db
+      SQL_PASSWORD: ${APP_DENNY_WYGIWYH_DB:?Missing database password}
+      CHECK_FOR_UPDATES: "false"
+      TZ: UTC
+      SESSION_EXPIRY_TIME: "86400"
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+    volumes: &app_volumes
+      - ${APP_DATA_DIR}/data/attachments:/usr/src/app/attachments
+      - ${APP_DATA_DIR}/data/imports:/usr/src/app/temp
+      - ${APP_DATA_DIR}/data/cache:/var/tmp
+      - ${APP_DATA_DIR}/umbrel_settings.py:/usr/src/app/umbrel_settings.py:ro
+    # The upstream setup_users command checks only the initial email. Check for
+    # any user instead, so renaming the owner cannot recreate a default login.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        python manage.py migrate --noinput
+        python manage.py shell -c '
+        import os
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        if not User.objects.exists():
+            User.objects.create_superuser(email="owner@wygiwyh.invalid", password=os.environ["INITIAL_PASSWORD"])
+        '
+        unset INITIAL_PASSWORD
+        exec gunicorn WYGIWYH.wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 600 --no-control-socket
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/login/', timeout=6).close()"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  worker:
+    image: eitchtee/wygiwyh:0.29.1@sha256:43ee784b6d0d1d322f24b48e8dd3a437e4fe6839e3da76ca78f0bcda9b5d1975
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [outbound, backend]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m
+    depends_on:
+      web: {condition: service_healthy}
+    environment:
+      DJANGO_SETTINGS_MODULE: umbrel_settings
+      DJANGO_ALLOWED_HOSTS: "${APP_DENNY_WYGIWYH_HOST:?Missing host} 127.0.0.1 localhost"
+      URL: https://${APP_DENNY_WYGIWYH_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      HTTPS_ENABLED: "true"
+      SECRET_KEY: ${APP_DENNY_WYGIWYH_SECRET:?Missing Django key}
+      SQL_DATABASE: wygiwyh
+      SQL_USER: wygiwyh
+      SQL_HOST: db
+      SQL_PASSWORD: ${APP_DENNY_WYGIWYH_DB:?Missing database password}
+      CHECK_FOR_UPDATES: "false"
+      TZ: UTC
+      PROCRASTINATE_WORKER_CONCURRENCY: "1"
+    volumes: *app_volumes
+    command: ["/bin/sh", "-ec", "umask 077 && exec python manage.py procrastinate worker"]
+
+  db:
+    image: postgres:15.20-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [backend]
+    shm_size: 128mb
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: wygiwyh
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_WYGIWYH_POSTGRES:?Missing PostgreSQL password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      WYGIWYH_DB_PASSWORD: ${APP_DENNY_WYGIWYH_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/20-wygiwyh.sql:ro
+    tmpfs:
+      - /run/postgresql:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "wygiwyh", "-d", "wygiwyh"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+networks:
+  frontend: {}
+  outbound: {}
+  backend:
+    internal: true
