@@ -57,11 +57,28 @@ def seed(api, uid, auth, privileged):
     def at(day, hour=0):
         return f"{date.today() + timedelta(days=day + 23)} {hour:02d}:00:00.000Z"
 
+    def cover(record, city):
+        image = Path(__file__).with_name("covers") / (city + ".webp")
+        payload = {"name": image.name, "mimeType": "image/webp", "buffer": image.read_bytes()}
+        response = api.patch(f"/api/collections/trips/records/{record}", headers=auth,
+                             multipart={"coverImage": payload})
+        assert response.ok and response.json()["coverImage"], (city, response.status)
+
     lisbon = {"id": "lisbon", "name": "Lisbon", "countryName": "Portugal", "timezone": "Europe/Lisbon"}
     porto = dict(lisbon, id="porto", name="Porto")
     trip = add("trips", name=title, description="From Lisbon to the Douro Valley", ownerId=uid,
                startDate=at(0), endDate=at(9), destinations=[lisbon, porto],
                participants=[{"name": "Maya"}, {"name": "Leo"}], budget={"currency": "EUR", "value": 2400})
+    cover(trip, "porto")
+    for day, name, city, country, zone, key in [
+        (72, "Cherry blossoms in Kyoto", "Kyoto", "Japan", "Asia/Tokyo", "kyoto"),
+        (156, "Hiking the Dolomites", "Cortina", "Italy", "Europe/Rome", "cortina"),
+        (299, "Northern lights in Norway", "Tromsø", "Norway", "Europe/Oslo", "tromso"),
+    ]:
+        destination = {"id": key, "name": city, "countryName": country, "timezone": zone}
+        record = add("trips", name=name, ownerId=uid, startDate=at(day), endDate=at(day + 6),
+                     description=country, destinations=[destination], participants=[{"name": "Maya"}])
+        cover(record, key)
     add("transportations", trip=trip, type="train", origin="Lisbon Santa Apolónia", destination="Porto Campanhã",
         departureTime=at(0, 9), arrivalTime=at(0, 12), metadata={"provider": "Alfa Pendular"})
     for day, hour, name, address in [(0, 14, "Ribeira walking tour", "Praça da Ribeira, Porto"),
@@ -94,8 +111,9 @@ def verify(page, api, auth):
         assert response.ok, (collection, response.status)
         return response.json()["items"]
 
-    trip, = records("trips")
-    assert trip["name"] == title and len(records("airlines")) > 10
+    trips = records("trips")
+    assert len(trips) == 4 and len(records("airlines")) > 10
+    trip, = [item for item in trips if item["name"] == title]
     assert len(records("activities")) == 4 and len(records("trip_expenses")) == 4
     doc, = records("trip_attachments")
     path = f"/api/files/trip_attachments/{doc['id']}/{doc['file']}"
@@ -103,6 +121,13 @@ def verify(page, api, auth):
     print(phase, "verified trip, expenses, airline import and downloaded attachment")
     page.goto("/", wait_until="domcontentloaded")
     expect(page.get_by_text(title, exact=True).first).to_be_visible()
+    covers = page.get_by_alt_text("Cover Image", exact=True)
+    expect(covers).to_have_count(4)
+    widths = covers.evaluate_all(
+        "images => Promise.all(images.map(async img => {await img.decode(); return img.naturalWidth}))"
+    )
+    assert all(width >= 300 for width in widths)
+    print(phase, "verified all four trip cover thumbnails")
     capture(page, "home")
     page.goto("/trips/" + trip["id"], wait_until="domcontentloaded")
     expect(page.get_by_text(re.compile("Available offline")).first).to_be_visible()
