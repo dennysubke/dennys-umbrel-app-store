@@ -15,6 +15,8 @@ A family health record for medications, lab results and visits
 - Choose **Custom Reports** to select records and charts for an appointment. Check the patient and selected items before sharing a PDF.
 - You can import DICOM files under **Imaging Studies**. Large studies need free disk space and temporary space. Upload smaller batches if a large archive fails.
 
+On a phone, swipe across the vital signs table to reach the remaining measurements and row actions. The Umbrel package adds a small-screen scrolling rule to a temporary copy of the bundled page at startup. The image and your stored files stay unchanged.
+
 ## Backups and recovery
 
 Open **Admin Dashboard → Backup Management**, create a full backup and download it. A full backup contains a PostgreSQL dump and uploaded files. Treat it as sensitive, unencrypted data. Keep an encrypted copy off the device and test recovery on a separate installation. A PDF report contains only the items you selected.

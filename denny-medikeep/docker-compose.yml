@@ -23,10 +23,20 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     logging: *logs
-    command: ["/bin/sh", "-ec", "umask 077 && exec /app/entrypoint.sh"]
+    # Keep wide tables scrollable on phones. Use the image's own hashed assets.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        mkdir -p /tmp/medikeep-ui
+        cp -R /app/static/. /tmp/medikeep-ui/
+        sed -i 's|</head>|<style>@media(max-width:62em){.mantine-Paper-root:has(> table.mantine-Table-table){min-width:0;max-width:100%;overflow-x:auto}}</style></head>|' /tmp/medikeep-ui/index.html
+        exec /app/entrypoint.sh
     environment:
       TZ: Etc/UTC
       HOME: /tmp
+      STATIC_DIR: /tmp/medikeep-ui
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: medical_records

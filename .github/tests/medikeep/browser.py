@@ -65,6 +65,10 @@ def verify(page, api):
             "file": {"name": "sample.txt", "mimeType": "text/plain", "buffer": attachment},
         })
         assert upload.ok, upload.status
+        reading = api.post("/api/v1/vitals/", data={
+            "patient_id": patient, "recorded_date": "2026-01-02T10:00:00Z", "heart_rate": 76,
+        })
+        assert reading.ok, reading.status
         backup = api.post("/api/v1/admin/backups/create-full", data={"description": "Smoke test"}, timeout=90000)
         assert backup.ok, backup.status
 
@@ -87,7 +91,18 @@ def verify(page, api):
         assert any(bundle.read(n) == attachment for n in bundle.namelist() if n.startswith("uploads/"))
     page.goto("/medications")
     expect(page.get_by_text("Demo supplement", exact=True).first).to_be_visible()
-    print(phase, "verified records, original attachment, PDF and full backup contents")
+    page.set_viewport_size({"width": 393, "height": 852})
+    page.goto("/vitals")
+    table = page.locator("table").first
+    expect(table.locator("tbody")).to_contain_text("76")
+    table.scroll_into_view_if_needed()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert table.evaluate("""table => {
+        const panel = table.parentElement
+        panel.scrollLeft = panel.scrollWidth
+        return panel.scrollLeft > 0 && panel.getBoundingClientRect().right <= innerWidth
+    }""")
+    print(phase, "verified records, mobile table scrolling, attachment, PDF and backup contents")
 
 
 with sync_playwright() as pw:

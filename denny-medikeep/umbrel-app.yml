@@ -16,7 +16,7 @@ description: |-
 
   Records, uploads and local backups live on your Umbrel. In Backup Management, create a full backup and keep an encrypted copy on another device. Anyone with access to the backup can read sensitive data. MediKeep may contact GitHub for release notes. Only connect external services you trust.
 releaseNotes: |-
-  First Community Store release of MediKeep 0.76.1 for AMD64 and ARM64. Includes PostgreSQL 16, an individual initial password, HTTPS access and persistent storage for attachments and backups. You can set the time zone for scheduled backups in Umbrel.
+  First Community Store release of MediKeep 0.76.1 for AMD64 and ARM64. Includes PostgreSQL 16, an individual initial password, HTTPS access and persistent storage for attachments and backups. On phones, scroll across the vital signs table without moving the whole page. You can set the time zone for scheduled backups in Umbrel.
 developer: Alex Fair
 website: https://github.com/afairgiant/MediKeep/wiki
 repo: https://github.com/afairgiant/MediKeep
