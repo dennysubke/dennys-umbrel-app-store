@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-timetracker
+name: TimeTracker
+category: files
+version: "5.25.0"
+tagline: A time tracker that turns billable hours into invoices
+port: 28424
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-timetracker/logo.png
+description: |-
+  Start a timer when you begin a task or add hours later. Assign each entry to a client and project, set an hourly rate and mark which hours you can bill. The timer keeps running when you close the browser.
+
+  Compare hours across projects, check your budget and turn billable entries into a PDF invoice. Track payments and export time reports for your records. Choose Focus mode for solo work or enable team features such as Kanban boards and approvals.
+
+  Keep Require Umbrel login enabled. Trust the Umbrel HTTPS certificate on your device and complete the setup wizard. Sign in as admin with the initial password shown by Umbrel. Enter it again as your current password, then choose a new one. Leave self-registration off unless you want other people with access to create accounts.
+
+  Your records and uploads stay on Umbrel. Usage statistics are disabled for this package, even if the setup checkbox is selected. TimeTracker may contact GitHub to check for updates. Integrations such as email and payment services require separate configuration.
+releaseNotes: |-
+  First Community Store release of TimeTracker 5.25.0 for AMD64 and ARM64. Includes PostgreSQL, secure cookies, a unique initial administrator password and persistent storage for settings, receipts and invoices. This package also fixes the calendar view while a timer is running and restores both charts in the summary report.
+developer: DRYTRIX
+website: https://timetracker.drytrix.com
+repo: https://github.com/DRYTRIX/TimeTracker
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/467
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-timetracker/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-timetracker/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-timetracker/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Server time zone for scheduled jobs, for example Europe/Berlin. Choose your reporting time zone in TimeTracker.
