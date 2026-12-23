@@ -1,0 +1,50 @@
+manifestVersion: "2.0"
+id: denny-imagor-studio
+name: Imagor Studio
+category: files
+version: "1.2.5"
+tagline: A photo gallery with layers and reusable editing templates
+port: 28415
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imagor-studio/logo.png
+description: |-
+  Turn a landscape photo into a banner, add a title on a separate layer and save the layout for your next trip. Imagor Studio lets you browse folders, combine images and adjust colors in your browser. Export a copy as JPEG, WebP or AVIF while keeping the original intact.
+
+  Open Imagor Studio and choose a username and password for your administrator account. Drag photos into Home to store them on your Umbrel. Open a photo's menu and choose Edit. Press Ctrl+S or Command+S in the editor to save a reusable template.
+
+  To browse existing photos, choose a folder under Existing photos in Umbrel's app settings. It appears as Umbrel-Photos in the gallery and is read-only. Save templates and new uploads in Home.
+
+  Keep Require Umbrel login enabled. It also protects copied image links. The Unregistered badge is normal. You can use the gallery and editor without a license key.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Imagor Studio 1.2.5 adds Spanish, expands Chinese translations and returns a 404 when a source image is missing. Generated image URLs now respect the configured path prefix.
+developer: cshum
+website: https://studio.imagor.net
+repo: https://github.com/cshum/imagor-studio
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/452
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imagor-studio/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imagor-studio/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imagor-studio/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+folderAccess:
+  - id: existing-photos
+    name: Existing photos
+    note: Optional. Choose a folder to show as Umbrel-Photos. All gallery users can view its contents. Save uploads and templates outside this read-only folder.
+    mounts:
+      - service: web
+        targetPath: /app/gallery/Umbrel-Photos
+        readOnly: true
+environment:
+  - name: VIPS_CACHE_SIZE
+    services: [web]
+    default: "134217728"
+    options: ["67108864", "134217728", "268435456"]
+    note: Decoded image cache in bytes. Choose 64, 128 or 256 MiB in that order. Smaller values leave more memory for other apps.
