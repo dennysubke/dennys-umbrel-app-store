@@ -1,0 +1,58 @@
+name: Verify Pinchflat-NGX on Umbrel
+on:
+  pull_request:
+    paths:
+      - denny-pinchflat-ngx/**
+      - .github/tests/pinchflat-ngx/**
+      - .github/tests/putzonaut/umbrel-git-server.cjs
+      - .github/workflows/pinchflat-ngx.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Boot a disposable umbrelOS 2.1.1 host
+        run: |
+          # Keep Umbrel's HTTP, HTTPS and app listeners separate from runner services.
+          docker network create --subnet 10.211.61.0/24 testlan
+          docker run -d --name pinchflat-ngx-host --hostname umbrel --privileged --network testlan --cgroupns host \
+            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
+            ghcr.io/getumbrel/umbrelos:2.1.1@sha256:c517d38ca41b1b6e54248091f4817008039ae3ecd736eafc4198e2dca1808b91 /sbin/init
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/test-venv"
+          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
+          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
+      - name: Check login, session isolation, media import, seeking and persistence
+        run: bash .github/tests/pinchflat-ngx/install.sh
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker inspect pinchflat-ngx-host >/dev/null 2>&1 || exit 0
+          docker exec pinchflat-ngx-host docker ps -a --format '{{.Names}} {{.Status}}'
+          # Only show sanitized process and filesystem errors from the empty test instance.
+          for service in web gateway; do
+            docker exec pinchflat-ngx-host docker logs --tail 140 "denny-pinchflat-ngx_${service}_1" 2>&1 |
+              grep -Ei 'error|failed|cannot|permission|refused|not found|unable|exited|read-only' |
+              grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' |
+              sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | tail -20 | cut -c1-220 || true
+          done
+      - name: Remove disposable test host
+        if: always()
+        run: |
+          docker rm -fv pinchflat-ngx-repo pinchflat-ngx-host || true
+          docker network rm testlan || true

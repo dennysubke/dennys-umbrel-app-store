@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Create the default archive as the Files user before Docker can create it
+# as root. Leave existing files and custom archive permissions untouched.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Downloads/Pinchflat-NGX"

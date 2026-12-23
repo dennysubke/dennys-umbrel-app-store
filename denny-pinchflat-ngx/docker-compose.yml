@@ -1,0 +1,74 @@
+services:
+  app_proxy:
+    networks: [default, pinchflat]
+    environment:
+      APP_HOST: denny-pinchflat-ngx_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  # Cookies belong to a host, regardless of port. Keep the two editions independent.
+  gateway:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    networks: [pinchflat]
+    depends_on: [web]
+    restart: on-failure
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev,noexec,size=32m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthcheck"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  web:
+    image: ghcr.io/thebadfella/pinchflat-ngx:2026.12.1@sha256:173086af1891a95eedc2b3422f3111c633b84a4086b3cdc2795a9be05631afc1
+    networks: [pinchflat]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      RETENTION_TIMEZONE: Etc/UTC
+      UMASK: "027"
+      ALLOW_IFRAME_EMBED: "false"
+      SECURE_SESSION_COOKIE: "true"
+      RELEASE_DISTRIBUTION: none
+      PINCHFLAT_RUNTIME_DIR: /run/pinchflat
+      RELEASE_TMP: /tmp/release
+      ERL_CRASH_DUMP: /tmp/erl_crash.dump
+      TMPFILE_PATH: /work
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/work:/work
+      - ${UMBREL_ROOT}/home/Downloads/Pinchflat-NGX:/downloads
+    # Only the private runtime needs exec for the copy of yt-dlp seeded at boot.
+    tmpfs:
+      - /run/pinchflat:rw,exec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=192m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8945/healthcheck"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging: *logs
+
+networks:
+  pinchflat: {}

@@ -1,0 +1,57 @@
+manifestVersion: "2.0"
+id: denny-pinchflat-ngx
+name: Pinchflat-NGX
+category: media
+version: "2026.12.1"
+tagline: A YouTube archiver for channels, playlists and individual videos
+port: 8930
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:Pinchflat-NGX
+    name: Video archive
+    note: Choose a dedicated writable folder. The default is Downloads/Pinchflat-NGX. Move existing files yourself before switching. Retention rules can delete videos.
+    mounts:
+      - service: web
+        targetPath: /downloads
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the interface and logs, for example Europe/Berlin.
+  - name: RETENTION_TIMEZONE
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the daily retention check at 01:00. Choose the same time zone as above for local time.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinchflat-ngx/logo.png
+description: |-
+  Follow a YouTube channel, pick episodes from a playlist or save a single video to your Umbrel. Pinchflat-NGX checks your sources for new uploads and organizes the files by the rules you choose.
+
+  Start with New Media Profile. Give the profile a name, choose a resolution, subtitle preferences and a file naming pattern, then save it. Select New Source and paste a channel, playlist or video URL. You can also import subscriptions from Google Takeout or add an archived channel to register existing downloads.
+
+  Find your videos in Files → Downloads → Pinchflat-NGX. You can choose a different folder in Umbrel. Use a dedicated folder and check your retention settings before enabling automatic cleanup. Only save media you have permission to download.
+
+  NGX runs separately from the original Pinchflat. It has its own settings, database and archive. Keep Require Umbrel login enabled. External podcast and API clients must also pass the Umbrel login.
+releaseNotes: |-
+  This first Umbrel release uses Pinchflat-NGX 2026.12.1 for AMD64 and ARM64. It separates video links from downloader options and validates uploaded cookie files before replacing the previous file.
+developer: TheBadFella
+website: https://github.com/TheBadFella/Pinchflat-NGX/wiki
+repo: https://github.com/TheBadFella/Pinchflat-NGX
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/461
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinchflat-ngx/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinchflat-ngx/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinchflat-ngx/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/work/*
+  - data/config/logs/*
