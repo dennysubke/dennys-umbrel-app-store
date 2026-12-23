@@ -36,7 +36,18 @@ with sync_playwright() as pw:
     for path in ("/", "/api/v1/messages", "/api/v1/info", "/api/events"):
         response = api.get(path, max_redirects=0)
         assert response.status in (301, 302, 303, 307, 308) and "/app-auth" in response.headers["location"], path
-    assert api.post("/api/v1/send", data={}, headers={"Origin": origin}, max_redirects=0).status == 401
+    # A guest may receive a login redirect from Umbrel before Mailpit sees
+    # the request. Submit a valid payload and verify the inbox count below.
+    blocked = api.post("/api/v1/send", data={
+        "From": {"Email": "guest@example.test"},
+        "To": [{"Email": "recipient@example.test"}],
+        "Subject": "Guest mail must never arrive",
+        "Text": "Denied by the Umbrel gateway",
+    }, headers={"Origin": origin}, max_redirects=0)
+    print(phase, "Unauthenticated API submission returned", blocked.status)
+    assert blocked.status in (401, 403) or (
+        blocked.status in (301, 302, 303, 307, 308) and "/app-auth" in blocked.headers["location"]
+    )
     assert api.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}).ok
     page = context.new_page()
     page.set_default_timeout(30000)
