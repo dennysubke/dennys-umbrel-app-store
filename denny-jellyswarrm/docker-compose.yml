@@ -1,0 +1,70 @@
+x-runtime: &runtime
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-jellyswarrm_gateway_1
+      APP_PORT: 8080
+      # The Jellyfin protocol and embedded player use root-level routes.
+      # Require an Umbrel session for all management pages and actions.
+      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_WHITELIST: "*"
+      PROXY_AUTH_BLACKLIST: "/ui,/ui/*"
+
+  gateway:
+    <<: *runtime
+    restart: on-failure
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: ["nginx", "-e", "stderr", "-g", "daemon off;"]
+    networks: [frontend, backend]
+    depends_on:
+      web: {condition: service_healthy}
+    volumes:
+      - ${APP_DATA_DIR}/runtime/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/ready"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    <<: *runtime
+    restart: on-failure
+    image: ghcr.io/llukas22/jellyswarrm:1.0.0@sha256:d60beac8e488d47bad5bf3dad89ade0c33820b6c9ba7e2b3c02763825254271e
+    networks: [backend]
+    extra_hosts:
+      - "umbrel-host:host-gateway"
+    stop_grace_period: 30s
+    entrypoint: ["/bin/sh", "/opt/umbrel/start.sh"]
+    environment:
+      JELLYSWARRM_USERNAME: admin
+      JELLYSWARRM_PASSWORD: ${APP_PASSWORD:?Missing Jellyswarrm admin password}
+      UMBREL_APP_HOST: ${APP_DENNY_JELLYSWARRM_HOST:?Missing Umbrel hostname}
+      UMBREL_APP_PORT: ${APP_PROXY_PORT:?Missing Umbrel port}
+      RUST_LOG: warn
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/data
+      - ${APP_DATA_DIR}/runtime/start.sh:/opt/umbrel/start.sh:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "3", "-o", "/dev/null", "http://127.0.0.1:3000/ready"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+networks:
+  frontend: {internal: true}
+  backend: {}

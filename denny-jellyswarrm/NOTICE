@@ -1,0 +1,16 @@
+Jellyswarrm 1.0.0 by LLukas22 and contributors, distributed under GNU GPL v2.
+Source and license for the unmodified upstream release
+https://github.com/LLukas22/Jellyswarrm/tree/v1.0.0
+https://github.com/LLukas22/Jellyswarrm/blob/v1.0.0/LICENSE
+
+The icon uses the Jellyswarrm management UI mark on a dark background.
+https://github.com/LLukas22/Jellyswarrm/blob/v1.0.0/crates/jellyswarrm-proxy/src/ui/resources/icon.svg
+Jellyfin and Jellyfin Web belong to the Jellyfin project and its contributors.
+https://github.com/jellyfin/jellyfin-web
+
+The gallery shows two local Jellyfin servers and the bundled web player.
+The sample films and accounts are fictional. Poster photos are from
+Unsplash (https://unsplash.com/license). No sample media ships with the app.
+
+Umbrel packaging and startup configuration, 23 December 2026
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-jellyswarrm
