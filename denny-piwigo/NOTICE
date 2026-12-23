@@ -1,0 +1,14 @@
+Piwigo 16.5.0
+Copyright 2008-2024 Piwigo Team, 2003-2008 PhpWebGallery Team and
+2002-2003 Pierrick LE GALL. GNU GPL version 2 or later.
+Piwigo is a registered trademark.
+https://github.com/Piwigo/Piwigo/tree/16.5.0
+
+The store icon renders the original Piwigo camera on a light tile.
+https://github.com/Piwigo/Piwigo/blob/16.5.0/themes/default/icon/piwigo.org-icon%201.svg
+The screenshots show a local Piwigo gallery with sample landscape photographs
+from Unsplash (https://unsplash.com/license). No photos or sample accounts
+are installed with this package.
+
+Umbrel packaging and startup configuration, 23 December 2026
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-piwigo
