@@ -1,0 +1,218 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-opnform_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Leave registration, sign-in, /api/open and account settings behind Umbrel.
+      # The separate /api/forms routes serve respondents and enforce form visibility.
+      PROXY_AUTH_WHITELIST: >-
+        /forms/*,/api/forms/*,/api/upload-file,/api/content/feature-flags,/api/fonts,
+        /_nuxt/*,/_nuxt_icon/*,/api/_nuxt_icon/*,/_i18n/*,/img/*,/fonts/*,/icons/*,/widgets/*,/favicon.ico
+
+  web:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+    image: nginx:1.30.7@sha256:7fad6c0dff97965adbddf28027d934b111fc0221a554315dc274712f3fba24d3
+    networks: [frontend, application]
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ${APP_DATA_DIR}/config/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m,uid=101,gid=101,mode=0700
+    depends_on:
+      api: {condition: service_healthy}
+      client: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/healthcheck >/dev/null && curl -fsS http://127.0.0.1:8080/img/logo.svg >/dev/null"]
+      start_period: 60s
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  client:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    image: jhumanj/opnform-client:2.9.0@sha256:534703386aee6bac4300593737f03b4bb839b1a3caab5afc0fa18aee6dc7813f
+    networks: [application]
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=96m,uid=1000,gid=1000,mode=0700
+    environment:
+      NUXT_TELEMETRY_DISABLED: "1"
+      NUXT_PUBLIC_ENV: production
+      NUXT_PUBLIC_APP_URL: &origin https://${APP_DENNY_OPNFORM_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing port}
+      NUXT_PUBLIC_API_BASE: https://${APP_DENNY_OPNFORM_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing port}/api
+      NUXT_PRIVATE_API_BASE: http://web:8080/api
+      NUXT_API_SECRET: ${APP_DENNY_OPNFORM_FRONT:?Missing frontend secret}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/img/logo.svg"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  api:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    image: jhumanj/opnform-api:2.9.0@sha256:09479c9fbc2456896f2d8cf4be9d07a0d93051436eb002ac8e58387664e6a674
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    stop_grace_period: 2m
+    volumes: &storage
+      - ${APP_DATA_DIR}/data/files:/usr/share/nginx/html/storage
+      - ${APP_DATA_DIR}/config/start-api.sh:/etc/opnform/start-api.sh:ro
+    tmpfs: &php-tmp
+      - /tmp:rw,noexec,nosuid,nodev,size=192m,uid=1000,gid=1000,mode=0700
+      - /usr/share/nginx/html/bootstrap/cache:rw,noexec,nosuid,nodev,size=32m,uid=1000,gid=1000,mode=0700
+    environment: &php-env
+      APP_ENV: production
+      APP_NAME: OpnForm
+      APP_DEBUG: "false"
+      SELF_HOSTED: "true"
+      APP_URL: *origin
+      FRONT_URL: *origin
+      APP_KEY: ${APP_DENNY_OPNFORM_KEY:?Missing Laravel key}
+      JWT_SECRET: ${APP_DENNY_OPNFORM_JWT:?Missing JWT key}
+      JWT_TTL: "1440"
+      FRONT_API_SECRET: ${APP_DENNY_OPNFORM_FRONT:?Missing frontend secret}
+      LOG_CHANNEL: errorlog
+      LOG_LEVEL: warning
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: opnform
+      DB_USERNAME: opnform
+      DB_PASSWORD: ${APP_DENNY_OPNFORM_DB:?Missing database password}
+      REDIS_HOST: redis
+      CACHE_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: redis
+      FILESYSTEM_DRIVER: local
+      LOCAL_FILESYSTEM_VISIBILITY: private
+      OPNFORM_TELEMETRY_DISABLED: "true"
+      IP_LOCATION_PROVIDER: none
+      SHOW_OFFICIAL_TEMPLATES: "false"
+      MAIL_MAILER: array
+      MAIL_FROM_NAME: OpnForm
+      MAIL_FROM_ADDRESS: forms@example.invalid
+      MAIL_PORT: "587"
+    networks: [application, backend, outbound]
+    entrypoint: ["/bin/sh", "/etc/opnform/start-api.sh"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  worker:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    image: jhumanj/opnform-api:2.9.0@sha256:09479c9fbc2456896f2d8cf4be9d07a0d93051436eb002ac8e58387664e6a674
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    stop_grace_period: 2m
+    networks: [backend, outbound]
+    volumes: *storage
+    tmpfs: *php-tmp
+    environment: *php-env
+    depends_on:
+      api: {condition: service_healthy}
+    entrypoint: ["php", "-d", "memory_limit=512M", "artisan", "queue:work"]
+    command: ["--queue=default,form-view-country", "--sleep=2", "--tries=3", "--timeout=75"]
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "^php .*artisan queue:work"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+
+  scheduler:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    image: jhumanj/opnform-api:2.9.0@sha256:09479c9fbc2456896f2d8cf4be9d07a0d93051436eb002ac8e58387664e6a674
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    stop_grace_period: 2m
+    networks: [backend, outbound]
+    volumes: *storage
+    tmpfs: *php-tmp
+    environment: *php-env
+    depends_on:
+      api: {condition: service_healthy}
+    entrypoint: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      test: ["CMD", "php", "artisan", "app:scheduler-status", "--mode=check", "--max-minutes=3"]
+      start_period: 90s
+      start_interval: 10s
+      interval: 60s
+      timeout: 15s
+      retries: 4
+
+  postgres:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    networks: [backend]
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_DB: opnform
+      POSTGRES_USER: opnform
+      POSTGRES_PASSWORD: ${APP_DENNY_OPNFORM_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "opnform", "-d", "opnform"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  redis:
+    restart: on-failure
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [backend]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    stop_grace_period: 1m
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+networks:
+  frontend: {}
+  application: {internal: true}
+  backend: {internal: true}
+  outbound: {}
