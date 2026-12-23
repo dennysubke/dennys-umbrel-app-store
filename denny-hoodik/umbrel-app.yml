@@ -1,0 +1,70 @@
+manifestVersion: "2.0"
+id: denny-hoodik
+storage:
+  dataRoot: data
+category: files
+name: Hoodik
+version: "2.6.5"
+tagline: An end-to-end encrypted drive for files and notes
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hoodik/logo.png
+description: |-
+  Keep documents, photos and Markdown notes together on your Umbrel. Hoodik encrypts your files in the browser before uploading them. Search by name, revisit earlier versions of a note and choose who can read or edit a shared folder.
+
+  Open Hoodik over HTTPS and keep Require Umbrel login enabled during setup. Choose Create an Account to become the first administrator. Save the recovery key somewhere safe outside Hoodik. If you forget your password, you will need that key to recover your files.
+
+  Email is optional and off by default. Turn off Allow public registration in Hoodik settings once your accounts are set up. Umbrel login also protects shared links and blocks direct mobile app access. See the package README before enabling external access.
+
+  Hoodik is licensed for non-commercial use under CC BY-NC 4.0.
+releaseNotes: |-
+  Hoodik 2.6.5 accepts email addresses regardless of capitalization at sign-in, improves validation of shared links and counts changes to shared files against the owner's storage quota.
+developer: Tibor Hudik
+website: https://hoodik.io
+repo: https://github.com/hudikhq/hoodik
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+dependencies: []
+permissions: []
+port: 28414
+requiresHttps: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hoodik/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hoodik/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hoodik/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: APP_URL
+    services: [web]
+    note: Leave unset for your local Umbrel address. For a dedicated HTTPS domain, enter its full origin, for example https://drive.example.org.
+  - name: MAILER_TYPE
+    services: [web]
+    default: none
+    options: [none, smtp]
+    note: Leave email off during setup. Select smtp after entering your outgoing mail settings.
+  - name: SMTP_ADDRESS
+    services: [web]
+    note: Outgoing mail server hostname without a scheme or port.
+  - name: SMTP_PORT
+    services: [web]
+    default: "587"
+    note: Use 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_USERNAME
+    services: [web]
+    note: Mail account username. Set both username and password for authenticated SMTP.
+  - name: SMTP_PASSWORD
+    services: [web]
+    note: Use a dedicated app password. Anyone with access to Umbrel app settings can see it.
+  - name: SMTP_DEFAULT_FROM_EMAIL
+    services: [web]
+    note: Sender email address authorized by your provider.
+  - name: SMTP_DEFAULT_FROM_NAME
+    services: [web]
+    default: Hoodik
+    note: Sender name for invitations and notifications.
+  - name: TAR_TRANSFER_DISABLED
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true to send individual chunks when your reverse proxy limits request sizes.
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/451
