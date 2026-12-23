@@ -1,0 +1,14 @@
+FitTrackee 1.4.0 — SamR1 and FitTrackee contributors
+GNU Affero General Public License, version 3 only
+https://github.com/SamR1/FitTrackee/tree/v1.4.0
+
+Original FitTrackee artwork
+https://github.com/SamR1/FitTrackee/blob/v1.4.0/fittrackee_client/public/img/icons/android-chrome-512x512.png
+Rendered at 256 × 256 for the Umbrel Community Store.
+
+Umbrel integration and first-login client fix, 23 December 2026
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-fittrackee
+See umbrel_web.py for the in-memory change to the privacy policy refresh action.
+
+Map data © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright

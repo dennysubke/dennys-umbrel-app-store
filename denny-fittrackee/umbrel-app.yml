@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-fittrackee
+name: FitTrackee
+category: files
+version: "1.4.0"
+tagline: A training log for outdoor workouts, routes and personal records
+port: 28428
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fittrackee/logo.png
+description: |-
+  Log a run, ride or hike on your Umbrel. Import a GPX, FIT, TCX, KML or KMZ file from your watch or phone, or enter a workout by hand. See your training calendar, compare monthly distances and check how much elevation you gained.
+
+  Trust the Umbrel HTTPS certificate and keep Require Umbrel login enabled. Sign in with owner@fittrackee.invalid and the initial password shown in Umbrel. Review the privacy policy, change your email and password under Profile → Account, then set your time zone in Preferences. Registration starts closed. Email delivery and password reset by email are off.
+
+  Follow a route on the map, compare speed with elevation and see which paths you use most on the heatmap. Track mileage on your bikes and shoes, attach photos to an outing or download an archive of your data.
+
+  Workout files and exports stay on your Umbrel. Maps and previews request tiles from OpenStreetMap by default. Place searches use Nominatim. These providers can see the areas you view or search for. The Umbrel login also applies to the API, which can prevent third-party clients from connecting.
+releaseNotes: |-
+  First Community Store release of FitTrackee 1.4.0 for AMD64 and ARM64. Includes triathlon support, route heatmaps, a choice of map layers and background processing for ZIP imports and account exports.
+developer: SamR1
+website: https://docs.fittrackee.org/en/
+repo: https://github.com/SamR1/FitTrackee
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/471
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fittrackee/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fittrackee/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fittrackee/3.webp
+path: ""
+defaultUsername: owner@fittrackee.invalid
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/tiles/*
+environment:
+  - name: JWT_SESSION_DURATION
+    services: [web, worker]
+    default: "60"
+    options: ["15", "30", "60", "120", "240", "480", "1440"]
+    note: FitTrackee session lifetime in minutes. Active sessions refresh automatically.
