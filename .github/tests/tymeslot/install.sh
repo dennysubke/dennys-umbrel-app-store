@@ -191,6 +191,13 @@ for phase in install restart; do
   if [[ $phase == restart ]]; then cmp -s "$fixture/keys-install" "$fixture/keys-restart"; fi
   printf '%s\n%s\n%s\n' "$password" "$account" "$dav_pass" | \
     xvfb-run -a python3 -u .github/tests/tymeslot/browser.py "$domain" "$phase"
+  # A browser confirmation alone does not prove that the calendar write succeeded.
+  for attempt in {1..45}; do
+    if host docker exec calendar grep -rqs 'BEGIN:VEVENT' /data/collections/collection-root/alex/studio; then break; fi
+    sleep 2
+  done
+  host docker exec calendar grep -rqs 'BEGIN:VEVENT' /data/collections/collection-root/alex/studio
+  echo "Confirmed the CalDAV event on $phase"
   host docker network disconnect ci-caldav "$web"
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null

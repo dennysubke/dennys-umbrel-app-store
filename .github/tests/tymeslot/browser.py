@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, expect, sync_playwright
 
 domain, phase = sys.argv[1:]
 base = f"https://{domain}"
@@ -67,7 +67,44 @@ def onboarding(page):
     return address
 
 
-def verify(page):
+def book_as_guest(page, address):
+    # Reuse only the Umbrel access granted before either Tymeslot form was opened.
+    # This browser has no Tymeslot account and never receives the admin session.
+    page.goto(address, wait_until="domcontentloaded")
+    connected(page)
+    expect(page.get_by_text("Consultation", exact=True).first).to_be_visible()
+    capture(page, "booking")
+    page.locator('[data-testid="duration-option"]:visible').first.click()
+    days = page.locator('[data-testid="calendar-day"]:not([disabled]):visible')
+    try:
+        days.first.wait_for(timeout=15000)
+    except PlaywrightTimeout:
+        # The remaining days this month can all be weekends or outside working hours.
+        page.locator('button[phx-click="next_month"]:visible').first.click()
+        days.first.wait_for()
+    day = days.nth(1) if days.count() > 1 else days.first
+    selected = day.get_attribute("data-value")
+    day.click()
+    expect(page.locator(f'[data-testid="calendar-day"][data-value="{selected}"]:visible').first
+           ).to_have_attribute("aria-pressed", "true")
+    slot = page.locator('[data-testid="time-slot"]:visible').first
+    slot.click()
+    advance = page.locator('[data-testid="next-step"]:visible').first
+    expect(advance).to_be_enabled()
+    capture(page, "schedule")
+    advance.click()
+    form = page.locator('[data-testid="booking-form"]:visible').first
+    expect(form).to_be_visible()
+    capture(page, "details")
+    form.locator('input[name="booking[name]"]').fill("Jamie Carter")
+    form.locator('input[name="booking[email]"]').fill("jamie.carter@example.com")
+    page.wait_for_timeout(2100)
+    page.locator('[data-testid="submit-booking"]:visible').first.click()
+    expect(page.locator('[data-testid="confirmation-heading"]').first).to_be_visible(timeout=50000)
+    print("Confirmed the guest appointment with email delivery off")
+
+
+def verify(page, guest_state):
     api = page.context.request
     assert api.get("/healthcheck").json()["status"] in ("ok", "degraded")
     page.goto("/auth/signup" if first else "/auth/login", wait_until="domcontentloaded")
@@ -105,10 +142,22 @@ def verify(page):
             page.goto("/dashboard/" + view, wait_until="domcontentloaded")
             connected(page)
             capture(page, view)
-        page.goto(address, wait_until="domcontentloaded")
+        guest = page.context.browser.new_context(
+            base_url=origin, storage_state=guest_state, locale="en-US", service_workers="block",
+            viewport={"width": 1490, "height": 720}, device_scale_factor=1.5)
+        guest.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == domain else r.abort())
+        visitor = guest.new_page()
+        try:
+            book_as_guest(visitor, address)
+        except Exception:
+            print("Guest view:", visitor.locator("h1:visible, h2:visible").all_text_contents()[:5])
+            print("Booking messages:", visitor.locator('[role="alert"]:visible').all_text_contents()[:4])
+            raise
+        finally:
+            guest.close()
+        page.goto("/dashboard/meetings", wait_until="domcontentloaded")
         connected(page)
-        expect(page.get_by_text("Consultation", exact=True).first).to_be_visible()
-        capture(page, "booking")
+        capture(page, "meetings")
 
 
 with sync_playwright() as pw:
@@ -130,7 +179,7 @@ with sync_playwright() as pw:
         page.wait_for_url(origin + "/**")
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     try:
-        verify(page)
+        verify(page, context.storage_state())
     except Exception:
         print("Last screen:", urlparse(page.url).path)
         print("Visible headings:", page.locator("h1:visible, h2:visible").all_text_contents()[:6])
