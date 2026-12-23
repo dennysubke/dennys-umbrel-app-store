@@ -1,0 +1,123 @@
+'use strict'
+
+// This service has no IP listener. Construct every request to the engine here.
+// Never forward a client path, query string, body or headers to the host.
+const fs = require('node:fs')
+const http = require('node:http')
+const socket = '/run/inventory/ports.sock'
+const engine = '/var/run/docker.sock'
+
+async function read(socketPath, path) {
+  const response = await new Promise((resolve, reject) => {
+    http.get({socketPath, path, signal: AbortSignal.timeout(5000)}, resolve).on('error', reject)
+  })
+  let body = ''
+  response.setEncoding('utf8')
+  for await (const chunk of response) {
+    body += chunk
+    if (body.length > 16 * 1024 * 1024) throw Error('Oversized response')
+  }
+  if (response.statusCode !== 200) throw Error('Inventory unavailable')
+  return path === '/_ping' ? body : JSON.parse(body)
+}
+
+function labels(source = {}) {
+  const keys = ['com.docker.compose.project', 'com.docker.compose.service', 'com.docker.compose.container-number']
+  return Object.fromEntries(keys.filter(k => typeof source?.[k] === 'string').map(k => [k, source[k]]))
+}
+
+function summary({Id, Names, Image, Created, Status, State, Ports, Labels, HostConfig}) {
+  return {Id, Names, Image, Created, Status, State, Ports, Labels: labels(Labels),
+    HostConfig: {NetworkMode: HostConfig?.NetworkMode}}
+}
+
+function details({Id, Name, Created, RestartCount, Config, State, HostConfig, NetworkSettings}) {
+  const {Status, Running, ExitCode, StartedAt, FinishedAt, Health} = State
+  const {NetworkMode, RestartPolicy, PortBindings} = HostConfig
+  return {
+    Id, Name, Created, RestartCount,
+    Config: {Image: Config.Image, ExposedPorts: Config.ExposedPorts, Labels: labels(Config.Labels)},
+    State: {Status, Running, ExitCode, StartedAt, FinishedAt, Health: Health && {Status: Health.Status}},
+    HostConfig: {NetworkMode, RestartPolicy, PortBindings},
+    NetworkSettings: {Ports: NetworkSettings.Ports}
+  }
+}
+
+// Only local listening endpoints leave the reader. Skip established sockets,
+// remote addresses, socket inodes, process IDs and connected UDP clients.
+async function listeners(directory = '/tables') {
+  const rows = []
+  for (const table of ['tcp', 'tcp6', 'udp', 'udp6']) {
+    const protocol = table.slice(0, 3)
+    const data = await fs.promises.readFile(directory + '/' + table, 'utf8')
+    for (const line of data.trim().split('\n').slice(1)) {
+      const [, local, , state] = line.trim().split(/\s+/)
+      if (state !== (protocol === 'tcp' ? '0A' : '07')) continue
+      const [address, port] = local.split(':')
+      const host_port = parseInt(port, 16)
+      if (!host_port || !/^(?:[\da-f]{8}|[\da-f]{32})$/i.test(address)) continue
+      const bytes = Buffer.from(address, 'hex').swap32()
+      const host_ip = bytes.length === 4 ? [...bytes].join('.') :
+        new URL('http://[' + bytes.toString('hex').match(/.{4}/g).join(':') + ']').hostname.slice(1, -1)
+      rows.push({host_ip, host_port, protocol})
+    }
+  }
+  return rows
+}
+
+async function inventory(url, get) {
+  const [path, query] = url.split('?', 2)
+  if (path === '/listeners') return listeners()
+  if (path === '/_ping') return get('/_ping')
+  if (path === '/version') {
+    const {Version, ApiVersion, Os, Arch} = await get('/version')
+    return {Version, ApiVersion, Os, Arch}
+  }
+  if (path === '/info') {
+    const {Name, ContainersRunning, Containers, Images, KernelVersion, OperatingSystem,
+      OSType, Architecture, NCPU, MemTotal, Driver, LoggingDriver, CgroupDriver} = await get('/info')
+    return {Name, ContainersRunning, Containers, Images, KernelVersion, OperatingSystem,
+      OSType, Architecture, NCPU, MemTotal, Driver, LoggingDriver, CgroupDriver}
+  }
+  if (path === '/containers/json') {
+    const all = ['1', 'true'].includes(new URLSearchParams(query).get('all'))
+    const containers = await get(all ? '/containers/json?all=1' : '/containers/json')
+    return containers.map(summary)
+  }
+  const match = /^\/containers\/([a-f0-9]{12}|[a-f0-9]{64})\/(json|stats)$/.exec(path)
+  if (!match) return null
+  const prefix = '/containers/' + match[1]
+  if (match[2] === 'json') return details(await get(prefix + '/json'))
+  const {read, cpu_stats, precpu_stats, memory_stats} = await get(prefix + '/stats?stream=0&one-shot=1')
+  return {read, cpu_stats, precpu_stats, memory_stats}
+}
+
+function serve(get) {
+  const server = http.createServer({maxHeaderSize: 4096, requestTimeout: 8000}, async (req, res) => {
+    try {
+      const data = req.method === 'GET' ? await inventory(req.url, get) : null
+      if (data === null) return res.writeHead(403).end('{}')
+      if (typeof data === 'string') return res.end(data)
+      res.writeHead(200, {'Content-Type': 'application/json'}).end(JSON.stringify(data))
+    } catch {
+      res.writeHead(502).end('{}')
+    }
+  })
+  server.maxRequestsPerSocket = 1
+  server.maxConnections = 128
+  server.setTimeout(8000)
+  return server
+}
+
+if (require.main === module) {
+  if (process.argv[2] === 'check') {
+    Promise.all([read(socket, '/version'), read(socket, '/listeners')])
+      .then(([version]) => process.exit(version.Version ? 0 : 1)).catch(() => process.exit(1))
+  } else {
+    process.umask(0o007)
+    fs.rmSync(socket, {force: true})
+    serve(path => read(engine, path)).listen(socket, () => fs.chmodSync(socket, 0o660))
+  }
+}
+
+module.exports = {serve, listeners}

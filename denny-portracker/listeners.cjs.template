@@ -1,0 +1,22 @@
+'use strict'
+
+// Read the host's listening ports instead of entering its namespaces or
+// accidentally reporting the web container's own interfaces as the host.
+const http = require('node:http')
+const {collectors: {docker: DockerCollector, system: SystemCollector}} = require(process.cwd() + '/collectors')
+
+async function systemPorts() {
+  const response = await new Promise((resolve, reject) => {
+    http.get({socketPath: process.env.DOCKER_HOST.slice('unix://'.length),
+      path: '/listeners', signal: AbortSignal.timeout(5000)}, resolve).on('error', reject)
+  })
+  let body = ''
+  for await (const chunk of response) body += chunk
+  if (response.statusCode !== 200) throw Error('Host listener inventory unavailable')
+  return JSON.parse(body).map(row => this.normalizePortEntry({...row, source: 'system'}))
+}
+
+DockerCollector.prototype._getLinuxSystemPorts = systemPorts
+SystemCollector.prototype.getPorts = systemPorts
+// There is no host PID namespace. Container attribution uses Docker port bindings.
+DockerCollector.prototype._getContainerProcesses = async () => []
