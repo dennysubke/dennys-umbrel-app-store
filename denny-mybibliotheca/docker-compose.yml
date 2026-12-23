@@ -1,0 +1,110 @@
+services:
+  app_proxy:
+    networks: [default, library]
+    environment:
+      APP_HOST: denny-mybibliotheca_web_1
+      APP_PORT: 5054
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: pickles4evaaaa/mybibliotheca:3.0.4@sha256:fa19c515010ecb79d852b61b0b2c504e5390ec0a77f6cfe75bbd07bf0e54b05e
+    networks: [library, backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SECRET_KEY: ${APP_DENNY_MYBIBLIOTHECA_SESSION:?Missing session key}
+      SECURITY_PASSWORD_SALT: ${APP_DENNY_MYBIBLIOTHECA_SALT:?Missing password salt}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: bibliotheca
+      POSTGRES_USER: bibliotheca
+      POSTGRES_PASSWORD: ${APP_DENNY_MYBIBLIOTHECA_DB:?Missing database password}
+      CACHE_REDIS_URL: redis://redis:6379/1
+      CACHE_REDIS_PREFIX: mybibliotheca
+      KUZU_REDIS_CACHE_ENABLED: "true"
+      KUZU_DB_PATH: /app/data/kuzu
+      GRAPH_DATABASE_ENABLED: "true"
+      AUTO_MIGRATE: "false"
+      WORKERS: "1"
+      LOG_LEVEL: WARNING
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/app/data
+      # Step 3 prepares a backup directory even when creating an empty library.
+      - ${APP_DATA_DIR}/data/migration_backups:/app/migration_backups
+      # The release template contains CSS inside JavaScript. Retire this overlay after the upstream fix.
+      - ${APP_DATA_DIR}/templates/reading_journey.html:/app/app/templates/stats/reading_journey.html:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      # Before the first administrator exists, Flask redirects /health to setup.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import http.client, json, sys
+          conn = http.client.HTTPConnection("127.0.0.1", 5054, timeout=6)
+          conn.request("GET", "/health")
+          res = conn.getresponse()
+          setup = res.status == 302 and res.getheader("Location") == "/auth/setup"
+          ready = res.status == 200 and json.load(res).get("status") == "healthy"
+          sys.exit(0 if setup or ready else 1)
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: bibliotheca
+      POSTGRES_USER: bibliotheca
+      POSTGRES_PASSWORD: ${APP_DENNY_MYBIBLIOTHECA_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bibliotheca", "-d", "bibliotheca"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    logging: *logs
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [backend]
+    user: "1000:1000"
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    tmpfs:
+      - /data:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    logging: *logs
+
+networks:
+  library: {}
+  backend: {internal: true}
