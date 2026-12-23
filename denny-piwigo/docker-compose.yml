@@ -1,0 +1,71 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-piwigo_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: piwigo/piwigo:16.5.0b@sha256:ab7d95dbdf8a3555332f938e6a3cf8895a37fa25391d81ed1c0edd9069cc81ae
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [frontend, backend]
+    depends_on:
+      db: {condition: service_healthy}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=384m
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+      DATABASE_PASSWORD: &dbpass ${APP_DENNY_PIWIGO_DB:?Missing database password}
+      TZ: UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/piwigo:/var/www/html/piwigo
+      - ${APP_DATA_DIR}/runtime:/opt/umbrel:ro
+    # Use the image's PHP, nginx and bundled Piwigo release as the app data owner.
+    entrypoint: ["/bin/sh", "/opt/umbrel/start.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:8080/identification.php"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  db:
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [backend]
+    environment:
+      MARIADB_DATABASE: piwigo
+      MARIADB_USER: piwigo
+      MARIADB_PASSWORD: *dbpass
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_PIWIGO_ROOT:?Missing database administrator password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 2m
+      start_interval: 3s
+      interval: 20s
+      timeout: 8s
+      retries: 8
+
+networks:
+  frontend: {}
+  backend: {internal: true}
