@@ -1,0 +1,177 @@
+x-origin: &origin https://${APP_DENNY_MAXUN_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+x-health: &health
+  interval: 30s
+  timeout: 5s
+  start_period: 90s
+  start_interval: 3s
+  retries: 5
+x-sandbox: &sandbox
+  user: "1000:1000"
+  restart: on-failure
+  init: true
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: *logs
+
+services:
+  app_proxy:
+    networks: [default, entry]
+    environment:
+      APP_HOST: denny-maxun_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Every handler in these two namespaces requires a Maxun X-API-Key.
+      PROXY_AUTH_WHITELIST: "/api/robots,/api/robots/*,/api/sdk/*"
+
+  web:
+    <<: *sandbox
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    networks: [entry, ui, api, objects]
+    entrypoint: ["nginx", "-e", "stderr", "-c", "/etc/nginx/maxun.conf", "-g", "daemon off;"]
+    depends_on:
+      frontend: {condition: service_healthy}
+      backend: {condition: service_healthy}
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/maxun.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+
+  frontend:
+    <<: *sandbox
+    image: getmaxun/maxun-frontend:v0.1.2@sha256:dd1cb448dc8e0024a03e0fea03d5219d6e5de09aac980c5afbd811b742889e7a
+    networks: [ui]
+    # Nginx resolves the backend URL for the current origin without editing the build.
+    command: ["serve", "-s", "build", "-l", "5173", "-n", "-L", "--no-port-switching"]
+    environment:
+      NO_UPDATE_CHECK: "1"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1))"]
+
+  backend:
+    <<: *sandbox
+    image: getmaxun/maxun-backend:v0.1.2@sha256:14a97c16987eb99507be029d97cff3e2a62e45cd7c4c691094f8557c5f440cb6
+    networks: [api, database, objects, automation]
+    # Winston duplicates console output to unbounded files. Keep only the
+    # size-limited Docker log and reserve temporary space for document jobs.
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir -p /tmp/logs
+        ln -sf /dev/null /tmp/logs/combined.log
+        ln -sf /dev/null /tmp/logs/error.log
+        exec node --max-old-space-size=4096 server/dist/server/src/server.js
+    stop_signal: SIGINT
+    stop_grace_period: 1m
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+      browser: {condition: service_healthy}
+    environment:
+      NODE_ENV: production
+      BACKEND_PORT: "8080"
+      PUBLIC_URL: *origin
+      BACKEND_URL: *origin
+      JWT_SECRET: ${APP_DENNY_MAXUN_JWT:?Missing JWT secret}
+      ENCRYPTION_KEY: ${APP_DENNY_MAXUN_KEY:?Missing encryption key}
+      SESSION_SECRET: ${APP_DENNY_MAXUN_SESSION:?Missing session key}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: maxun
+      DB_NAME: maxun
+      DB_PASSWORD: ${APP_DENNY_MAXUN_DB:?Missing database password}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: "9000"
+      MINIO_ACCESS_KEY: maxun
+      MINIO_SECRET_KEY: ${APP_DENNY_MAXUN_STORAGE:?Missing storage key}
+      MINIO_PUBLIC_URL: *origin
+      BROWSER_WS_HOST: browser
+      BROWSER_WS_PORT: "3001"
+      BROWSER_HEALTH_PORT: "3002"
+      BROWSER_SERVICE_TOKEN: ${APP_DENNY_MAXUN_BROWSER:?Missing browser token}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      WORKER_CONCURRENCY: "2"
+      MAXUN_TELEMETRY: "false"
+      ALLOW_PRIVATE_NAVIGATION_URLS: "false"
+      ALLOW_PRIVATE_WEBHOOK_URLS: "false"
+      LOGS_PATH: /tmp/logs
+      HOME: /tmp
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/auth/current-user').then(r=>process.exit(r.status===401?0:1))"]
+
+  browser:
+    <<: *sandbox
+    image: getmaxun/maxun-browser:v0.0.3@sha256:35a43529c97b5b41aa49d5d18d10ee25abe7f1ae09c2170aa0ee5b22a5be0e63
+    networks: [automation]
+    shm_size: 1gb
+    mem_limit: 2g
+    stop_grace_period: 30s
+    environment:
+      NODE_ENV: production
+      HOME: /tmp
+      BROWSER_WS_HOST: browser
+      BROWSER_WS_PORT: "3001"
+      BROWSER_HEALTH_PORT: "3002"
+      BROWSER_SERVICE_TOKEN: ${APP_DENNY_MAXUN_BROWSER:?Missing browser token}
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3002/health"]
+
+  minio:
+    <<: *sandbox
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
+    networks: [objects]
+    command: ["server", "/data"]
+    stop_grace_period: 1m
+    environment:
+      MINIO_ROOT_USER: maxun
+      MINIO_ROOT_PASSWORD: ${APP_DENNY_MAXUN_STORAGE:?Missing storage key}
+      MINIO_BROWSER: "off"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    networks: [database]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: maxun
+      POSTGRES_USER: maxun
+      POSTGRES_PASSWORD: ${APP_DENNY_MAXUN_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      <<: *health
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "maxun", "-d", "maxun"]
+    logging: *logs
+
+networks:
+  entry: {internal: true}
+  ui: {internal: true}
+  api: {internal: true}
+  database: {internal: true}
+  objects: {internal: true}
+  automation: {}

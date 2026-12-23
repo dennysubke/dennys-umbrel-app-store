@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-maxun
+name: Maxun
+category: developer
+version: "0.1.2"
+tagline: A no-code web scraper for collecting data and tracking changes
+port: 28422
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maxun/logo.png
+description: |-
+  Keep a price list up to date, follow a site's release notes or collect a set of articles as Markdown. Maxun calls each saved task a robot. Record clicks in the browser to extract particular fields, or enter a URL and choose which pages to visit.
+
+  Run a robot once or set a schedule. Compare results between runs, download text and screenshots, or use an API key to connect a script. Basic scraping works without an AI account. For AI features you can connect Ollama on your Umbrel or choose a supported provider.
+
+  On first launch, select Register to create a local Maxun account. Keep Require Umbrel login enabled. Anyone with access to the registration page can create an account. The robot and SDK APIs accept Maxun API keys directly.
+
+  Use sites you have permission to access. Maxun opens pages in a browser on your Umbrel. Large crawls and screenshots can use considerable memory and disk space. Start with one page and a short run. Private network targets are blocked by default.
+releaseNotes: |-
+  First Community Store release of Maxun 0.1.2 for AMD64 and ARM64. This version adds raw HTML output, page loading options and more control over which links a crawl follows.
+developer: Maxun
+website: https://www.maxun.dev
+repo: https://github.com/getmaxun/maxun
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/465
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maxun/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maxun/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maxun/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: WORKER_CONCURRENCY
+    services: [backend]
+    default: "2"
+    options: ["1", "2", "3", "4"]
+    note: Maximum number of background jobs Maxun processes at once. Lower this if memory is tight. Finish active runs before changing the setting.
