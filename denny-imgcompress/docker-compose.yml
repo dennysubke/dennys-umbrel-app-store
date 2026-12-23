@@ -1,0 +1,73 @@
+x-image: &image karimz1/imgcompress:1.0.0@sha256:384c1a99c9ba20580bc09d2ef10f8ef9f38f4d07e58dd73c09efb5bb98047a47
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, images]
+    environment:
+      APP_HOST: denny-imgcompress_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: "true"
+
+  # The bundled U²-Net model is readable only by the upstream image's UID.
+  # Prepare just the mount point for that user, without walking uploaded files.
+  setup:
+    image: *image
+    user: "0:0"
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: {disable: true}
+    volumes:
+      - ${APP_DATA_DIR}/data/jobs:/jobs
+    entrypoint: ["/container/venv/bin/python", "-I", "-B", "-S", "-c"]
+    command:
+      - |
+        import os
+        os.chown("/jobs", 65532, 65532)
+        os.chmod("/jobs", 0o700)
+    logging: *logs
+
+  web:
+    image: *image
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    networks: [images]
+    user: "65532:65532"
+    restart: on-failure
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      WEB_WORKERS: "1"
+      MAX_UPLOAD_SIZE_MB: "1024"
+      DISABLE_LOGO: "false"
+      DISABLE_STORAGE_MANAGEMENT: "true"
+      DISABLE_UPDATE_CHECK: "true"
+      PYTHONDONTWRITEBYTECODE: "1"
+      NUMBA_CACHE_DIR: /tmp/.numba
+      XDG_CACHE_HOME: /tmp/.cache
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    # ImgCompress stores job state, uploads and converted files together in /tmp.
+    volumes:
+      - ${APP_DATA_DIR}/data/jobs:/tmp
+    tmpfs:
+      - /container/backend/image_converter/presentation/web/static_site/config:rw,noexec,nosuid,nodev,size=1m,uid=65532,gid=65532,mode=0700
+    healthcheck:
+      test: ["CMD", "python", "/container/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      start_interval: 5s
+      retries: 5
+    logging: *logs
+
+networks:
+  images: {internal: true}

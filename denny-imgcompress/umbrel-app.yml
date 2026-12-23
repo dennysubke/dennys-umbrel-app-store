@@ -1,0 +1,54 @@
+manifestVersion: "2.0"
+id: denny-imgcompress
+name: ImgCompress
+category: files
+version: "1.0.0"
+tagline: A private image editor for compression, conversion and background removal
+port: 28421
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imgcompress/logo.png
+description: |-
+  Make a folder of photos small enough to share, turn HEIC files into JPEGs or export scans as PDFs. Choose an output format, drop in your files and download the results individually or as a ZIP. For formats such as WebP, you can set a target file size and let ImgCompress choose the quality.
+
+  Crop a picture to fit a thumbnail, add a title or place a logo on a separate layer. The built-in AI models can remove backgrounds and enlarge small images on your Umbrel's CPU. Large jobs can take a while, especially on a Raspberry Pi.
+
+  Keep Require Umbrel login enabled. ImgCompress has no separate accounts. Your files stay on your Umbrel during processing. You can close the tab after upload and return in the same browser.
+
+  Download the copies you want to keep. ImgCompress cleans up results after 48 hours of inactivity. Temporary jobs are excluded from Umbrel backups. The default upload limit is 1 GiB per request and can be changed in app settings.
+releaseNotes: |-
+  First Community Store release of ImgCompress 1.0.0 for AMD64 and ARM64. This version adds a layer editor, SVG import, WebP export, local AI upscaling and background jobs.
+developer: Karim Zouine
+website: https://imgcompress.karimzouine.com
+repo: https://github.com/karimz1/imgcompress
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/464
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imgcompress/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imgcompress/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-imgcompress/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/jobs/*
+environment:
+  - name: MAX_UPLOAD_SIZE_MB
+    services: [web]
+    default: "1024"
+    options: ["64", "256", "512", "1024", "2048", "4096"]
+    note: Maximum upload size in MiB. A batch including form data must fit in one request. Increase only if you have enough disk space.
+  - name: WEB_WORKERS
+    services: [web]
+    default: "1"
+    options: ["1", "2", "4"]
+    note: Web worker processes. Each may load its own AI models. Keep one on devices with limited memory.
+  - name: DISABLE_LOGO
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Set to true to hide the mascot and leave more room for the conversion controls.
