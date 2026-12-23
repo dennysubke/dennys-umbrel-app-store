@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    networks: [default, studio]
+    environment:
+      APP_HOST: denny-imagor-studio_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: shumc/imagor-studio:1.2.5@sha256:b21e5ab675cb85e163a50ab272614aeea8bab12d38f0a55136bceb902a3707f8
+    networks: [studio]
+    # Umbrel prepares both directories. Run the server directly to avoid
+    # adding system users or changing file ownership at each startup.
+    user: "1000:1000"
+    entrypoint: ["/usr/local/bin/imagor-studio"]
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PORT: "8000"
+      DATABASE_URL: sqlite:///app/data/imagor-studio.db
+      STORAGE_TYPE: file
+      FILE_STORAGE_BASE_DIR: /app/gallery
+      JWT_SECRET: ${APP_DENNY_IMAGOR_STUDIO_JWT:?Missing session key}
+      IMAGOR_SECRET: ${APP_DENNY_IMAGOR_STUDIO_SIGNING:?Missing image signing key}
+      IMAGOR_SIGNER_TYPE: sha256
+      ALLOW_GUEST_MODE: "false"
+      PUBLIC_PREVIEW_ENABLED: "false"
+      VIPS_CACHE_SIZE: "134217728"
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/app/data
+      - ${APP_DATA_DIR}/data/gallery:/app/gallery
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:8000/health"]
+      start_period: 1m
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  studio: {internal: true}
