@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-jellyswarrm
+name: Jellyswarrm
+category: media
+version: "1.0.0"
+tagline: A shared media library across multiple Jellyfin servers
+port: 28430
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jellyswarrm/logo.png
+description: |-
+  Browse films and shows from several Jellyfin servers in one library. When two servers have the same film, choose which copy to play. Each server keeps its own files and handles transcoding.
+
+  You need at least one existing Jellyfin server. Trust the Umbrel HTTPS certificate on each device. Open Jellyswarrm and sign in as admin with the password shown by Umbrel. Under Servers, add a trusted server and choose Proxy. For the official Jellyfin app on this Umbrel, use http://umbrel-host:8096 with Proxy.
+
+  Under Users, turn off Enable Federation, add a viewer and link their existing Jellyfin accounts. Automatic account creation starts off. Select Web UI to watch, or point a compatible Jellyfin player at the app address without /ui. Sign in with the viewer account.
+
+  Keep Require Umbrel login enabled for management. The player and Jellyfin API use Jellyswarrm accounts directly. Keep the service on a trusted network. Back up the configuration and database together.
+releaseNotes: |-
+  First Community Store release of Jellyswarrm 1.0.0 for AMD64 and ARM64. Includes the Jellyfin web player, virtual libraries, duplicate grouping and per-server streaming controls.
+developer: LLukas22 and contributors
+website: https://github.com/LLukas22/Jellyswarrm
+repo: https://github.com/LLukas22/Jellyswarrm
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/474
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jellyswarrm/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jellyswarrm/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jellyswarrm/3.webp
+path: "/ui"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
