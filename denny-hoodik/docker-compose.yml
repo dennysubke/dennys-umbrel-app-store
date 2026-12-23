@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks: [default, hoodik]
+    environment:
+      APP_HOST: denny-hoodik_web_1
+      APP_PORT: 5443
+      # Protect registration until the owner creates the first administrator.
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: hudik/hoodik:v2.6.5@sha256:747a463274ac7f23b8dfaf5a9164d9ebb33c5bb69784da0825acbaa8d2cfdf8e
+    user: "1000:1000"
+    networks: [hoodik]
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_URL: https://${APP_DENNY_HOODIK_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      DATA_DIR: /data
+      STORAGE_PROVIDER: local
+      HTTP_ADDRESS: "0.0.0.0"
+      HTTP_PORT: "5443"
+      # Umbrel terminates HTTPS. This listener stays on the app's own bridge.
+      SSL_DISABLED: "true"
+      JWT_SECRET: ${APP_SEED:?Missing Hoodik app seed}
+      # Other apps can share Umbrel's hostname. Scope tokens to this origin.
+      USE_HEADERS_FOR_AUTH: "true"
+      MAILER_TYPE: none
+      SMTP_PORT: "587"
+      SMTP_DEFAULT_FROM_NAME: Hoodik
+      TAR_TRANSFER_DISABLED: "false"
+      RUST_LOG: warn
+    volumes:
+      - ${APP_DATA_DIR}/data/hoodik:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:5443/api/readiness"]
+      start_period: 40s
+      start_interval: 3s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  hoodik: {}
