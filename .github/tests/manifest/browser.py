@@ -1,12 +1,13 @@
 """Test the dashboard and a separate, cookie-free client on Umbrel's LAN address."""
 from pathlib import Path
+import subprocess
 import sys
 import time
 from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
-domain, phase, state = sys.argv[1:]
+domain, = sys.argv[1:]
 base = "https://" + domain
 origin = base + ":2099"
 owner, password = [sys.stdin.readline().strip() for _ in range(2)]
@@ -24,7 +25,7 @@ def check_gateway(client):
         assert response.status == 401 and response.json()["error"]["code"] == "manifest_auth", path
 
 
-def verify(page, client):
+def verify(page, client, phase, key):
     api = page.context.request
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     status = api.get("/api/v1/setup/status").json()
@@ -46,12 +47,13 @@ def verify(page, client):
             "name": "umbrel", "record_messages": True, "autofix_enabled": False,
         })
         assert created.ok, created.status
-        Path(state).write_text(created.json()["apiKey"])
+        key = created.json()["apiKey"]
         connected = api.post("/api/v1/routing/umbrel/providers", headers=headers, data={
             "provider": "ollama", "authType": "local",
         })
         assert connected.ok, connected.status
-    bearer = {"Authorization": "Bearer " + Path(state).read_text()}
+    assert key
+    bearer = {"Authorization": "Bearer " + key}
     for _ in range(30):
         response = client.get("/v1/models", headers=bearer, max_redirects=0)
         assert response.status == 200, response.status
@@ -67,22 +69,27 @@ def verify(page, client):
     assert answer.ok, answer.status
     assert answer.json()["choices"][0]["message"]["content"] == "Local test answer"
     print(phase, "Verified HTTPS, sign-in, model discovery and a local chat completion with a separate client")
+    return key
 
 
+# Keep the gateway key in memory while restarting Umbrel's app containers.
+key = None
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=["--no-proxy-server"])
-    context = browser.new_context(base_url=origin, locale="en-US", service_workers="block")
-    context.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == domain else r.abort())
-    client = pw.request.new_context(base_url=origin)
-    check_gateway(client)
-    assert context.request.post(base + "/trpc/user.login", data={"password": owner},
-                                headers={"Origin": base}).ok
-    page = context.new_page()
-    page.goto("/", wait_until="domcontentloaded")
-    if "/app-auth" in page.url:
-        page.locator('input[type="password"]').fill(owner)
-        page.get_by_role("button", name="Open Manifest LLM Gateway").click()
-        page.wait_for_url(origin + "/**")
-    verify(page, client)
-    client.dispose()
-    browser.close()
+    for phase in ("install", "restart"):
+        subprocess.run(["bash", Path(__file__).with_name("services.sh"), phase], check=True)
+        browser = pw.chromium.launch(args=["--no-proxy-server"])
+        context = browser.new_context(base_url=origin, locale="en-US", service_workers="block")
+        context.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == domain else r.abort())
+        client = pw.request.new_context(base_url=origin)
+        check_gateway(client)
+        assert context.request.post(base + "/trpc/user.login", data={"password": owner},
+                                    headers={"Origin": base}).ok
+        page = context.new_page()
+        page.goto("/", wait_until="domcontentloaded")
+        if "/app-auth" in page.url:
+            page.locator('input[type="password"]').fill(owner)
+            page.get_by_role("button", name="Open Manifest LLM Gateway").click()
+            page.wait_for_url(origin + "/**")
+        key = verify(page, client, phase, key)
+        client.dispose()
+        browser.close()
