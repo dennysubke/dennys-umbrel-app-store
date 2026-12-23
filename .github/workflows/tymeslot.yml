@@ -1,0 +1,19 @@
+name: Verify Tymeslot on Umbrel
+on:
+  push:
+    branches: [add-tymeslot]
+    paths: [.github/workflows/tymeslot.yml]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the release index and both supported platforms
+        run: |
+          set -euo pipefail
+          image=luka1thb/tymeslot:1.64.0
+          docker buildx imagetools inspect "$image" | tee /tmp/index.txt
+          grep -q 'linux/amd64' /tmp/index.txt
+          grep -q 'linux/arm64' /tmp/index.txt
