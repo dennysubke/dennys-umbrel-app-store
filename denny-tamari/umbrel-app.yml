@@ -1,0 +1,62 @@
+manifestVersion: "2.0"
+id: denny-tamari
+name: Tamari
+category: files
+version: "1.8.1"
+tagline: A recipe manager with a meal planner and shopping lists
+port: 28425
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tamari/logo.png
+description: |-
+  Save a family recipe with a photo or import one from a cooking website. Search your collection by title, group recipes into categories and mark the ones you want to make again.
+
+  Pick a day on the calendar to plan dinner. Send the ingredients to a shopping list, check them off at the store and follow the steps in the kitchen. You can also save a recipe as a PDF.
+
+  Keep Require Umbrel login enabled and trust the Umbrel HTTPS certificate on your device. Choose Register to create your own Tamari account. After everyone has signed up, set REG_DISABLED to True in the app settings to close registration.
+
+  Recipes and photos stay on your Umbrel. Explore and imports contact external websites. Shared recipe links still require access through Umbrel. Password reset emails need a mail server and a public URL configured in the app settings.
+releaseNotes: |-
+  First Community Store release of Tamari 1.8.1 for AMD64 and ARM64. This version fixes PDF export and sign-in issues affecting deleted accounts. The Umbrel package keeps your cookbook, photos and account keys together and displays account dates without loading a third-party script.
+developer: Alex Bates
+website: https://tamariapp.com
+repo: https://github.com/alexbates/Tamari
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/468
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tamari/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tamari/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tamari/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+environment:
+  - name: REG_DISABLED
+    services: [web]
+    default: "False"
+    options: ["False", "True"]
+    note: Leave False until you have registered your accounts. Set True to prevent new accounts without affecting existing users.
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for the meal planner, for example Europe/Berlin.
+  - name: PUBLIC_URL
+    services: [web]
+    note: Optional HTTPS address for password reset links. Include the port, for example https://umbrel.local:28425.
+  - name: MAIL_SERVER
+    services: [web]
+    note: Optional SMTP hostname for password resets. Configure the sender, password and PUBLIC_URL before enabling it. This package uses STARTTLS.
+  - name: MAIL_PORT
+    services: [web]
+    default: "587"
+    note: SMTP submission port with STARTTLS.
+  - name: MAIL_USERNAME
+    services: [web]
+    note: Email address used as the SMTP username and sender.
+  - name: MAIL_PASSWORD
+    services: [web]
+    note: Use a dedicated SMTP app password. Anyone with access to Umbrel app settings can see it.

@@ -1,0 +1,63 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-tamari_web_1
+      APP_PORT: 4888
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: alexbates/tamari:1.8.1@sha256:0737a5652107101aafb0e5208304504d2fe3489f298fef5c0ea64c831a0af75e
+    networks: [frontend]
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      USE_PROXY_FIX: "True"
+      SECURE_COOKIES: "True"
+      REG_DISABLED: "False"
+      MAIL_PORT: "587"
+      MAIL_USE_TLS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/tamari:/app/appdata
+      - ${APP_DATA_DIR}/umbrel.py:/umbrel.py:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=384m
+      - /logs:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+    # Keep upstream's generated Alembic history with its database. Apply any
+    # pending revision before generating another and fail on migration errors.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        if [ ! -f app/appdata/migrations/alembic.ini ]; then
+          flask db init
+        else
+          flask db upgrade
+        fi
+        flask db migrate
+        flask db upgrade
+        mkdir -p /app/appdata/recipe-photos
+        cp /rpdocker/default*.png /app/appdata/recipe-photos/
+        exec gunicorn --bind 0.0.0.0:4888 --workers 2 --timeout 90 --no-control-socket umbrel:app
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:4888/login', timeout=5).status == 200"]
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
