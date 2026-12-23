@@ -128,6 +128,11 @@ for phase in install restart; do
       all(.Mounts[]; .Destination != "/var/run/docker.sock")' >/dev/null
     image=$(host docker inspect -f '{{.Image}}' "$container")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
+    if [[ $service == api || $service == worker || $service == scheduler ]]; then
+      # Check the effective host mount after Umbrel rewrites legacy storage paths.
+      host docker inspect "$container" | jq -e '.[0].Mounts | any(.[];
+        .Destination == "/usr/share/nginx/html/storage" and (.Source | endswith("/data/files")) and .RW)' >/dev/null
+    fi
     if [[ $service == redis || $service == postgres ]]; then
       host docker inspect "$container" | jq -e --arg net "${app}_backend" \
         '.[0].NetworkSettings.Networks | keys == [$net]' >/dev/null

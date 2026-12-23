@@ -74,7 +74,7 @@ services:
     cap_drop: [ALL]
     stop_grace_period: 2m
     volumes: &storage
-      - ${APP_DATA_DIR}/data/storage:/usr/share/nginx/html/storage
+      - ${APP_DATA_DIR}/data/files:/usr/share/nginx/html/storage
       - ${APP_DATA_DIR}/config/start-api.sh:/etc/opnform/start-api.sh:ro
     tmpfs: &php-tmp
       - /tmp:rw,noexec,nosuid,nodev,size=192m,uid=1000,gid=1000,mode=0700

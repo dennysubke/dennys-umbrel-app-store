@@ -29,7 +29,7 @@ OpnForm instance telemetry and external country lookups are disabled. The option
 | App data path | Contents |
 | --- | --- |
 | data/postgres | PostgreSQL 16 accounts, workspaces, form definitions and answers |
-| data/storage | Uploaded files, form images, Laravel storage and Passport keys |
+| data/files | Uploaded files, form images, Laravel storage and Passport keys |
 | data/redis | Redis persistence for queued jobs, sessions and cache |
 
 For a manual backup, stop OpnForm in Umbrel and copy all three directories together, preserving ownership and permissions. Keep a protected copy of your app settings and Umbrel recovery information. The Laravel key, JWT secret, client secret and database password are derived separately from your Umbrel seed. Restore the matching data and original secrets together on the same package version before starting the app. A CSV export covers answers only.
