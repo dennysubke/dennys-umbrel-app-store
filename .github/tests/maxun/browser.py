@@ -13,7 +13,12 @@ origin = f"{base}:28422"
 owner, password = [sys.stdin.readline().strip() for _ in range(2)]
 state = Path(fixture) / "maxun.json"
 email = "robot@example.test"
-title = "Example domain snapshot"
+title = "Store metadata snapshot"
+# Use an immutable document owned by this store. The scraper returns the
+# rendered body, which does not include a page's HTML title.
+source = ("https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-store/"
+          "b0379bf4b35d1dbde6edea98a7e6f621c6e04d58/umbrel-app-store.yml")
+marker = "Choose the ID for your app store"
 expect.set_options(timeout=45000)
 
 
@@ -59,18 +64,20 @@ def run_robot(api, client):
     private = api.post("/storage/recordings/scrape", data={"name": "Blocked", "url": "http://127.0.0.1/"})
     assert private.status == 400
     created = api.post("/storage/recordings/scrape", data={
-        "name": title, "url": "https://example.com/", "formats": ["text", "screenshot-visible"],
+        "name": title, "url": source, "formats": ["text", "screenshot-visible"],
     })
     assert created.status == 201, created.status
     robot = created.json()["robot"]["recording_meta"]["id"]
     key = api.post("/auth/generate-api-key", data={}).json()["api_key"]
     headers = {"X-API-Key": key}
     assert client.get("/api/sdk/status", headers=headers).json()["email"] == email
-    print("Running a scrape of the IANA example page in the bundled browser")
+    print("Running a scrape of the pinned store manifest in the bundled browser")
     response = client.post(f"/api/sdk/robots/{robot}/execute", headers=headers, data={}, timeout=180000)
     assert response.ok, response.status
     run = response.json()["data"]
-    assert run["status"] == "success" and "example domain" in run["data"]["text"].lower()
+    assert run["status"] == "success", run["status"]
+    body = run["data"]["text"]
+    assert 'id: "denny"' in body and marker in body, body[:100]
     image, = run["screenshots"]
     assert image.startswith(origin + "/maxun-run-screenshots/" + run["runId"] + "/")
     saved = api.get(image)
@@ -98,7 +105,7 @@ with sync_playwright() as pw:
     assert sha256(page.request.get(saved["image"]).body()).hexdigest() == saved["digest"]
     page.goto(f"/runs/{saved['robot']}/run/{saved['run']}")
     expect(page.get_by_text("Success", exact=True).first).to_be_visible()
-    expect(page.get_by_text("Example Domain", exact=False).first).to_be_visible()
+    expect(page.get_by_text(marker, exact=False).first).to_be_visible()
     assert any(url.startswith(f"wss://{domain}:28422/socket.io/") for url in sockets)
     print("Verified saved run and screenshot", phase)
     browser.close()
