@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-portracker
+name: Portracker
+category: networking
+version: "1.3.19"
+tagline: A dashboard for finding which apps use each port
+port: 28418
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-portracker/logo.png
+description: |-
+  Enter a port number to find the app using it, or search for a service to see its ports. Portracker groups Docker containers by service and shows which ports are published on your Umbrel. Turn on Internal to see ports declared inside containers as well.
+
+  Use Generate port to suggest an unused port before installing another service. A suggestion does not reserve the port. Add notes for later or hide entries you rarely need. Your settings and notes stay on your Umbrel.
+
+  Keep Require Umbrel login enabled. There is no separate Portracker password. A dedicated reader has access to the Docker socket, which grants extensive control over the host. Install only if you trust this package. The reader runs without network access and shares filtered data with the dashboard. For system ports outside Docker, process names may appear as unknown.
+releaseNotes: |-
+  First Community Store release of Portracker 1.3.19 for AMD64 and ARM64. Includes local HTTPS, persistent SQLite storage and separate collection of Docker mappings and TCP and UDP listeners. The dashboard runs without host process access or additional Linux capabilities.
+developer: Mostafa Wahied
+website: https://github.com/mostafa-wahied/portracker
+repo: https://github.com/mostafa-wahied/portracker
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/455
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-portracker/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-portracker/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-portracker/3.webp
+path: "/"
+defaultUsername: ""
+defaultPassword: ""
