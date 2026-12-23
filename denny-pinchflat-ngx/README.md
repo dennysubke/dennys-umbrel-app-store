@@ -20,6 +20,8 @@ Use only media you have permission to save. YouTube access depends on your netwo
 
 ## Package details
 
+The pre-start hook creates the default download folder as the Umbrel Files user before Docker mounts it. It leaves permissions on existing folders unchanged.
+
 The [2026.12.1 release](https://github.com/TheBadFella/Pinchflat-NGX/releases/tag/2026.12.1) runs on AMD64 and ARM64. SQLite, settings, metadata and the generated session key live under `data/config`. The app uses `data/work` for temporary files. Back up the video directory separately from the configuration. Stop the app before a manual backup. Protect backups that contain cookies or API keys.
 
 Umbrel terminates HTTPS and controls access. A private nginx gateway renames the session cookie because both editions of Pinchflat use the same name on the same host. It passes through LiveView WebSockets and range requests for playback. Neither container publishes ports directly. Both run without root privileges or Linux capabilities and have read-only root filesystems. The main container needs a writable, executable temporary directory for its private yt-dlp runtime.
