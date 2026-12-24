@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-mixpost
+name: Mixpost
+category: social
+version: "3.0.1"
+tagline: A social media scheduler with a calendar and post previews
+port: 14445
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: APP_URL
+    services: [web]
+    note: Optional public HTTPS address for provider callbacks and media links, such as https://social.example.com. Leave unset to use your Umbrel address.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixpost/logo.png
+description: |-
+  Write a post once, then adjust the words and pictures for each social network. Preview each version before you publish or choose a time on the calendar. Mixpost Lite supports Facebook Pages, X, Mastodon, Bluesky and Pixelfed.
+
+  Keep photos and videos in a shared media library, tag related posts and move scheduled posts to a different day. The analytics page shows how your audience changes over time.
+
+  On first launch, create your Mixpost administrator account and check the time zone. Save your password because email recovery is off. Keep Require Umbrel login enabled while setting up the app.
+
+  Before publishing, configure the services you use and connect your accounts. Some networks require developer credentials, paid API access or a public HTTPS domain. For Bluesky, the provider must be able to read your public OAuth metadata. If you use your own domain, set APP_URL in the Umbrel app settings and connect through that address.
+releaseNotes: |-
+  First Community Store release of Mixpost Lite for AMD64 and ARM64. Version 3.0.1 fixes a crash on the System Status page when using Laravel 13 with the default cache settings.
+developer: Inovector
+website: https://mixpost.app
+repo: https://github.com/inovector/mixpost
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/483
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixpost/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixpost/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixpost/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/logs/*
