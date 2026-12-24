@@ -1,7 +1,7 @@
 manifestVersion: "2.0"
 id: denny-openbazaar
 name: OpenBazaar
-category: crypto
+category: bitcoin
 version: "0.1.0-alpha.25"
 tagline: A peer-to-peer marketplace for testing your own online store
 port: 8790
