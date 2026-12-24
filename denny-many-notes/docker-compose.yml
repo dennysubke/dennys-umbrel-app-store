@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-many-notes_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: brufdev/many-notes:0.19.1@sha256:d7565c292ed320fc2d45806c2bb66570d9d8a2e5bc0ee6048b76f9c381ed2bea
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_URL: https://${APP_DENNY_MANY_NOTES_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      # The image adjusts ownership and drops privileges before starting s6.
+      PUID: "1000"
+      PGID: "1000"
+      SESSION_COOKIE: __Host-denny-many-notes
+      SESSION_SECURE_COOKIE: "true"
+      # Match the upload limit advertised by the PHP application.
+      NGINX_CLIENT_MAX_BODY_SIZE: 500M
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/www/html/database/sqlite
+      - ${APP_DATA_DIR}/data/private:/var/www/html/storage/app/private
+      - ${APP_DATA_DIR}/data/logs:/var/www/html/storage/logs
+      - ${APP_DATA_DIR}/data/typesense:/var/www/html/typesense
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 4 http://127.0.0.1:8080/up >/dev/null &&
+          curl -fsS --max-time 4 http://127.0.0.1:8108/health >/dev/null &&
+          test -s storage/app/private/.keys.env && test -s database/sqlite/database.sqlite
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
