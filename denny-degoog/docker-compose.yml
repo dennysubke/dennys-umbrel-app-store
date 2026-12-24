@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-degoog_web_1
+      APP_PORT: 4444
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/degoog-org/degoog:1.3.0@sha256:1193ce6158f8ae6f83051af7cdd016dd2d2c4e26f82d8444b25e1ce7f4eb45a0
+    # Umbrel owns the data directory as 1000:1000. Skip the image's root chown and su-exec.
+    user: "1000:1000"
+    entrypoint: ["bun", "run", "src/server/index.ts"]
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /tmp
+      DEGOOG_PORT: "4444"
+      DEGOOG_BASE_URL: https://${APP_DENNY_DEGOOG_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel app port}
+      DEGOOG_SETTINGS_PASSWORDS: ${APP_PASSWORD:?Missing Umbrel app password}
+      DEGOOG_PUBLIC_INSTANCE: "false"
+      # Only the Umbrel proxy shares this network. Honor its forwarded HTTPS scheme.
+      DEGOOG_DISTRUST_PROXY: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=128m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4444/readyz"]
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
