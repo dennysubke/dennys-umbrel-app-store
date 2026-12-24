@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+# Avoid a root-owned bind source on a new installation. Preserve existing permissions.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Music"

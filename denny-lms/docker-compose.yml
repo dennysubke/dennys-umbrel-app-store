@@ -1,0 +1,53 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-lms_web_1
+      APP_PORT: 5082
+      # Players use their own LMS API key. Keep the web UI and first-run wizard private.
+      PROXY_AUTH_WHITELIST: "/rest/*"
+
+  web:
+    image: epoupon/lms:3.84.0@sha256:7fbb486683d16d313f0e61abec4e48f73228ab9c7cc00c7bd28728c5c95a548e
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/lms:/var/lms
+      - ${UMBREL_ROOT}/home/Music:/music:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=128m
+    # Umbrel's host gateway connects over the app's own Docker bridge.
+    # Trust only that address, even when Docker reassigns the network after a restart.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        gateway=$$(ip -4 route | awk '$$1 == "default" && $$2 == "via" {print $$3; exit}')
+        test -n "$$gateway"
+        sed -e 's/^behind-reverse-proxy = false;/behind-reverse-proxy = true;/' \
+            -e "s/\"127.0.0.1\"/\"$$gateway\"/" \
+            -e 's/^jukebox-audio-backend = .*/jukebox-audio-backend = "none";/' \
+            -e 's/^log-min-severity = .*/log-min-severity = "warning";/' \
+            /etc/lms.conf > /tmp/lms.conf
+        exec /usr/bin/lms /tmp/lms.conf
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -q -T 6 -O - 'http://127.0.0.1:5082/rest/getOpenSubsonicExtensions.view?c=Umbrel&v=1.16.0&f=json'
+          | grep -q '"status":"ok"'
+      start_period: 90s
+      start_interval: 3s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
