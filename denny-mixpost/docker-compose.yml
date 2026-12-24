@@ -42,6 +42,14 @@ services:
         sed -i 's|^    location ~ \\.php\$$ {|    location = /index.php {|' "$$conf"
         nginx -t
 
+        # Run the image's existing schedule as the same user as Horizon and PHP.
+        # This lets all three processes write to Laravel's cache directories.
+        if [ -f /etc/cron.d/mixpost_crontab ]; then
+            crontab -u www-data /etc/cron.d/mixpost_crontab
+            crontab -r
+            rm /etc/cron.d/mixpost_crontab
+        fi
+
         # A bind mount hides the public directory created at image build time.
         mkdir -p storage/app/public storage/app/private
         exec /usr/local/bin/start.sh
@@ -59,7 +67,9 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${APP_DENNY_MIXPOST_REDIS:?Missing Redis password}
       QUEUE_CONNECTION: redis
-      CACHE_STORE: redis
+      # Mixpost checks the last scheduler timestamp with is_int(). Redis
+      # returns numeric strings, so keep the Laravel file cache for status.
+      CACHE_STORE: file
       SESSION_COOKIE: __Host-denny-mixpost
       SESSION_SECURE_COOKIE: "true"
       SESSION_DRIVER: redis

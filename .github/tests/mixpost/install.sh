@@ -136,7 +136,7 @@ for phase in install restart; do
     test -d public/storage && test -w storage/app/public
     test -n "$DB_PASSWORD" && test -n "$REDIS_PASSWORD" && test "$DB_PASSWORD" != "$REDIS_PASSWORD"
     php artisan horizon:status
-    crontab -l | grep -q "schedule:run"
+    crontab -u www-data -l | grep -q "schedule:run"
     kill -0 "$(cat /run/crond.pid)"
   '
   test "$(host docker exec denny-mixpost_web_1 printenv APP_URL)" = "https://$domain:14445"

@@ -6,7 +6,8 @@ https://github.com/inovector/mixpost-docker/tree/33ad99511eea0fa50a3ef4ec8095c7f
 https://hub.docker.com/r/inovector/mixpost
 
 The package uses the upstream image. At startup it adapts nginx for Umbrel HTTPS,
-restricts PHP execution to Laravel's entry point and prepares persistent storage.
+restricts PHP execution to Laravel's entry point, runs the existing cron job as
+www-data and prepares persistent storage.
 The changes are in denny-mixpost/docker-compose.yml in the Community Store.
 
 Artwork in dennysubke/dennys-umbrel-app-gallery/denny-mixpost

@@ -77,6 +77,7 @@ def verify_mixpost(context, page, password, origin, phase, version):
             break
         time.sleep(3)
     else:
+        print("Scheduler check", props["tech"]["cache_driver"], props["health"]["last_scheduled_run"])
         raise AssertionError("Scheduler has not run")
     assert props["health"]["horizon_status"] == "Active"
     assert props["health"]["debug"] is False
