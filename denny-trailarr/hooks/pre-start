@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Create the default folders as the Files user without changing existing permissions.
+downloads="${UMBREL_ROOT}/home/Downloads"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$downloads/movies" "$downloads/shows"
+
+# Seed once. A permanent WEBUI_PASSWORD environment variable would undo
+# in-app password changes every time the container restarts.
+config="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/config"
+[ ! -L "$config" ]
+install -d -o 1000 -g 1000 -m 0700 -- "$config"
+[ ! -L "$config/.env" ]
+if [ -f "$config/.env" ]; then
+  # Do not silently fall back to the public upstream password after a partial restore.
+  grep -q '^WEBUI_PASSWORD=.' "$config/.env" || {
+    echo 'Restore the Trailarr .env file with its saved login before starting.' >&2
+    exit 1
+  }
+  exit 0
+fi
+
+hash=$(printf '%s\n' "${APP_PASSWORD:?Missing Umbrel app password}" | mkpasswd --stdin --method=bcrypt --rounds=12)
+case "$hash" in
+  '$2'*) ;;
+  *) exit 1 ;;
+esac
+temp=$(mktemp "$config/.umbrel.XXXXXX")
+trap 'rm -f -- "$temp"' EXIT
+{
+  printf "WEBUI_PASSWORD='%s'\n" "$hash"
+  printf '%s\n' 'DOWNLOADS_ENABLED=false' 'DELETE_CORRUPTED_TRAILERS=false'
+} > "$temp"
+chown 1000:1000 "$temp"
+mv -T -- "$temp" "$config/.env"

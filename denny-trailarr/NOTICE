@@ -1,0 +1,15 @@
+Trailarr 0.15.1
+Copyright 2024–2026 nandyalu and contributors
+GNU General Public License, version 3. See LICENSE.
+https://github.com/nandyalu/trailarr/tree/v0.15.1
+https://hub.docker.com/r/nandyalu/trailarr/tags?name=0.15.1
+
+The store icon renders the original Trailarr clapperboard on a dark background.
+https://github.com/nandyalu/trailarr/blob/v0.15.1/assets/images/trailarr.svg
+
+The gallery shows Trailarr 0.15.1 with sample movie records and download
+statuses. Posters and backdrop artwork belong to their respective owners.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+https://www.themoviedb.org/
+
+No sample videos, movie records, accounts or API keys ship with the package.
