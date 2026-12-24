@@ -112,7 +112,12 @@ with sync_playwright() as pw:
     assert any(item["title"] == "Movies" and item["type"] == "movie" for item in movies)
     page.goto("/rules", wait_until="domcontentloaded")
     page.get_by_text("New Rule", exact=True).click()
-    page.locator("#library").select_option(label="Movies")
+    # The rules list also has an element with id="library" while the
+    # editor loads. Select the field in the new rule, not the list filter.
+    page.wait_for_url(origin + "/rules/new")
+    library = page.locator('select[name="libraryId"]')
+    library.select_option(label="Movies")
+    expect(library.locator("option:checked")).to_have_text("Movies")
     # Check the documented non-deleting action on an unsaved draft only.
     action = page.locator("#Radarr-action")
     action.select_option(label="Do nothing")
