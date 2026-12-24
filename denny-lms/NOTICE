@@ -1,0 +1,12 @@
+LMS (Lightweight Music Server) 3.84.0
+Copyright (C) 2013 Emeric Poupon and contributors
+https://github.com/epoupon/lms/tree/v3.84.0
+https://hub.docker.com/r/epoupon/lms
+
+The store icon is a PNG rendering of the upstream SVG.
+https://github.com/epoupon/lms/blob/v3.84.0/docroot/images/favicon.svg
+The application and icon are available under the GNU General Public License.
+https://github.com/epoupon/lms/blob/v3.84.0/COPYING
+
+The screenshots show LMS with a fictional sample collection and original
+illustrations. No music, test accounts, API keys or sample data are included.

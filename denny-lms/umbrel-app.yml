@@ -1,0 +1,44 @@
+manifestVersion: "2.0"
+id: denny-lms
+name: LMS
+category: media
+version: "3.84.0"
+tagline: A lightweight music server for browsers and Subsonic players
+port: 5082
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: music
+    name: Music
+    note: Choose the folder LMS should scan. It defaults to Home/Music and is always available as /music inside LMS.
+    mounts:
+      - service: web
+        targetPath: /music
+        readOnly: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lms/logo.png
+description: |-
+  Stream your own music from Umbrel. LMS (Lightweight Music Server) lets you browse album covers, search across artists and tracks, and filter by genre or mood. Start a radio mix from your queue or explore albums that sound like your favorites.
+
+  Put your files in Files → Home → Music or choose another folder in the Umbrel app settings. LMS reads the music without changing your files. Trust your Umbrel HTTPS certificate, create the first administrator, refresh the page and log in.
+
+  Open the user menu and choose Libraries → Add. Give the library a name, enter /music as the root directory and click Create. Then choose Scanner → Scan now. The first scan can take a while because LMS analyzes tracks for recommendations.
+
+  For a Subsonic player, choose Subsonic API → Generate in the user menu. Connect to the app address over HTTPS using your personal API key. Keep Require Umbrel login enabled. Only the player API accepts requests without an Umbrel session.
+releaseNotes: |-
+  First Community Store release of LMS 3.84.0 for AMD64 and ARM64. This version adds a combined search view, reorganizes navigation and fixes missing artwork in some FLAC files.
+developer: Emeric Poupon and contributors
+website: https://github.com/epoupon/lms
+repo: https://github.com/epoupon/lms
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/477
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lms/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lms/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lms/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
