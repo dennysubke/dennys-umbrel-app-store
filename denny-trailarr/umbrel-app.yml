@@ -1,0 +1,69 @@
+manifestVersion: "2.0"
+id: denny-trailarr
+name: Trailarr
+category: media
+version: "0.15.1"
+tagline: A trailer downloader for movies and TV shows
+port: 7889
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-trailarr/logo.png
+description: |-
+  Trailarr finds trailers for your movies and series, skips the ones you already have and saves new ones alongside your videos. Browse the posters to see which titles still need a trailer.
+
+  Connect Radarr, Sonarr or Plex in the setup guide. Use separate profiles for movies and shows, choose a resolution and file format, or save a trailer for each season. An optional TMDB API key helps you find official trailers in your preferred language.
+
+  Open Trailarr over HTTPS and sign in as admin with the password shown by Umbrel. Keep Require Umbrel login enabled. For Radarr and Sonarr, use the server's LAN address and the API key from Settings → General.
+
+  The default folders are Downloads/movies and Downloads/shows in Umbrel Files. Inside Trailarr they are /downloads/movies and /downloads/shows. If your library lives elsewhere, choose its folders in Umbrel app settings and map the server paths to these destinations.
+
+  Trailarr can write to both folders and replace or delete files. Check your mappings and back up your media. Review the list of missing trailers in preview mode before enabling automatic downloads.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Trailarr 0.15.1 handles special characters in trailer titles on Windows and reports downloader update failures more clearly. The Umbrel package starts in preview mode and lets you choose the movie and series folders separately.
+developer: nandyalu and contributors
+website: https://nandyalu.github.io/trailarr/
+repo: https://github.com/nandyalu/trailarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/479
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+  - GPU
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-trailarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-trailarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-trailarr/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ${APP_PASSWORD}
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/config/logs/*
+  - data/config/web/images/*
+folderAccess:
+  - id: movies
+    name: Movies
+    note: Defaults to Downloads/movies. Trailarr can write and delete files here. Map your movie root to /downloads/movies.
+    mounts:
+      - service: web
+        targetPath: /downloads/movies
+        readOnly: false
+  - id: shows
+    name: TV shows
+    note: Defaults to Downloads/shows. Trailarr can write and delete files here. Map your series root to /downloads/shows.
+    mounts:
+      - service: web
+        targetPath: /downloads/shows
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for tasks and logs, for example Europe/Berlin.
+  - name: UPDATE_YTDLP
+    services: [web]
+    default: "false"
+    options: ["false", "true"]
+    note: Keep the bundled downloader or fetch the latest stable yt-dlp at startup. This overrides the in-app update setting.

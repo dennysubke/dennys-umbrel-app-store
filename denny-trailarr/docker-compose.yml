@@ -1,0 +1,40 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-trailarr_web_1
+      APP_PORT: 7889
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: nandyalu/trailarr:0.15.1@sha256:dc922425c53158269fcc027b7af1ec1623a8abbf84608e0b124356c97859087b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # The upstream entrypoint prepares the GPU groups and starts Trailarr via gosu.
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "022"
+      TZ: Etc/UTC
+      UPDATE_YTDLP: "false"
+      YTDLP_NIGHTLY: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/home/Downloads/movies:/downloads/movies
+      - ${UMBREL_ROOT}/home/Downloads/shows:/downloads/shows
+    healthcheck:
+      test: ["CMD", "python", "/app/scripts/healthcheck.py", "7889"]
+      start_period: 90s
+      start_interval: 4s
+      interval: 30s
+      timeout: 12s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Only the proxy shares this network. Outbound access is needed for library APIs.
+  frontend: {}
