@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-faved
+name: Faved
+category: files
+version: "2.10.2"
+tagline: A bookmark manager with nested tags and visual previews
+port: 14446
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-faved/logo.png
+description: |-
+  Save a trail map, a train timetable and a hotel under the same trip. Give each link a note, then pin the trip to your sidebar. Faved lets you nest tags, give them colors and search across your entire collection.
+
+  Browse previews as cards or switch to a list or table to tag several links at once. Import a browser bookmarks file to turn folders into nested tags. Faved also accepts exports from Raindrop.io and Pocket.
+
+  On first launch, click Create Database and set a username and password in Create User Account. Keep Require Umbrel login enabled. You can skip the browser integrations and import your bookmarks later.
+
+  Your Umbrel stores the collection and cached previews. Fetching titles, descriptions or images contacts the linked sites. Faved also checks for updates.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Faved 2.10.2 updates the PHP runtime to 8.5.14 with security fixes.
+developer: Denis Dvali
+website: https://faved.to
+repo: https://github.com/denho/faved
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/484
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-faved/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-faved/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-faved/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,44 @@
+Faved 2.10.2 by Denis Dvali and contributors
+https://github.com/denho/faved/tree/v2.10.2
+https://hub.docker.com/r/denho/faved
+
+This package runs the upstream image with persistent storage behind Umbrel
+login and HTTPS. Apache uses temporary runtime files and forwards the HTTPS
+scheme to PHP. The upstream application files are unchanged.
+
+Artwork in dennysubke/dennys-umbrel-app-gallery/denny-faved
+The icon uses the original Faved mark on an opaque white square.
+https://github.com/denho/faved/blob/v2.10.2/frontend/public/logo.png
+The gallery shows Faved 2.10.2 with sample bookmarks. The captions,
+background and browser frame were added for the store.
+
+Preview images shown in the sample Space collection in 1.webp
+https://images.nasa.gov/details/PIA01322 — NASA/JPL-Caltech/STScI
+https://images.nasa.gov/details/PIA02570 — NASA/JPL
+https://images.nasa.gov/details/PIA24428 — NASA/JPL-Caltech
+https://images.nasa.gov/details/PIA26201 — NASA/JPL-Caltech
+https://images.nasa.gov/details/PIA17256 — NASA/JPL-Caltech
+https://images.nasa.gov/details/as08-14-2383 — NASA, Apollo 8
+No affiliation with or endorsement by NASA is implied.
+
+The MIT License (MIT)
+
+Copyright (c) 2025 Denis Dvali
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

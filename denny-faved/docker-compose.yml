@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-faved_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: denho/faved:2.10.2@sha256:b0b9f0d7818ea1b66887104a7bb2611716ae7f597586a0876afce7840131801d
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APACHE_RUN_DIR: /tmp/apache2
+      APACHE_PID_FILE: /tmp/apache2/apache2.pid
+      APACHE_LOCK_DIR: /tmp/apache2-lock
+    # The bind mount hides the image's img directory. Umbrel terminates TLS,
+    # so tell PHP to mark Faved's session and CSRF cookies as Secure.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        mkdir -p /var/www/html/storage/img
+        exec apache2-foreground -c 'ServerName localhost' -c 'SetEnv HTTPS on'
+    volumes:
+      - ${APP_DATA_DIR}/data:/var/www/html/storage
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=128m
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - >-
+          exit(is_writable('storage') && is_writable('storage/img') &&
+          str_contains((string) @file_get_contents('http://127.0.0.1/'), 'id="root"') ? 0 : 1);
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
