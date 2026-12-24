@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-degoog
+name: degoog
+category: networking
+version: "1.3.0"
+tagline: A search page that combines results from multiple engines
+port: 14444
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-degoog/logo.png
+description: |-
+  Search for the northern lights once and see which links DuckDuckGo and Wikipedia have in common. degoog groups matching links, labels their sources and shows how long each engine took to respond.
+
+  Start by installing at least one search engine. Open Settings with the gear icon. When prompted, use the app password from Show default credentials on your Umbrel. Open Store → Browse, choose Engines and install the providers you want. The official catalog is already listed.
+
+  Add separate sources for images or news, choose a provider for suggestions, or set a shortcut to search just one site. Your browser remembers your preferences. Your Umbrel stores installed extensions and shared settings.
+
+  Keep Require Umbrel login enabled. Search providers receive your queries, and a suggestion provider can receive text as you type. Extensions run code inside the app, so install only those you trust.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. degoog 1.3.0 adds an optional API playground for testing requests, including routes provided by extensions. It is off by default.
+developer: degoog
+website: https://degoog-org.github.io/docs/
+repo: https://github.com/degoog-org/degoog
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/482
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-degoog/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-degoog/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-degoog/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
