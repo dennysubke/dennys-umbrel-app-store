@@ -22,7 +22,7 @@ Use HTTP only on a trusted local network. The package maps the local Umbrel host
 
 ## Try a rule without deleting files
 
-1. Choose **Rules → New Rule**, select a library and leave the action at **Do nothing**. Set the conditions, check that no other actions are enabled and save.
+1. Choose **Rules → New Rule** and select a library. **Selecting or changing the library sets the action to Delete.** Switch it to **Do nothing** for your first run. Set your conditions and check the action again before saving. To keep the test collection off your media server, enable **Keep in Maintainerr only**. This option controls where the collection appears and does not prevent deletion.
 2. Click **Run Rules**. Open the collection under **Collections** to inspect matches. Use **Test Media** to find out why a title matched and **Exclude** to protect favorites.
 3. Back up your media before changing the action. **Take action after days** counts from the date a title joined the collection. Older entries could already qualify at the next collection run. Check the exclusions again before turning on deletion.
 

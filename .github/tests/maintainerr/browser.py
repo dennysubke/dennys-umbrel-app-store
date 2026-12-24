@@ -104,6 +104,12 @@ with sync_playwright() as pw:
     movies = api.get("/api/media-server/libraries").json()
     assert any(item["title"] == "Movies" and item["type"] == "movie" for item in movies)
     page.goto("/rules", wait_until="domcontentloaded")
-    expect(page.get_by_text("New Rule", exact=True)).to_be_visible()
-    print(phase, "Umbrel authentication, database, Jellyfin library and empty rule list verified")
+    page.get_by_text("New Rule", exact=True).click()
+    page.locator("#library").select_option(label="Movies")
+    # Check the documented non-deleting action on an unsaved draft only.
+    action = page.locator("#Radarr-action")
+    action.select_option(label="Do nothing")
+    expect(action.locator("option:checked")).to_have_text("Do nothing")
+    assert api.get("/api/rules").json() == []
+    print(phase, "Umbrel authentication, SQLite, Jellyfin and the Do nothing action verified")
     browser.close()
