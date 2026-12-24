@@ -91,12 +91,19 @@ with sync_playwright() as pw:
             expect(page.get_by_role("button", name=re.compile(name))).to_be_visible()
         page.get_by_role("button", name=re.compile("Jellyfin")).click()
         form = page.locator("form").filter(has=page.locator('input[name="jellyfin_url"]'))
+        # The inputs render before the saved settings arrive. That first
+        # response resets both fields, even on a brand new installation.
+        save_button = form.get_by_role("button", name="Save Changes")
+        expect(save_button).to_be_enabled()
         form.locator('input[name="jellyfin_url"]').fill(server)
         form.locator('input[name="jellyfin_api_key"]').fill(key)
-        form.get_by_role("button", name="Test Connection").click()
+        expect(form.locator('input[name="jellyfin_url"]')).to_have_value(server)
+        with page.expect_response(lambda r: r.url.endswith("/api/settings/jellyfin/test")) as connection:
+            form.get_by_role("button", name="Test Connection").click()
+        assert connection.value.ok and connection.value.json()["code"] == 1, "Jellyfin connection failed"
         expect(form.locator('select[name="jellyfin_user_id"]')).to_be_enabled()
         with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/api/settings/jellyfin")) as save:
-            form.get_by_role("button", name="Save Changes").click()
+            save_button.click()
         assert save.value.ok and save.value.json()["code"] == 1
     settings = api.get("/api/settings").json()
     assert settings["media_server_type"] == "jellyfin" and settings["jellyfin_url"] == server
