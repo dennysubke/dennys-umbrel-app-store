@@ -1,0 +1,40 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-maintainerr_web_1
+      APP_PORT: 6246
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/maintainerr/maintainerr:3.34.0@sha256:89dc965ed21a531b30580219ba3b9903bcc201427f8abf2efc5ff2b2ffec4e2f
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    extra_hosts:
+      - "${APP_DENNY_MAINTAINERR_HOST:?Missing Umbrel hostname}:host-gateway"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: Etc/UTC
+      TELEMETRY: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/opt/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    healthcheck:
+      test: ["CMD", "/opt/app/healthcheck.sh"]
+      start_period: 1m
+      start_interval: 4s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Only the proxy and Maintainerr join this bridge. Media APIs are reached over the LAN.
+  frontend: {}
