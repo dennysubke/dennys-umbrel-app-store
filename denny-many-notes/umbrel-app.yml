@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-many-notes
+name: Many Notes
+category: files
+version: "0.19.1"
+tagline: A Markdown notebook with backlinks, tags and shared vaults
+port: 6683
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-many-notes/logo.png
+description: |-
+  Keep a private journal in one vault and plan a trip with friends in another. Many Notes saves your work as you type. Switch between formatted text and Markdown, add a checklist or keep photos and PDFs beside your notes.
+
+  Link a packing list to your itinerary. A backlink on the itinerary takes you straight back to the list. Use tags to group notes across folders or search for a phrase you remember.
+
+  Choose Sign up on first launch. The first account becomes the super admin and registration closes automatically. Open Vaults from the user menu to explore the Starter Vault, create a new one or import a ZIP file.
+
+  Your notes and attachments live on your Umbrel. Export a vault as a ZIP to take the Markdown files with you. You can turn off the daily GitHub update check under Admin → Settings.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Many Notes 0.19.1 includes PHP 8.5.14, quieter scheduler logs and a fix for the Typesense startup check.
+developer: brufdev
+website: https://manynotes.app
+repo: https://github.com/brufdev/many-notes
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/485
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-many-notes/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-many-notes/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-many-notes/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
