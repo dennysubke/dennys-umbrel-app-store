@@ -17,7 +17,7 @@ Mixpost Lite supports Facebook Pages, X, Mastodon, Bluesky and Pixelfed. Instagr
 
 1. If your provider needs a public address, set up a dedicated HTTPS hostname for this app. Route it to the Umbrel app port, preserving the public Host header. Only publish the app after creating your account. Never expose the Umbrel dashboard, MySQL or Redis to the internet.
 2. In Umbrel’s settings for Mixpost, set **APP_URL** to that origin, for example `https://social.example.com`. Omit paths and trailing slashes. This setting does not configure DNS, a certificate or a tunnel. Reset it to use the local address again.
-3. Open Mixpost at the address you configured. In [Admin → Services](https://umbrel.local:14445/admin/services), configure the provider and copy the exact callback URL into its developer console when requested. Use the same hostname throughout authorization. In **Accounts**, add the account and approve the connection.
+3. Open Mixpost at the address you configured. In **Admin → Services**, configure the provider and copy the exact callback URL into its developer console when requested. Use the same hostname throughout authorization. For Bluesky, generate a key in the service form, save it and enable the service. In **Accounts**, add the account and approve the connection.
 
 Bluesky uses OAuth. Its servers need to reach `/bluesky/oauth/client-metadata.json` and `/bluesky/oauth/jwks` over public HTTPS. These are the only exceptions to Umbrel login. They serve public information only after you enable and configure Bluesky. Browser callbacks, drafts and local media remain behind Umbrel login by default. Some reverse proxies or access policies may block the callback or the metadata requests.
 

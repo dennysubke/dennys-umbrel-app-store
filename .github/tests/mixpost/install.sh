@@ -146,4 +146,17 @@ for phase in install restart; do
     umbrel apps.start.mutate --appId "$app" >/dev/null
   fi
 done
-echo "Verified Mixpost Lite on native $arch"
+# Verify the external address override without publishing or contacting a provider.
+overrides='[{"serviceName":"web","name":"APP_URL","value":"https://social.example.invalid"}]'
+umbrel apps.setSettings.mutate --appId "$app" --customEnvironment "$overrides" >/dev/null
+for attempt in {1..100}; do
+  if [[ $(host docker exec denny-mixpost_web_1 printenv APP_URL 2>/dev/null || true) == https://social.example.invalid ]]; then break; fi
+  sleep 2
+done
+wait_for_service denny-mixpost_web_1
+host docker exec denny-mixpost_web_1 curl -fsS -H 'Host: social.example.invalid' \
+  http://127.0.0.1/bluesky/oauth/client-metadata.json |
+  jq -e '.client_uri == "https://social.example.invalid" and
+    .client_id == "https://social.example.invalid/bluesky/oauth/client-metadata.json" and
+    .redirect_uris == ["https://social.example.invalid/callback/bluesky"]' >/dev/null
+echo "Verified Mixpost Lite, OAuth metadata and custom HTTPS origin on native $arch"

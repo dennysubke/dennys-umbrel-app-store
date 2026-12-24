@@ -59,6 +59,7 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${APP_DENNY_MIXPOST_REDIS:?Missing Redis password}
       QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
       SESSION_COOKIE: __Host-denny-mixpost
       SESSION_SECURE_COOKIE: "true"
       SESSION_DRIVER: redis

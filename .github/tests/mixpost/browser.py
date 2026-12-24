@@ -1,5 +1,6 @@
 """Test the first user, a private draft and an upload without linking a social account."""
 import sys
+import time
 from urllib.parse import unquote, urlparse
 
 from playwright.sync_api import expect, sync_playwright
@@ -33,6 +34,12 @@ def verify_mixpost(context, page, password, origin, phase, version):
         return {"Origin": origin, "Accept": "application/json", "X-XSRF-TOKEN": unquote(csrf["value"])}
 
     if initial:
+        # Only exercise Mixpost's built-in OAuth registration. No external API or user account.
+        generated = api.post("/admin/services/generate-bluesky-private-key", headers=headers())
+        assert generated.ok
+        settings = {"active": True, "configuration": {"private_key": generated.json()["private_key"]}}
+        saved = api.put("/admin/services/bluesky", data=settings, headers=headers(), max_redirects=0)
+        assert saved.status in (302, 303)
         # Use a small piece of the disposable UI as a test PNG.
         png = page.screenshot(clip={"x": 0, "y": 0, "width": 256, "height": 96})
         upload = api.post("/media/upload", headers=headers(), multipart={
@@ -60,7 +67,20 @@ def verify_mixpost(context, page, password, origin, phase, version):
         if path == "/posts":
             posts = data["props"]["posts"]["data"]
             assert len(posts) == 1 and posts[0]["versions"][0]["content"][0]["body"] == DRAFT
-    print(f"{phase} - media, draft, calendar, provider settings and analytics passed")
+    # Wait for the real minute scheduler to run on the disposable host.
+    status_headers = {"X-Inertia": "true", "X-Inertia-Version": version, "X-Requested-With": "XMLHttpRequest"}
+    for _ in range(28):
+        status = api.get("/admin/system/status", headers=status_headers)
+        assert status.ok, status.status
+        props = status.json()["props"]
+        if props["health"]["last_scheduled_run"]["variant"] == "success":
+            break
+        time.sleep(3)
+    else:
+        raise AssertionError("Scheduler has not run")
+    assert props["health"]["horizon_status"] == "Active"
+    assert props["health"]["debug"] is False
+    print(f"{phase} - media, draft, calendar, provider settings, analytics and scheduler passed")
 
 
 def main():
@@ -79,9 +99,19 @@ def main():
             response = api.get(path, max_redirects=0)
             assert response.status in (301, 302, 303, 307, 308) and "/app-auth" in response.headers["location"], path
         for path in ("/bluesky/oauth/client-metadata.json", "/bluesky/oauth/jwks"):
-            # Mixpost denies metadata requests until the owner configures Bluesky.
             response = api.get(path, max_redirects=0)
-            assert response.status == 403, (path, response.status)
+            if phase == "install":
+                assert response.status == 403, (path, response.status)
+            elif path.endswith("/jwks"):
+                assert response.ok
+                key = response.json()["keys"][0]
+                assert key["use"] == "sig" and "d" not in key
+            else:
+                assert response.ok
+                metadata = response.json()
+                assert metadata["client_id"] == origin + path
+                assert metadata["jwks_uri"] == origin + "/bluesky/oauth/jwks"
+                assert metadata["redirect_uris"] == [origin + "/callback/bluesky"]
         assert api.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}).ok
         page = context.new_page()
         page.set_default_timeout(45000)
