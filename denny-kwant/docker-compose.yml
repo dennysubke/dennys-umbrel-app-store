@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-kwant_web_1
+      APP_PORT: 8799
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/alexsergivan/kwnt:0.12.38@sha256:4db797c3954673a3f1c146bf94caf30f309735109db2be5132d1f15a7f478a82
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 45s
+    networks: [frontend]
+    working_dir: /data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /data/home
+      KWNT_API_TOKEN: ${APP_PASSWORD:?Missing Umbrel app password}
+      KWNT_REQUIRE_TOKEN: always
+      KWNT_SIGNIN_HINT: "In Umbrel, right-click kwant and choose Show default credentials. Paste the app password here."
+      KWNT_ALLOWED_ORIGINS: https://${APP_DENNY_KWANT_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel app port}
+      KWNT_UPDATE_CHECK: "off"
+      # No Laya sidecar. Use kwant's built-in fallback for unaddressed messages.
+      LAYA_URL: http://127.0.0.1:8000
+    # Keep the image's tini entrypoint and stderr. stdout includes a one-time sign-in URL and QR code.
+    command: ["sh", "-ec", "umask 077; mkdir -p /data/home; exec kwnt serve >/dev/null"]
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m
+    healthcheck:
+      test: ["CMD", "python3", "-IB", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8799/api/ready', timeout=5).close()"]
+      start_period: 1m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend: {}
