@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-maintainerr
+name: Maintainerr
+category: media
+version: "3.34.0"
+tagline: A cleanup tool for Plex, Jellyfin and Emby libraries
+port: 6246
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maintainerr/logo.png
+description: |-
+  Find movies nobody has watched in months and shows your household has stopped following. Maintainerr gathers titles that match your rules into collections. Review the posters, exclude favorites and see how much space you could free up.
+
+  Connect one Plex, Jellyfin or Emby server under Services. It can run on this Umbrel or another device. Radarr and Sonarr are optional. Connect them to act on low disk space, stop monitoring titles or remove files after a waiting period.
+
+  Trust your Umbrel HTTPS certificate and keep Require Umbrel login enabled. Maintainerr has no separate login. Use your server's LAN address instead of localhost. For Jellyfin on this Umbrel, try http://umbrel.local:8096 with your actual Umbrel hostname and a dedicated API key.
+
+  Maintainerr starts with no rules. In Rules → New Rule, selecting a library sets the action to Delete. Switch it to Do nothing before saving your first rule. Click Run Rules, review Collections and use Exclude to keep favorites.
+
+  Back up your media before enabling deletion. The waiting period starts when each title enters the collection. Connected services can delete files even though this package has no direct access to your media folders.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Maintainerr 3.34.0 adds rules based on the percentage of free disk space in Radarr and Sonarr. It also skips movies and episodes in the Plex trash and keeps missing Jellyfin episodes out of selection lists.
+developer: Maintainerr contributors
+website: https://maintainerr.info/
+repo: https://github.com/Maintainerr/Maintainerr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/480
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maintainerr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maintainerr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-maintainerr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/config/ui/*
+  - data/config/logs/*
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for schedules and logs, for example Europe/Berlin.
