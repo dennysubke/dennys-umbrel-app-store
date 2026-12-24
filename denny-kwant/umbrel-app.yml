@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-kwant
+name: kwant
+category: ai
+version: "0.12.38"
+tagline: A team of AI bots for shared chats and scheduled tasks
+port: 18799
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kwant/logo.png
+description: |-
+  Ask Researcher to compare two products, then mention @Writer in the same chat to turn the findings into a short brief. Schedule the comparison for Monday mornings and check the Mission board to see what finished and what needs your input.
+
+  On first launch, right-click kwant on your Umbrel and select Show default credentials. Copy the app password into the sign-in box and choose Continue. No username is needed. Keep Require Umbrel login enabled and trust your Umbrel HTTPS certificate.
+
+  Add your own AI account in kwant. You can use an Anthropic, OpenAI or xAI API key or connect a compatible model server. Models and credits are not included. Hosted providers receive the messages and files you send them and may charge for usage.
+
+  Keep separate spaces for work and home, each with its own bots, accounts and routines. Review requests before approving actions. This package stores chats, files and credentials on your Umbrel. It does not include the optional browser service, AI command-line tools or Docker access.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. kwant 0.12.38 recognizes accented team names in mentions and stops running commands when a task reaches its time limit.
+developer: kwant
+website: https://kwant.si/
+repo: https://github.com/alexsergivan/kwant
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/481
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kwant/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kwant/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kwant/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
