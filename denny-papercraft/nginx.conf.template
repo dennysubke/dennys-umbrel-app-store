@@ -1,0 +1,31 @@
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+events { worker_connections 512; }
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    server_tokens off;
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+    sendfile on;
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 2048;
+    gzip_types application/wasm application/javascript text/css;
+    server {
+        listen 8080;
+        root /tmp/site;
+        index index.html;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        add_header Cache-Control "private, no-cache";
+        location / {
+            limit_except GET { deny all; }
+        }
+    }
+}
