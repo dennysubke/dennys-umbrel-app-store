@@ -9,22 +9,31 @@ A digital notebook for handwriting, sketches and PDF annotation
 3. Choose **Start Studying**, enter a nickname and choose **Start Session**. A local profile needs no separate password. Anyone using the same browser profile can access its local notebooks.
 4. In the library, select **+ New → Create Notebook** and choose a cover and paper style. To annotate an existing file, choose **+ New → Import PDF** or drag the PDF into the app.
 
+## Sync with your Umbrel
+
+The sync server is included. Each browser needs its own Umbrel session. Keep **Require Umbrel login** on, since anyone who can open the app can register an account.
+
+1. Open your profile in the upper right. Under **Sync → Server Address & Connection**, enter the address from your browser, for example `https://umbrel.local:6684`. Include the HTTPS scheme and port. Leave off any path. Choose **Test** and **Save**.
+2. **To upload an existing local library**, export a backup first. Return to your local profile and choose **Sync** to create a server account with those notebooks. Wait until the upload finishes.
+3. **To start with an empty server library**, choose **Add Account → Create Account** instead. Use an email address and a dedicated password. Save the password in a password manager.
+4. On another device, open the same app through Umbrel. Configure the same sync address, then choose **Add Account → Sign In** with your PaperCraft credentials. Check that the expected notebooks appear before clearing any local data.
+
+The internal sync port is private. The default address `127.0.0.1:8787` points to your current device. Use the Umbrel URL above for this package. The protected endpoint is intended for browsers with an active Umbrel login. Standalone desktop and mobile clients cannot use the Umbrel session from your browser.
+
 ## Keep a backup
 
-**Local notebooks live in your browser’s IndexedDB on this device.** Umbrel hosts the web app. Its backups do not contain your local notebooks. Use the same browser profile, hostname and port each time. Opening the app by IP address or in another browser gives you a different library.
+**Local-only notebooks live in your browser’s IndexedDB on this device.** Umbrel backups do not contain local-only notebooks. Use the same browser profile, hostname and port each time. Opening the app by IP address or in another browser gives you a different library.
 
 Before clearing site data, switching devices or changing the Umbrel hostname, open **Package Backup** at the top of the library and choose **Export Complete Package (.pcraftpkg)**. Keep the downloaded file somewhere safe. Use **Import Complete Package (.pcraftpkg)** in the same menu to restore it. Avoid private browsing for notebooks you want to keep.
 
 If the library looks empty, reopen the original address in the original browser profile and export a copy before making changes.
 
-## Optional sync
-
-This package serves the web app only. To sync across devices, run a compatible [PaperCraft server](https://github.com/Alyx-Labs/papercraft/blob/v0.16.0/docs/self-hosted-sync-server.md) separately. Open your profile, choose **Add Account** and enter the server address and account details. Use a trusted HTTPS endpoint for a remote server. The default `127.0.0.1:8787` refers to the device running the browser. Back up the server separately.
+**Synced notebooks and accounts** are stored in `data/sync/` on Umbrel. Include this folder in backups. For a manual backup, stop the app first and copy the entire folder, including `papercraft.redb` and `server_meta.json`. Restore both files together with the app stopped. Sync can propagate deletions, so keep separate exports of important notebooks.
 
 ## How it runs
 
-The package serves Alyx Labs’ unmodified web beta on AMD64 and ARM64. On startup the container verifies the cached release against a pinned SHA-256 checksum. If the file is absent or invalid, it downloads and verifies a fresh copy. Only the ZIP in `data/cache/` persists on Umbrel. This replaceable cache is excluded from backups.
+The package serves Alyx Labs’ unmodified web beta and a [community build](https://github.com/dennysubke/notebook-sync-umbrel) of the matching upstream server CLI on AMD64 and ARM64. Both containers run as UID 1000 with read-only root filesystems. Only Umbrel’s HTTPS proxy exposes a port. Nginx serves the web app and forwards requests under `/api/v1/` to the server on an internal network. It removes the browser cookie before forwarding.
 
-A non-root Nginx process serves the extracted files from temporary storage behind Umbrel’s authenticated proxy. No additional host ports are required. If the first launch stalls, check Umbrel’s internet connection and access to GitHub release downloads, then restart the app.
+At startup the web container checks the cached release against a pinned SHA-256 digest. If the file is absent or invalid, it downloads and verifies a fresh copy. The replaceable ZIP in `data/cache/` is excluded from backups. If the first launch stalls, check Umbrel’s internet connection and access to GitHub release downloads, then restart the app.
 
 [Project](https://github.com/Alyx-Labs/papercraft) · [Release notes](https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.0) · [Package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues) · [Credits and license](NOTICE)

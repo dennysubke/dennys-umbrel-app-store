@@ -1,10 +1,14 @@
-PaperCraft web 0.16.0
+PaperCraft web and sync CLI 0.16.0
 https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.0
 
 This community package downloads the official web release by Alyx Labs.
+The independent community image builds the unmodified upstream server CLI.
+Build instructions and source pins are available at
+https://github.com/dennysubke/notebook-sync-umbrel
+
 The upstream software is available under MIT OR Apache-2.0. Its complete
-license files, notices and third-party credits remain in the release under
-/licenses/. The MIT license is reproduced below.
+license files, notices and third-party credits remain under /licenses/ in the web release and
+/usr/share/doc/notebook-sync/ in the server container. The MIT license is reproduced below.
 
 The PaperCraft and Alyx Labs names and original brand artwork belong to
 Alyx Labs. See the upstream brand terms at
