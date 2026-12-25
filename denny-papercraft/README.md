@@ -13,8 +13,8 @@ A digital notebook for handwriting, sketches and PDF annotation
 
 The sync server is included. Each browser needs its own Umbrel session. Keep **Require Umbrel login** on, since anyone who can open the app can register an account.
 
-1. Open your profile in the upper right. Under **Sync → Server Address & Connection**, enter the address from your browser, for example `https://umbrel.local:6684`. Include the HTTPS scheme and port. Leave off any path. Choose **Test** and **Save**.
-2. **To upload an existing local library**, export a backup first. Return to your local profile and choose **Sync** to create a server account with those notebooks. Wait until the upload finishes.
+1. Open your profile in the upper right. Under **Sync → Self-Hosted Server**, enter the address from your browser, for example `https://umbrel.local:6684`. Include the HTTPS scheme and port. Leave off any path. Choose **Test** and look for **Connected**. If **Save** is still enabled, select it.
+2. **To upload an existing local library**, export a backup first. Return to **Profile** and choose **Sync** on the local account. Enter your email address and a dedicated password, then choose **Create Server Account & Sync**. Wait until the upload finishes.
 3. **To start with an empty server library**, choose **Add Account → Create Account** instead. Use an email address and a dedicated password. Save the password in a password manager.
 4. On another device, open the same app through Umbrel. Configure the same sync address, then choose **Add Account → Sign In** with your PaperCraft credentials. Check that the expected notebooks appear before clearing any local data.
 
