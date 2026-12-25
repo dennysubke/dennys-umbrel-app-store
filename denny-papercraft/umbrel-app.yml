@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-papercraft
 name: PaperCraft
 category: files
-version: "0.16.0"
+version: "0.16.0-umbrel.1"
 tagline: A digital notebook for handwriting, sketches and PDF annotation
 port: 6684
 requiresHttps: true
@@ -14,13 +14,13 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Sketch a diagram on dotted paper, write a journal entry or highlight a passage in a PDF. PaperCraft runs in your browser and responds to pen pressure on supported devices. Choose a cover and paper style for each notebook, then group notebooks into folders and find them by tag.
 
-  Sign in through Umbrel and choose a local nickname. Your local notebooks live in this browser on this device. Export a backup before clearing site data or switching browsers. Umbrel backups do not include local notebooks.
+  Start with a local nickname. To sync your notebooks across devices, open Profile → Sync and save the address from your browser, including https:// and port 6684. Create a PaperCraft account on your Umbrel, then sign in with that account on your other devices.
 
-  Share a page as a PDF, PNG or SVG. To sync across devices, connect your own compatible PaperCraft server from the profile menu. This package provides the web app only.
+  Only synced notebooks are stored on Umbrel. Local notebooks stay in the current browser and are outside Umbrel backups. Export a complete package before clearing site data or switching browsers.
 
-  The first launch downloads the verified web release from GitHub. Use a current browser with WebGL 2 and trust your Umbrel HTTPS certificate.
+  Keep Umbrel login enabled. Anyone with access to the app can register a sync account. The first launch downloads the verified web release from GitHub. Use a current browser with WebGL 2 and trust your Umbrel HTTPS certificate.
 releaseNotes: |-
-  First Community Store release of the PaperCraft web beta for AMD64 and ARM64. Version 0.16.0 adds a searchable font picker, toolbar reordering, configurable pen pointers and a coverless notebook option.
+  Includes a private sync server for AMD64 and ARM64. The web app and sync service share your Umbrel HTTPS address. Existing local notebooks stay in the browser until you sync them. Export a complete package before moving a library to a server account.
 developer: Alyx Labs
 website: https://papercraft.ink/
 repo: https://github.com/Alyx-Labs/papercraft

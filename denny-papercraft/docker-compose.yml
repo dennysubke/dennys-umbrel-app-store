@@ -12,7 +12,7 @@ services:
     restart: on-failure
     stop_signal: SIGQUIT
     stop_grace_period: 30s
-    networks: [frontend]
+    networks: [frontend, backend]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -55,5 +55,34 @@ services:
       driver: json-file
       options: {max-size: "5m", max-file: "3"}
 
+  sync:
+    image: ghcr.io/dennysubke/notebook-sync-umbrel:0.16.0@sha256:8b16fd8635775a0c26915cf15bd9c737dd613308e5e0a1479d5d022a0a2bac78
+    restart: on-failure
+    user: "1000:1000"
+    stop_grace_period: 30s
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PAPERCRAFT_DATA_DIR: /data/sync
+      PAPERCRAFT_BIND: 0.0.0.0:8787
+      # Registration is only accessible after the Umbrel login.
+      PAPERCRAFT_DISABLE_REGISTRATION: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8787/api/v1/health"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
 networks:
   frontend: {}
+  backend:
+    internal: true

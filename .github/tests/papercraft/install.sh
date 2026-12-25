@@ -120,13 +120,24 @@ wait_for_service() {
 service="${app}_web_1"
 for phase in install restart; do
   wait_for_service "$service"
+  sync="${app}_sync_1"
+  wait_for_service "$sync"
+  sync_image=$(host docker inspect -f '{{.Image}}' "$sync")
+  test "$(host docker image inspect -f '{{.Architecture}}' "$sync_image")" = "$arch"
+  host docker inspect "$sync" | jq -e '.[0] |
+    .State.Running and (.HostConfig.Privileged | not) and .HostConfig.ReadonlyRootfs and
+    (.HostConfig.PortBindings | length == 0) and .Config.User == "1000:1000" and
+    (.NetworkSettings.Networks | keys == ["denny-papercraft_backend"]) and
+    ([.Mounts[] | select(.Type == "bind" and .RW) | .Destination] == ["/data"])' >/dev/null
+  host docker exec "$sync" sh -ec 'test -s /data/sync/papercraft.redb && test -s /data/sync/server_meta.json'
+  host docker network inspect denny-papercraft_backend | jq -e '.[0].Internal' >/dev/null
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] |
     .State.Running and (.HostConfig.Privileged | not) and .HostConfig.ReadonlyRootfs and
     (.HostConfig.PortBindings | length == 0) and .Config.User == "1000:1000" and
     any(.HostConfig.SecurityOpt[]; startswith("no-new-privileges")) and
-    (.NetworkSettings.Networks | keys == ["denny-papercraft_frontend"]) and
+    (.NetworkSettings.Networks | keys == ["denny-papercraft_backend", "denny-papercraft_frontend"]) and
     ([.Mounts[] | select(.Type == "bind" and .RW) | .Destination] == ["/cache"])' >/dev/null
   host docker exec "$service" sh -ec '
     test -s /tmp/site/licenses/LICENSE-brand.txt

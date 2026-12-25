@@ -17,6 +17,11 @@ http {
     gzip_vary on;
     gzip_min_length 2048;
     gzip_types application/wasm application/javascript text/css;
+    upstream notebook_sync {
+        zone notebook_sync 64k;
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        server sync:8787 resolve;
+    }
     server {
         listen 8080;
         root /tmp/site;
@@ -24,6 +29,23 @@ http {
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy no-referrer always;
         add_header Cache-Control "private, no-cache";
+        location ^~ /api/v1/ {
+            limit_except GET POST { deny all; }
+            client_max_body_size 256m;
+            proxy_http_version 1.1;
+            proxy_pass http://notebook_sync;
+            proxy_read_timeout 100s;
+            proxy_request_buffering off;
+            proxy_buffering off;
+            proxy_set_header Connection "";
+            proxy_set_header Cookie "";
+            proxy_hide_header Access-Control-Allow-Origin;
+            proxy_hide_header Access-Control-Allow-Headers;
+            proxy_hide_header Access-Control-Allow-Methods;
+            add_header Cache-Control "no-store" always;
+            add_header X-Content-Type-Options nosniff always;
+            add_header Referrer-Policy no-referrer always;
+        }
         location / {
             limit_except GET { deny all; }
         }

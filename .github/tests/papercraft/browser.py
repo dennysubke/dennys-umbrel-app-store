@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import secrets
+import time
 
 from playwright.sync_api import sync_playwright
 
@@ -89,6 +91,82 @@ def verify_app(page, context, phase, fixture):
         (fixture / "notebooks.json").write_text(json.dumps({"cookies": [], "origins": profiles}))
 
 
+def sync_request(page, route, payload=None, token=None, expected=200):
+    # Use browser fetch so the proxy receives the session cookie and bearer
+    # credentials under the same rules as the WebAssembly client.
+    result = page.evaluate("""async ({route, payload, token}) => {
+        const headers = {Accept: 'application/json'}
+        if (token) headers.Authorization = 'Bearer ' + token
+        if (payload) headers['Content-Type'] = 'application/json'
+        const r = await fetch('/api/v1/' + route, {
+            method: payload ? 'POST' : 'GET', mode: 'cors', headers,
+            body: payload ? JSON.stringify(payload) : undefined
+        })
+        return {status: r.status, data: await r.json().catch(() => null)}
+    }""", dict(route=route, payload=payload, token=token))
+    assert result["status"] == expected, (route, result["status"])
+    return result["data"]
+
+
+def verify_sync(browser, first, phase, fixture, base, origin, owner):
+    health = sync_request(first, "health")
+    assert health["protocol_version"] == 15 and health["registration_open"]
+    assert health["version"] == "0.16.0" and health["server_id"]
+    sync_request(first, "sync/pull?since=0", expected=401)
+    state = fixture / "sync-test.json"
+    if phase == "install":
+        state.write_text(json.dumps({"server": health["server_id"], "password": secrets.token_hex(18)}))
+        state.chmod(0o600)
+    saved = json.loads(state.read_text())
+    assert health["server_id"] == saved["server"]
+    credentials = {"email": "river@example.org", "username": "riversurvey", "password": saved["password"]}
+    if phase == "install":
+        account = sync_request(first, "auth/register", credentials, expected=201)
+        token = account["access_token"]
+        stamps = int(time.time() * 1000)
+        label = {"text": "Water level at noon", "x": 20.0, "y": 45.0, "size": 20.0,
+                 "color": {"r": 0.08, "g": 0.2, "b": 0.32, "a": 1.0}, "angle_degrees": 0.0, "z_order": 1}
+        paper = {"width": 1200, "height": 1600, "paper_template": "Dotted", "paper_color": "PureWhite"}
+        notebook = dict(paper, id="river-survey", title="River survey", cover="SunburstWaves",
+                        created_at_ms=stamps, updated_at_ms=stamps, next_stroke_id=10,
+                        pages=[dict(paper, strokes=[], texts=[label])], current_page=0)
+        pushed = sync_request(first, "sync/push", {
+            "client_cursor": 0, "device_name": "Field computer",
+            "changes": [{"notebook_id": notebook["id"], "base_version": 0, "deleted": False,
+                         "updated_at_ms": stamps, "content_hash": "", "document": notebook}]
+        }, token)
+        assert not pushed["conflicts"] and pushed["accepted"][0]["notebook_id"] == notebook["id"]
+
+    # A separate browser profile must obtain its own Umbrel and notebook sessions.
+    other = browser.new_context(base_url=origin, locale="en-US")
+    second = open_app(other, base, origin, owner)
+    token = sync_request(second, "auth/login", credentials)["access_token"]
+    library = sync_request(second, "sync/pull?since=0", token=token)
+    assert len(library["notebooks"]) == 1
+    book = library["notebooks"][0]
+    assert book["title"] == "River survey" and book["notebook_id"] == "river-survey"
+    assert book["document"]["pages"][0]["texts"][0]["text"] == "Water level at noon"
+    other.close()
+    print(f"{phase} - authenticated sync, notebook content and server identity verified in a separate browser profile")
+
+
+def open_app(context, base, origin, owner):
+    api = context.request
+    for path in ("/", "/index.html", "/licenses/LICENSE-brand.txt", "/privacy/", "/api/v1/health", "/api/v1/sync/pull"):
+        response = api.get(path, max_redirects=0)
+        assert response.status in (301, 302, 303, 307, 308) and "/app-auth" in response.headers["location"], path
+    assert api.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}).ok
+    page = context.new_page()
+    page.set_default_timeout(60000)
+    page.goto("/", wait_until="domcontentloaded")
+    if "/app-auth" in page.url:
+        page.locator('input[type="password"]').fill(owner)
+        page.get_by_role("button", name="Open PaperCraft", exact=True).click()
+    page.wait_for_url(origin + "/**")
+    assert page.evaluate("window.isSecureContext && location.origin") == origin
+    return page
+
+
 def main():
     domain, phase, fixture = sys.argv[1:]
     fixture = Path(fixture)
@@ -102,20 +180,9 @@ def main():
             base_url=origin, locale="en-US", viewport={"width": 1360, "height": 770},
             storage_state=fixture / "notebooks.json" if phase == "restart" else None,
         )
-        api = context.request
-        for path in ("/", "/index.html", "/licenses/LICENSE-brand.txt", "/privacy/"):
-            response = api.get(path, max_redirects=0)
-            assert response.status in (301, 302, 303, 307, 308) and "/app-auth" in response.headers["location"], path
-        assert api.post(base + "/trpc/user.login", data={"password": owner}, headers={"Origin": base}).ok
-        page = context.new_page()
-        page.set_default_timeout(60000)
-        page.goto("/", wait_until="domcontentloaded")
-        if "/app-auth" in page.url:
-            page.locator('input[type="password"]').fill(owner)
-            page.get_by_role("button", name="Open PaperCraft", exact=True).click()
-        page.wait_for_url(origin + "/**")
-        assert page.evaluate("window.isSecureContext && location.origin") == origin
+        page = open_app(context, base, origin, owner)
         verify_app(page, context, phase, fixture)
+        verify_sync(browser, page, phase, fixture, base, origin, owner)
         browser.close()
 
 
