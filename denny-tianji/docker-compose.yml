@@ -1,0 +1,84 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-tianji_web_1
+      APP_PORT: 12345
+      PROXY_AUTH_ADD: 'true'
+      # Only the public tracker and its two event collection routes need guest access.
+      PROXY_AUTH_WHITELIST: /tracker.js,/api/website/send,/api/website/batch
+  web:
+    image: moonrailgun/tianji:2.2.7@sha256:3056ce3afbaf16c21180b5c58e07c4d366886fc1545aa9b06faeed2f5d0e6617
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://tianji:${APP_DENNY_TIANJI_DB:?Missing Tianji database password}@postgres:5432/tianji
+      PUBLIC_URL: https://${APP_DENNY_TIANJI_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      AUTH_USE_SECURE_COOKIES: 'true'
+      ALLOW_REGISTER: 'false'
+      ALLOW_OPENAPI: 'false'
+      ENABLE_FUNCTION_WORKER: 'false'
+      DISABLE_ANONYMOUS_TELEMETRY: 'true'
+      DISABLE_ACCESS_LOGS: 'true'
+      JWT_SECRET: ${APP_DENNY_TIANJI_JWT_SECRET:?Missing APP_DENNY_TIANJI_JWT_SECRET}
+      AUTH_SECRET: ${APP_DENNY_TIANJI_AUTH_SECRET:?Missing APP_DENNY_TIANJI_AUTH_SECRET}
+    user: '1000:1000'
+    cap_drop:
+      - ALL
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -T
+        - '5'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:12345/health?db
+      start_period: 3m
+      start_interval: 5s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  postgres:
+    image: postgres:15.20-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: tianji
+      POSTGRES_USER: tianji
+      POSTGRES_PASSWORD: ${APP_DENNY_TIANJI_DB:?Missing Tianji database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tianji", "-d", "tianji"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+networks:
+  frontend: {}
+  backend:
+    internal: true
