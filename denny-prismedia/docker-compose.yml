@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-prismedia_web_1
+      APP_PORT: 8008
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/dennysubke/prismedia-umbrel:4.0.0@sha256:4583bb3835e97289d1a82aa9f838b6342654919a1cb50cc65272136421ff6d37
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${UMBREL_ROOT}/home/Videos:/media/videos:ro
+      - ${UMBREL_ROOT}/home/Music:/media/music:ro
+      - ${UMBREL_ROOT}/home/Books:/media/books:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 4 http://127.0.0.1:8008/api/health >/dev/null && pg_isready -q -h 127.0.0.1 -U postgres -d prismedia && test -s /data/.prismedia-secret
+      start_period: 3m
+      start_interval: 5s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

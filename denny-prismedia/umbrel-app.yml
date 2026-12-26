@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-prismedia
+name: Prismedia
+category: media
+version: "4.0.0"
+tagline: A private library for movies, music, books and audiobooks
+port: 6686
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismedia/logo.png
+description: |-
+  Browse your films by cover, play an album or pick up a book where you left off. Prismedia brings your own media together in one web library. Each person can have a separate account with access to selected libraries.
+
+  On first launch, sign in through Umbrel and create your Prismedia administrator account. Place your files in Videos, Music or Books in Umbrel Files. In Settings → Watched Libraries, add /media/videos, /media/music or /media/books and choose the matching scan type. For example, add /media/music and enable audio scanning to index your albums.
+
+  Prismedia can read all three folders, but cannot change your originals. Media is not included. Scanning and video conversion can use considerable CPU and storage. Optional metadata services may receive media details and may require accounts or fees. External clients may not support Umbrel login. Use the web app and keep your own media backups.
+
+  This independent community build is for noncommercial use only (CC BY-NC-SA 4.0).
+releaseNotes: First Community Store release of Prismedia 4.0.0, with read-only access to Videos, Music and Books, persistent accounts and library data, and an independent container build for AMD64 and ARM64.
+developer: Paul Davis
+website: https://pauljoda.github.io/Prismedia/
+repo: https://github.com/pauljoda/Prismedia
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/pauljoda/Prismedia
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismedia/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismedia/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismedia/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
