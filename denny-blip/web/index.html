@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111d">
+  <title>Blip · Internet speed test</title>
+  <link rel="icon" href="/blip.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#overview" aria-label="Blip home"><img src="/blip.svg" alt="" width="41" height="41">blip</a>
+      <nav aria-label="Main">
+        <a href="#overview"><svg viewBox="0 0 24 24"><path d="M3 19a10 10 0 1 1 18 0H3ZM12 14l5-6M6 12h1m5-6v1"/></svg>Overview</a>
+        <a href="#quality"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Quality</a>
+        <a href="#history"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 8m8-11v6l3 2"/></svg>History</a>
+      </nav>
+      <div class="source"><span class="dot"></span>Umbrel<span id="version"></span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="notice" role="status" hidden></p>
+    <section id="overview">
+      <div class="head">
+        <div><h1>Internet speed</h1><p id="last">Measure the connection from your Umbrel.</p></div>
+        <div>
+          <div class="actions">
+            <select id="mode" aria-label="Test mode">
+              <option>Quick</option><option>Standard</option><option>Bufferbloat</option>
+            </select>
+            <button id="run" class="primary" disabled>
+              <svg viewBox="0 0 24 24"><path id="symbol" fill="currentColor" d="M6 4v16l13-8Z"/></svg><span>Start test</span>
+            </button>
+          </div>
+          <p id="budget"></p>
+        </div>
+      </div>
+      <div id="progress" role="status" hidden></div>
+      <div id="empty" class="panel blank" hidden>
+        <svg viewBox="0 0 100 60"><path d="M10 50A40 40 0 0 1 90 50M50 50l18-25M20 50h3m54 0h3M50 20v3"/><circle cx="50" cy="50" r="3"/></svg>
+        <h2>Ready for your first test</h2>
+        <p>Start with Quick to measure download, upload and latency. Blip uses external servers, primarily Cloudflare. Tests can slow other traffic.</p>
+      </div>
+      <div id="measured" hidden>
+        <div class="metrics" id="metrics"></div>
+        <article class="panel chart">
+          <div class="split"><h2>Speed over time</h2><div class="legend"><span>Download</span><span>Upload</span></div></div>
+          <div id="plot"></div>
+          <div class="split foot"><span id="period"></span><a href="#history">View history →</a></div>
+        </article>
+        <a class="panel split summary" href="#quality" id="summary"></a>
+      </div>
+    </section>
+    <section id="quality" hidden></section>
+    <section id="history" hidden>
+      <div class="head">
+        <div><h1>Test history</h1><p id="count"></p></div>
+        <div class="actions"><a class="btn" href="/export.csv" download>↓ CSV</a><a class="btn" href="/export.json" download>↓ JSON</a></div>
+      </div>
+      <div id="table" class="panel"></div>
+      <div class="split pager"><button id="newer">← Newer</button><span id="page"></span><button id="older">Older →</button></div>
+    </section>
+    <footer>Tests use external servers, primarily Cloudflare. History is shared on this Umbrel. <button id="help">How it works</button></footer>
+  </main>
+  <dialog id="about">
+    <h2>How Blip works</h2>
+    <p>Your browser starts a test on Umbrel. Leave the tab open to see the result or come back later. Only one test can run at a time.</p>
+    <p>Quick targets 4 seconds per direction, Standard 8 and Bufferbloat 12. The data target applies separately to download and upload. The actual traffic includes extra probes and transfers in flight. Fast connections can hit the limit early.</p>
+    <p>Blip compares delay during transfers with idle ping. A lower increase means less lag. The score ranges from A+ to F. A dash means no reading was available.</p>
+    <p>Cloudflare measures your connection. Blip may also contact IPinfo, Hetzner and Postman Echo. These services can see your public IP address. Your history omits addresses, ISP and location.</p>
+    <button class="primary" id="close">Got it</button>
+  </dialog>
+  <dialog id="confirm">
+    <h2>Delete this result?</h2><p>This removes the reading from the shared history on your Umbrel.</p>
+    <div class="actions"><button id="keep">Cancel</button><button id="remove" class="danger">Delete result</button></div>
+  </dialog>
+</body>
+</html>
