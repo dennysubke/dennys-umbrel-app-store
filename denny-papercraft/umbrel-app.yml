@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-papercraft
 name: PaperCraft
 category: files
-version: "0.16.0-umbrel.1"
+version: "0.16.2"
 tagline: A digital notebook for handwriting, sketches and PDF annotation
 port: 6684
 requiresHttps: true
@@ -20,7 +20,11 @@ description: |-
 
   Keep Umbrel login enabled. Anyone with access to the app can register a sync account. The first launch downloads the verified web release from GitHub. Use a current browser with WebGL 2 and trust your Umbrel HTTPS certificate.
 releaseNotes: |-
-  Includes a private sync server for AMD64 and ARM64. The web app and sync service share your Umbrel HTTPS address. Existing local notebooks stay in the browser until you sync them. Export a complete package before moving a library to a server account.
+  PaperCraft and the included sync server now run version 0.16.2. In App Scale, choose whether to share your zoom level across devices or set it separately on each one.
+
+  Number keys 1–9 now follow your toolbar order. Scrollbars are easier to use in narrow panels, and closing the Infinite Theme preview leaves your current theme unchanged.
+
+  Full release notes at https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.2
 developer: Alyx Labs
 website: https://papercraft.ink/
 repo: https://github.com/Alyx-Labs/papercraft

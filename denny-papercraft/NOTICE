@@ -1,5 +1,5 @@
-PaperCraft web and sync CLI 0.16.0
-https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.0
+PaperCraft web and sync CLI 0.16.2
+https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.2
 
 This community package downloads the official web release by Alyx Labs.
 The independent community image builds the unmodified upstream server CLI.
@@ -12,9 +12,12 @@ license files, notices and third-party credits remain under /licenses/ in the we
 
 The PaperCraft and Alyx Labs names and original brand artwork belong to
 Alyx Labs. See the upstream brand terms at
-https://github.com/Alyx-Labs/papercraft/blob/v0.16.0/apps/papercraft/assets/branding/LICENSE-brand.txt
+https://github.com/Alyx-Labs/papercraft/blob/v0.16.2/apps/papercraft/assets/branding/LICENSE-brand.txt
 
-The notebook and pencil icon is original artwork for this store listing.
+The store displays Alyx Labs’ original icon at its native size against
+a matching blue background. The source image is available at
+https://github.com/Alyx-Labs/papercraft/blob/v0.16.2/apps/papercraft/assets/branding/papercraft-256.png
+
 The gallery shows the unmodified app with example notebooks and a sample
 PDF. The Umbrel packaging is maintained independently by the community.
 

@@ -10,7 +10,13 @@ import time
 from playwright.sync_api import sync_playwright
 
 
-def verify_app(page, context, phase, fixture):
+WASM_HASHES = {
+    "0.16.0": "a5ecdfcdd9032102729db244584f5a403cfe86e6823b0e06b546f48a79dca974",
+    "0.16.2": "cae826e940f9de10daac57228f7203530a17d6eec76a1df45aeb6a934acd6e9f",
+}
+
+
+def verify_app(page, context, phase, fixture, version):
     page.wait_for_selector("#loading", state="detached", timeout=90000)
     page.wait_for_function(
         """() => window.wasmBindings && document.querySelector('#the_canvas_id')?.width >= 1000"""
@@ -19,7 +25,7 @@ def verify_app(page, context, phase, fixture):
     wasm = next(url for url in urls if url.endswith(".wasm"))
     resp = context.request.get(wasm, timeout=120000)
     assert resp.ok and resp.headers["content-type"] == "application/wasm"
-    assert hashlib.sha256(resp.body()).hexdigest() == "a5ecdfcdd9032102729db244584f5a403cfe86e6823b0e06b546f48a79dca974"
+    assert hashlib.sha256(resp.body()).hexdigest() == WASM_HASHES[version]
     for path in ("/web.zip", "/cache/web.zip", "/nginx.conf"):
         assert context.request.get(path).status == 404
     assert context.request.get("/licenses/LICENSE-brand.txt").ok
@@ -83,7 +89,7 @@ def verify_app(page, context, phase, fixture):
         }""", base64.b64encode(pdf).decode())
     info = wait_for_storage(with_pdf=True)
     print(f"{phase} - loaded WebAssembly, local profile, {info['total']} notebooks and PDF data")
-    if phase == "install":
+    if phase != "restart":
         # Save only the app's local IndexedDB, never the temporary Umbrel login.
         state = context.storage_state(indexed_db=True)
         profiles = [origin for origin in state["origins"] if origin["origin"] == page.evaluate("location.origin")]
@@ -108,10 +114,10 @@ def sync_request(page, route, payload=None, token=None, expected=200):
     return result["data"]
 
 
-def verify_sync(browser, first, phase, fixture, base, origin, owner):
+def verify_sync(browser, first, phase, fixture, base, origin, owner, version):
     health = sync_request(first, "health")
     assert health["protocol_version"] == 15 and health["registration_open"]
-    assert health["version"] == "0.16.0" and health["server_id"]
+    assert health["version"] == version and health["server_id"]
     sync_request(first, "sync/pull?since=0", expected=401)
     state = fixture / "sync-test.json"
     if phase == "install":
@@ -168,7 +174,7 @@ def open_app(context, base, origin, owner):
 
 
 def main():
-    domain, phase, fixture = sys.argv[1:]
+    domain, phase, fixture, version = sys.argv[1:]
     fixture = Path(fixture)
     owner = sys.stdin.readline().strip()
     assert owner
@@ -178,11 +184,11 @@ def main():
         browser = pw.chromium.launch(args=["--no-proxy-server", "--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
         context = browser.new_context(
             base_url=origin, locale="en-US", viewport={"width": 1360, "height": 770},
-            storage_state=fixture / "notebooks.json" if phase == "restart" else None,
+            storage_state=fixture / "notebooks.json" if phase != "install" else None,
         )
         page = open_app(context, base, origin, owner)
-        verify_app(page, context, phase, fixture)
-        verify_sync(browser, page, phase, fixture, base, origin, owner)
+        verify_app(page, context, phase, fixture, version)
+        verify_sync(browser, page, phase, fixture, base, origin, owner, version)
         browser.close()
 
 

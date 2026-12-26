@@ -27,13 +27,13 @@ services:
         umask 077
         cd /tmp
         check() {
-          echo 'c535da23aa6b7a45bb3a6b62bc65e925d7e9a584845e37a168c23e26e809abf6  web.zip' | sha256sum -c -
+          echo 'f606cd567a9fde8a4d8f0fe659379a2b9bea9f7288bc0ca580d0530b960f5c9e  web.zip' | sha256sum -c -
         }
         # Only a verified copy in private tmpfs is unpacked. Restarts reuse the ZIP.
         if ! (test -f /cache/web.zip && cp /cache/web.zip web.zip && check); then
           curl --fail --silent --show-error --location --proto '=https' \
             --retry 4 --retry-all-errors --connect-timeout 15 --max-time 180 \
-            https://github.com/Alyx-Labs/papercraft/releases/download/v0.16.0/papercraft-web.zip \
+            https://github.com/Alyx-Labs/papercraft/releases/download/v0.16.2/papercraft-web.zip \
             --output web.zip
           check
           cp web.zip /cache/web.zip.part
@@ -56,7 +56,7 @@ services:
       options: {max-size: "5m", max-file: "3"}
 
   sync:
-    image: ghcr.io/dennysubke/notebook-sync-umbrel:0.16.0@sha256:8b16fd8635775a0c26915cf15bd9c737dd613308e5e0a1479d5d022a0a2bac78
+    image: ghcr.io/dennysubke/notebook-sync-umbrel:0.16.2@sha256:91896eb928da06d35b21b8cc15b9b0b3f7e84ea3d3ec4914d794a2a9332efeef
     restart: on-failure
     user: "1000:1000"
     stop_grace_period: 30s
