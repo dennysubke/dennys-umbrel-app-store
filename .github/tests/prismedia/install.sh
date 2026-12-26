@@ -161,8 +161,10 @@ with wave.open(sys.argv[1], 'wb') as audio:
     audio.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
     audio.writeframes(bytes(16000 * 2 * 4))
 PY
-    chmod 0644 "$fixture/silence.wav"
-    docker cp "$fixture/silence.wav" "prismedia-host:$music/silence.wav"
+    # Write inside the running host's mount namespace, where Umbrel mounts Home.
+    [[ $music == /home/umbrel/umbrel/home/Music ]]
+    docker exec -i --user 1000:1000 prismedia-host sh -ec \
+      'set -C; cat > "$1/silence.wav"' sh "$music" < "$fixture/silence.wav"
   fi
   host docker exec "$service" test -r /media/music/silence.wav
   printf '%s\n' "$password" | python3 -u .github/tests/prismedia/browser.py "$domain" "$phase" "$fixture" "$version"
