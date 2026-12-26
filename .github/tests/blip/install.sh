@@ -123,16 +123,21 @@ for phase in install restart; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] |
-    .State.Running and (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
+    .Config.User == "1000:1000" and .State.Running and (.HostConfig.Privileged | not) and (.HostConfig.PortBindings | length == 0) and
     .HostConfig.ReadonlyRootfs and (.HostConfig.CapDrop | index("ALL") != null) and
     any(.HostConfig.SecurityOpt[]; startswith("no-new-privileges")) and
     (.NetworkSettings.Networks | keys == ["denny-blip_frontend"]) and
+    any(.Mounts[]; .Destination == "/opt/blip" and (.RW | not)) and
     ([.Mounts[] | select(.RW and .Type == "bind") | .Destination] | sort) == ["/cache", "/history"]' >/dev/null
-  host docker exec "$service" sh -ec '
+  host docker exec "$service" sh -exc '
     test "$(id -u):$(id -g)" = 1000:1000
     test "$(/cache/blip --version)" = "blip 0.11.1"
-    test -w /history
-    test ! -w /opt/blip
+    test -s /history/tests.sqlite
+    # Test the mount itself. BusyBox test -w can use owner mode bits on a read-only bind.
+    if touch /opt/blip/.ci-write-probe 2>/dev/null; then
+      echo "Web assets must be read-only" >&2
+      exit 1
+    fi
     test ! -e /var/run/docker.sock
   '
   cache=$(host docker exec "$service" stat -c '%i %Y' /cache/blip)
