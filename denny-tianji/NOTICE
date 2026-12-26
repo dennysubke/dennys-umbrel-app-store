@@ -8,7 +8,10 @@ The store icon uses the upstream mark on an opaque background. Gallery views
 use the project's published demo screenshots, cropped for the store with
 custom framing, backgrounds and captions. They illustrate the upstream UI,
 not data from a user's Umbrel. Available features depend on the proxy settings.
-https://github.com/msgbyte/tianji/blob/v2.2.7/website/static/img/logo%40256.png
+Mark: original SVG paths with adjusted colors and no white keyline.
+https://github.com/msgbyte/tianji/blob/v2.2.7/website/static/img/logo.svg
+Visitor map: https://github.com/msgbyte/tianji/blob/v2.2.7/website/static/img/preview4.png
+Analytics and uptime: 2.png and 3.png, respectively, in
 https://github.com/msgbyte/tianji/tree/v2.2.7/website/static/img/preview
-Screens: 2.png (website analytics), 3.png (monitor), 4.png (servers).
+The illustrated skyline is custom gallery artwork, not part of Tianji.
 This is an independent community package, not an endorsement by msgbyte.
