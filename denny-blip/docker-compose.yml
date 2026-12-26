@@ -1,0 +1,40 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-blip_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: python:3.13.18-alpine3.25@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    user: "1000:1000"
+    init: true
+    command: ["python", "-IBu", "/opt/blip/server.py"]
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/web:/opt/blip:ro
+      - ${APP_DATA_DIR}/data/cache:/cache
+      - ${APP_DATA_DIR}/data/history:/history
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD", "python", "-IB", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/health', timeout=4).read()"]
+      start_period: 3m
+      start_interval: 4s
+      interval: 30s
+      timeout: 7s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  frontend: {}

@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-blip
+name: Blip
+category: networking
+version: "0.11.1"
+tagline: An internet speed test that measures lag under load
+port: 18648
+requiresHttps: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blip/logo.png
+description: |-
+  Find out why a video call breaks up while someone uploads a large file. Blip measures download and upload speeds, jitter and packet loss. Compare idle latency with the delay during each transfer to see how your connection handles a busy network.
+
+  Start a quick check or choose the longer Bufferbloat test. Open a result to see the Blip score and ratings for calls, gaming, streaming and remote work. Compare past runs or export the numbers as CSV or JSON.
+
+  This community web interface runs the original Blip command line tool on your Umbrel. Your phone or laptop only displays the results. Tests start manually and use external test servers, primarily Cloudflare. Longer tests can transfer several gigabytes and slow other traffic.
+
+  Keep Umbrel login enabled. Everyone with access shares the same local history. The first launch downloads the verified Linux release from GitHub.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Blip 0.11.1 improves upload measurements on fast connections with high latency. The Umbrel dashboard includes capped test modes, local history and exports.
+
+  Full release notes at https://github.com/picogeeks/blip/releases/tag/v0.11.1
+developer: picogeeks
+website: https://picogeeks.com/tools/blip/
+repo: https://github.com/picogeeks/blip
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/489
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blip/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blip/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blip/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
