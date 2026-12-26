@@ -14,7 +14,17 @@ if git grep -nE '(^|[^[:alnum:]-])6684([^[:alnum:]-]|$)' -- 'denny-*/umbrel-app.
   exit 1
 fi
 
-cp -r "$app" umbrel-app-store.yml "$repo/"
+target=0.16.2
+version=$target
+phases=(install restart)
+cp umbrel-app-store.yml "$repo/"
+if [[ ${SCENARIO:-fresh} == upgrade ]]; then
+  cp -r "previous/$app" "$repo/"
+  version=0.16.0-umbrel.1
+  phases=(install upgrade restart)
+else
+  cp -r "$app" "$repo/"
+fi
 git -C "$repo" init -q --initial-branch=main
 git -C "$repo" add .
 git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install papercraft'
@@ -104,8 +114,6 @@ case "$(uname -m)" in
   *) exit 1 ;;
 esac
 
-umbrel apps.list.query | jq -e --arg app "$app" 'any(.[]; .id == $app and .appProxyAuth.enabled)' >/dev/null
-
 wait_for_service() {
   local name=$1
   for attempt in {1..120}; do
@@ -118,7 +126,21 @@ wait_for_service() {
 }
 
 service="${app}_web_1"
-for phase in install restart; do
+for phase in "${phases[@]}"; do
+  if [[ $phase == upgrade ]]; then
+    cp -R "$app/." "$repo/$app/"
+    git -C "$repo" add "$app"
+    git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "Offer PaperCraft $target"
+    store_url=$(cat "$fixture/url")
+    umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
+    umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
+    umbrel apps.updates.query | jq -e --arg id "$app" --arg v "$target" 'any(.[]; .id == $id and .version == $v)' >/dev/null
+    umbrel apps.update.mutate --appId "$app" >/dev/null
+    version=$target
+  fi
+  echo "Checking $phase on PaperCraft $version"
+  umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
+    'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
   sync="${app}_sync_1"
   wait_for_service "$sync"
@@ -147,9 +169,10 @@ for phase in install restart; do
     nginx -t
   '
   cache=$(host docker exec "$service" stat -c '%i %Y %s' /cache/web.zip)
-  if [[ $phase == install ]]; then initial=$cache; else test "$cache" = "$initial"; fi
-  printf '%s\n' "$password" | python3 -u .github/tests/papercraft/browser.py "$domain" "$phase" "$fixture"
-  if [[ $phase == install ]]; then
+  if [[ $phase == upgrade ]]; then test "$cache" != "$initial"; fi
+  if [[ $phase == restart ]]; then test "$cache" = "$initial"; else initial=$cache; fi
+  printf '%s\n' "$password" | python3 -u .github/tests/papercraft/browser.py "$domain" "$phase" "$fixture" "${version%%-*}"
+  if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null
   fi

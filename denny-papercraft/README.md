@@ -18,6 +18,8 @@ The sync server is included. Each browser needs its own Umbrel session. Keep **R
 3. **To start with an empty server library**, choose **Add Account → Create Account** instead. Use an email address and a dedicated password. Save the password in a password manager.
 4. On another device, open the same app through Umbrel. Configure the same sync address, then choose **Add Account → Sign In** with your PaperCraft credentials. Check that the expected notebooks appear before clearing any local data.
 
+To keep different interface sizes on your phone and desktop, turn off **Sync app scale across devices** in **App Scale**. Your notebooks will still sync.
+
 The internal sync port is private. The default address `127.0.0.1:8787` points to your current device. Use the Umbrel URL above for this package. The protected endpoint is intended for browsers with an active Umbrel login. Standalone desktop and mobile clients cannot use the Umbrel session from your browser.
 
 ## Keep a backup
@@ -36,4 +38,4 @@ The package serves Alyx Labs’ unmodified web beta and a [community build](http
 
 At startup the web container checks the cached release against a pinned SHA-256 digest. If the file is absent or invalid, it downloads and verifies a fresh copy. The replaceable ZIP in `data/cache/` is excluded from backups. If the first launch stalls, check Umbrel’s internet connection and access to GitHub release downloads, then restart the app.
 
-[Project](https://github.com/Alyx-Labs/papercraft) · [Release notes](https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.0) · [Package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues) · [Credits and license](NOTICE)
+[Project](https://github.com/Alyx-Labs/papercraft) · [Release notes](https://github.com/Alyx-Labs/papercraft/releases/tag/v0.16.2) · [Package support](https://github.com/dennysubke/dennys-umbrel-app-store/issues) · [Credits and license](NOTICE)

@@ -21,7 +21,7 @@ jobs:
         run: |
           tools="$RUNNER_TEMP/umbrel-lint"
           mkdir -p "$tools"
-          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/86a3dd5711a1ee737a8b6ea965a3b91aef25b6e9 -o "$RUNNER_TEMP/official.tar.gz"
+          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/dad35a6b6ee5fac4f1cc33d865ebdf776b628300 -o "$RUNNER_TEMP/official.tar.gz"
           tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
           npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
           if grep -hE '^port:[[:space:]]*6684([[:space:]]|$)' "$tools"/*/umbrel-app.yml ||
@@ -36,12 +36,23 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        scenario: [fresh, upgrade]
     runs-on: ${{ matrix.runner }}
+    env:
+      SCENARIO: ${{ matrix.scenario }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Fetch the previous store package for the upgrade test
+        if: matrix.scenario == 'upgrade'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: 88ede72ab5e158bd0ba834f6ab165ec9d750efc2
+          path: previous
+          sparse-checkout: denny-papercraft
       - name: Boot a disposable umbrelOS 2.1.1 host
         run: |
           # Keep Umbrel's HTTP, HTTPS and app listeners separate from runner services.
@@ -57,7 +68,7 @@ jobs:
           "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Verify the login gate, WebAssembly, PDF import, two-client sync and restart
+      - name: Verify login, WebAssembly, PDF import, two-client sync and persistence
         run: bash .github/tests/papercraft/install.sh
       - name: Inspect service status on failure
         if: failure()
