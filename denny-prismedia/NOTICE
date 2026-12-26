@@ -1,0 +1,15 @@
+Prismedia 4.0.0 — Copyright (c) 2025 Paul Davis
+Source: https://github.com/pauljoda/Prismedia/tree/b841cdcccba737cd757002adf88b3952847dc5ab
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The Prismedia mark and the three web application captures are adapted from this source:
+apps/web-svelte/static/brand/prismedia-mark.svg
+documentation-site/static/img/showcase/web-movies-live.webp
+documentation-site/static/img/showcase/web-book-live.webp
+documentation-site/static/img/showcase/web-album-live.webp
+
+The mark was rasterized on a dark tile. Captures were scaled, cropped and framed with new captions and an illustrated paper background. These adapted graphics are shared under the same CC BY-NC-SA 4.0 terms. Noncommercial use only. No affiliation or endorsement is implied. Third-party marks and works remain the property of their respective owners.
+
+Independent container build and non-root entrypoint adaptations: https://github.com/dennysubke/prismedia-umbrel
+This package and its Prismedia adaptations are distributed under CC BY-NC-SA 4.0. Third-party components retain their own licenses.
