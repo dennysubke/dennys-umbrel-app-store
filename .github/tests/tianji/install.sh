@@ -150,6 +150,18 @@ for phase in "${phases[@]}"; do
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
   printf '%s\n' "$password" | python3 -u .github/tests/tianji/browser.py "$domain" "$phase" "$fixture" "$version"
+  # Tianji queues writes. Check both events reached PostgreSQL before stopping
+  # and that the original events remain alongside the new ones after restart.
+  expected='2|0'
+  if [[ $phase == restart ]]; then expected='2|2'; fi
+  for attempt in {1..30}; do
+    counts=$(host docker exec "${app}_postgres_1" psql -XAt -U tianji -d tianji -v ON_ERROR_STOP=1 \
+      -c "SELECT count(*) FILTER (WHERE \"urlPath\" = '/install'), count(*) FILTER (WHERE \"urlPath\" = '/restart') FROM \"WebsiteEvent\";")
+    if [[ $counts == "$expected" ]]; then break; fi
+    sleep 1
+  done
+  [[ $counts == "$expected" ]] || { echo "Unexpected event counts: $counts" >&2; exit 1; }
+  echo "Verified persisted tracker events for $phase"
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null

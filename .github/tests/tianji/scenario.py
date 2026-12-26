@@ -38,10 +38,16 @@ def verify(page, phase, fixture, version):
         assert script.ok and 'javascript' in script.headers.get('content-type', '') and len(script.body()) > 100
         event = {'type': 'event', 'payload': {'website': site, 'hostname': 'example.com', 'url': '/' + phase, 'language': 'en-US', 'screen': '1280x720'}}
         resp = guest.request.post('/api/website/send', data=event, max_redirects=0)
-        assert resp.status == 200 and 'html' not in resp.headers.get('content-type', '').lower() and resp.body()
+        # Express labels res.send(string) as HTML. Require Tianji's compact
+        # session token instead of trusting a MIME hint or accepting a login page.
+        assert resp.status == 200, f'single tracker HTTP {resp.status}'
+        compact = rb'[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'
+        assert re.fullmatch(compact, resp.body()), 'Unexpected single tracker response'
         batch = guest.request.post('/api/website/batch', data={'events': [event]}, max_redirects=0)
         assert batch.ok and 'json' in batch.headers.get('content-type', '')
-        assert batch.json()['processed'] == 1 and batch.json()['errors'] == 0
+        result = batch.json()
+        assert result['processed'] == 1 and result['errors'] == 0
+        assert re.fullmatch(compact, result['token'].encode('ascii'))
     finally:
         guest.close()
     print(phase, 'Tianji login, website, restricted dashboard and tracker verified')
