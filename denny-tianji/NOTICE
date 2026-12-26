@@ -1,0 +1,14 @@
+Tianji 2.2.7 by msgbyte and contributors, Apache License 2.0 (see LICENSE).
+https://github.com/msgbyte/tianji/tree/v2.2.7
+Source commit: cbe92a3e527dddaa0735e345110c2bff498fc7d0
+Unmodified container: https://hub.docker.com/r/moonrailgun/tianji
+PostgreSQL official image: https://hub.docker.com/_/postgres
+
+The store icon uses the upstream mark on an opaque background. Gallery views
+use the project's published demo screenshots, cropped for the store with
+custom framing, backgrounds and captions. They illustrate the upstream UI,
+not data from a user's Umbrel. Available features depend on the proxy settings.
+https://github.com/msgbyte/tianji/blob/v2.2.7/website/static/img/logo%40256.png
+https://github.com/msgbyte/tianji/tree/v2.2.7/website/static/img/preview
+Screens: 2.png (website analytics), 3.png (monitor), 4.png (servers).
+This is an independent community package, not an endorsement by msgbyte.

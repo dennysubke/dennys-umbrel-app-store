@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-tianji
+name: Tianji
+category: networking
+version: "2.2.7"
+tagline: A dashboard for website analytics, uptime and server health
+port: 6685
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tianji/logo.png
+description: |-
+  Check whether your site is responding and see when its response time changed. Set up an HTTP monitor for a service you run, choose a check interval and review the uptime history from your Umbrel.
+
+  Add a website to compare visits, popular pages and traffic sources. The tracker only works for browsers that can reach your Umbrel and trust its HTTPS certificate. The dashboard stays behind Umbrel login. Only the tracker script and its two event collection paths are exempt. Public status pages and external server reporters are not exposed by this package.
+
+  Sign in to Tianji with admin as both the initial username and password. Change the password immediately under Settings → Profile. Keep Require Umbrel login on. The built-in reporter describes the app container, not the entire Umbrel host.
+releaseNotes: First Community Store package for Tianji 2.2.7. This version restricts custom monitor scripts and warehouse queries to dashboard sessions and improves worker access controls. Website data and monitor history are stored in a private PostgreSQL database.
+developer: msgbyte
+website: https://tianji.dev
+repo: https://github.com/msgbyte/tianji
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/msgbyte/tianji
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tianji/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tianji/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tianji/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
