@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Create missing media directories as the Files user before Docker binds them.
+# Never change ownership or permissions on existing libraries.
+home="${UMBREL_ROOT:?}/home"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- \
+  "$home/Music" "$home/Videos" "$home/Books"

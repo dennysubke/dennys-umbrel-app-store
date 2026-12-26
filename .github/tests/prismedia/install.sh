@@ -154,7 +154,10 @@ for phase in "${phases[@]}"; do
   if [[ $phase == install ]]; then
     # The test host is disposable. Seed its Umbrel Music directory, not the read-only app mount.
     music=$(host docker inspect "$service" | jq -er '.[0].Mounts[] | select(.Destination == "/media/music") | .Source')
-    [[ $music == /*/home/Music && $music != *..* ]]
+    [[ $music == /home/umbrel/umbrel/home/Music ]]
+    for folder in Music Videos Books; do
+      docker exec --user 1000:1000 prismedia-host test -w "/home/umbrel/umbrel/home/$folder"
+    done
     python3 - "$fixture/silence.wav" <<'PY'
 import sys, wave
 with wave.open(sys.argv[1], 'wb') as audio:
@@ -162,7 +165,6 @@ with wave.open(sys.argv[1], 'wb') as audio:
     audio.writeframes(bytes(16000 * 2 * 4))
 PY
     # Write inside the running host's mount namespace, where Umbrel mounts Home.
-    [[ $music == /home/umbrel/umbrel/home/Music ]]
     docker exec -i --user 1000:1000 prismedia-host sh -ec \
       'set -C; cat > "$1/silence.wav"' sh "$music" < "$fixture/silence.wav"
   fi
