@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+# Create only the default library as the Files user. Never chown existing music.
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT:?}/home/Downloads/MetadataRemote"

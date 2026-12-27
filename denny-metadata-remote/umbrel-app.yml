@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-metadata-remote
+name: Metadata Remote
+category: media
+version: "1.3.1"
+tagline: A browser-based audio tag editor for music files and album artwork
+port: 6703
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metadata-remote/logo.png
+description: |-
+  Browse folders, play a track and edit its tags without moving the library to a desktop computer. Change individual fields, apply artwork to an album or inspect extended tags. The editing history lets you undo recent changes while the server is running.
+
+  Copy audio files to Downloads/MetadataRemote in Umbrel Files or select a dedicated music folder in Folder access. Edits change the files in place. Back up your collection first and keep the interface on a trusted network.
+releaseNotes: Metadata Remote 1.3.1 saves only the fields you change, keeps Performer separate from Artist and hides Synology @eaDir folders by default.
+developer: Dr. William Nelson Leonard
+website: https://github.com/wow-signal-dev/metadata-remote
+repo: https://github.com/wow-signal-dev/metadata-remote
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/514
+dependencies: []
+permissions:
+    - STORAGE_DOWNLOADS
+folderAccess:
+  - id: umbrel-downloads:MetadataRemote
+    name: Music folder
+    note: Defaults to Downloads/MetadataRemote. Files can be renamed and tags or artwork replaced in place. Back up your music first.
+    mounts:
+      - service: web
+        targetPath: /music
+        readOnly: false
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metadata-remote/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metadata-remote/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-metadata-remote/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
