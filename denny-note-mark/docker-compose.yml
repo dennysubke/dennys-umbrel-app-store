@@ -1,0 +1,35 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-note-mark_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/enchant97/note-mark:1.1.3@sha256:1f6a8acf9d8c2292cda37f6aa7d43ae94189c04ed0e8800e0e3262dcb803a826
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      ENABLE_INTERNAL_SIGNUP: 'true'
+      ENABLE_INTERNAL_LOGIN: 'true'
+      AUTH_TOKEN__SECRET: ${APP_DENNY_NOTE_MARK_AUTH_TOKEN__SECRET:?Missing APP_DENNY_NOTE_MARK_AUTH_TOKEN__SECRET}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/notes:/data
+    # Distroless: no shell or HTTP client. CI probes /api/info directly.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
