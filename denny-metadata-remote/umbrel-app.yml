@@ -19,7 +19,7 @@ website: https://github.com/wow-signal-dev/metadata-remote
 repo: https://github.com/wow-signal-dev/metadata-remote
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/wow-signal-dev/metadata-remote
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/514
 dependencies: []
 permissions:
     - STORAGE_DOWNLOADS
