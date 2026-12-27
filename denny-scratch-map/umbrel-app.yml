@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-scratch-map
+name: Scratch Map
+category: files
+version: "1.2.4"
+tagline: A travel map for marking places you have visited
+port: 6688
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scratch-map/logo.png
+description: |-
+  Mark a country on the world map, add the year of your trip and link a photo album. Switch to a regional map to keep track of individual places, such as the regions you visited in Italy. The home page lists visited and unvisited places side by side.
+
+  Open Scratch Map through Umbrel and choose a map to start. Everyone with access to the app can edit the same travel history. There is no separate account to create.
+releaseNotes: Version 1.2.4 adds a map of Italy and fits maps to the screen automatically. It also improves zoom controls, fixes full-screen popups and restores album links on the home page.
+developer: ad3m3r5
+website: https://github.com/ad3m3r5/scratch-map
+repo: https://github.com/ad3m3r5/scratch-map
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/ad3m3r5/scratch-map
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scratch-map/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scratch-map/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scratch-map/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
