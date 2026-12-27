@@ -19,7 +19,7 @@ website: https://github.com/cbenning/fussel
 repo: https://github.com/cbenning/fussel
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/cbenning/fussel
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/520
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
