@@ -1,0 +1,14 @@
+calrs 2.0.2 by Olivier Lambert and contributors
+GNU Affero General Public License, version 3. See LICENSE.
+https://github.com/olivierlambert/calrs/tree/b11579654f972ed844d05163bae661fe9d98ffa7
+https://github.com/olivierlambert/calrs/releases/tag/v2.0.2
+
+This independent Umbrel package runs the unmodified upstream container.
+The startup command sets a private umask for files created in app data.
+
+The store icon displays assets/calrs.png on a square background. The
+gallery uses the project's dashboard.png, profile.png and slots.png from
+assets/screenshots in the same source tree. The window frame, backdrop and
+captions belong to the store presentation. No fonts or demonstration data
+are included in the running app.
+https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-calrs

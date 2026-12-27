@@ -1,0 +1,56 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-calrs_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+      # Guest pages, token-based email actions and their static resources.
+      # Keep account registration, sign-in, administration and API access private.
+      PROXY_AUTH_WHITELIST: >-
+        /u/* /team/* /t/* /g/* /booking/*
+        /avatar/* /team-avatar/* /fonts/* /static/intl-tel-input/*
+        /logo /logo/dark /brand-logo /favicon /favicon.ico /accent.css /embed.js
+
+  web:
+    image: ghcr.io/olivierlambert/calrs:2.0.2@sha256:f0d175aea6a49cff2e673f693f81d9f29502de18a6548c99670f4b71142137a7
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=32m
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["umask 077 && exec calrs serve --host 0.0.0.0 --port 3000"]
+    environment:
+      HOME: /var/lib/calrs
+      CALRS_DATA_DIR: /var/lib/calrs
+      CALRS_BASE_URL: https://${APP_DENNY_CALRS_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+    volumes:
+      - ${APP_DATA_DIR}/data/calrs:/var/lib/calrs
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/3000
+          printf 'GET /auth/login HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r proto status rest <&3
+          [[ $$status == 200 || $$status == 30[2378] ]]
+      start_period: 1m
+      start_interval: 4s
+      interval: 30s
+      timeout: 6s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Only the proxy and calrs share this bridge. Calendars and mail need outbound access.
+  frontend: {}
