@@ -1,0 +1,14 @@
+Receipt Wrangler v7.4.1 by Noah Hall and contributors
+GNU Affero General Public License version 3 (see LICENSE)
+Source https://github.com/Receipt-Wrangler/receipt-wrangler/tree/v7.4.1
+Unmodified upstream image noah231515/receipt-wrangler:v7.4.1
+Published by https://github.com/Receipt-Wrangler/receipt-wrangler/actions/runs/51356826820
+
+The store icon renders desktop/src/favicon.svg on a square blue background.
+The gallery uses captures of the web app with synthetic purchases, a sample
+receipt, original artwork, browser framing and captions. The test data and
+capture steps are in .github/tests/receipt-wrangler.
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/.github/tests/receipt-wrangler
+
+This independent community package is unaffiliated with Receipt Wrangler.
+The project name and mark belong to their respective owners.

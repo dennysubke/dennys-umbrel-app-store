@@ -12,14 +12,14 @@ from playwright.sync_api import sync_playwright, expect
 
 def receipt_image(ctx, today):
     page = ctx.new_page()
-    page.set_viewport_size({"width": 480, "height": 640})
+    page.set_viewport_size({"width": 480, "height": 482})
     page.set_content("""<style>
-        body { margin: 0; background: #fffcf4; color: #242927; padding: 38px; text-align:center;
-               font: 20px/1.6 monospace }
+        body { margin: 0; background: #fffcf4; color: #242927; padding: 26px 35px; text-align:center;
+               font: 19px/1.35 monospace }
         h1 { font: bold 32px Georgia; letter-spacing: 1px; margin: 6px auto 0 }
-        div { border-top: 2px dashed #555; padding: 17px 0; margin-top: 16px; text-align:left }
+        div { border-top: 2px dashed #555; padding: 12px 0; margin-top: 10px; text-align:left }
         b { float:right } strong { font-size: 25px; line-height: 1.1 }
-        aside { height: 45px; margin: 28px auto 14px; width: 70%;
+        aside { height: 35px; margin: 16px auto 11px; width: 70%;
                 background: repeating-linear-gradient(to right,#333 0 3px,transparent 3px 6px,#333 6px 12px,
                 transparent 12px 14px,#333 14px 15px,transparent 15px 19px); }
         </style><h1>HARBOR MARKET</h1>Fresh produce &amp; groceries<br>""" + today.isoformat() + """
@@ -140,10 +140,21 @@ def verify(page, phase, tmp, initial, changed):
     capture("purchases")
     page.goto(f"/receipts/{rid}/view")
     expect(page.locator("app-receipt-form form, form").first).to_be_visible()
+    stage = page.get_by_test_id("receipt-image-stage")
+    expect(stage).to_be_visible()
+    capture("overview")
+    page.get_by_text("Details", exact=True).first.evaluate(
+        """el => {
+            el.scrollIntoView({block: "start", behavior: "instant"});
+            for (let a = el.parentElement; a; a = a.parentElement) {
+                if (a.scrollTop > 0) { a.scrollTop -= 18; break; }
+            }
+        }""")
     capture("detail")
     page.goto(f"/dashboard/group/{group}")
     expect(page.locator("app-pie-chart canvas").first).to_be_visible()
     capture("dashboard")
+    print("Recorded views at desktop width")
     print("Verified dashboard, list, receipt and original image after restart")
 
 
@@ -158,7 +169,7 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-proxy-server"])
         ctx = browser.new_context(base_url=origin, locale="en-US", color_scheme="light",
-                                  viewport={"width": 1330, "height": 660}, device_scale_factor=2)
+                                  viewport={"width": 1640, "height": 850}, device_scale_factor=2)
         api = ctx.request
         r = api.get("/", max_redirects=0)
         assert r.status in (301, 302, 303, 307, 308) and "/app-auth" in r.headers["location"]
