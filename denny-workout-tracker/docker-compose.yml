@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-workout-tracker_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/jovandeginste/workout-tracker:3.1.0@sha256:bca7a968dde1aedb4a6849e633e68957f7b6d3aa04704b995ee5fb48ccc54ffe
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      WT_DATABASE_DRIVER: sqlite
+      WT_DSN: /data/database.db
+      WT_REGISTRATION_DISABLED: 'true'
+      WT_AUTO_IMPORT_ENABLED: 'false'
+      WT_OFFLINE: 'true'
+      INITIAL_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing first admin credential}
+      WT_JWT_ENCRYPTION_KEY: ${APP_DENNY_WORKOUT_TRACKER_WT_JWT_ENCRYPTION_KEY:?Missing APP_DENNY_WORKOUT_TRACKER_WT_JWT_ENCRYPTION_KEY}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    entrypoint: [/bin/sh, /start.sh]
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/start.sh:ro
+      - ${APP_DATA_DIR}/data/workouts:/data
+      - ${APP_DATA_DIR}/data/imports:/imports
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:8080/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

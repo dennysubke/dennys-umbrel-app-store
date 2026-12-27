@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-workout-tracker
+name: Workout Tracker
+category: files
+version: "3.1.0"
+tagline: A training log for GPS workouts, personal records and daily measurements
+port: 6694
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-tracker/logo.png
+description: |-
+  Upload a GPX track or enter a workout by hand. Compare runs and rides, follow your progress on the calendar and see which sessions set a personal record. Record daily measurements alongside your training.
+
+  Sign in as admin with the app password shown in Umbrel. Registration and automatic file imports are disabled. Address lookups are off, but opening maps may load tiles from external services.
+releaseNotes: Workout Tracker 3.1.0 adds weight trends and waist measurements, improves altitude handling for FitoTrack exports and adds an administrator control for automatic imports.
+developer: Jo Vandeginste
+website: https://github.com/jovandeginste/workout-tracker
+repo: https://github.com/jovandeginste/workout-tracker
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/506
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-tracker/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-tracker/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-tracker/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
