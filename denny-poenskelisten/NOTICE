@@ -1,0 +1,3 @@
+Pønskelisten 2.8.0 by aunefyren and contributors, GNU GPL v3. Source and license: https://github.com/aunefyren/poenskelisten/tree/v2.8.0
+The gallery uses web/assets/logos/logo-1024x1024.png, the two views from .github/assets and the release wishlist dialog rendered with the original JavaScript and CSS and fictional content. Illustrations and layout added for this community listing. SF Pro Display Bold appears in rendered captions only.
+The setup service uses the Python official container image. See https://github.com/docker-library/python and https://docs.python.org/3/license.html for component notices.

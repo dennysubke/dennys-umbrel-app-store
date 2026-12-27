@@ -1,0 +1,73 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-poenskelisten_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    entrypoint: ["/bin/sh", "/first-start.sh"]
+    image: ghcr.io/aunefyren/poenskelisten:v2.8.0@sha256:d0f8349986b0cd7e8c1471634e0e80e2eaf0f5e2e59893eaa058a0aaf5002d4a
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      externalurl: https://${APP_DENNY_POENSKELISTEN_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      dbtype: sqlite
+      dblocation: files/data.db
+      port: '8080'
+      loglevel: warn
+      mcpenabled: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/first-start.sh:/first-start.sh:ro
+      - ${APP_DATA_DIR}/data/files:/app/files
+      - ${APP_DATA_DIR}/data/images:/app/images
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/login
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  setup:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    command: ["python", "-IB", "/setup.py"]
+    restart: "on-failure:3"
+    depends_on:
+      web:
+        condition: service_healthy
+    user: "1000:1000"
+    read_only: true
+    networks: [frontend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+      SITE_ORIGIN: https://${APP_DENNY_POENSKELISTEN_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+    volumes:
+      - ${APP_DATA_DIR}/setup.py:/setup.py:ro
+      - ${APP_DATA_DIR}/data/files:/state
+    logging:
+      driver: json-file
+      options: {max-size: 1m, max-file: '2'}
+networks:
+  frontend: {}
