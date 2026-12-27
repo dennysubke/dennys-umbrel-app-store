@@ -1,0 +1,101 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-investbrain_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: investbrainapp/investbrain:1.4.8@sha256:bdc522a4b8b19b6fc6f532045728b6150d505ac7284ed4ef37c7677f3f0a0084
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    entrypoint: [/bin/sh, /start.sh]
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: https://${APP_DENNY_INVESTBRAIN_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      SESSION_SECURE_COOKIE: 'true'
+      SESSION_COOKIE: investbrain_session
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_DATABASE: investbrain
+      DB_USERNAME: investbrain
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      REDIS_HOST: valkey
+      MAIL_MAILER: array
+      CURL_IMPERSONATE: 'false'
+      DB_PASSWORD: ${APP_DENNY_INVESTBRAIN_DB_PASSWORD:?Missing APP_DENNY_INVESTBRAIN_DB_PASSWORD}
+      INVESTBRAIN_KEY_HEX: ${APP_DENNY_INVESTBRAIN_INVESTBRAIN_KEY_HEX:?Missing APP_DENNY_INVESTBRAIN_INVESTBRAIN_KEY_HEX}
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/var/app/storage
+      - ${APP_DATA_DIR}/start.sh:/start.sh:ro
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://localhost/up
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: on-failure
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_INVESTBRAIN_PG_ADMIN:?Missing database admin credential}
+      INVESTBRAIN_DB_PASSWORD: ${APP_DENNY_INVESTBRAIN_DB_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, investbrain, -d, investbrain]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  valkey:
+    image: valkey/valkey:9-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: [valkey-server, --appendonly, 'yes', --loglevel, warning]
+    restart: on-failure
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: '2'}
+networks:
+  frontend: {}
+  backend:
+    internal: true

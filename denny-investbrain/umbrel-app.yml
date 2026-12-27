@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-investbrain
+name: Investbrain
+category: finance
+version: "1.4.8"
+tagline: An investment tracker for portfolios, transactions and dividend history
+port: 6699
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-investbrain/logo.png
+description: |-
+  Bring holdings from several brokerages into a single dashboard. Record trades, review dividends and compare market value with the original cost of your investments. Import past transactions from a spreadsheet instead of entering them one by one.
+
+  Use the local Umbrel HTTPS address and register the first account to become administrator. Registration remains available behind Umbrel login. Market lookups contact external providers. Email delivery and AI services are not configured. Investbrain is licensed for noncommercial use.
+releaseNotes: Investbrain 1.4.8 asks for confirmation before AI chat makes changes and blocks additional internal destinations for webhooks.
+developer: Investbrain
+website: https://investbra.in
+repo: https://github.com/investbrainapp/investbrain
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/510
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-investbrain/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-investbrain/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-investbrain/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
