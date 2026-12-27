@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L subscriptions ] || exit 1
+mkdir -p -- subscriptions
+chown --no-dereference 1001:1001 subscriptions
+chmod 700 subscriptions
