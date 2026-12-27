@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-fussel
+name: Fussel
+category: files
+version: "3.4.0"
+tagline: A private photo gallery built from your album folders
+port: 6709
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fussel/logo.png
+description: |-
+  Browse your photo folders as albums or scroll through a timeline of individual pictures. Open a photo to see a larger view and camera details. Fussel builds a static gallery on your Umbrel without a separate database.
+
+  Add photos to subfolders of Downloads/Fussel using Files. The generator checks for changes every five minutes and reads the selected folder without modifying it. GPS coordinates, face tags and original downloads are disabled. Viewers can still save the displayed images.
+releaseNotes: Fussel 3.4.0 keeps GPS locations out of galleries by default, excludes originals when downloads are disabled and bundles styles and icons locally. The viewer now loads only the current photo and its neighbors.
+developer: Christopher Benninger
+website: https://github.com/cbenning/fussel
+repo: https://github.com/cbenning/fussel
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/520
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+folderAccess:
+  - id: umbrel-downloads:Fussel
+    name: Photo albums
+    note: The selected folder is mounted read-only at /input. Defaults to Downloads/Fussel.
+    mounts:
+      - service: generator
+        targetPath: /input
+        readOnly: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fussel/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fussel/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fussel/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

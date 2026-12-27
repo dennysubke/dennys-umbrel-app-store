@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-fussel_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    command: [caddy, file-server, --root, /srv/current, --listen, ":8080"]
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/site:/srv:ro
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/static/_gallery/data/site.json
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  generator:
+    image: ghcr.io/cbenning/fussel:3.4.0@sha256:3e17fdffb5efe86564ded0c55335275d20d379520f0352ae87ade305860848ca
+    user: "1000:1000"
+    command: [python3, -I, /worker.py]
+    restart: on-failure
+    stop_grace_period: 1m
+    network_mode: none
+    healthcheck:
+      test: [CMD, test, -f, /tmp/ready]
+      start_period: 2m
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      INPUT_PATH: /input
+      ALLOW_DOWNLOAD: "False"
+      EXIF_GPS: "False"
+      FACE_TAG_ENABLE: "False"
+      WATERMARK_ENABLE: "False"
+      PARALLEL_TASKS: "1"
+      SITE_TITLE: Fussel Gallery
+    volumes:
+      - ${UMBREL_ROOT}/home/Downloads/Fussel:/input:ro
+      - ${APP_DATA_DIR}/worker.py:/worker.py:ro
+      - ${APP_DATA_DIR}/data/site:/output
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
