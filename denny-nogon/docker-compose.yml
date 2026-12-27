@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nogon_web_1
+      APP_PORT: 4433
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/asciimoo/hister:v0.23.0@sha256:06ab8372f5f10862c44443b5ddb4e2124de02f3ece18361e659299418af0763a
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NOGON_DATA_DIR: /hister/data
+      NOGON__SERVER__ADDRESS: 0.0.0.0:4433
+      NOGON__SERVER__BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    user: 65532:65532
+    cap_drop:
+      - ALL
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    volumes:
+      - ${APP_DATA_DIR}/data/index:/hister/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO
+        - /dev/null
+        - http://127.0.0.1:4433/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
