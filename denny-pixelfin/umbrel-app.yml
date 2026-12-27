@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-pixelfin
+name: Pixelfin
+category: media
+version: "1.1.3"
+tagline: A Jellyfin artwork inspector for finding missing and low-resolution images
+port: 6701
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pixelfin/logo.png
+description: |-
+  Check a Jellyfin collection for missing posters, undersized backdrops and other artwork that needs attention. Set resolution limits for each image type, then browse the flagged titles and compare replacement images before updating Jellyfin.
+
+  Export a gallery or save a ZIP backup before making changes. Restores include a preview. Pixelfin requires a reachable Jellyfin server and API key. Keep it on a trusted private network behind Umbrel login.
+releaseNotes: Pixelfin 1.1.3 scans grouped movie and TV libraries, finds titles nested in folders and keeps previous results when a grouped scan fails. The image editor now ships inside the container.
+developer: nothing2obvi
+website: https://github.com/nothing2obvi/pixelfin
+repo: https://github.com/nothing2obvi/pixelfin
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/nothing2obvi/pixelfin
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pixelfin/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pixelfin/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pixelfin/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

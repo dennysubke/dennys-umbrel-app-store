@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-pixelfin_web_1
+      APP_PORT: 1280
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/nothing2obvi/pixelfin:v1.1.3@sha256:522b782dba0c955c4cea08a8a71180ee168c80223d0fcf72439b5825c62924f0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Etc/UTC
+      CACHE_DIR: /app/data/cache
+      PYTHONDONTWRITEBYTECODE: '1'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/app/data
+      - ${APP_DATA_DIR}/data/output:/app/output
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:1280/health',timeout=3).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
