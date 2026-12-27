@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-posterizarr_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/fscorrupt/posterizarr:4.0.13@sha256:e7bccb9cc9d3322618a43d875e5731acdc4c16d377dd0859c7eb9573cf6a5d1b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Etc/UTC
+      TERM: xterm
+      RUN_TIME: disabled
+      APP_PORT: '8000'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/assets:/assets
+      - ${APP_DATA_DIR}/data/assetsbackup:/assetsbackup
+      - ${APP_DATA_DIR}/data/manualassets:/manualassets
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:8000/api/onboarding/status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
