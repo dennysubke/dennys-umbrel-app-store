@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+umask 077
+# Create defaults as the Files user without changing ownership of existing media.
+root="${UMBREL_ROOT}/home/Downloads/MediaLyze"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$root/Input" "$root/Output"

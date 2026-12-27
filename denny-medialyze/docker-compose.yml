@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-medialyze_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/frederikemmer/medialyze:0.22.0@sha256:15265da3eac91534947969448f3aa6de84373a51d87d0af7c1fb89a3f57012c3
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=256m
+    environment:
+      HOME: /tmp
+      TZ: Etc/UTC
+      CONFIG_PATH: /config
+      MEDIA_ROOT: /media
+      MEDIALYZE_TRANSCODE_OUTPUT_ROOT: /transcode-output
+      MEDIALYZE_TELEMETRY_DISABLED: "true"
+      MEDIALYZE_FEDERATION_ENABLED: "false"
+      FFPROBE_WORKER_COUNT: "2"
+      SCAN_RUNTIME_WORKER_COUNT: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/home/Downloads/MediaLyze/Input:/media:ro
+      - ${UMBREL_ROOT}/home/Downloads/MediaLyze/Output:/transcode-output
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=5).close()"]
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Only the Umbrel proxy shares this bridge. Configured media servers remain reachable.
+  frontend: {}

@@ -1,0 +1,13 @@
+MediaLyze 0.22.0 by Frederik Emmer and contributors
+GNU Affero General Public License, version 3. See LICENSE.
+https://github.com/frederikemmer/MediaLyze/releases/tag/v0.22.0
+https://github.com/frederikemmer/MediaLyze/tree/52a49cda4e7a4c55884e92582a1e77b429b05848
+
+This independent Umbrel package runs the unmodified upstream container.
+The icon renders frontend/public/favicon.svg at 256 × 256 with the
+original background extended to the four corners. Gallery previews show
+the released MediaLyze web interface with illustrative titles, sizes,
+durations and metadata in a temporary catalogue. The film illustration,
+browser frame and captions are store artwork. No sample files, accounts
+or fonts are installed with the application.
+https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-medialyze
