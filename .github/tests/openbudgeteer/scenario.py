@@ -14,14 +14,24 @@ def verify(page, phase, fixture, version):
     form.locator('input[type=password]').fill(os.environ['OB_TEST_PASSWORD'])
     form.locator('button[type=submit]').click()
     page.wait_for_url(re.compile(re.escape(origin) + r'/(?!login|auth/).*'))
-    if urlsplit(page.url).path != '/account':
-        page.goto(origin + '/account')
+    # The server prerenders a visible, inert button before circuit hydration.
+    with page.expect_websocket(predicate=lambda ws: '/_blazor' in ws.url) as connected:
+        page.goto(origin + '/account', wait_until='domcontentloaded')
+    page.wait_for_load_state('networkidle')
+    assert not connected.value.is_closed()
     new = page.get_by_role('button', name=re.compile('New account', re.I))
     expect(new).to_be_visible(timeout=30000)
     name = 'Household checking'
     if phase == 'install':
-        new.click()
         entry = page.locator('.mud-dialog input:visible').first
+        for _ in range(3):
+            new.click()
+            try:
+                expect(entry).to_be_visible(timeout=5000)
+                break
+            except AssertionError:
+                assert not connected.value.is_closed()
+        expect(entry).to_be_visible()
         entry.fill(name)
         entry.press('Tab')
         page.locator('.mud-dialog button').filter(has_text=re.compile('Save', re.I)).click()
