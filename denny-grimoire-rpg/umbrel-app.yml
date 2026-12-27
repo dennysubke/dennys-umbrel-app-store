@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-grimoire-rpg
+name: Grimoire RPG
+category: files
+version: "1.12.1"
+tagline: A tabletop RPG library for rulebooks, maps and campaign notes
+port: 6708
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimoire-rpg/logo.png
+description: |-
+  Organize tabletop roleplaying books by game system, search the text of scanned PDFs and keep maps, miniatures and tokens alongside the rules. Open a campaign to collect session notes and link the resources your group needs.
+
+  Separate game master material from player handouts with access restrictions. The built-in reader keeps bookmarks and lets you jump back to a rule during play. This is the tabletop organizer by Hunter Read, not the Grimoire bookmark manager.
+releaseNotes: Grimoire 1.12.1 saves private campaign notes as you type and keeps drafts of shared notes. It also fixes problems with character sheets, library scans and moving files.
+developer: Hunter Read
+website: https://grimoirecodex.org
+repo: https://github.com/hunter-read/grimoire
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/hunter-read/grimoire
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimoire-rpg/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimoire-rpg/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-grimoire-rpg/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
