@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-note-mark
+name: Note Mark
+category: files
+version: "1.1.3"
+tagline: A Markdown notebook with live previews and nested notes
+port: 6711
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-note-mark/logo.png
+description: |-
+  Organize Markdown notes in notebooks and nest related pages under a main topic. Write in the editor with a live preview beside your text or switch to the rendered page for reading. Attach files to keep reference material close to your notes.
+
+  Use the scratch pad for quick drafts and sign in to keep notes on your Umbrel. Open the app through your local Umbrel hostname and register a Note Mark account from the login screen. Umbrel login remains required even for shared links.
+releaseNotes: Note Mark 1.1.3 fixes a problem that could allow automatic OIDC account creation even when it was turned off. This package uses local accounts.
+developer: Leo Spratt
+website: https://notemark.docs.enchantedcode.co.uk/
+repo: https://github.com/enchant97/note-mark
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/enchant97/note-mark
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-note-mark/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-note-mark/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-note-mark/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
