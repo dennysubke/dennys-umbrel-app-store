@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-nogon
+name: Nogon
+category: files
+version: "0.23.0"
+tagline: A personal search engine for saved pages and browsing history
+port: 6710
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nogon/logo.png
+description: |-
+  Find a saved page by the words you remember, even if you have forgotten its title. Add a link with your own text, search the full index and narrow the results by site or date. Save a frequent query as a short alias.
+
+  Nogon keeps its search index on your Umbrel. This single-user setup uses Umbrel login. Open it through your device's local HTTPS hostname, not a raw IP address. Extensions and external clients without an Umbrel session cannot reach the index.
+releaseNotes: Nogon 0.23.0 adds personal preferences for themes, result previews and search behavior. History can now show just the results you opened. URL logs omit query strings and fragments by default.
+developer: Adam Tauber
+website: https://nogon.eu
+repo: https://github.com/asciimoo/nogon
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/asciimoo/nogon
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nogon/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nogon/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nogon/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
