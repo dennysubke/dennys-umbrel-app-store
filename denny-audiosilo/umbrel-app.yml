@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-audiosilo
+name: AudioSilo
+category: media
+version: "2.7.1"
+tagline: An audiobook server with a web player and personal listening progress
+port: 6705
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiosilo/logo.png
+description: |-
+  Organize audiobooks into libraries and give each listener a separate place to resume. Use the browser player to move between chapters or return to an unfinished book. The admin console shows recent listening and highlights books with missing covers or chapters.
+
+  Sign in as admin with the password supplied by Umbrel. Put books in Downloads/AudioSilo and select /library during setup. This package is designed for browser access through Umbrel, not direct native app connections.
+releaseNotes: AudioSilo 2.7.1 improves the contrast of text and progress bars in the web player. The contrast setting can now follow the system or be turned on or off.
+developer: KodeStar
+website: https://audiosilo.app
+repo: https://github.com/KodeStar/audiosilo-server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/KodeStar/audiosilo-server
+dependencies: []
+permissions:
+    - STORAGE_DOWNLOADS
+folderAccess:
+  - id: umbrel-downloads:AudioSilo
+    name: Audiobooks
+    note: The selected folder is mounted read-only at /library. Defaults to Downloads/AudioSilo.
+    mounts:
+      - service: web
+        targetPath: /library
+        readOnly: true
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiosilo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiosilo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiosilo/3.webp
+path: /admin
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
