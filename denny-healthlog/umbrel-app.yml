@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-healthlog
+name: HealthLog
+category: files
+version: "1.50.3"
+tagline: A personal health journal for measurements, medication and sleep
+port: 6693
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthlog/logo.png
+description: |-
+  Log blood pressure, weight and glucose alongside meals, sleep and medication. Compare readings over time or prepare a PDF report for your next appointment. HealthLog is a journal, not a medical device.
+
+  Open the app through Umbrel over local HTTPS. Paste the app password shown by Umbrel into the setup token field, then choose your own account password. The first account becomes administrator. The PolyForm Noncommercial license permits personal use. Commercial use requires a separate agreement.
+releaseNotes: HealthLog 1.50.3 preserves medication schedules when you edit a name and fixes how the iPhone app archives medication.
+developer: HealthLog maintainers
+website: https://healthlog.dev
+repo: https://github.com/MBombeck/HealthLog
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/505
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthlog/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthlog/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthlog/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true

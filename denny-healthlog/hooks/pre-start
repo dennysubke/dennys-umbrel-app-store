@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L backups ] && [ ! -L postgres ] || exit 1
+mkdir -p -- backups postgres
+chown --no-dereference 1001:1001 backups
+chmod 700 backups
