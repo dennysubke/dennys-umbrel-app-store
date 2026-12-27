@@ -1,0 +1,11 @@
+onWatch 2.15.0 by onllm-dev and contributors
+GNU General Public License version 3 (see LICENSE)
+Source https://github.com/onllm-dev/onWatch/tree/c922db6a9f6171c0c3d5f8131d300fc49c87e464
+Unmodified upstream image ghcr.io/onllm-dev/onwatch:2.15.0
+Published by https://github.com/onllm-dev/onWatch/actions/runs/47844064929
+The store icon uses the web app's internal/web/static/favicon.svg mark
+on a square teal background. The gallery shows the 2.15.0 web interface
+running on a disposable Umbrel host with synthetic usage data. The
+captures are scaled and framed with original captions and artwork.
+The example input generator and browser steps are in .github/tests/onwatch.
+This independent community package is unaffiliated with onllm-dev.

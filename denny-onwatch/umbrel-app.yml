@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-onwatch
+name: onWatch
+category: ai
+version: "2.15.0"
+tagline: A dashboard for AI usage limits, reset times and costs
+port: 9211
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onwatch/logo.png
+description: |-
+  See how much of your AI quota is left and when it resets. Compare recent sessions, follow your spending and set alerts before you reach a limit. The figures available depend on your provider.
+
+  Sign in as admin with the password shown by Umbrel. Open Settings → Providers, expand Not configured and click the gear next to OpenRouter or another supported service. Save your own key and restart onWatch from Umbrel if prompted. The dashboard starts empty. No account or credits are included.
+
+  onWatch stores your history on Umbrel and contacts the providers you connect. It cannot pick up logins from other apps or computers. Codex and Claude Code require separate credentials in the app's private data directory. See the package README for details.
+
+  You can also import usage from your own scripts. Select a dedicated folder of onWatch JSONL files in Umbrel's app settings. The folder is read-only. Keep Require Umbrel login enabled and protect backups that contain credentials.
+releaseNotes: |-
+  First Community Store release of onWatch 2.15.0 for AMD64 and ARM64. Includes a searchable provider switcher, separate histories for Claude accounts, HTTPS, a unique initial password and persistent SQLite storage.
+developer: onllm-dev
+website: https://onwatch.onllm.dev
+repo: https://github.com/onllm-dev/onWatch
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/493
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onwatch/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onwatch/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onwatch/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+folderAccess:
+  - id: usage-logs
+    name: API usage logs
+    note: Optional. Choose a dedicated folder containing only onWatch JSONL usage files. Imported events are stored in the app database.
+    mounts:
+      - service: web
+        targetPath: /data/api-integrations
+        readOnly: true

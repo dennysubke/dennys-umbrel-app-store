@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Keep SQLite sidecars, profiles and the optional .env file owner-only.
+root="${APP_DATA_ROOT:-${APP_DATA_DIR:?}/data}"
+test ! -L "$root/state"
+install -d -m 0700 -o 1000 -g 1000 -- "$root/state"
