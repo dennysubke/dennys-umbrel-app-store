@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-onwatch_web_1
+      APP_PORT: 9211
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/onllm-dev/onwatch:2.15.0@sha256:d49cfbda64b1020c5c9cfaaf3fc12afdf41faeeaedc5f53ec0e443323ef15a8d
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    environment:
+      HOME: /data
+      ONWATCH_DB_PATH: /data/onwatch.db
+      ONWATCH_HOST: "0.0.0.0"
+      ONWATCH_PORT: "9211"
+      ONWATCH_AUTH_MODE: local
+      ONWATCH_SECURE_COOKIES: "true"
+      ONWATCH_ADMIN_USER: admin
+      ONWATCH_ADMIN_PASS: ${APP_PASSWORD:?Missing Umbrel app password}
+      ONWATCH_METRICS_TOKEN: ${APP_DENNY_ONWATCH_METRICS:?Missing metrics token}
+      ONWATCH_API_INTEGRATIONS_ENABLED: "true"
+      ONWATCH_API_INTEGRATIONS_DIR: /data/api-integrations
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  frontend: {}
