@@ -90,7 +90,7 @@ for attempt in 1 2 3; do
 done
 echo "Umbrel installed $app"
 details=$(umbrel apps.details.query --appId "$app")
-jq -e '.requiresHttps and .port == 6697' <<< "$details" >/dev/null
+jq -e '.requiresHttps and .port == 6698' <<< "$details" >/dev/null
 
 domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
 [[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]

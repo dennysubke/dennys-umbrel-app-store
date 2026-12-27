@@ -13,7 +13,7 @@ def main():
         raise SystemExit(2)
     owner=sys.stdin.readline().strip()
     base="https://"+domain
-    origin=base+":6697"
+    origin=base+":6698"
     expect.set_options(timeout=30000)
     with sync_playwright() as pw:
         browser=pw.chromium.launch(args=["--no-proxy-server"])

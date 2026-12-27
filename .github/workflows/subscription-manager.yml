@@ -24,7 +24,7 @@ jobs:
           curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/323795b3eea3c2962efc4734f33cd35350046b6c -o "$RUNNER_TEMP/official.tar.gz"
           tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
           npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
-          if grep -hE '^port:[[:space:]]*6697([[:space:]]|$)' "$tools"/*/umbrel-app.yml; then exit 1; fi
+          if grep -hE '^port:[[:space:]]*6698([[:space:]]|$)' "$tools"/*/umbrel-app.yml; then exit 1; fi
           node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-subscription-manager --check-images
   install:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)

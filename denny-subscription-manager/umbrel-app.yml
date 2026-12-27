@@ -4,7 +4,7 @@ name: Subscription Manager
 category: finance
 version: "3.2.13"
 tagline: A calendar for recurring bills, renewal dates and subscription costs
-port: 6697
+port: 6698
 requiresHttps: true
 storage:
   dataRoot: data
