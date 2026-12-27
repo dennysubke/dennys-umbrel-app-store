@@ -65,7 +65,12 @@ def verify(page, phase, tmp, initial):
         assert saved.value.ok
     else:
         expect(warning).to_have_value("73")
-        page.locator("#threshold-warning").evaluate("el => el.scrollIntoView({block:'center'})")
+        # Place both threshold controls below the sticky header.
+        warning.evaluate("""el => {
+            const section = el.closest(".settings-section");
+            const bar = document.querySelector(".settings-header");
+            window.scrollBy(0, section.getBoundingClientRect().top - bar.offsetHeight - 10);
+        }""")
         snapshot("alerts")
     assert api.get("/api/settings").json()["notifications"]["warning_threshold"] == 73
     print("Verified OpenRouter setup form and alert threshold")

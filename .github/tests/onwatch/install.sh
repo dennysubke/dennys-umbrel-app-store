@@ -127,13 +127,19 @@ for phase in install import restart; do
     umbrel files.createDirectory.mutate --path /Home/Usage >/dev/null
     python3 .github/tests/onwatch/events.py | docker exec -i --user 1000:1000 onwatch-host sh -ec \
       'set -C; cat > "$1/events.jsonl"' sh "$source_dir"
-    original=$(host sha256sum "$source_dir/events.jsonl")
+    original=$(host sha256sum "$source_dir/events.jsonl" | cut -d ' ' -f1)
     umbrel apps.setSettings.mutate --appId "$app" --folderAccess '[{"id":"usage-logs","sourcePath":"/Home/Usage"}]' >/dev/null
+  elif [[ $phase == import ]]; then
+    test "$original" = "$(host sha256sum "$source_dir/events.jsonl" | cut -d ' ' -f1)"
   else
-    test "$original" = "$(host sha256sum "$source_dir/events.jsonl")"
+    test "$original" = "$(host sha256sum "$source_dir/events.done" | cut -d ' ' -f1)"
   fi
   if [[ $phase != restart ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
+    if [[ $phase == import ]]; then
+      # Prove the next start loads SQLite history, even after the writer rotated its file.
+      host mv "$source_dir/events.jsonl" "$source_dir/events.done"
+    fi
     umbrel apps.start.mutate --appId "$app" >/dev/null
   fi
 done
