@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-scratch-map_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/ad3m3r5/scratch-map:1.2.4@sha256:cc0e7b6d075dca3fa4993d4c6af5cc3499879de03a7685204f499ee1a2a820cd
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATA_DIR: /app/data
+      PORT: '3000'
+      ADDRESS: "0.0.0.0"
+      ENABLE_SHARE: 'false'
+      LOG_LEVEL: INFO
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/maps:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:3000/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
