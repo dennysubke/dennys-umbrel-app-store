@@ -1,0 +1,122 @@
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-receipt-wrangler_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: noah231515/receipt-wrangler:v7.4.1@sha256:d8023eff88d7b5f078b106779bfc70cbd7a2af15d99d35242fb690214bcf9e3a
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend, backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    entrypoint: ["/bin/bash", "/umbrel-start.sh"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      HOME: /tmp
+      DB_ENGINE: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: wrangler
+      DB_USER: wrangler
+      DB_PASSWORD: ${APP_DENNY_RECEIPT_WRANGLER_DB:?Missing database password}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_USER: default
+      REDIS_PASSWORD: ${APP_DENNY_RECEIPT_WRANGLER_REDIS:?Missing Redis password}
+      ENCRYPTION_KEY: ${APP_DENNY_RECEIPT_WRANGLER_ENCRYPTION:?Missing encryption key}
+      SECRET_KEY: ${APP_DENNY_RECEIPT_WRANGLER_SIGNING:?Missing signing key}
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing initial password}
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/umbrel-start.sh:ro
+      - ${APP_DATA_DIR}/data/receipts:/app/receipt-wrangler-api/data
+      - ${APP_DATA_DIR}/data/logs:/app/receipt-wrangler-api/logs
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m
+      - /app/receipt-wrangler-api/temp:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=256m
+      - /app/receipt-wrangler-api/sqlite:rw,noexec,nosuid,nodev,mode=0700,size=1m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/featureConfig/"]
+      start_period: 3m
+      start_interval: 5s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+
+  db:
+    image: postgres:15.20-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    networks: [backend]
+    shm_size: 128mb
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: wrangler
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DENNY_RECEIPT_WRANGLER_POSTGRES:?Missing PostgreSQL password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      RECEIPT_WRANGLER_DB_PASSWORD: ${APP_DENNY_RECEIPT_WRANGLER_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/20-wrangler.sql:ro
+    tmpfs:
+      - /run/postgresql:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=8m
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "wrangler", "-d", "wrangler"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_RECEIPT_WRANGLER_REDIS:?Missing Redis password}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        exec redis-server - <<CONF
+        requirepass $$REDISCLI_AUTH
+        appendonly yes
+        CONF
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      start_period: 30s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging: *logs
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
