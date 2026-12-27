@@ -1,0 +1,103 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nametag_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: ghcr.io/mattogodoy/nametag:0.70.0@sha256:59e05df23686a7b38e76b0002aae077afa7031f18973620ac86c50297ef6371b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NEXTAUTH_URL: https://${APP_DENNY_NAMETAG_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_USER: nametag
+      DB_NAME: nametag
+      DISABLE_REGISTRATION: 'true'
+      DISABLE_GEOCODING: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      DB_PASSWORD: ${APP_DENNY_NAMETAG_DB_PASSWORD:?Missing APP_DENNY_NAMETAG_DB_PASSWORD}
+      NEXTAUTH_SECRET: ${APP_DENNY_NAMETAG_NEXTAUTH_SECRET:?Missing APP_DENNY_NAMETAG_NEXTAUTH_SECRET}
+      CRON_SECRET: ${APP_DENNY_NAMETAG_CRON_SECRET:?Missing APP_DENNY_NAMETAG_CRON_SECRET}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/photos:/app/data/photos
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_NAMETAG_PG_ADMIN}
+      NAMETAG_DB_PASSWORD: ${APP_DENNY_NAMETAG_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-nametag.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, nametag, -d, nametag]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  scheduler:
+    image: ghcr.io/mattogodoy/nametag:0.70.0@sha256:59e05df23686a7b38e76b0002aae077afa7031f18973620ac86c50297ef6371b
+    entrypoint: [node, /jobs.cjs]
+    command: []
+    restart: on-failure
+    depends_on:
+      web:
+        condition: service_healthy
+    user: "1000:1000"
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    environment:
+      CRON_SECRET: ${APP_DENNY_NAMETAG_CRON_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/jobs.cjs:/jobs.cjs:ro
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://web:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: '2'}
+networks:
+  backend:
+    internal: true
+  frontend: {}

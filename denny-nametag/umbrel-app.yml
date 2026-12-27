@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-nametag
+name: Nametag
+category: social
+version: "0.70.0"
+tagline: A personal contact book with relationship maps and a journal
+port: 6692
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nametag/logo.png
+description: |-
+  Remember how you met someone and what you talked about last time. Link contacts to one another, organize them into groups and write journal entries that connect a conversation to everyone involved.
+
+  Sign in through Umbrel and register your first account. Registration closes after that account is created. You do not need email verification. Address geocoding is disabled so addresses are not sent to an external map service.
+releaseNotes: Nametag 0.70.0 adds Photon as an alternative to Nominatim for geocoding. The Umbrel package leaves address lookups disabled by default.
+developer: Matias Godoy
+website: https://nametag.one
+repo: https://github.com/mattogodoy/nametag
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/mattogodoy/nametag
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nametag/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nametag/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nametag/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
