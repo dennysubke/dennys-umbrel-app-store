@@ -1,0 +1,93 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-openbudgeteer_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: axelander/openbudgeteer:1.11.3@sha256:1c00c72dc3d080d93938a115caee275925bb797e0b269ae37bb407048b37e12b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /home/app
+      # Only the Umbrel proxy reaches this private frontend. Preserve HTTPS redirects.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: 'true'
+      CONNECTION_PROVIDER: postgres
+      CONNECTION_SERVER: db
+      CONNECTION_PORT: '5432'
+      CONNECTION_DATABASE: openbudgeteer
+      CONNECTION_USER: openbudgeteer
+      CONNECTION_REDIS_SERVER: valkey
+      APPSETTINGS_CULTURE: en-US
+      APPSETTINGS_AUTH_ENABLED: 'true'
+      APPSETTINGS_AUTH_USERNAME: admin
+      APPSETTINGS_AUTH_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      CONNECTION_PASSWORD: ${APP_DENNY_OPENBUDGETEER_CONNECTION_PASSWORD:?Missing APP_DENNY_OPENBUDGETEER_CONNECTION_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/keys:/home/app/.aspnet/DataProtection-Keys
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - exec 3<>/dev/tcp/127.0.0.1/8080
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_OPENBUDGETEER_PG_ADMIN:?Missing database admin credential}
+      OPENBUDGETEER_DB_PASSWORD: ${APP_DENNY_OPENBUDGETEER_CONNECTION_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, openbudgeteer, -d, openbudgeteer]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  valkey:
+    image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    command: [valkey-server, --appendonly, 'yes', --loglevel, warning]
+    restart: on-failure
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: '2'}
+networks:
+  frontend: {}
+  backend:
+    internal: true
