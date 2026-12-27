@@ -15,14 +15,12 @@ services:
       - |
         umask 027
         test -f /data/database.sqlite || touch /data/database.sqlite
-        chown www-data:www-data /data /data/database.sqlite /app/storage/app
         cp /etc/supervisor.d/supervisord.ini /tmp/linkace.ini
         cat >> /tmp/linkace.ini <<'SCHEDULE'
 
         [program:scheduler]
         directory=/app
         command=/usr/local/bin/php artisan schedule:work
-        user=www-data
         autorestart=true
         stopasgroup=true
         killasgroup=true
