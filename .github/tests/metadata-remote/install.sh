@@ -117,6 +117,7 @@ wait_for_service() {
     sleep 2
   done
   echo "$name did not become healthy" >&2
+  host docker logs --tail 80 "$name" 2>&1 | grep -Eo '[A-Za-z]+(Error|Exception)|[Pp]ermission denied|[Oo]peration not permitted|[Nn]o such file|[Ii]nvalid value|[Ww]orker failed to boot' | sort -u || true
   return 1
 }
 

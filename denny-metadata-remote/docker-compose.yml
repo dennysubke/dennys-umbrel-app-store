@@ -22,7 +22,7 @@ services:
     volumes:
       - ${UMBREL_ROOT}/home/Downloads/MetadataRemote:/music
     # Upstream installs Gunicorn and its dependencies under /root/.local.
-    # Copy only the installed libraries to a private tmpfs before dropping IDs.
+    # Keep native modules off the temporary filesystem and drop IDs before serving.
     tmpfs:
       - /tmp:size=256m,mode=1777
     command:
@@ -31,11 +31,13 @@ services:
       - -c
       - |
         import os, shutil, sys
-        shutil.copytree('/root/.local/lib/python3.11/site-packages', '/tmp/runtime')
+        if not os.path.isdir('/opt/runtime'):
+            shutil.copytree('/root/.local/lib/python3.11/site-packages', '/opt/runtime.new', dirs_exist_ok=True)
+            os.rename('/opt/runtime.new', '/opt/runtime')
         os.setgroups([])
         os.setgid(1000)
         os.setuid(1000)
-        os.environ.update(HOME='/tmp', PYTHONPATH='/tmp/runtime')
+        os.environ.update(HOME='/tmp', PYTHONPATH='/opt/runtime')
         os.execv(sys.executable, ['python', '-m', 'gunicorn', '--config', 'gunicorn_config.py', 'app:app'])
     healthcheck:
       test:
