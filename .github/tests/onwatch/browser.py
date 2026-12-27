@@ -60,7 +60,7 @@ def verify(page, phase, tmp, initial):
     warning = page.locator("#threshold-warning")
     if phase == "install":
         warning.fill("73")
-        with page.expect_response(lambda r: r.url.endswith("/api/settings") and r.request.method == "POST") as saved:
+        with page.expect_response(lambda r: r.url.endswith("/api/settings") and r.request.method == "PUT") as saved:
             page.locator("#settings-save-btn").click()
         assert saved.value.ok
     else:
