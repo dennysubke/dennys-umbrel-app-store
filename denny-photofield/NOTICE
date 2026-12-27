@@ -1,0 +1,50 @@
+Photofield v0.25.2
+Copyright (c) 2020-2026 Miha Lunar
+MIT license, reproduced in LICENSE
+https://github.com/SmilyOrg/photofield/tree/4574ff04c49aceb2719f8e4bc20c1af473350d76
+https://photofield.dev/credits
+
+The app uses the unmodified upstream container image. The store icon uses
+ui/public/android-chrome-512x512.png on its original yellow background,
+scaled to 256 × 256 with square outer corners. The original mark uses
+Bebas Neue by the Bebas Neue Project Authors (SIL Open Font License 1.1).
+https://github.com/SmilyOrg/photofield/blob/v0.25.2/ui/public/about.txt
+
+The store previews show the released Photofield interface on a temporary
+library with illustrative filenames, dates and tags. They include an
+AI-generated alpine backdrop, browser frame and original captions.
+No sample photos or font files are installed with the app.
+https://github.com/dennysubke/dennys-umbrel-app-gallery/pull/11
+
+Photographs from Unsplash via Lorem Picsum
+https://unsplash.com/license
+https://picsum.photos/
+
+Alexey Topolyanskiy — https://unsplash.com/photos/-oWyJoSqBRM
+Christian Joudrey — https://unsplash.com/photos/mWRR1xj95hg
+Kenneth Thewissen — https://unsplash.com/photos/D76DklsG-5U
+Arvee Marie — https://unsplash.com/photos/YnfGtpt2gf4
+Andrew Coelho — https://unsplash.com/photos/VB-w_3dnyvI
+Philippe Wuyts — https://unsplash.com/photos/_h7aBovKia4
+Wolfgang Lutz — https://unsplash.com/photos/yOujaSETXlo
+Paul E. Harrer — https://unsplash.com/photos/TI-B-TNYJMU
+Rachel Davis — https://unsplash.com/photos/tn2rBnvIl9I
+Matteo Minelli — https://unsplash.com/photos/hlnucYOsL-c
+Andrew Ridley — https://unsplash.com/photos/Kt5hRENuotI
+Jared Erondu — https://unsplash.com/photos/j4PaE7E2_Ws
+Ales Krivec — https://unsplash.com/photos/HkTMcmlMOUQ
+Daniel Genser — https://unsplash.com/photos/PzPbh-faPgU
+Paul Jarvis — https://unsplash.com/photos/NYDo21ssGao
+Joseph Barrientos — https://unsplash.com/photos/xcC5ozHk_N8
+Margaret Barley — https://unsplash.com/photos/Qo51KwK1dKg
+May Pamintuan — https://unsplash.com/photos/j9nfqTi5T5o
+Tim Marshall — https://unsplash.com/photos/yEOCA6oiVqg
+Florian Klauer — https://unsplash.com/photos/t1mqA3V3-7g
+Anton Sulsky — https://unsplash.com/photos/fj0tFloTPGQ
+Isaak Dury — https://unsplash.com/photos/YhZbnxqtooM
+Paul Jarvis — https://unsplash.com/photos/3MtiSMdnoCo
+Fré Sonneveld — https://unsplash.com/photos/Bpb6yvtkpEY
+Yoni Kaplan-Nadel — https://unsplash.com/photos/iJnZwLBOB1I
+Monika Majkowska — https://unsplash.com/photos/Nq8LdWC7HnM
+Paul Jarvis — https://unsplash.com/photos/gkT4FfgHO5o
+Roberto Nickson — https://unsplash.com/photos/7BjmDICVloE

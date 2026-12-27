@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-photofield
+name: Photofield
+category: files
+version: "0.25.2"
+tagline: A zoomable photo timeline for your existing folders
+port: 18962
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: photo-library
+    name: Photo library
+    note: Choose a folder with photos, save and open All photos. Click Rescan photos to index the folder and its subfolders. Photofield can only read the originals.
+    mounts:
+      - service: web
+        targetPath: /app/photos
+        readOnly: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photofield/logo.png
+description: |-
+  Browse years of photos on one timeline. Zoom in on a single shot, switch to a wall of thumbnails or open a folder as an album. Find pictures by date, filename or tags, and mark favorites with a heart.
+
+  After installing, open Photofield’s app settings in Umbrel. Choose a Photo library folder and save. Open Photofield and click Rescan photos in All photos. To pick up changes later, click the collection name and choose Rescan. The first scan of a large library can take a while.
+
+  Keep Require Umbrel login enabled. Photofield has no separate accounts. It reads your originals in place and stores thumbnails and tags on Umbrel. Back up your photos separately. Map views can request tiles from OpenStreetMap. AI search and face detection are not included.
+releaseNotes: |-
+  First Community Store release of Photofield 0.25.2 for AMD64 and ARM64. Includes HTTPS, read-only folder access, a combined timeline, folder collections and persistent tags and favorites.
+developer: Miha Lunar
+website: https://photofield.dev
+repo: https://github.com/SmilyOrg/photofield
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/495
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photofield/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photofield/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-photofield/3.webp
+path: /collections/all-photos
+defaultUsername: ""
+defaultPassword: ""
