@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-mini-qr
+name: MiniQR
+category: files
+version: "0.35.0"
+tagline: A QR code designer and scanner with batch export
+port: 6689
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mini-qr/logo.png
+description: |-
+  Create a QR code for an event, add a caption and choose colors that match the invitation. For a set of personalized cards, upload a CSV and export the codes together. The scanner can also read a code from an image without using a camera.
+
+  Sign in through Umbrel and replace the example text to get started. No extra account is needed. This browser remembers styling, but text can reset on reload. Save a configuration file before leaving the page to keep both your message and its design.
+releaseNotes: Version 0.35.0 adds notes to contact cards, a searchable font picker and caption sizing. It improves frame scaling on export and explains when a code contains too much data or the output is too small.
+developer: Estee Tey
+website: https://mini-qr-code-generator.vercel.app
+repo: https://github.com/lyqht/mini-qr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/501
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mini-qr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mini-qr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mini-qr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
