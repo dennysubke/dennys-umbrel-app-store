@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-posterizarr
+name: Posterizarr
+category: media
+version: "4.0.13"
+tagline: An artwork generator for media posters, title cards and dynamic overlays
+port: 6702
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-posterizarr/logo.png
+description: |-
+  Give movies, seasons and episodes a consistent look across Plex, Jellyfin, Emby or Silo. Choose artwork sources, style posters and title cards, and add badges for details such as resolution or audio format. Save the settings you like for future collections.
+
+  Start with the setup wizard and preview your changes before writing artwork to a media server. The server and artwork providers are not included. Some integrations require separate accounts or API keys.
+releaseNotes: Posterizarr 4.0.13 adds support for pushing complete MediUX TV artwork sets to Emby, Jellyfin and Silo.
+developer: fscorrupt
+website: https://fscorrupt.github.io/posterizarr/
+repo: https://github.com/fscorrupt/posterizarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/513
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-posterizarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-posterizarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-posterizarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
