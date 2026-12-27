@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-subscription-manager
+name: Subscription Manager
+category: finance
+version: "3.2.13"
+tagline: A calendar for recurring bills, renewal dates and subscription costs
+port: 6697
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subscription-manager/logo.png
+description: |-
+  Mark renewal dates on a calendar and compare the weekly, monthly and yearly cost of your subscriptions. Group payments by account, add tags and flag bills that renew automatically. Optional ntfy or Gotify reminders can give you time to cancel before the next charge.
+
+  Sign in through Umbrel and add your first subscription. The app has one shared workspace with no separate login. Anyone with access through Umbrel can view and edit all records and notification settings.
+releaseNotes: Subscription Manager 3.2.13 removes the demo reset route so sample data cannot replace your saved subscriptions.
+developer: Duy (dh1011)
+website: https://github.com/dh1011/subscription-manager
+repo: https://github.com/dh1011/subscription-manager
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dh1011/subscription-manager
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subscription-manager/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subscription-manager/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-subscription-manager/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
