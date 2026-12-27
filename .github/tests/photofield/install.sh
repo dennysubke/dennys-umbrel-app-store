@@ -143,9 +143,11 @@ for phase in empty scan restart; do
     empty)
       umbrel files.createDirectory.mutate --path /Home/Photofield >/dev/null
       umbrel files.createDirectory.mutate --path /Home/Photofield/Trip >/dev/null
-      docker cp "$fixture/forest.png" "photofield-host:$source_dir/forest.png"
-      docker cp "$fixture/lake.png" "photofield-host:$source_dir/Trip/lake.png"
-      host chown 1000:1000 "$source_dir/forest.png" "$source_dir/Trip/lake.png"
+      # Use the running host's mount namespace to reach Umbrel Files.
+      for photo in forest.png Trip/lake.png; do
+        docker exec -i --user 1000:1000 photofield-host sh -ec 'cat > "$1"' sh \
+          "$source_dir/$photo" < "$fixture/${photo##*/}"
+      done
       original=$(host sha256sum "$source_dir/forest.png" "$source_dir/Trip/lake.png")
       umbrel apps.setSettings.mutate --appId "$app" \
         --environment '[]' --folderAccess '[{"id":"photo-library","sourcePath":"/Home/Photofield"}]' >/dev/null
