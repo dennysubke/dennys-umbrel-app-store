@@ -1,0 +1,20 @@
+collections:
+  - expand_subdirs: true
+    expand_sort: asc
+    dirs: [/app/photos]
+  # Keep the launch collection even if a subfolder has the same name.
+  - name: All photos
+    dirs: [/app/photos]
+    layout: timeline
+    sort: -date
+
+tags:
+  enable: true
+
+media:
+  concurrent_meta_loads: 3
+  concurrent_color_loads: 2
+  exif_tool_count: 2
+  caches:
+    image:
+      max_size: 256Mi

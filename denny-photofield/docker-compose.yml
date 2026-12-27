@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-photofield_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/smilyorg/photofield:v0.25.2@sha256:3c0e99b9d8f1c4d288dc082bb75266f4105cc2b36ef47ee8bb45ead3f3ddee16
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=256m
+    environment:
+      HOME: /tmp
+      PHOTOFIELD_DATA_DIR: /app/data
+      PHOTOFIELD_ADDRESS: ":8080"
+    # Umbrel mounts only the selected photo folder at /app/photos, read-only.
+    volumes:
+      - ${APP_DATA_DIR}/data/index:/app/data
+      - ${APP_DATA_DIR}/configuration.yaml:/app/data/configuration.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "6", "-O", "/dev/null", "http://127.0.0.1:8080/api/capabilities"]
+      start_period: 2m
+      start_interval: 4s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend:
+    internal: true
