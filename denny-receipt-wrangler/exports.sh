@@ -1,0 +1,5 @@
+export APP_DENNY_RECEIPT_WRANGLER_SIGNING="$(derive_entropy "app-denny-receipt-wrangler-signing")"
+export APP_DENNY_RECEIPT_WRANGLER_ENCRYPTION="$(derive_entropy "app-denny-receipt-wrangler-encryption")"
+export APP_DENNY_RECEIPT_WRANGLER_POSTGRES="$(derive_entropy "app-denny-receipt-wrangler-postgres")"
+export APP_DENNY_RECEIPT_WRANGLER_DB="$(derive_entropy "app-denny-receipt-wrangler-db")"
+export APP_DENNY_RECEIPT_WRANGLER_REDIS="$(derive_entropy "app-denny-receipt-wrangler-redis")"
