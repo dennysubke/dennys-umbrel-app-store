@@ -40,6 +40,8 @@ services:
     environment:
       APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       DB_CONNECTION: sqlite
+      # The wizard validates the hidden username even for SQLite.
+      DB_USERNAME: linkace
       DB_DATABASE: /data/database.sqlite
       TRUSTED_PROXIES: '*'
       SESSION_SECURE_COOKIE: 'true'
