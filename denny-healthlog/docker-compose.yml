@@ -1,0 +1,81 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-healthlog_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/mbombeck/healthlog:1.50.3@sha256:60ba6f39eca0013608eb1e36c2cb2796f8b206e3e10436058b0f72e6a7c50f81
+    restart: on-failure
+    stop_grace_period: 2m
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_URL: "postgresql://healthlog:${APP_DENNY_HEALTHLOG_DATABASE:?Missing database credential}@db:5432/healthlog?schema=public&connection_limit=20&pool_timeout=20"
+      APP_URL: https://${APP_DENNY_HEALTHLOG_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      NEXT_PUBLIC_APP_URL: https://${APP_DENNY_HEALTHLOG_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      SESSION_COOKIE_SECURE: 'true'
+      SETUP_TOKEN: ${APP_PASSWORD:?Missing first admin credential}
+      IP_GEO_LOOKUP_DISABLED: 'true'
+      UPDATE_CHECK_DISABLED: 'true'
+      PASSWORD_BREACH_CHECK_DISABLED: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      DB_BACKUP_ENABLED: 'true'
+      ENCRYPTION_KEY: ${APP_DENNY_HEALTHLOG_ENCRYPTION_KEY:?Missing APP_DENNY_HEALTHLOG_ENCRYPTION_KEY}
+      API_TOKEN_HMAC_KEY: ${APP_DENNY_HEALTHLOG_API_TOKEN_HMAC_KEY:?Missing APP_DENNY_HEALTHLOG_API_TOKEN_HMAC_KEY}
+      BACKUP_ENCRYPTION_KEY: ${APP_DENNY_HEALTHLOG_BACKUP_ENCRYPTION_KEY:?Missing APP_DENNY_HEALTHLOG_BACKUP_ENCRYPTION_KEY}
+    user: 1001:1001
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/backups:/var/lib/healthlog/backups
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 10m
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    restart: on-failure
+    command: [postgres, -c, shared_preload_libraries=pg_stat_statements, -c, pg_stat_statements.track=top]
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: healthlog
+      POSTGRES_DB: healthlog
+      POSTGRES_PASSWORD: ${APP_DENNY_HEALTHLOG_DATABASE:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, healthlog, -d, healthlog]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  backend:
+    internal: true
+  frontend: {}
