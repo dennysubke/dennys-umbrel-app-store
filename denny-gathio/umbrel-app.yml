@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-gathio
+name: Gathio
+category: social
+version: "1.7.1"
+tagline: An event planner with RSVPs, guest limits and calendar exports
+port: 6687
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gathio/logo.png
+description: |-
+  Organize a picnic, a reading group or a workshop on your Umbrel. Put the date, meeting place and a cover image on one page. Set a guest limit, collect RSVPs and let attendees add the event to their calendars.
+
+  Open New Event after signing in to Umbrel. Save the private edit link immediately and share only the attendee link. This installation keeps the Umbrel login in front of every page, so a link alone does not grant access. Email and federation are off. Events are kept until you delete them.
+releaseNotes: |-
+  Gathio 1.7.1 fixes three security issues, including unsafe rendering of user content and predictable edit tokens.
+
+  Full release notes: https://github.com/lowercasename/gathio/releases/tag/v1.7.1
+developer: lowercasename
+website: https://gath.io
+repo: https://github.com/lowercasename/gathio
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/499
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gathio/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gathio/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gathio/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

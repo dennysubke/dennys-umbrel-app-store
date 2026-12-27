@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-gathio_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/lowercasename/gathio:1.7.1@sha256:5dae2a0ce8e30611e143b918756ea80c3acf07b7bc307020d5aac3fa8f4ca9af
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      GATHIO_DOMAIN: ${APP_DENNY_GATHIO_HOST}:${APP_PROXY_PORT}
+      GATHIO_DB_PASSWORD: ${APP_DENNY_GATHIO_DB_PASSWORD:?Missing database password}
+    user: 1000:1000
+    init: true
+    volumes:
+    - ${APP_DATA_DIR}/data/images:/app/public/events
+    - ${APP_DATA_DIR}/config.toml:/app/config/config.toml:ro
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/new').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: &id001
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      mongo:
+        condition: service_healthy
+  mongo:
+    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${APP_DENNY_GATHIO_ROOT_PASSWORD:?Missing root password}
+      GATHIO_DB_PASSWORD: ${APP_DENNY_GATHIO_DB_PASSWORD:?Missing database password}
+    volumes:
+    - ${APP_DATA_DIR}/data/db:/data/db
+    - ${APP_DATA_DIR}/init-db.js:/docker-entrypoint-initdb.d/init-db.js:ro
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - 'quit(db.getSiblingDB(''gathio'').auth(''gathio'',process.env.GATHIO_DB_PASSWORD).ok
+        === 1 ? 0 : 1)'
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 60s
+    logging:
+      driver: json-file
+      options: *id001
+networks:
+  frontend: {}
+  database:
+    internal: true
