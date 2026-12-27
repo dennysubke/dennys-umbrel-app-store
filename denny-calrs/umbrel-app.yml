@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-calrs
+name: calrs
+category: files
+version: "2.0.2"
+tagline: A booking page that shows guests when you’re free
+port: 18965
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calrs/logo.png
+description: |-
+  Set aside time for a quick call, a consultation or a team meeting. Share one link and let guests choose an open slot in their own time zone. You can leave a break between appointments, ask a question before booking or review requests before confirming.
+
+  Open calrs through Umbrel and register the first account to become the administrator. Check your time zone and working hours, then create an event type. Connect CalDAV, Google Calendar, Microsoft 365 or Exchange to block busy times from your other calendars. Confirmed bookings include a calendar download. Set up SMTP in the admin panel for email invitations and reminders.
+
+  Keep Require Umbrel login enabled. Guests who can reach the app and trust its HTTPS certificate can open public booking pages and use booking links without an Umbrel account. The default links work on your local network. Internet bookings require a reachable HTTPS address and a matching base URL.
+releaseNotes: |-
+  First Community Store release of calrs 2.0.2 for AMD64 and ARM64. Includes personal and team booking pages, calendar sync, approval requests and calendar downloads. This version fixes interrupted bookings and limits the personal details in pending confirmation emails.
+developer: Olivier Lambert
+website: https://cal.rs
+repo: https://github.com/olivierlambert/calrs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/498
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calrs/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calrs/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-calrs/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: CALRS_BASE_URL
+    services: [web]
+    note: Use the default local HTTPS address unless you already have another HTTPS address for calrs. Include the port if needed and omit paths and the trailing slash. This sets the address in shared links and OAuth callbacks.
