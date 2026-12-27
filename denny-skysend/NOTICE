@@ -1,0 +1,15 @@
+SkySend v3.6.0 by Skyfay and contributors
+GNU Affero General Public License, version 3. See LICENSE.
+https://github.com/Skyfay/SkySend/tree/fcdd7b40cc6142ae3e8b1fd229000f58984dd371
+https://github.com/Skyfay/SkySend/releases/tag/v3.6.0
+
+This independent Umbrel package runs the unmodified upstream container.
+The Compose file starts the packaged Node server as the owner of the data
+directories with a private umask. The application code is unchanged.
+
+The store icon uses the original apps/web/public/logo.svg on a solid square
+background at 256 by 256 pixels. Gallery screenshots show the released
+web interface with sample data on a temporary test installation. The
+background illustration, browser frame and captions are store artwork.
+No example files or fonts are installed with the application.
+https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-skysend

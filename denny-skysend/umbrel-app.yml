@@ -1,0 +1,47 @@
+manifestVersion: "2.0"
+id: denny-skysend
+name: SkySend
+category: files
+version: "3.6.0"
+tagline: An encrypted way to share files and notes with expiring links
+port: 18963
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-skysend/logo.png
+description: |-
+  Send a folder of photos, share a note that disappears after one read or collect files through an upload link. SkySend encrypts the contents in your browser. Choose when a link expires, limit downloads or add a password.
+
+  Open SkySend from Umbrel and trust Umbrel’s HTTPS certificate on each device. Keep Require Umbrel login enabled. Only signed-in users can create links and open an inbox. Anyone who can reach your Umbrel and has the complete link can open a share or respond to a request. Share the upload link and keep the inbox link private.
+
+  Links work on your local network by default. My Links belongs to the browser that created the links. Save important links before clearing browser data. The default limits are 2 GB per upload, 20 GB for stored files and 1 GB for notes.
+releaseNotes: |-
+  First Community Store release of SkySend 3.6.0 for AMD64 and ARM64. Includes encrypted files and notes, upload requests, guest access by link and adjustable storage limits.
+developer: Skyfay
+website: https://skysend.app
+repo: https://github.com/Skyfay/SkySend
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/496
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-skysend/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-skysend/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-skysend/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: BASE_URL
+    services: [web]
+    note: Leave the local HTTPS address in place unless you already have another reachable HTTPS address. Include the port if needed and omit paths and the trailing slash.
+  - name: FILE_MAX_SIZE
+    services: [web]
+    note: Maximum size of one upload, including all files in a batch. The default is 2GB.
+  - name: STORAGE_MAX_SIZE
+    services: [web]
+    note: Total space for encrypted files, including responses to requests. The default is 20GB. Allow extra space for metadata and backups.
+  - name: NOTE_STORAGE_MAX_SIZE
+    services: [web]
+    note: Total space for notes in the database. The default is 1GB.
