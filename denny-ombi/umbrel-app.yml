@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ombi
+name: Ombi
+category: media
+version: "4.53.10"
+tagline: A request portal for movies and shows on Plex, Emby and Jellyfin
+port: 6707
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ombi/logo.png
+description: |-
+  Give everyone who uses your media library a place to request movies and TV shows. Ombi checks Plex, Emby or Jellyfin so people can see what is already available before asking for a title.
+
+  Review requests, set limits for individual users and send notifications when a title arrives. Connect Radarr or Sonarr if you want to automate approved requests. This browser installation requires Umbrel login before users can sign in to Ombi.
+releaseNotes: Ombi 4.53.10 includes changes to season searches in Sonarr and improves how Ombi recognizes Emby server addresses.
+developer: Jamie Rees
+website: https://ombi.io
+repo: https://github.com/Ombi-app/Ombi
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/518
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ombi/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ombi/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ombi/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
