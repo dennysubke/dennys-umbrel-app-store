@@ -31,7 +31,7 @@ def verify(page, phase, fixture, version):
         assert remote.post(lb + '/submit-listens', headers=headers, data=body, max_redirects=0).status == 200
         client.close()
     for _ in range(20):
-        response = api.get(web + '/listens')
+        response = api.get(web + '/listens?period=all_time')
         if response.ok and track in response.text():
             break
         time.sleep(1)
