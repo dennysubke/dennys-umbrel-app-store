@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-koito_web_1
+      APP_PORT: 4110
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /apis/listenbrainz/1/validate-token,/apis/listenbrainz/1/submit-listens
+  web:
+    image: gabehf/koito:v0.3.3@sha256:27a56bd34e1ce57b9d17dec9b879131ec2cb46300c24f3a9051930f4ff7338cb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      KOITO_CONFIG_DIR: /etc/koito
+      KOITO_DEFAULT_USERNAME: admin
+      KOITO_DEFAULT_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      KOITO_LOGIN_GATE: 'true'
+      KOITO_DISABLE_MUSICBRAINZ: 'true'
+      KOITO_DISABLE_DEEZER: 'true'
+      KOITO_DISABLE_COVER_ART_ARCHIVE: 'true'
+      KOITO_ENABLE_LBZ_RELAY: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/etc/koito
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - exec 3<>/dev/tcp/127.0.0.1/4110
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

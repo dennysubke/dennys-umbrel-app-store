@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-koito
+name: Koito
+category: media
+version: "0.3.3"
+tagline: A listening journal with charts, artist statistics and monthly recaps
+port: 6704
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koito/logo.png
+description: |-
+  Keep a personal listening history on Umbrel. Connect a music player that supports a custom ListenBrainz address and Koito will record each play. Compare your most played artists, albums and tracks, or look back at a month with Rewind.
+
+  Sign in as admin with the password supplied by Umbrel. Create an API key in Settings for each player. Listening history and images stay in local storage. External artwork and metadata lookups are disabled by default in this package.
+releaseNotes: Koito 0.3.3 includes security fixes and corrects problems with loading and saving custom themes.
+developer: gabehf
+website: https://koito.io
+repo: https://github.com/gabehf/Koito
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/gabehf/Koito
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koito/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koito/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koito/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
