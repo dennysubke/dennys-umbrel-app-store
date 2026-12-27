@@ -1,0 +1,58 @@
+manifestVersion: "2.0"
+id: denny-medialyze
+name: MediaLyze
+category: media
+version: "0.22.0"
+tagline: A media library analyzer for codecs, quality and storage use
+port: 18964
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: library
+    name: Media library
+    note: Choose the folder to scan. MediaLyze reads it as Root (/media). Defaults to Downloads/MediaLyze/Input.
+    mounts:
+      - service: web
+        targetPath: /media
+        readOnly: true
+  - id: output
+    name: Converted videos
+    note: Choose a separate writable folder outside the library. Central Output Folder saves copies here. Defaults to Downloads/MediaLyze/Output.
+    mounts:
+      - service: web
+        targetPath: /transcode-output
+        readOnly: false
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Time zone for daily scans, for example Europe/Berlin.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medialyze/logo.png
+description: |-
+  Find out which films take up the most space, compare two versions of a video and check which audio tracks or subtitles each one has. MediaLyze scans movies, shows, music and audiobooks locally. Explore your collection in charts and open the Storage Map to spot large files.
+
+  Put files in Downloads → MediaLyze → Input or select an existing Media library in Umbrel’s app settings. Keep Require Umbrel login enabled. Open MediaLyze over HTTPS and create your owner account.
+
+  In Settings → Libraries, choose Add library. Enter a name, pick a media type and open the folder you want to scan. Use Add current folder, then Create library and Manual scan. Root is the folder you selected in Umbrel.
+
+  MediaLyze reads originals without changing them. For optional video conversion, use Central Output Folder. Copies go to Downloads → MediaLyze → Output by default. Choose CPU only if no compatible hardware encoder is available.
+releaseNotes: |-
+  First Community Store release of MediaLyze 0.22.0 for AMD64 and ARM64. Includes read-only library access, separate output for converted videos, scheduled scans and side-by-side file comparisons.
+developer: Frederik Emmer and contributors
+website: https://www.medialyze.app
+repo: https://github.com/frederikemmer/MediaLyze
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/497
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+  - GPU
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medialyze/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medialyze/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medialyze/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
