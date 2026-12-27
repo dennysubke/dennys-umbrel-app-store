@@ -1,0 +1,64 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-linkace_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: linkace/linkace:v2.6.5@sha256:1663fc1eac8c3662fd0213eb6c57275669c5e1eac484b5e2cce0afc5bed82130
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 027
+        test -f /data/database.sqlite || touch /data/database.sqlite
+        chown www-data:www-data /data /data/database.sqlite /app/storage/app
+        cp /etc/supervisor.d/supervisord.ini /tmp/linkace.ini
+        cat >> /tmp/linkace.ini <<'SCHEDULE'
+
+        [program:scheduler]
+        directory=/app
+        command=/usr/local/bin/php artisan schedule:work
+        user=www-data
+        autorestart=true
+        stopasgroup=true
+        killasgroup=true
+        SCHEDULE
+        exec /usr/bin/supervisord -c /tmp/linkace.ini
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+      TRUSTED_PROXIES: '*'
+      SESSION_SECURE_COOKIE: 'true'
+      APP_DEBUG: 'false'
+      APP_KEY: ${APP_DENNY_LINKACE_APP_KEY:?Missing APP_DENNY_LINKACE_APP_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/data
+      - ${APP_DATA_DIR}/data/files:/app/storage/app
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - 'exit(@file_get_contents(''http://127.0.0.1/_health'') === ''Ok'' ? 0 : 1);'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
