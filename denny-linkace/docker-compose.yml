@@ -15,12 +15,17 @@ services:
       - |
         umask 027
         test -f /data/database.sqlite || touch /data/database.sqlite
+        cat > /tmp/queue.sh <<'QUEUE'
+        # Do not poll an uninitialized SQLite queue during the setup wizard.
+        until php -r 'exit((new PDO("sqlite:/data/database.sqlite"))->query("SELECT 1 FROM jobs LIMIT 1") ? 0 : 1);' 2>/dev/null; do sleep 15; done
+        exec /usr/local/bin/php artisan schedule:work
+        QUEUE
         cp /etc/supervisor.d/supervisord.ini /tmp/linkace.ini
         cat >> /tmp/linkace.ini <<'SCHEDULE'
 
         [program:scheduler]
         directory=/app
-        command=/usr/local/bin/php artisan schedule:work
+        command=/bin/sh /tmp/queue.sh
         autorestart=true
         stopasgroup=true
         killasgroup=true
@@ -48,7 +53,10 @@ services:
         - CMD
         - php
         - -r
-        - 'exit(@file_get_contents(''http://127.0.0.1/_health'') === ''Ok'' ? 0 : 1);'
+        - >-
+          exit(@file_get_contents('http://127.0.0.1/_health', false,
+          stream_context_create(['http' => ['header' => 'Host: ${DEVICE_DOMAIN_NAME}',
+          'follow_location' => 0, 'timeout' => 4]])) === 'Ok' ? 0 : 1);
       start_period: 90s
       interval: 30s
       timeout: 8s

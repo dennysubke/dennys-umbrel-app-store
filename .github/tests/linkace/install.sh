@@ -117,17 +117,6 @@ wait_for_service() {
     sleep 2
   done
   echo "$name did not become healthy" >&2
-  host docker inspect -f 'state={{.State.Status}} restarts={{.RestartCount}}' "$name"
-  host docker exec "$name" php -r '
-    foreach (["/data/database.sqlite", "/app/storage", "/app/.env"] as $path) {
-      echo $path, is_writable($path) ? " writable\n" : " inaccessible\n";
-    }
-    foreach (["/_health", "/setup/start"] as $route) {
-      $body = @file_get_contents("http://127.0.0.1".$route, false, stream_context_create(["http" => ["follow_location" => 0, "ignore_errors" => true]]));
-      echo $route, " status=", intval(explode(" ", http_get_last_response_headers()[0] ?? "- 0")[1]), " size=", strlen((string)$body), "\n";
-    }' || true
-  host docker logs --tail 60 "$name" 2>&1 | grep -Eo 'permission denied|Permission denied|[a-z-]+ entered RUNNING state|[a-z-]+ entered FATAL state|[[:alnum:]]+Exception|[[:alnum:]]+Error|address already in use' | sort -u || true
-  host docker exec "$name" sh -c 'grep -hoE "[A-Za-z]+Exception|SQLSTATE\[[A-Z0-9]+\]|[A-Za-z]+Error|Permission denied" /app/storage/logs/*.log | sort -u' || true
   return 1
 }
 
