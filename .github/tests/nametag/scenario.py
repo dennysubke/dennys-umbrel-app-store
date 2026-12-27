@@ -10,13 +10,16 @@ def verify(page, phase, fixture, version):
     base = 'https://' + url.netloc
     email = 'alex@example.org'
     password = os.environ['NAMETAG_TEST_PASSWORD']
+    # Wait for the app proxy handoff and Next.js root redirect to finish.
+    page.wait_for_url(base + '/login**')
+    expect(page.locator('#email')).to_be_visible()
     if phase == 'install':
-        page.goto(base + '/register')
+        expect(page.locator('a[href="/register"]')).to_be_visible()
         response = page.request.post(base + '/api/auth/register',
                                      headers={'Origin': base},
                                      data=dict(email=email, name='Alex', password=password))
         assert response.status == 201, response.status
-    page.goto(base + '/login')
+    assert urlsplit(page.url).netloc == url.netloc
     page.locator('#email').fill(email)
     page.locator('#password').fill(password)
     page.locator('button[type="submit"]').click()
