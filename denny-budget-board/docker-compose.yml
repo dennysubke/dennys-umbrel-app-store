@@ -1,0 +1,118 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-budget-board_web_1
+      APP_PORT: 6253
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/teelur/budget-board/client:v3.9.5@sha256:81f47c766c000857c0dffa372542707e83046fcc8ec98715d0571d2b1253fa33
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - api
+    depends_on:
+      server:
+        condition: service_healthy
+    entrypoint: [/bin/sh, /client.sh]
+    volumes:
+      - ${APP_DATA_DIR}/client.sh:/client.sh:ro
+      - ${APP_DATA_DIR}/nginx.conf:/etc/budget.conf:ro
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      VITE_OIDC_ENABLED: 'false'
+      VITE_OIDC_PROVIDER: ""
+      VITE_OIDC_CLIENT_ID: ""
+      VITE_DISABLE_NEW_USERS: 'false'
+      VITE_DISABLE_LOCAL_AUTH: 'false'
+      VITE_DEMO_MODE: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:6253/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  server:
+    image: ghcr.io/teelur/budget-board/server:v3.9.5@sha256:406dcb0def2761633a19abef4e9e20fe8d77735be1ed67464f7f205acc686349
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [api, backend]
+    user: "1654:1654"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      HOME: /home/app
+      CLIENT_ADDRESS: http://web:6253
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: budget
+      POSTGRES_DATABASE: budget
+      POSTGRES_PASSWORD: ${APP_DENNY_BUDGET_BOARD_DB_PASSWORD:?Missing database credential}
+      AUTO_UPDATE_DB: "true"
+      OIDC_ENABLED: "false"
+      DISABLE_NEW_USERS: "false"
+      DISABLE_LOCAL_AUTH: "false"
+      DISABLE_UPDATE_CHECK: "true"
+      DISABLE_AUTO_SYNC: "true"
+      Serilog__MinimumLevel__Default: Warning
+      Serilog__WriteTo__1__Args__path: /tmp/budget-.txt
+      Serilog__WriteTo__1__Args__retainedFileCountLimit: "2"
+    volumes:
+      - ${APP_DATA_DIR}/data/keys:/home/app/.aspnet/DataProtection-Keys
+    healthcheck:
+      test: [CMD, curl, -fsS, 'http://127.0.0.1:8080/health']
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 10
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  db:
+    image: postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+    restart: on-failure
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_BUDGET_BOARD_PG_ADMIN:?Missing database admin credential}
+      BUDGET_DB_PASSWORD: ${APP_DENNY_BUDGET_BOARD_DB_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, budget, -d, budget]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  api:
+    internal: true
+  backend:
+    internal: true

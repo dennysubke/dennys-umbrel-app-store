@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-budget-board
+name: Budget Board
+category: finance
+version: "3.9.5"
+tagline: A monthly budget planner for spending, savings goals and net worth
+port: 6696
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-budget-board/logo.png
+description: |-
+  Give each spending category a monthly limit and see how much is left as you record transactions. Add accounts, import CSV files and compare your spending with previous months. Set aside money for a savings goal and follow changes in your net worth.
+
+  Open Budget Board through Umbrel and register with an email address and a unique password. Registration stays available behind Umbrel login. This local setup uses manual entries and file imports. Bank synchronization and email recovery are not configured.
+releaseNotes: Budget Board 3.9.5 adds an option to expand transaction details on hover, fixes imports of negative amounts with currency symbols and updates the server to .NET 11.
+developer: teelur
+website: https://budgetboard.net
+repo: https://github.com/teelur/budget-board
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/508
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-budget-board/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-budget-board/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-budget-board/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
