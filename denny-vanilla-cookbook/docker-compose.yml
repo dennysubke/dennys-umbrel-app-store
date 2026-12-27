@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-vanilla-cookbook_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: jt196/vanilla-cookbook:v1.11.0@sha256:58b380e05a327096b4e16d60f8a70d4b2f6e69c59734499f5e119d9f80d279b7
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ORIGIN: https://${APP_DENNY_VANILLA_COOKBOOK_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      HOST: "0.0.0.0"
+      PORT: '3000'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/app/prisma/db
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/setup',{redirect:'manual'}).then(r=>process.exit(r.status>=200&&r.status<400?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

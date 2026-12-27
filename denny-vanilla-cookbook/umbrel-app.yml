@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-vanilla-cookbook
+name: Vanilla Cookbook
+category: files
+version: "1.11.0"
+tagline: A recipe manager with shopping lists and cooking history
+port: 6690
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vanilla-cookbook/logo.png
+description: |-
+  Collect recipes, scale portions and add ingredients to a shopping list. When a step mentions an ingredient, tap its name to see the amount you need without scrolling back. Check your cooking history when you want to make a past meal again.
+
+  Open the app through Umbrel on your local network. Create the first administrator account and choose whether to include sample recipes. Keep the same Umbrel hostname when signing in.
+releaseNotes: Version 1.11.0 links ingredients in cooking directions to their scaled amounts. It also recognizes shorter ingredient names in instructions, so a reference to chicken can match a more detailed entry in the ingredient list.
+developer: jt196
+website: https://vanilla-cookbook.readthedocs.io
+repo: https://github.com/jt196/vanilla-cookbook
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/502
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vanilla-cookbook/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vanilla-cookbook/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vanilla-cookbook/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
