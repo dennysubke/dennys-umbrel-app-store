@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-poenskelisten
+name: Pønskelisten
+category: social
+version: "2.8.0"
+tagline: A shared wishlist for planning gifts together
+port: 6691
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-poenskelisten/logo.png
+description: |-
+  Collect gift ideas in wishlists, share them with a group and let people claim items to avoid duplicate purchases. Create a list for a birthday, add links and prices, then decide who can see it.
+
+  Sign in through Umbrel first. Append Aa7 to the password shown by Umbrel for the first login. Change the account email and password immediately. Invitations and shared links do not bypass Umbrel login. Only use this installation with people who already have authorized access.
+releaseNotes: This security release fixes two vulnerabilities reported by the project. The upstream advisories and full details are linked from the 2.8.0 release notes.
+developer: aunefyren
+website: https://github.com/aunefyren/poenskelisten
+repo: https://github.com/aunefyren/poenskelisten
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/aunefyren/poenskelisten
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-poenskelisten/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-poenskelisten/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-poenskelisten/3.webp
+path: ""
+defaultUsername: admin@example.invalid
+deterministicPassword: true
+defaultPassword: ""
