@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-pigeonpod
+name: PigeonPod
+category: media
+version: "1.31.0"
+tagline: A personal podcast library for YouTube and Bilibili subscriptions
+port: 6706
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pigeonpod/logo.png
+description: |-
+  Follow channels and playlists from YouTube and Bilibili, then listen to saved episodes in your browser. Set a minimum duration to skip short clips, choose audio or video and limit how many recent episodes each subscription keeps.
+
+  Review pending downloads and retry failed jobs from the dashboard. This installation keeps feeds, media and the player behind Umbrel login. External podcast clients without an Umbrel session cannot fetch them. YouTube subscriptions require your own Data API key.
+releaseNotes: PigeonPod 1.31.0 brings subscriptions together in an All Episodes feed, adds language defaults and lets you filter archived live streams.
+developer: aizhimou
+website: https://pigeonpod.cloud
+repo: https://github.com/aizhimou/pigeon-pod
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/517
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pigeonpod/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pigeonpod/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pigeonpod/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

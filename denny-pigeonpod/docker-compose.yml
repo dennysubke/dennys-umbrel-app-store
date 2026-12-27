@@ -1,0 +1,59 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-pigeonpod_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/aizhimou/pigeon-pod:release-1.31.0@sha256:27f0e7d6b7eb6499ac418b334d83d912fe20df50dbb7eb77bef52bd8fe58ea5c
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        umask 077
+        mkdir -p /data/tmp /data/logs
+        if [ ! -f /data/cdn-rules.json ]; then
+          cp /app/scripts/cdn-rules.json /data/cdn-rules.json
+        fi
+        exec java -Dfile.encoding=UTF-8 -Duser.home=/data -jar /app/app.jar
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Etc/UTC
+      HOME: /data
+      PYTHONPATH: /app/scripts
+      DENO_DIR: /data/deno
+      PIGEON_STORAGE_TEMP_DIR: /data/tmp
+      PIGEON_LOG_FILE: /data/logs/pigeon-pod.log
+      SA_TOKEN_IS_LOG: 'false'
+      SPRING_DATASOURCE_URL: jdbc:sqlite:/data/pigeon-pod.db?journal_mode=WAL&synchronous=NORMAL&cache_size=10000&temp_store=memory&busy_timeout=3000
+      PIGEON_AUTH_ENABLED: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/auth/status',timeout=4).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
