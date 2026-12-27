@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-audiosilo_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/kodestar/audiosilo-server:2.7.1@sha256:bbd722b80e5bce855ee08bfb4566165eb0a29502eb17d61cd78e5c9a4b6436ae
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      AUDIOSILO_TLS_MODE: 'off'
+      AUDIOSILO_BIND: 0.0.0.0:8080
+      AUDIOSILO_UPDATE_CHECK: 'false'
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing credential}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    command: [sh, /opt/start.sh]
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/opt/start.sh:ro
+      - ${UMBREL_ROOT}/home/Downloads/AudioSilo:/library:ro
+      - ${APP_DATA_DIR}/data/server:/data
+    healthcheck:
+      test:
+        - CMD
+        - docker-entrypoint.sh
+        - healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
