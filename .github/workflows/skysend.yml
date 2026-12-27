@@ -55,13 +55,6 @@ jobs:
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify private creation and guest transfers before and after restart
         run: bash .github/tests/skysend/install.sh
-      - name: Collect only demo views from the disposable host
-        if: "${{ !cancelled() && runner.arch == 'X64' && hashFiles('demo-views/*.png') != '' }}"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: skysend-demo
-          path: demo-views/*.png
-          retention-days: 1
       - name: Remove disposable test host
         if: always()
         run: |
