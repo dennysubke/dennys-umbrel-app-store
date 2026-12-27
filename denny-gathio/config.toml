@@ -1,0 +1,18 @@
+
+[general]
+domain = "${GATHIO_DOMAIN}"
+port = "3000"
+email = "contact@example.com"
+site_name = "Gathio"
+is_federated = false
+delete_after_days = 0
+email_logo_url = ""
+show_kofi = false
+show_public_event_list = false
+max_comment_length = 5000
+allow_comments_after_event_default = true
+mail_service = "none"
+creator_email_addresses = []
+
+[database]
+mongodb_url = "mongodb://gathio:${GATHIO_DB_PASSWORD}@mongo:27017/gathio"
