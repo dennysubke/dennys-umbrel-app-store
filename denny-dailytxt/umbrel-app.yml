@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-dailytxt
+name: DailyTxT
+category: files
+version: "2.7.4"
+tagline: An encrypted diary with a calendar, tags and full-text search
+port: 6695
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dailytxt/logo.png
+description: |-
+  Pick a day on the calendar and write a journal entry in Markdown. Attach photos, organize memories with tags and search across past entries. Switch to reading mode to browse your diary as a timeline.
+
+  Sign in through Umbrel and register your first diary account. Keep its password and recovery codes safe. The app password shown by Umbrel is for the admin panel, not for unlocking your diary. Restart the app after registration to close registration. You can reopen it briefly from the admin panel.
+releaseNotes: DailyTxT 2.7.4 fixes potential cross-site scripting issues in search results and exports.
+developer: PhiTux
+website: https://github.com/PhiTux/DailyTxT
+repo: https://github.com/PhiTux/DailyTxT
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/PhiTux/DailyTxT
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dailytxt/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dailytxt/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dailytxt/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true

@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-dailytxt_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: phitux/dailytxt:2.7.4@sha256:401b805c1180423f4751003d8a2b79962e36a273c84271c54c5217a7791a0a5d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATA_PATH: /data
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing admin credential}
+      LOGOUT_AFTER_DAYS: '7'
+      SECRET_TOKEN: ${APP_DENNY_DAILYTXT_SECRET_TOKEN:?Missing APP_DENNY_DAILYTXT_SECRET_TOKEN}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    entrypoint: [/bin/sh, /start.sh]
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/start.sh:ro
+      - ${APP_DATA_DIR}/nginx.conf:/etc/diary.conf:ro
+      - ${APP_DATA_DIR}/data/diary:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/api/users/isRegistrationAllowed
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
