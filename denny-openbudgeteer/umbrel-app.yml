@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-openbudgeteer
+name: OpenBudgeteer
+category: finance
+version: "1.11.3"
+tagline: A bucket budgeting tool for planning expenses and tracking account balances
+port: 6700
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbudgeteer/logo.png
+description: |-
+  Divide your monthly income into buckets for groceries, rent or a future trip. Record purchases against each bucket to see how much you can still spend. A bucket can span several accounts, so moving money between banks does not have to change your plan.
+
+  Import transactions from CSV files, assign them to buckets and review spending trends in reports. Sign in as admin with the password shown by Umbrel. This installation uses a single shared budget and US currency formatting.
+releaseNotes: OpenBudgeteer 1.11.3 revokes sessions on logout and checks active connections for expired or revoked sessions every minute.
+developer: TheAxelander
+website: https://axelander.dev
+repo: https://github.com/TheAxelander/OpenBudgeteer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/TheAxelander/OpenBudgeteer
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbudgeteer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbudgeteer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openbudgeteer/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L keys ] && [ ! -L postgres ] || exit 1
+mkdir -p -- keys postgres
+chown --no-dereference 1654:1654 keys
+chmod 700 keys
