@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-skysend_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "true"
+      # Only recipient pages, their resources and operations on existing links.
+      # Umbrel's /* matches descendants, not the creation endpoint itself.
+      PROXY_AUTH_WHITELIST: >-
+        /file/* /note/* /request/* /assets/* /theme-init.js /download-sw.js
+        /logo.svg /manifest.webmanifest /apple-touch-icon.png /pwa-192x192.png /pwa-512x512.png
+        /api/config /api/info/* /api/download/* /api/password/* /api/note/* /api/request/*
+      PROXY_AUTH_BLACKLIST: "/api/note /api/request /api/request/limit"
+
+  web:
+    image: ghcr.io/skyfay/skysend:v3.6.0@sha256:8efcae17908a8bdde6ad00b8ced3ae3f8ab14a3279522d839d77ba00e7eb6e9c
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [frontend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=64m
+    # Umbrel owns both bind mounts. Keep the upstream umask without root or chown.
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["umask 077 && exec node apps/server/dist/index.js"]
+    environment:
+      HOME: /tmp
+      BASE_URL: https://${APP_DENNY_SKYSEND_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      TRUST_PROXY: "true"
+      STORAGE_MAX_SIZE: "20GB"
+      NOTE_STORAGE_MAX_SIZE: "1GB"
+      FILE_MAX_SIZE: "2GB"
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 6s
+      start_period: 1m
+      start_interval: 4s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend:
+    internal: true
