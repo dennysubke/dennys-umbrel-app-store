@@ -18,6 +18,8 @@ services:
     environment:
       HOME: /tmp
       CONFIG_FILE: /tmp/umbrel.yaml
+      DATABASE_URL: file:/opt/app/backend/data/pingvin-share.db?connection_limit=1
+      DATA_DIRECTORY: /opt/app/backend/data
       APP_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       TRUST_PROXY: 'false'
       NEXT_TELEMETRY_DISABLED: '1'

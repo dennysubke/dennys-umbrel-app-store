@@ -116,9 +116,10 @@ wait_for_service() {
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
+  host docker exec "$name" sh -c 'id; stat -c "%u:%g %a %n" /opt/app/backend/data /opt/app/frontend/public/img; test -w /opt/app/backend/data && echo writable' || true
   host docker logs --tail 140 "$name" 2>&1 | grep -Eio 'EACCES[^[:cntrl:]]{0,80}|EPERM|permission denied|EADDRINUSE|ECONNREFUSED|ENOENT[^[:cntrl:]]{0,70}|P[0-9]{4}|cannot (find|open|create) [^[:cntrl:]]{1,45}|unable to open database file|Nest application successfully started|Starting Caddy|migrations have been successfully applied|[A-Za-z]+Error: [a-zA-Z _.-]{1,60}' | grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' | sort -u || true
   for port in 3000 3333 8080; do
-    host docker exec "$name" curl -s -o /dev/null -w "probe $port %{http_code}\n" "http://127.0.0.1:$port/api/health" || true
+    host docker exec "$name" curl -s --max-time 4 -o /dev/null -w "probe $port %{http_code}\n" "http://127.0.0.1:$port/api/health" || true
   done
   echo "$name did not become healthy" >&2
   return 1
