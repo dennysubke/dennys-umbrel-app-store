@@ -1,0 +1,56 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-explo_web_1
+      APP_PORT: 7288
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/lumepart/explo:v1.2.0@sha256:680eac0592d013aac8768e2c3bae02345f74083f3a4585337420446764eb66fc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      WEB_UI: 'true'
+      WEB_ADDR: :7288
+      WEB_ENV_PATH: /opt/explo/config/.env
+      WEB_DATA_PATH: /opt/explo/config/
+      UI_USERNAME: admin
+      UI_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      HOME: /tmp
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/opt/explo/config
+      - ${UMBREL_ROOT}/home/Music/Explo:/data
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        for dir in /opt/explo/config /data; do
+          if [ "$$(stat -c %u "$$dir")" = 0 ]; then chown 1000:1000 "$$dir"; fi
+        done
+        exec su-exec 1000:1000 ./explo --config /opt/explo/config/.env
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:7288/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
