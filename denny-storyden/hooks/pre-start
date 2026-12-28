@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L community ] || exit 1
+install -d -o 1001 -g 1001 -m 0750 community
