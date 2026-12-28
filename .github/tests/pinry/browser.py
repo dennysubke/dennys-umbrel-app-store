@@ -31,7 +31,7 @@ def main():
         page.wait_for_url(origin+"/**")
         assert page.evaluate("window.isSecureContext && location.origin")==origin
         import hmac
-        os.environ['APP_TEST_PASS'] = hmac.digest(owner.encode(), b'fixture', 'sha256').hex() + 'Aa9!'
+        os.environ['APP_TEST_PASS'] = hmac.digest(owner.encode(), b'fixture', 'sha256').hex()[:28] + 'Aa9!'
         verify(page,phase,Path(tmp),version)
         browser.close()
 
