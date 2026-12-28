@@ -17,7 +17,13 @@ def verify(page, phase, fixture, version):
         page.get_by_text('Weekend reading', exact=True).first.click()
         page.wait_for_timeout(2500)
         page.screenshot(path=path/'01.png')
-        page.locator('#headlines-frame div[id^=RROW]').first.click(timeout=5500)
+        page.get_by_text('Field notes', exact=True).first.click()
+        page.wait_for_timeout(1700)
+        story = page.get_by_text('Walking the river trail before breakfast',exact=False).first
+        if story.is_visible():
+            story.click()
+        else:
+            page.keyboard.press('?')
         page.wait_for_timeout(1500)
         page.screenshot(path=path/'02.png')
         page.goto('/prefs.php')
