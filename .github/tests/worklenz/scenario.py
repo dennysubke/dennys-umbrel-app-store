@@ -14,13 +14,24 @@ def verify(page, phase, fixture, version):
         key.write_text(secrets.token_hex(14) + 'Az7!')
         key.chmod(0o600)
     form = 'signup' if first else 'login'
+    def report(response):
+        route = urlsplit(response.url).path
+        if route in ('/secure/signup', '/secure/login', '/secure/verify', '/csrf-token'):
+            print('Stage', route.split('/')[-1].split('-')[0], response.status)
+    page.on('response', report)
+    page.on('pageerror', lambda error: print('Stage JS', type(error).__name__))
+    page.on('framenavigated', lambda f: print('Stage route', urlsplit(f.url).path.split('/')[1:2] if urlsplit(f.url).path.startswith(('/auth/', '/worklenz/')) else 'other'))
     page.goto('/auth/' + form)
+    assert page.evaluate('window.VITE_API_URL === location.origin')
     if first:
         page.fill('#signup_name', 'Alex Morgan')
     page.fill('#' + form + '_email', 'alex@example.org')
     page.locator('form input[type=password]:visible').fill(key.read_text())
     page.locator('#' + form + ' button[type=submit]').click()
     if first:
+        page.wait_for_timeout(1800)
+        content = page.locator('body').inner_text().lower()
+        print('Stage notices', [s for s in ('required','invalid','failed','recaptcha','blocked','provider','successfully','server error','not allowed','strong password','too many','forbidden') if s in content])
         page.wait_for_url('**/worklenz/setup**')
         field = page.locator('input:visible').first
         field.fill('Northwind Studio')
