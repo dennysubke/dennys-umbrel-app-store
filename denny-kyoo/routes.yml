@@ -1,0 +1,72 @@
+http:
+  routers:
+    front:
+      entryPoints:
+      - web
+      rule: PathPrefix(`/`)
+      service: front
+    auth:
+      entryPoints:
+      - web
+      rule: PathPrefix(`/auth/`) || PathPrefix(`/.well-known/`)
+      service: auth
+      middlewares:
+      - strip
+    api:
+      entryPoints:
+      - web
+      rule: PathPrefix(`/api/`)
+      service: api
+      middlewares:
+      - token
+    scanner:
+      entryPoints:
+      - web
+      rule: PathPrefix(`/scanner/`)
+      service: scanner
+      middlewares:
+      - token
+    transcoder:
+      entryPoints:
+      - web
+      rule: PathPrefix(`/video/`)
+      service: transcoder
+      middlewares:
+      - token
+  services:
+    front:
+      loadBalancer:
+        servers:
+        - url: http://front:8901
+    auth:
+      loadBalancer:
+        servers:
+        - url: http://auth:4568
+    api:
+      loadBalancer:
+        servers:
+        - url: http://api:3567
+    scanner:
+      loadBalancer:
+        servers:
+        - url: http://scanner:4389
+    transcoder:
+      loadBalancer:
+        servers:
+        - url: http://transcoder:7666
+  middlewares:
+    token:
+      forwardAuth:
+        address: http://auth:4568/auth/jwt
+        authRequestHeaders:
+        - Authorization
+        - Cookie
+        - X-Api-Key
+        - Sec-WebSocket-Protocol
+        authResponseHeaders:
+        - Authorization
+    strip:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Uri: ''
+          X-Forwarded-Method: ''

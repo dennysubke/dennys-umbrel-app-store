@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-kyoo
+name: Kyoo
+category: media
+version: "5.5.0"
+tagline: A video library with automatic matching and watch history
+port: 6762
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kyoo/logo.png
+description: |-
+  Pick up a series where you left off or browse your movies by genre and release year. Kyoo organizes local videos into shows, seasons and films. Check unmatched files in the admin view and correct the match without renaming your originals.
+
+  Place videos in the Videos folder in Umbrel Files. Kyoo reads this folder without modifying it. The scanner contacts external metadata providers to identify your files. Initial scans may take time and video transcoding uses CPU and temporary disk space.
+
+  Register the first account to become administrator. Use the web player through Umbrel. Guest access is disabled. Clients that cannot complete the Umbrel login cannot connect directly.
+releaseNotes: Version 5.5.0 updates the TV home screen and the way series details appear on TV. This package serves the web interface with software transcoding.
+developer: Zoriya
+website: https://github.com/zoriya/Kyoo
+repo: https://github.com/zoriya/Kyoo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/570
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kyoo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kyoo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kyoo/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

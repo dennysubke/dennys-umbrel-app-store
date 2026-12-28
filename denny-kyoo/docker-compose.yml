@@ -1,0 +1,210 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-kyoo_web_1
+      APP_PORT: 8901
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: traefik:v3.8@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - traefik
+      - healthcheck
+      - --ping
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/routes.yml:/routes.yml:ro
+    command:
+    - --providers.file.filename=/routes.yml
+    - --entryPoints.web.address=:8901
+    - --ping=true
+    - --api.dashboard=false
+    - --global.checknewversion=false
+    - --global.sendanonymoususage=false
+  db:
+    image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PGDATA: /var/lib/postgresql/18/docker
+      POSTGRES_PASSWORD: ${APP_DENNY_KYOO_PG_ADMIN:?Missing database admin credential}
+      APP_ROLE_PASSWORD: ${APP_DENNY_KYOO_DB_PASSWORD:?Missing database credential}
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - kyoo
+      - -d
+      - kyoo
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  front:
+    image: ghcr.io/zoriya/kyoo_front:5.5.0@sha256:6c7783a338ee8de332e532af9e426810d66207302b3b756d73358ea8c27436d8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  auth:
+    user: "65532:65532"
+    image: ghcr.io/zoriya/kyoo_auth:5.5.0@sha256:9481a4e700c4851c072cf358c52840a1683060d4dce9c77f7497cd7dc0905490
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGUSER: kyoo
+      PGDATABASE: kyoo
+      PGPASSWORD: ${APP_DENNY_KYOO_DB_PASSWORD:?Missing APP_DENNY_KYOO_DB_PASSWORD}
+      EXTRA_CLAIMS: '{"permissions": ["core.read", "core.play"], "verified": false}'
+      FIRST_USER_CLAIMS: '{"permissions": ["users.read", "users.write", "users.delete", "apikeys.read", "apikeys.write", "core.read", "core.write", "core.play", "scanner.trigger", "scanner.guess", "scanner.search", "scanner.add"], "verified": true}'
+      PROTECTED_CLAIMS: permissions,verified
+      KEIBI_APIKEY_SCANNER_CLAIMS: '{"permissions": ["core.read", "core.write"]}'
+      PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      KEIBI_APIKEY_SCANNER: ${APP_DENNY_KYOO_SCANNER_KEY:?Missing APP_DENNY_KYOO_SCANNER_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+    - ${APP_DATA_DIR}/data/profiles:/profile_pictures
+  api:
+    image: ghcr.io/zoriya/kyoo_api:5.5.0@sha256:4b0f5e1b221935dcb9dc544b44420eca793928ed2c7c9bac4ffc0b3cbd79e8e4
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGUSER: kyoo
+      PGDATABASE: kyoo
+      PGPASSWORD: ${APP_DENNY_KYOO_DB_PASSWORD:?Missing APP_DENNY_KYOO_DB_PASSWORD}
+      JWT_ISSUER: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      IMAGES_PATH: /images
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+    - ${APP_DATA_DIR}/data/images:/images
+  scanner:
+    user: "1000:1000"
+    image: ghcr.io/zoriya/kyoo_scanner:5.5.0@sha256:d36f0f312f2df298931376d27b142c44fa7c74ad85a0c0d39e7127ec166d46b3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGUSER: kyoo
+      PGDATABASE: kyoo
+      PGPASSWORD: ${APP_DENNY_KYOO_DB_PASSWORD:?Missing APP_DENNY_KYOO_DB_PASSWORD}
+      JWT_ISSUER: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      JWKS_URL: http://auth:4568/.well-known/jwks.json
+      KYOO_APIKEY: ${APP_DENNY_KYOO_SCANNER_KEY:?Missing APP_DENNY_KYOO_SCANNER_KEY}
+      KYOO_URL: http://web:8901/api
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+    - ${UMBREL_ROOT}/home/Videos:/video:ro
+  transcoder:
+    image: ghcr.io/zoriya/kyoo_transcoder:5.5.0@sha256:248186298293aea34332d6da283b1d46f09220139d559524a06146acb58883fc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGUSER: kyoo
+      PGDATABASE: kyoo
+      PGPASSWORD: ${APP_DENNY_KYOO_DB_PASSWORD:?Missing APP_DENNY_KYOO_DB_PASSWORD}
+      JWKS_URL: http://auth:4568/.well-known/jwks.json
+      GOCODER_PRESET: fast
+      GOCODER_DOWNLOAD_CONCURRENCY: '2'
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+    - ${UMBREL_ROOT}/home/Videos:/video:ro
+    - ${APP_DATA_DIR}/data/cache:/cache
+    - ${APP_DATA_DIR}/data/metadata:/metadata
+networks:
+  frontend: {}
+  backend:
+    internal: true

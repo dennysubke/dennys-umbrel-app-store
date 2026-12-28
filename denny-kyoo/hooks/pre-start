@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+umask 077
+profiles="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/profiles"
+[ ! -L "$profiles" ] && [ -d "$profiles" ] || exit 1
+chown 65532:65532 "$profiles"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "${UMBREL_ROOT}/home/Videos"
