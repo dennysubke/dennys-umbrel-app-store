@@ -32,6 +32,6 @@ def verify(page, phase, fixture, version):
         page.locator('.list-form #name').fill('Field guides')
         page.locator('.list-form button[type=submit]').click()
         page.goto('/lists')
-        expect(page.get_by_text('Field guides', exact=True).first).to_be_visible()
+        expect(page.locator('.single-list a.title').filter(has_text='Field guides')).to_be_visible()
     response = page.request.get('/setup/start', max_redirects=0)
     assert response.status in (301, 302, 303) and '/setup/' not in response.headers['location']
