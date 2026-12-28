@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-rackpad
+name: Rackpad
+category: networking
+version: "1.10.0"
+tagline: A visual inventory for racks, cables and network equipment
+port: 6721
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackpad/logo.png
+description: |-
+  Record where equipment sits in each room and rack. Map cables between ports, document addresses and VLANs and see which rack units are still free. Use the visualizer to follow a connection through your inventory.
+
+  Track storage pools and component changes alongside device records. This inventory edition runs on an internal network for manual documentation. It does not have direct access to your LAN, host devices or Docker socket.
+releaseNotes: Rackpad 1.10.0 uses database schema 66. This package runs the stable upstream container with SQLite storage.
+developer: Kobii-git
+website: https://rackpad.net
+repo: https://github.com/Kobii-git/rackpad
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/531
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackpad/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackpad/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rackpad/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
