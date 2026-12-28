@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ytdlp-web-player_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/matszwe02/ytdlp_web_player:v1.3.4@sha256:dc47131d0ddf65bfd2761e34d24bb914164ab0b01b9185f4a0f87b1df124fce1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATA_PATH: /cache
+      HOME: /tmp
+      MAX_PROCESSES: '2'
+      PIP_NO_INDEX: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONNOUSERSITE: '1'
+      PUBLISH_WITH_CLOUDFLARE: 'false'
+      APP_TITLE: YT-DLP Web Player
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/cache:/cache
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/manifest.json',timeout=5).read()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
