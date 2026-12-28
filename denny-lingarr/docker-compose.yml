@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-lingarr_web_1
+      APP_PORT: 9876
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/lingarr-translate/lingarr:1.5.0@sha256:c448e581e0970525f6b29aad7db9e9389efe99d30e08b91498fddac68e831261
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /app/config
+      ASPNETCORE_URLS: http://+:9876
+      DB_CONNECTION: sqlite
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${UMBREL_ROOT}/home/Videos/Lingarr/movies:/movies
+      - ${UMBREL_ROOT}/home/Videos/Lingarr/tv:/tv
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - exec 3<>/dev/tcp/127.0.0.1/9876
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
