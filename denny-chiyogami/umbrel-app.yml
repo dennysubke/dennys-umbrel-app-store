@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-chiyogami
+name: Chiyogami
+category: developer
+version: "1.5.7"
+tagline: A pastebin for sharing code snippets and Markdown notes
+port: 6785
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chiyogami/logo.png
+description: |-
+  Paste a code sample or write a Markdown note, choose how long it should stay available and share the link. Syntax highlighting helps readers follow code, while the list view brings public pastes together.
+
+  Sign in to Umbrel before opening the editor or a shared link. Public pastes are visible to everyone with access to this instance. An unlisted link is not a password. Create a local account for private pastes.
+releaseNotes: This maintenance release updates Go, Marked, DOMPurify and Highlight.js.
+developer: rhee876527
+website: https://github.com/rhee876527/chiyogami
+repo: https://github.com/rhee876527/chiyogami
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/rhee876527/chiyogami
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chiyogami/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chiyogami/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chiyogami/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
