@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+umask 077
+folder="${UMBREL_ROOT:?}/home/Videos/Youtarr"
+for path in "${UMBREL_ROOT}/home/Videos" "$folder"; do
+  [ ! -L "$path" ] || exit 1
+  setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$path"
+done
