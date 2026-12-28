@@ -1,0 +1,70 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-kuvasz_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: kuvaszmonitoring/kuvasz:4.11.1@sha256:f6c28cec6bb02fdfeb44aa4c504a2774ab0219693aa06d0c5ac74aa858eaad5c
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    user: "1000:1000"
+    cap_drop: [ALL]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${APP_DATA_DIR}/kuvasz.yml:/config/kuvasz.yml:ro
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: kuvasz
+      DATABASE_USER: kuvasz
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      TZ: UTC
+      DATABASE_PASSWORD: ${APP_DENNY_KUVASZ_DATABASE_PASSWORD:?Missing APP_DENNY_KUVASZ_DATABASE_PASSWORD}
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:8080/api/v2/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:19-trixie@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: kuvasz
+      POSTGRES_USER: kuvasz
+      POSTGRES_PASSWORD: ${APP_DENNY_KUVASZ_DATABASE_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "kuvasz", "-d", "kuvasz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+networks:
+  frontend: {}
+  backend:
+    internal: true

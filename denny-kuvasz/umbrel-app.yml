@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-kuvasz
+name: Kuvasz
+category: networking
+version: "4.11.1"
+tagline: An uptime dashboard for service health and TLS certificates
+port: 6723
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kuvasz/logo.png
+description: |-
+  Check that a website responds as expected and see when its TLS certificate will expire. Compare response times, review outages and group related services on a status page.
+
+  Configure checks in the browser and keep their history in PostgreSQL on Umbrel. Status pages and API routes stay behind Umbrel login. This package does not expose a Docker socket or provide public heartbeat URLs.
+releaseNotes: Kuvasz 4.11.1 fixes copying heartbeat URLs and provides a fallback when clipboard access is unavailable.
+developer: Kuvasz
+website: https://kuvasz-uptime.dev/
+repo: https://github.com/kuvasz-uptime/kuvasz
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/kuvasz-uptime/kuvasz
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kuvasz/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kuvasz/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kuvasz/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
