@@ -18,6 +18,9 @@ services:
     environment:
       HOME: /tmp
       JELU_LUCENE_DATADIRECTORY: /database/lucene
+      JELU_LUCENE_INDEXANALYZER_MINGRAM: '3'
+      JELU_LUCENE_INDEXANALYZER_MAXGRAM: '10'
+      JELU_LUCENE_INDEXANALYZER_PRESERVEORIGINAL: 'true'
       JAVA_TOOL_OPTIONS: -Duser.home=/tmp
     user: 1000:1000
     cap_drop:
