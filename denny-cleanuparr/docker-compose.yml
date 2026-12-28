@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cleanuparr_web_1
+      APP_PORT: 11011
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/cleanuparr/cleanuparr:2.11.5@sha256:0280612b25c544389bd48e9c2ee638f5c64b4ee64d9670c43dc4f83b398c7cb8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /config
+      UMASK: '077'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:11011/api/auth/status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
