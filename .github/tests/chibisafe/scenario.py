@@ -12,11 +12,9 @@ def verify(page, phase, fixture, version):
     page.locator('input[name=username]').fill('admin')
     page.locator('input[name=password]').fill(os.environ['VAULT_TEST_PASSWORD'])
     page.locator('form button[type=submit]').click()
-    page.wait_for_url(re.compile(r'/folders/?$'))
+    page.wait_for_url(lambda url: urlsplit(url).path.rstrip('/') == '/folders')
     if phase == 'install':
-        u = urlsplit(page.url)
-        r = api.post('/api/v1/folders', headers={'Origin': f'{u.scheme}://{u.netloc}'},
-                     data={'name': 'Celestial maps', 'description': 'Observations', 'isNSFW': False})
-        assert r.ok, r.status
-        page.reload()
+        page.get_by_role('button', name=re.compile('^Create Folder$', re.I)).first.click()
+        page.locator('input[name=name]').fill('Celestial maps')
+        page.get_by_role('button', name='Create', exact=True).click()
     expect(page.get_by_text('Celestial maps', exact=True).first).to_be_visible()
