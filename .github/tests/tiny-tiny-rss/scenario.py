@@ -17,15 +17,11 @@ def verify(page, phase, fixture, version):
         page.get_by_text('Weekend reading', exact=True).first.click()
         page.wait_for_timeout(2500)
         page.screenshot(path=path/'01.png')
-        page.evaluate('Feeds.open({feed: -4, is_cat: false})')
-        page.wait_for_timeout(1700)
-        story = page.get_by_text('Walking the river trail before breakfast',exact=False).first
-        if story.is_visible():
-            story.click()
-        else:
-            page.keyboard.press('?')
-        page.wait_for_timeout(1500)
-        page.screenshot(path=path/'02.png')
         page.goto('/prefs.php')
         page.wait_for_timeout(3000)
         page.screenshot(path=path/'03.png')
+        page.get_by_text('Filters', exact=True).first.click()
+        page.wait_for_timeout(1500)
+        page.get_by_text('Create filter', exact=False).first.click(timeout=6500)
+        page.wait_for_timeout(1200)
+        page.screenshot(path=path/'02.png')
