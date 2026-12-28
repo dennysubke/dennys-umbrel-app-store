@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-medama
+name: Medama
+category: developer
+version: "0.6.3"
+tagline: A cookie-free analytics dashboard for your websites
+port: 6724
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medama/logo.png
+description: |-
+  See which pages attract readers, where they come from and how long they stay. Compare visitor counts with page views over a chosen period, then narrow the report by browser, country or traffic source. Medama keeps its analytics and account databases on your Umbrel.
+
+  Sign in through Umbrel, then change the upstream administrator password in Settings before adding a site. Only the tracker script and its two event paths accept requests without Umbrel login. Visitors must be able to reach your Umbrel and trust its certificate. This setup is intended for local sites.
+releaseNotes: Medama 0.6.3 refreshes the dashboard with Mantine, separates system settings from user preferences and restores tracker beacon support.
+developer: Medama Contributors
+website: https://medama.io
+repo: https://github.com/medama-io/medama
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/medama-io/medama
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medama/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medama/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medama/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
