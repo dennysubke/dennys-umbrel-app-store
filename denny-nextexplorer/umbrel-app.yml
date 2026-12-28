@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-nextexplorer
+name: NextExplorer
+category: files
+version: "4.0.1"
+tagline: A file manager with image previews and a built-in text editor
+port: 6713
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nextexplorer/logo.png
+description: |-
+  Browse a folder from Umbrel Files in a grid or a detailed list. Preview pictures, edit text files in the browser and pin frequently used folders to the sidebar. Changes apply directly to the selected folder.
+
+  Create a local administrator on first launch. Workspace opens Downloads/NextExplorer by default. Choose a different folder in Umbrel Folder access if needed. This package keeps Umbrel login enabled and disables the terminal.
+releaseNotes: NextExplorer 4.0.1 adds translations for FFmpeg settings and clarifies the callback address for mobile OIDC sign-in. This package uses local accounts.
+developer: nxzai
+website: https://explorer.nxz.ai
+repo: https://github.com/nxzai/NextExplorer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/nxzai/NextExplorer
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+folderAccess:
+  - id: umbrel-downloads:NextExplorer
+    name: Workspace
+    note: Read and write files in the selected folder. Defaults to Downloads/NextExplorer.
+    mounts:
+      - service: web
+        targetPath: /mnt/Workspace
+        readOnly: false
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nextexplorer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nextexplorer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nextexplorer/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
