@@ -20,7 +20,7 @@ services:
       APP_BASE: ""
       APP_UPSTREAM: reader
     volumes:
-      - ${APP_DATA_DIR}/data/site:/var/www/html/tt-rss:ro
+      - ${APP_DATA_DIR}/data/site:/var/www/html:ro
     depends_on:
       reader: {condition: service_healthy}
     healthcheck:
@@ -38,7 +38,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     networks: [frontend, backend]
     volumes:
-      - ${APP_DATA_DIR}/data/site:/var/www/html/tt-rss
+      - ${APP_DATA_DIR}/data/site:/var/www/html
     logging:
       driver: json-file
       options: {max-size: 10m, max-file: '3'}
@@ -65,7 +65,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     networks: [frontend, backend]
     volumes:
-      - ${APP_DATA_DIR}/data/site:/var/www/html/tt-rss
+      - ${APP_DATA_DIR}/data/site:/var/www/html
     logging:
       driver: json-file
       options: {max-size: 10m, max-file: '3'}
