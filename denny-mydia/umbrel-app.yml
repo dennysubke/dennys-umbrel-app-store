@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-mydia
+name: Mydia
+category: media
+version: "0.21.0"
+tagline: A media library manager for movies and TV shows
+port: 6769
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mydia/logo.png
+description: |-
+  Browse your movie collection by poster, check which episodes you have and see upcoming releases on a calendar. Mydia keeps the library index and your account on your Umbrel.
+
+  Create the first administrator account when you open Mydia. Add your own videos in Files under Videos/Mydia/library/movies or Videos/Mydia/library/tv. Mydia has write access to this folder tree. Keep backups before organizing files.
+
+  This package runs the library manager without Mydia Player, peer connections or device pairing. Metadata lookups can send title information to external services. No media or external accounts are included.
+releaseNotes: This package uses the stable 0.21.0 server with SQLite, separate persistent configuration and a dedicated media folder.
+developer: Mydia
+website: https://www.mydia.dev
+repo: https://github.com/getmydia/mydia
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/getmydia/mydia
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mydia/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mydia/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mydia/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
