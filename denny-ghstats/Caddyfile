@@ -1,0 +1,14 @@
+{
+    admin off
+    persist_config off
+    auto_https off
+}
+:8080 {
+    respond /ready 200
+    reverse_proxy analytics:8080
+    handle_errors {
+        header Content-Type "text/html; charset=utf-8"
+        header Cache-Control no-store
+        respond `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ghstats setup</title><style>body{margin:12vh auto;padding:24px;max-width:36em;font:18px/1.6 system-ui;color:#17233a}h1{border-top:5px solid #f57e01;padding-top:1em}code{overflow-wrap:anywhere}</style><h1>Set up ghstats</h1><p>The dashboard is not ready yet. If you have already configured it, refresh shortly or check the app logs.</p><p>Save a GitHub access token with read access to repository traffic as a single line in <code>data/config/github-token</code> inside the denny-ghstats app directory. Use a secure local editor, owner 1000 and permissions 0600. Do not paste it into a URL.</p><p>Restart ghstats and reload this page. See the package README for permission details.</p></html>` 200
+    }
+}
