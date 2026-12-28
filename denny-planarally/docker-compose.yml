@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-planarally_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: kruptein/planarally:v2026.3.0@sha256:c9da1d3d11ddf896e54827fa437c7de1018c8c20b8f73b731d1666c04903dbf2
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      UV_CACHE_DIR: /tmp/uv
+      UV_NO_SYNC: '1'
+      UV_OFFLINE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /planarally/static/temp:uid=1000,gid=1000,mode=0700,nosuid,nodev,noexec,size=512m
+    volumes:
+      - ${APP_DATA_DIR}/data/server:/planarally/data
+      - ${APP_DATA_DIR}/data/assets:/planarally/static/assets
+      - ${APP_DATA_DIR}/data/mods:/planarally/static/mods
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8000/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
