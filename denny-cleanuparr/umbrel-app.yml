@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-cleanuparr
+name: Cleanuparr
+category: media
+version: "2.11.5"
+tagline: A download queue manager for Radarr and Sonarr
+port: 6771
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanuparr/logo.png
+description: |-
+  Find stalled downloads, review repeated failures and decide which items need attention. Cleanuparr records strikes and events so you can see why a download was flagged.
+
+  Create an account on first launch and connect your own media managers and download clients through their APIs. These applications are not included. No download folders are mounted.
+
+  Cleanup rules can remove downloads and files through connected clients. Review the rules and exclusions before enabling automatic actions. Only manage content you are authorized to download.
+releaseNotes: Version 2.11.5 fixes high CPU usage when the job run history grows large.
+developer: Cleanuparr
+website: https://cleanuparr.github.io/Cleanuparr/
+repo: https://github.com/Cleanuparr/Cleanuparr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/577
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanuparr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanuparr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanuparr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
