@@ -6,7 +6,10 @@ def verify(page, phase, fixture, version):
     password = os.environ.pop('APP_TEST_PASS')
     page.goto('/')
     if phase == 'install':
+        # The server-rendered button is visible before Svelte attaches its handler.
+        page.wait_for_load_state('networkidle')
         page.get_by_role('button', name='Get Started').click()
+        page.locator('#setup-username').wait_for()
         page.locator('#setup-username').fill('projectionist')
         page.locator('#setup-email').fill(email)
         page.locator('#setup-password').fill(password)
