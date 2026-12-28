@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-rackpad_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/kobii-git/rackpad:1.10.0@sha256:7c38d1b326f9e95dfac8b4ab1c81d8280886cf4a0927c88f5d732ab98e27371e
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: '3000'
+      DATABASE_PATH: /data/rackpad.db
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      TRUSTED_ORIGINS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      TRUSTED_HOSTS: ${DEVICE_DOMAIN_NAME}
+      MCP_ENABLED: '0'
+      RACKPAD_SECRET_KEY: ${APP_DENNY_RACKPAD_RACKPAD_SECRET_KEY:?Missing APP_DENNY_RACKPAD_RACKPAD_SECRET_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/inventory:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
