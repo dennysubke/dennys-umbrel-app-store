@@ -16,7 +16,7 @@ def verify(page, phase, fixture, version):
     page.locator('input[name=email]').fill(email)
     page.locator('input[name=password]').fill(secret)
     page.locator('form button[type=submit]').click()
-    expect(page.get_by_text('Dashboard', exact=True).first).to_be_visible()
+    expect(page.get_by_text('Dashboard', exact=True).filter(visible=True).first).to_be_visible()
     headers = {'Origin': page.evaluate('location.origin')}
     if phase == 'install':
         r = page.request.post('/api/files/create-directory', headers=headers,
@@ -25,4 +25,4 @@ def verify(page, phase, fixture, version):
     r = page.request.post('/api/files/get-directories', headers=headers, data={'parentPath': '/'})
     assert r.ok and any(d['directory_name'] == 'Fieldwork' for d in r.json()['directories'])
     page.goto('/files')
-    expect(page.get_by_text('Fieldwork', exact=True).first).to_be_visible()
+    expect(page.get_by_text('Fieldwork', exact=True).filter(visible=True).first).to_be_visible()
