@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-shaarli_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/shaarli/shaarli:v0.17.0@sha256:7a5b065cfc15a81a14a6ca92ff85618620cb9fc3276d387bec8af6ba0a3df1f2
+    restart: on-failure
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        chown nginx:nginx /var/www/shaarli/data /var/www/shaarli/cache
+        exec /usr/bin/s6-svscan /etc/services.d
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/var/www/shaarli/data
+      - ${APP_DATA_DIR}/data/cache:/var/www/shaarli/cache
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/assets/default/img/favicon.png
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
