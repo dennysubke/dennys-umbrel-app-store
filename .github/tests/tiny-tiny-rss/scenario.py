@@ -19,6 +19,8 @@ def verify(page, phase, fixture, version):
         page.screenshot(path=path/'01.png')
         page.evaluate('Filters.edit()')
         page.wait_for_timeout(2400)
+        page.locator('textarea:visible').last.fill('trail|woodland|river')
+        page.wait_for_timeout(500)
         page.screenshot(path=path/'02.png')
         page.goto('/prefs.php')
         page.wait_for_timeout(3000)
