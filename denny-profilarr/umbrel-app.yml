@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-profilarr
+name: Profilarr
+category: media
+version: "2.3.1"
+tagline: A quality profile manager for Radarr and Sonarr
+port: 6770
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-profilarr/logo.png
+description: |-
+  Keep quality profiles and custom formats consistent across Radarr and Sonarr. Compare scoring rules and test how a release name matches your criteria before syncing changes.
+
+  Create a local account, add a trusted profile database and connect the instances you manage. The included parser runs privately alongside Profilarr. No media folders are mounted.
+
+  Synchronization can change settings on connected systems. Back up your profiles first and review changes before enabling automatic sync.
+releaseNotes: Version 2.3.1 updates Deno to 2.9.8 and removes the regex preview from the pattern picker.
+developer: Dictionarry
+website: https://dictionarry.dev
+repo: https://github.com/Dictionarry-Hub/profilarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Dictionarry-Hub/profilarr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-profilarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-profilarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-profilarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
