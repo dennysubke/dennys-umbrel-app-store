@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-chibisafe_web_1
+      APP_PORT: 24424
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/chibisafe/chibisafe:v7.2.0@sha256:6154da75e780c23d04aec60f272ae4122a6118ed315d794078f054e882f2c787
+    restart: on-failure
+    stop_grace_period: 90s
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUBLIC_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      FRONTEND_TRUST_PROXY_HOPS: '1'
+      INSTANCE_ADMIN_USERNAME: admin
+      INSTANCE_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      UPLOAD_STORAGE: local
+      JWT_SECRET: ${APP_DENNY_CHIBISAFE_JWT_SECRET:?Missing APP_DENNY_CHIBISAFE_JWT_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/app/database
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - /usr/local/lib/chibisafe/check-http.mjs
+        - http://127.0.0.1:24424/api/ready
+        - http://127.0.0.1:24424/auth/login
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

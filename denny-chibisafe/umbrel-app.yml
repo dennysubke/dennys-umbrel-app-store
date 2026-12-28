@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-chibisafe
+name: Chibisafe
+category: files
+version: "7.2.0"
+tagline: A file vault with visual browsing, tags and storage statistics
+port: 6714
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chibisafe/logo.png
+description: |-
+  Upload files to a private vault and browse them as a gallery or a sortable list. Collect related uploads in folders, add tags and filter by source or creator. Preview pictures, videos, audio, text and PDFs in the browser.
+
+  Compare two images or videos side by side and see which file types take up the most space. This package stores uploads locally and keeps Umbrel login in front of the vault, including shared links.
+releaseNotes: Chibisafe 7.2.0 restores read-only previews in shared folders and adds shareable comparisons for images and videos.
+developer: Chibisafe
+website: https://chibisafe.app
+repo: https://github.com/chibisafe/chibisafe
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/chibisafe/chibisafe
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chibisafe/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chibisafe/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chibisafe/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
