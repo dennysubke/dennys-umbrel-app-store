@@ -1,0 +1,118 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-dashwise_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/dennysubke/dashwise-umbrel:0.5@sha256:35939609a619b80389e8e50988b6a4686f255afa15b107bdd624d2f7e7c7d3c9
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      frontend: {}
+      backend:
+        aliases:
+        - dashwise
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PB_ADMIN_EMAIL: admin@dashwise.local
+      PB_ADMIN_PASSWORD: ${APP_DENNY_DASHWISE_PB_ADMIN_PASSWORD:?Missing APP_DENNY_DASHWISE_PB_ADMIN_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+  pocketbase:
+    image: ghcr.io/dennysubke/dashwise-umbrel:0.5@sha256:35939609a619b80389e8e50988b6a4686f255afa15b107bdd624d2f7e7c7d3c9
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PB_ADMIN_EMAIL: admin@dashwise.local
+      PB_ADMIN_PASSWORD: ${APP_DENNY_DASHWISE_PB_ADMIN_PASSWORD:?Missing APP_DENNY_DASHWISE_PB_ADMIN_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:8090/api/health').then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    command:
+    - db
+    volumes:
+    - ${APP_DATA_DIR}/data/pocketbase:/app/pb_data
+  jobs:
+    image: ghcr.io/dennysubke/dashwise-umbrel:0.5@sha256:35939609a619b80389e8e50988b6a4686f255afa15b107bdd624d2f7e7c7d3c9
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PB_ADMIN_EMAIL: admin@dashwise.local
+      PB_ADMIN_PASSWORD: ${APP_DENNY_DASHWISE_PB_ADMIN_PASSWORD:?Missing APP_DENNY_DASHWISE_PB_ADMIN_PASSWORD}
+      PB_URL: http://pocketbase:8090
+      DASHWISE_URL: http://dashwise:3000
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3001/').then(r=>process.exit([401,404].includes(r.status)?0:1))
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    command:
+    - jobs
+    depends_on:
+      web:
+        condition: service_healthy
+networks:
+  frontend:
+    internal: true
+  backend:
+    internal: true
