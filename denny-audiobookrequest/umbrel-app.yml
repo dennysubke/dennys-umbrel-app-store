@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-audiobookrequest
+name: AudioBookRequest
+category: media
+version: "2.0.3"
+tagline: An audiobook wishlist for readers and library managers
+port: 6764
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiobookrequest/logo.png
+description: |-
+  Collect audiobook requests from readers in one place. Search the catalog or enter a title manually when an edition is missing. Specify a narrator or add a note so the person managing the library knows which recording you want.
+
+  Sign in as admin with the password supplied by Umbrel. Create separate reader accounts and use the wishlist on its own or connect compatible services in Settings. Manual requests work without an external account. Online searches share your query with the selected catalog.
+
+  AudioBookRequest tracks requests. It does not move files, rename books or edit their metadata. Use only sources and content you are authorized to access.
+releaseNotes: Version 2.0.3 fixes a SQLite migration that could remove existing book requests during upgrades from older releases. This package starts with a new SQLite database.
+developer: markbeep
+website: https://github.com/markbeep/AudioBookRequest/wiki/
+repo: https://github.com/markbeep/AudioBookRequest
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/markbeep/AudioBookRequest
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiobookrequest/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiobookrequest/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-audiobookrequest/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: ""
