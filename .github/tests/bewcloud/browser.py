@@ -30,7 +30,7 @@ def main():
             page.get_by_role("button",name=re.compile("^Open ")).click()
         page.wait_for_url(origin+"/**")
         assert page.evaluate("window.isSecureContext && location.origin")==origin
-        import os, hmac
+        import hmac
         os.environ['BEW_TEST_PASS'] = hmac.digest(owner.encode(), b'bewcloud-fixture', 'sha256').hex()
         verify(page,phase,Path(tmp),version)
         browser.close()
