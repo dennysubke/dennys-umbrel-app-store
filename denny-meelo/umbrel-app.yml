@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-meelo
+name: Meelo
+category: media
+version: "3.13.2"
+tagline: A music server that groups alternate versions of each song
+port: 6760
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meelo/logo.png
+description: |-
+  Find a studio recording, a live take and a remix without hunting through separate albums. Meelo groups different versions of a song and connects each one to its release. Browse an artist’s catalog by cover art or follow the track list of a favorite album.
+
+  Place tagged audio files in the Music folder in Umbrel Files. Register the first account to become administrator, then create a library with the relative path Music and start a scan. Meelo reads your files without changing them. Metadata lookups can send artist and release information to MusicBrainz.
+
+  Use the web player through Umbrel. Anonymous access is disabled and external clients must support the Umbrel login. Allow extra time for the first scan and space for artwork, indexes and transcoding.
+releaseNotes: Version 3.13.2 fixes an issue where following a link in the web interface could stop playback.
+developer: Arthi-chaud
+website: https://github.com/Arthi-chaud/Meelo
+repo: https://github.com/Arthi-chaud/Meelo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Arthi-chaud/Meelo
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meelo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meelo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meelo/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

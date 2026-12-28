@@ -1,0 +1,303 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-meelo_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginx:1.31.3-alpine@sha256:4a73073bd557c65b759505da037898b61f1be6cbcc3c2c3aeac22d2a470c1752
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:5000/api/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+    - front
+    - matcher
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_MEELO_PG_ADMIN:?Missing database admin credential}
+      APP_ROLE_PASSWORD: ${APP_DENNY_MEELO_DB_PASSWORD:?Missing database credential}
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - meelo
+      - -d
+      - meelo
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  mq:
+    image: rabbitmq:4.3-alpine@sha256:6b69c00811989ff9effcaa0614e7cf7952415b25de2cf4886fc4184398085f01
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      RABBITMQ_DEFAULT_USER: meelo
+      RABBITMQ_DEFAULT_PASS: ${APP_DENNY_MEELO_MQ_PASSWORD:?Missing APP_DENNY_MEELO_MQ_PASSWORD}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    hostname: meelo-mq
+    volumes:
+    - ${APP_DATA_DIR}/data/queue:/var/lib/rabbitmq
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 36
+  meilisearch:
+    image: getmeili/meilisearch:v1.5@sha256:c87af13975fbe0e59ecaca0953e9c76f9e29ce58ecc51a7790bc233d797d98cc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${APP_DENNY_MEELO_MEILI_MASTER_KEY:?Missing APP_DENNY_MEELO_MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: 'true'
+      MEILI_LOG_LEVEL: WARN
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/data/search:/meili_data
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7700/health
+      interval: 5s
+      timeout: 5s
+      retries: 36
+  transcoder:
+    image: ghcr.io/zoriya/kyoo_transcoder:5.2.1@sha256:04b69ec2300682df0e354284be69f8e13f9c07a667e98dc8ccbda9bc745ffbe8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      GOCODER_SAFE_PATH: /data/Music
+      PGUSER: meelo
+      PGPASSWORD: ${APP_DENNY_MEELO_DB_PASSWORD:?Missing APP_DENNY_MEELO_DB_PASSWORD}
+      PGDATABASE: meelo
+      PGHOST: db
+      PGPORT: '5432'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    cpus: 1
+    volumes:
+    - ${UMBREL_ROOT}/home/Music:/data/Music:ro
+    - ${APP_DATA_DIR}/data/cache:/cache
+    depends_on:
+      db:
+        condition: service_healthy
+  server:
+    image: arthichaud/meelo-server:v3.13.2@sha256:44fd18d29392a31cb74524e0bb00b78d996d38135329c05804abdcdb578c4593
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      INTERNAL_CONFIG_DIR: /config
+      API_KEYS: ${APP_DENNY_MEELO_API_KEYS:?Missing APP_DENNY_MEELO_API_KEYS}
+      INTERNAL_DATA_DIR: /data
+      ALLOW_ANONYMOUS: '0'
+      ENABLE_USER_REGISTRATION: '1'
+      TRANSCODER_URL: http://transcoder:7666
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${APP_DENNY_MEELO_MEILI_MASTER_KEY:?Missing APP_DENNY_MEELO_MEILI_MASTER_KEY}
+      RABBITMQ_URL: amqp://meelo:${APP_DENNY_MEELO_MQ_PASSWORD:?Missing APP_DENNY_MEELO_MQ_PASSWORD}@mq:5672
+      JWT_SIGNATURE: ${APP_DENNY_MEELO_JWT_SIGNATURE:?Missing APP_DENNY_MEELO_JWT_SIGNATURE}
+      DATABASE_URL: postgresql://meelo:${APP_DENNY_MEELO_DB_PASSWORD:?Missing APP_DENNY_MEELO_DB_PASSWORD}@db:5432/meelo?schema=public
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    init: true
+    command:
+    - /bin/sh
+    - -ec
+    - ./node_modules/.bin/prisma migrate deploy && exec node dist/src/main
+    volumes:
+    - ${UMBREL_ROOT}/home/Music:/data/Music:ro
+    - ${APP_DATA_DIR}/data/config:/config
+    - ${APP_DATA_DIR}/settings.json:/config/settings.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:4000/
+      interval: 5s
+      timeout: 5s
+      retries: 36
+  scanner:
+    image: arthichaud/meelo-scanner:v3.13.2@sha256:2714f18f126095be4d9a84df0f5604d39adca27d2340f577bb87a67d0cb89b41
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      INTERNAL_CONFIG_DIR: /config
+      API_KEYS: ${APP_DENNY_MEELO_API_KEYS:?Missing APP_DENNY_MEELO_API_KEYS}
+      API_URL: http://server:4000
+      INTERNAL_DATA_DIR: /data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${UMBREL_ROOT}/home/Music:/data/Music:ro
+    - ${APP_DATA_DIR}/data/config:/config:ro
+    - ${APP_DATA_DIR}/settings.json:/config/settings.json:ro
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8133/
+      interval: 5s
+      timeout: 5s
+      retries: 36
+  matcher:
+    image: arthichaud/meelo-matcher:v3.13.2@sha256:6fb868126bd1d6a40f24000a82d52653e46ba0a8f0e87266db8cc6d415425a27
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      INTERNAL_CONFIG_DIR: /config
+      API_KEYS: ${APP_DENNY_MEELO_API_KEYS:?Missing APP_DENNY_MEELO_API_KEYS}
+      API_URL: http://server:4000
+      RABBITMQ_URL: amqp://meelo:${APP_DENNY_MEELO_MQ_PASSWORD:?Missing APP_DENNY_MEELO_MQ_PASSWORD}@mq:5672
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/config:ro
+    - ${APP_DATA_DIR}/settings.json:/config/settings.json:ro
+    depends_on:
+      server:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+  front:
+    image: arthichaud/meelo-front:v3.13.2@sha256:00af1c6a86e046ce3f411b31e91c874eafc92180d923fbfbbdf609d7052e2863
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PUBLIC_SERVER_URL: /api
+      SSR_SERVER_URL: http://server:4000
+      PUBLIC_SCANNER_URL: /scanner
+      SSR_SCANNER_URL: http://scanner:8133
+      PUBLIC_MATCHER_URL: /matcher
+      SSR_MATCHER_URL: http://matcher:6789
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      server:
+        condition: service_healthy
+      scanner:
+        condition: service_healthy
+networks:
+  frontend: {}
+  backend:
+    internal: true
