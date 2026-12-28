@@ -10,8 +10,8 @@ def verify(page, phase, fixture, version):
     state = api.get('/api/auth/status').json()
     assert state['setupCompleted'] and not state['authBypassActive']
     page.goto('/')
-    page.get_by_placeholder('Enter your username').fill(account['username'])
-    page.get_by_placeholder('Enter your password').fill(account['password'])
+    page.locator('input[placeholder="Enter your username"]:visible').fill(account['username'])
+    page.locator('input[placeholder="Enter your password"]:visible').fill(account['password'])
     with page.expect_response(lambda r: r.url.endswith('/api/auth/login')) as login:
         page.locator('button[type=submit]').first.click()
     assert login.value.ok
