@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-8mb-local
+name: 8mb.local
+category: media
+version: "144.0.1"
+tagline: A local video compressor for fitting clips into upload limits
+port: 6732
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-8mb-local/logo.png
+description: |-
+  Pick a target size for a video before sharing it. Adjust the resolution, trim the clip or remove the audio. Queue several clips with the same preset and download the results from your browser.
+
+  This noncommercial edition uses CPU encoding and processes one job at a time by default. Choose H.264 for broad compatibility. Umbrel login protects the interface. Files are stored temporarily on disk, so leave space for both the originals and the outputs.
+releaseNotes: Version 144.0.1 restricts FFmpeg and FFprobe inputs to local, self-contained media formats. Playlists and indirect references are not accepted.
+developer: JMS1717
+website: https://github.com/JMS1717/8mb.local
+repo: https://github.com/JMS1717/8mb.local
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/541
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-8mb-local/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-8mb-local/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-8mb-local/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
