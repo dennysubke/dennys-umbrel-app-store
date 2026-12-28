@@ -144,6 +144,10 @@ for phase in "${phases[@]}"; do
 
   fi
   host docker exec "$service" test -s /cache/fixture/keepalive
+  # Decode a frame on both native architectures, independently of browser codecs.
+  host docker exec "$service" ffmpeg -nostdin -v error -xerror -rw_timeout 30000000 \
+    -i 'http://127.0.0.1:5000/download?url=https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' \
+    -map 0:v:0 -frames:v 1 -f framemd5 - | grep -E '^0,' >/dev/null
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
