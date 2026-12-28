@@ -26,7 +26,7 @@ def verify(page, phase, fixture, version):
             page.wait_for_timeout(1600)
             page.screenshot(path=path / (str(number)+'.png'))
         shot(1)
-        page.locator('input[type=file]').first.set_input_files([
+        page.locator('input[type=file]:not([webkitdirectory])').first.set_input_files([
             {'name':'Location notes.txt','mimeType':'text/plain','buffer':b'North Beach at 6 PM'},
             {'name':'Lighting plan.md','mimeType':'text/markdown','buffer':b'# Golden hour'},
             {'name':'Call sheet.csv','mimeType':'text/csv','buffer':b'Time,Location\n18:00,Beach'}])
