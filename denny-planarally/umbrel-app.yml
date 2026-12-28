@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-planarally
+name: PlanarAlly
+category: media
+version: "2026.3.0"
+tagline: A virtual tabletop for maps, dice and roleplaying games
+port: 6754
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-planarally/logo.png
+description: |-
+  Lay out a dungeon across several floors and decide what players can see as they move. PlanarAlly lets you place tokens, draw walls and add light sources to a map. Fog of war keeps unexplored rooms hidden.
+
+  Roll dice at the table and return to a saved game for your next session. Your maps, uploaded artwork and game data stay on Umbrel.
+
+  Register a PlanarAlly account after opening the app. Each player needs access through Umbrel as well as a PlanarAlly account. An invitation link alone does not grant access to your server.
+releaseNotes: PlanarAlly 2026.3 can reduce rendering resolution during slow pans and zooms. You can also mirror shapes created from assets.
+developer: Darragh Van Tichelen
+website: https://www.planarally.io/
+repo: https://github.com/Kruptein/PlanarAlly
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/562
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-planarally/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-planarally/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-planarally/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
