@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-watcharr_web_1
+      APP_PORT: 3080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/sbondco/watcharr:v4.6.1@sha256:1684857726d3b93274f58ec5764ca1a04a707ce0a0089e1f23fa7fef37d8ce6b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      WATCHARR_DATA: /data
+      HOME: /tmp
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/watcharr:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:3080/api/auth/available
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
