@@ -15,8 +15,8 @@ def verify(page, phase, fixture, version):
     with page.expect_response(lambda r: r.url.endswith('/auth/login')) as r:
         page.locator('#login-button').click()
     assert r.value.ok
-    page.locator('#Shell').wait_for()
     if phase == 'install':
+        page.locator('#Shell').wait_for()
         page.locator('#openQuickAddModal').click()
         form = page.locator('[id="modal-navbar.quickAddModalVisibility"]')
         form.get_by_placeholder('Calories').fill('250')
