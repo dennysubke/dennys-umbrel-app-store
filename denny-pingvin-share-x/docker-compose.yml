@@ -18,8 +18,8 @@ services:
     environment:
       HOME: /tmp
       CONFIG_FILE: /tmp/umbrel.yaml
-      DATABASE_URL: file:/opt/app/backend/data/pingvin-share.db?connection_limit=1
-      DATA_DIRECTORY: /opt/app/backend/data
+      DATABASE_URL: file:/state/pingvin-share.db?connection_limit=1
+      DATA_DIRECTORY: /state
       APP_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       TRUST_PROXY: 'false'
       NEXT_TELEMETRY_DISABLED: '1'
@@ -33,7 +33,7 @@ services:
         node -e 'require("fs").writeFileSync(process.env.CONFIG_FILE, JSON.stringify({general:{appUrl:process.env.APP_ORIGIN},security:{secureCookies:"true"}}))'
         exec sh ./scripts/docker/entrypoint.sh
     volumes:
-      - ${APP_DATA_DIR}/data/storage:/opt/app/backend/data
+      - ${APP_DATA_DIR}/data/state:/state
       - ${APP_DATA_DIR}/data/images:/opt/app/frontend/public/img
     healthcheck:
       test:
