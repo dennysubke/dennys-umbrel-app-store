@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-the-one-file
+name: The One File
+category: files
+version: "2.1.2"
+tagline: A visual workspace for floor plans, mind maps and playbooks
+port: 6722
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-the-one-file/logo.png
+description: |-
+  Lay out rooms, connect ideas or draw a sports play on an interactive canvas. Each mode has its own shapes and labels. Save plans in rooms or export a copy for offline use.
+
+  This package runs TheOneFile_Verse with the bundled The One File editor. Umbrel login protects all pages and room links. The service runs on a private internal network for local planning, without direct access to other devices on your LAN.
+releaseNotes: TheOneFile_Verse 2.1.2 includes the 4.2.2 editor, with mode-specific labels, improved drag and drop and first-run setup protection.
+developer: gelatinescreams
+website: https://github.com/gelatinescreams/The-One-File
+repo: https://github.com/gelatinescreams/The-One-File
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/gelatinescreams/The-One-File
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-the-one-file/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-the-one-file/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-the-one-file/3.webp
+path: ""
+defaultUsername: admin@umbrel.local
+deterministicPassword: true
+defaultPassword: ""

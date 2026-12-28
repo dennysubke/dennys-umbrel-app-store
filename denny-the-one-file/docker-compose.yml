@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-the-one-file_web_1
+      APP_PORT: 10101
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/gelatinescreams/theonefile_verse:2.1.2@sha256:cca39f64817c3ebbab188adbc91328c96b6c6311f4b28e1bc958c8d8f3b7e6ec
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PORT: '10101'
+      DATA_DIR: /app/data
+      PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      TRUSTED_PROXY_COUNT: '1'
+      SKIP_UPDATE: 'true'
+      ADMIN_EMAIL: admin@umbrel.local
+      ADMIN_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      ENCRYPTION_KEY: ${APP_DENNY_THE_ONE_FILE_ENCRYPTION_KEY:?Missing APP_DENNY_THE_ONE_FILE_ENCRYPTION_KEY}
+      BACKUP_KEY: ${APP_DENNY_THE_ONE_FILE_BACKUP_KEY:?Missing APP_DENNY_THE_ONE_FILE_BACKUP_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/verse:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --tries=1
+        - --spider
+        - http://127.0.0.1:10101/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
