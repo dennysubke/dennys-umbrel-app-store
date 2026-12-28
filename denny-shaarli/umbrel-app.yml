@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-shaarli
+name: Shaarli
+category: files
+version: "0.17.0"
+tagline: A personal bookmark library with tags and private notes
+port: 6759
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shaarli/logo.png
+description: |-
+  Save a link with a short description of why it matters, or write a note without a URL. Add several tags to the same entry and use the tag cloud to rediscover related pages.
+
+  Browse your collection by day, search your notes or import bookmarks from your browser. Shaarli keeps the collection in files rather than a separate database.
+
+  Complete the installer on first launch and choose a unique password. Shaarli has one owner. Anyone with access through Umbrel can see entries not marked private. External feeds and clients still require Umbrel authentication.
+releaseNotes: This release addresses hidden tag disclosure through search and includes documentation corrections.
+developer: The Shaarli Community
+website: https://shaarli.readthedocs.io/
+repo: https://github.com/shaarli/Shaarli
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/shaarli/Shaarli
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shaarli/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shaarli/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shaarli/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
