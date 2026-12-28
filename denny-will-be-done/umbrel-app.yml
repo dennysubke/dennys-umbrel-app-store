@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-will-be-done
+name: Will Be Done
+category: files
+version: "0.17.0"
+tagline: A daily planner with project boards and a timeline
+port: 6738
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-will-be-done/logo.png
+description: |-
+  Collect tasks on a project board, then pick the ones you want to tackle today. Drag work between days on the timeline to make room for a change of plans. Give each project a color so you can spot related tasks across the week.
+
+  Create an account on your own server and name your first space. Will Be Done stores synced changes in SQLite on Umbrel. This package keeps the Umbrel login in front of the web app, so use the browser rather than a separate desktop client.
+releaseNotes: Version 0.17.0 adds project colors and photo backgrounds. A minimap and folded empty days make it easier to navigate long timelines.
+developer: Will Be Done contributors
+website: https://will-be-done.app
+repo: https://github.com/will-be-done/will-be-done
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/546
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-will-be-done/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-will-be-done/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-will-be-done/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
