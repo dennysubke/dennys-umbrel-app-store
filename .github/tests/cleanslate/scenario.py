@@ -2,7 +2,19 @@ def verify(page, phase, fixture, version):
     import os
     from playwright.sync_api import expect
     page.get_by_label('Token', exact=True).fill(os.environ.pop('DIARY_PASS'))
-    page.locator('#login-button').click()
+    from urllib.parse import urlsplit
+    def response(r):
+        u = urlsplit(r.url)
+        if u.path in ('/auth/login', '/v1/graphql'):
+            print('endpoint', u.port, u.path, r.status, flush=True)
+            if u.path == '/v1/graphql' and 'errors' in r.json():
+                print('graphql issue', [e.get('extensions',{}).get('code') for e in r.json()['errors']],flush=True)
+    page.on('response',response)
+    page.on('websocket', lambda ws: print('websocket',urlsplit(ws.url).port,flush=True))
+    page.on('pageerror', lambda e: print('browser error',e.name,flush=True))
+    with page.expect_response(lambda r: r.url.endswith('/auth/login')) as r:
+        page.locator('#login-button').click()
+    assert r.value.ok
     page.locator('#Shell').wait_for()
     if phase == 'install':
         page.locator('#openQuickAddModal').click()
