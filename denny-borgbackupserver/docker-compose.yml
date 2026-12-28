@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-borgbackupserver_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /api/agent/register,/api/agent/tasks,/api/agent/progress,/api/agent/status,/api/agent/heartbeat,/api/agent/info,/api/agent/catalog,/api/agent/ssh-key
+  web:
+    image: marcpope/borgbackupserver:2.102.5@sha256:981a9fd546a6f857dbad2288c7086ad43283e407f1a7a7c86a33fba9b78646db
+    restart: on-failure
+    stop_grace_period: 90s
+    networks:
+      - frontend
+    # The upstream SSH provisioning helper uses scoped sudo inside this container.
+    ports:
+      - "6717:22/tcp"
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      SSH_PORT: '6717'
+      ADMIN_PASS: ${APP_PASSWORD:?Missing credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/server:/var/bbs
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - curl -fsS -o /dev/null http://127.0.0.1/health && mysqladmin ping -h localhost --silent && exec 3<>/dev/tcp/127.0.0.1/22
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
