@@ -19,7 +19,7 @@ website: https://explorer.nxz.ai
 repo: https://github.com/nxzai/NextExplorer
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/nxzai/NextExplorer
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/524
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
