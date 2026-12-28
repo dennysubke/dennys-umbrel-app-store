@@ -151,7 +151,7 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  printf '%s\n' "$password" | SAFEBUCKET_TEST_PASS="$(host docker exec "${app}_api_1" printenv APP__ADMIN_PASSWORD)" python3 -u .github/tests/safebucket/browser.py "$domain" "$phase" "$fixture" "$version"
+  printf '%s\n' "$password" | SAFEBUCKET_TEST_PASS="$(host docker inspect "${app}_api_1" | jq -er '.[0].Config.Env[] | select(startswith("APP__ADMIN_PASSWORD=")) | ltrimstr("APP__ADMIN_PASSWORD=")' )" python3 -u .github/tests/safebucket/browser.py "$domain" "$phase" "$fixture" "$version"
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null

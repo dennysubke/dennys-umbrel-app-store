@@ -3,6 +3,8 @@ import os
 
 def verify(page, phase, fixture, version):
     api = page.request
+    headers = {'Origin': page.evaluate('location.origin')}
+    assert 0 < len(os.environ['SAFEBUCKET_TEST_PASS']) <= 72
     path = '/api/v1/buckets'
     assert api.get(path).status in (401, 403)
     login = api.post('/api/v1/auth/login', data={
@@ -11,10 +13,10 @@ def verify(page, phase, fixture, version):
     })
     assert login.status == 200, login.status
     if phase == 'install':
-        created = api.post(path, data={'name': 'Studio archive'})
+        created = api.post(path, headers=headers, data={'name': 'Studio archive'})
         assert created.status == 201
         files = path + '/' + created.json()['id'] + '/files'
-        slot = api.post(files, data={'name': 'Field notes.txt', 'size': 5})
+        slot = api.post(files, headers=headers, data={'name': 'Field notes.txt', 'size': 5})
         assert slot.status == 201
         item = slot.json()
         uploaded = page.evaluate("""async t => {
@@ -34,7 +36,7 @@ def verify(page, phase, fixture, version):
             return (await fetch(url,init)).status;
         }""", item)
         assert 200 <= uploaded < 300, uploaded
-        assert api.post(files + '/' + item['id'] + '/versions/' + item['version_id'] + '/confirm').status == 204
+        assert api.post(files + '/' + item['id'] + '/versions/' + item['version_id'] + '/confirm', headers=headers).status == 204
     assert 'Studio archive' in api.get(path).text()
     page.goto('/')
     page.get_by_text('Studio archive', exact=True).first.click()
