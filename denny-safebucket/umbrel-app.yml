@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-safebucket
+name: Safebucket
+category: files
+version: "0.9.3"
+tagline: A shared file workspace with version history and access controls
+port: 6784
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-safebucket/logo.png
+description: |-
+  Organize project files in buckets, review earlier versions and manage who can access each collection. Follow changes in the activity view and recover recently deleted files from the trash.
+
+  Sign in as admin@safebucket.local with the password provided by Umbrel. Use the HTTPS address shown by Umbrel for uploads and downloads. Shared links require Umbrel access. Do not share your Umbrel credentials.
+
+  This installation keeps objects in a private RustFS service and stores metadata in SQLite. Notifications stay on disk; email delivery is not configured.
+releaseNotes: Safebucket now remembers your layout in the browser and adds a button for moving files.
+developer: Safebucket
+website: https://docs.safebucket.io
+repo: https://github.com/safebucket/safebucket
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/589
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-safebucket/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-safebucket/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-safebucket/3.webp
+path: ""
+defaultUsername: "admin@safebucket.local"
+deterministicPassword: true
+defaultPassword: ""

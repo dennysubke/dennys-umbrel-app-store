@@ -1,0 +1,168 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-safebucket_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    user: 101:101
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+    - api
+  api:
+    image: ghcr.io/safebucket/safebucket:0.9.3@sha256:d6687abe2eb32dcabccc4a4612995d03113b4cbd813ea6a845078fed87df7dc4
+    user: 65532:65532
+    environment:
+      APP__PROFILE: default
+      APP__ADMIN_EMAIL: admin@safebucket.local
+      APP__ADMIN_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      APP__API_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      APP__WEB_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      APP__ALLOWED_ORIGINS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      APP__ACCESS_TOKEN_EXPIRY: '30'
+      APP__REFRESH_TOKEN_EXPIRY: '168'
+      APP__MFA_TOKEN_EXPIRY: '5'
+      APP__LOG_LEVEL: warn
+      APP__PORT: '8080'
+      APP__STATIC_FILES__ENABLED: 'true'
+      APP__TRASH_RETENTION_DAYS: '7'
+      APP__MAX_FILE_VERSIONS: '10'
+      APP__MAX_UPLOAD_SIZE: '1073741824'
+      APP__AUTHENTICATED_REQUESTS_PER_MINUTE: '600'
+      APP__UNAUTHENTICATED_REQUESTS_PER_MINUTE: '60'
+      APP__COOKIE_SECURE_FORCE: 'true'
+      APP__REQUEST_TIMEOUT_SECONDS: '120'
+      DATABASE__TYPE: sqlite
+      DATABASE__SQLITE__PATH: /app/data/safebucket.db
+      CACHE__TYPE: memory
+      STORAGE__TYPE: rustfs
+      STORAGE__RUSTFS__BUCKET_NAME: vault
+      STORAGE__RUSTFS__ENDPOINT: bucket:9000
+      STORAGE__RUSTFS__EXTERNAL_ENDPOINT: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      STORAGE__RUSTFS__ACCESS_KEY: safebucket
+      STORAGE__RUSTFS__REGION: us-east-1
+      EVENTS__TYPE: memory
+      EVENTS__QUEUES__NOTIFICATIONS__NAME: notifications
+      EVENTS__QUEUES__OBJECT_DELETION__NAME: deletion
+      EVENTS__QUEUES__BUCKET_EVENTS__NAME: events
+      NOTIFIER__TYPE: filesystem
+      NOTIFIER__FILESYSTEM__DIRECTORY: /app/data/notifications
+      ACTIVITY__TYPE: filesystem
+      ACTIVITY__FILESYSTEM__DIRECTORY: /app/data/activity
+      AUTH__PROVIDERS__LOCAL__NAME: Local
+      AUTH__PROVIDERS__LOCAL__TYPE: local
+      APP__TOKEN_SECRET: ${APP_DENNY_SAFEBUCKET_TOKEN:?Missing APP_DENNY_SAFEBUCKET_TOKEN}
+      APP__MFA_ENCRYPTION_KEY: ${APP_DENNY_SAFEBUCKET_MFA:?Missing APP_DENNY_SAFEBUCKET_MFA}
+      STORAGE__RUSTFS__SECRET_KEY: ${APP_DENNY_SAFEBUCKET_STORAGE:?Missing APP_DENNY_SAFEBUCKET_STORAGE}
+      GOGC: '50'
+    networks:
+    - backend
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/data/state:/app/data
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  bucket:
+    image: rustfs/rustfs:1.0.1@sha256:1803faef57627e2d9c2e7d89d655d712ddded5389040054987163043fecb6a3c
+    user: 10001:10001
+    environment:
+      RUSTFS_ACCESS_KEY: safebucket
+      RUSTFS_SECRET_KEY: ${APP_DENNY_SAFEBUCKET_STORAGE:?Missing APP_DENNY_SAFEBUCKET_STORAGE}
+      RUSTFS_CONSOLE_ENABLE: 'false'
+    networks:
+    - backend
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/data/objects:/data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:9000/health
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  init:
+    image: amazon/aws-cli:2.31.0@sha256:3b018ce74732c98acf6f1de59b3a89587cb7f9eb6ea0d1447d1779091b2bf057
+    user: 1000:1000
+    environment:
+      AWS_ACCESS_KEY_ID: safebucket
+      AWS_SECRET_ACCESS_KEY: ${APP_DENNY_SAFEBUCKET_STORAGE:?Missing APP_DENNY_SAFEBUCKET_STORAGE}
+      AWS_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: 'true'
+      HOME: /tmp
+    networks:
+    - backend
+    restart: 'no'
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/sh
+    - -ec
+    command:
+    - aws s3api head-bucket --bucket vault --endpoint-url http://bucket:9000 || aws s3api create-bucket --bucket vault --endpoint-url http://bucket:9000
+    depends_on:
+      bucket:
+        condition: service_healthy
+networks:
+  frontend: {}
+  backend:
+    internal: true
