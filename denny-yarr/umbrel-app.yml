@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-yarr
+name: yarr
+category: media
+version: "3.0"
+tagline: An RSS reader with folders and a distraction-free article view
+port: 6755
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarr/logo.png
+description: |-
+  Catch up on your favorite publications without opening a row of browser tabs. Subscribe to RSS, Atom or JSON feeds and group them into folders. Star articles for later or search across your subscriptions.
+
+  Switch between a three-column inbox and a compact list that expands articles in place. Open a story full screen and choose a reading theme that suits the time of day.
+
+  Open yarr through Umbrel and add a feed or import an OPML file. Everyone with access shares the same subscriptions and reading history. Your server contacts publishers to retrieve updates.
+releaseNotes: Version 3.0 adds a two-column layout with expandable rows and a full-screen article view. It also improves JSON Feed discovery and support for media attachments.
+developer: Nazar Kanaev
+website: https://nkanaev.github.io/yarr/en/
+repo: https://github.com/nkanaev/yarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/563
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-yarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

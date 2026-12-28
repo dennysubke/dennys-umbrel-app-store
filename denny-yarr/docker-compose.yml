@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-yarr_web_1
+      APP_PORT: 7070
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/nkanaev/yarr:v3.0@sha256:326bb095a72bbfd4549487f054fad0545ab0746ae4e6d534336eaf5ae499c173
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      YARR_DB: /data/yarr.db
+      YARR_ADDR: 0.0.0.0:7070
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/reader:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:7070/api/status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
