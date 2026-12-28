@@ -118,6 +118,7 @@ wait_for_service() {
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
+  host docker logs --tail 40 "$name" 2>&1 | grep -ioE 'permission denied|read-only file system|failed to create duckdb client|failed to create sqlite client|failed to open|invalid argument|home directory|icu extension|connection refused|out of memory|database is locked|no such file or directory' | sort -u || true
   echo "$name did not become healthy" >&2
   return 1
 }

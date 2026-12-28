@@ -18,6 +18,7 @@ services:
       - no-new-privileges:true
     environment:
       PORT: '8080'
+      HOME: /app/data
       DEMO_MODE: 'false'
       PROFILER: 'false'
     user: 1000:1000
