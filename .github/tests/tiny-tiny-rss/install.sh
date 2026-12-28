@@ -83,6 +83,11 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    host docker ps -a --format '{{.Names}} {{.Status}}' || true
+    for unit in db reader web updater; do
+      host docker logs --tail 40 "${app}_${unit}_1" 2>&1 | grep -Eio 'permission denied|not permitted|no new privileges|not found|fatal error|could not connect|no such file|role .* does not exist|database .* does not exist|unhealthy|invalid argument|syntax error|read-only file system|could not translate host name|ready to handle connections|sudo:|rsync error|SQLSTATE\[[A-Z0-9]+\]' | sort -u || true
+    done
+    grep -Eio 'unhealthy|invalid config|dependency failed|port is already allocated|permission denied|manifest unknown|timed out|toomanyrequests|context deadline exceeded|not found|connection refused' "$fixture/install.log" | sort -u || true
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
