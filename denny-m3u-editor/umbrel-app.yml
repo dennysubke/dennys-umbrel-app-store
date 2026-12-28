@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-m3u-editor
+name: m3u editor
+category: media
+version: "0.14.15"
+tagline: An IPTV playlist editor with a program guide
+port: 6766
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-m3u-editor/logo.png
+description: |-
+  Organize channels from your own IPTV playlists. Group channels, match them to XMLTV guide entries and preview the schedule before sharing a lineup with a player.
+
+  Sign in as admin with the password supplied by Umbrel. Import only sources you have permission to use. No channels or subscriptions are included. The Umbrel login protects all routes, so players that cannot sign in to Umbrel cannot fetch live playlist links directly.
+
+  For noncommercial use only under CC BY-NC-SA 4.0.
+releaseNotes: Version 0.14.15 stops imports when their sync is reset and applies allowed domain rules to connection tests.
+developer: sparkison
+website: https://m3ue.sparkison.dev
+repo: https://github.com/m3ue/m3u-editor
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/574
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-m3u-editor/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-m3u-editor/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-m3u-editor/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: ""
