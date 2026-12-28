@@ -1,0 +1,6 @@
+export APP_DENNY_MEELO_PG_ADMIN="$(derive_entropy "app-denny-meelo-seed-postgres-admin")"
+export APP_DENNY_MEELO_DB_PASSWORD="$(derive_entropy "app-denny-meelo-seed-db-password")"
+export APP_DENNY_MEELO_MQ_PASSWORD="$(derive_entropy "app-denny-meelo-seed-mq-password")"
+export APP_DENNY_MEELO_MEILI_MASTER_KEY="$(derive_entropy "app-denny-meelo-seed-search")"
+export APP_DENNY_MEELO_JWT_SIGNATURE="$(derive_entropy "app-denny-meelo-seed-signing")"
+export APP_DENNY_MEELO_API_KEYS="$(derive_entropy "app-denny-meelo-seed-services")"
