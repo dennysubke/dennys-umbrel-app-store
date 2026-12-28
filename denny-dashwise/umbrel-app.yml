@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-dashwise
+name: Dashwise
+category: files
+version: "0.5"
+tagline: A personal start page for your homelab and favorite links
+port: 6725
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashwise/logo.png
+description: |-
+  Organize the sites you use every day on a personal start page. Group shortcuts by project, pick matching icons and choose a wallpaper. Adjust the search bar and widgets to put useful information within reach when you open a browser tab.
+
+  Choose Sign Up after opening Dashwise through Umbrel. Your account and settings stay in a private PocketBase database. This package isolates the services from other networks. Links open in your browser, but server-side feeds, monitoring and external integrations are unavailable.
+releaseNotes: Dashwise 0.5 adds search shortcuts after a query and remembers the open group when adding a link. This package uses the stable release rather than the 1.0 release candidates.
+developer: Andreas Molnar
+website: https://github.com/andreasmolnardev/dashwise
+repo: https://github.com/andreasmolnardev/dashwise
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/andreasmolnardev/dashwise
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashwise/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashwise/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashwise/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
