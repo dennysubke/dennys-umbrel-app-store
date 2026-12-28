@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nightingale-karaoke_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: razzaru/nightingale:1.5.0@sha256:f0204e78b83d578cec8287fbcdfe069d682c17cf398dfbe0528ad4890c72f699
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NIGHTINGALE_REMOTE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      NIGHTINGALE_LIBRARY_PATH: /songs
+      NIGHTINGALE_DATA_PATH: /data
+      HOME: /data
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/karaoke:/data
+      - ${UMBREL_ROOT}/home/Music:/songs:ro
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |-
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /api/bootstrap HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          read -r proto code rest <&3
+          test "$$code" = 200
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
