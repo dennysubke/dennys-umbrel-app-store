@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-boxarr
+name: Boxarr
+category: media
+version: "2.4.1"
+tagline: A weekly box office tracker for Radarr
+port: 6773
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxarr/logo.png
+description: |-
+  Compare weekly box office charts with your Radarr library. Browse films by region and week, check which titles are already monitored and choose the quality profile for new additions.
+
+  Sign in as admin with the password supplied by Umbrel. Setup requires a running Radarr instance with a reachable API address and an API key. Chart data comes from Box Office Mojo.
+
+  Review filters before turning on automatic additions. Radarr may start a search for newly monitored movies. Only use sources you have permission to access.
+releaseNotes: Version 2.4.1 corrects region detection so an unrecognized region no longer displays the US and Canada chart.
+developer: iongpt
+website: https://github.com/iongpt/boxarr/wiki
+repo: https://github.com/iongpt/boxarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/579
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-boxarr/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: ""
