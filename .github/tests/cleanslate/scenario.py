@@ -9,6 +9,27 @@ def verify(page, phase, fixture, version):
         form = page.locator('[id="modal-navbar.quickAddModalVisibility"]')
         form.get_by_placeholder('Calories').fill('250')
         form.get_by_placeholder('Protein').fill('20')
+        form.get_by_placeholder('Food (Optional)').fill('Yogurt with berries')
         form.locator('#SubmitButton').click()
     expect(page.locator('.item-quick-log')).to_have_count(1)
     expect(page.locator('.item-quick-log')).to_contain_text('250')
+    if phase == 'restart':
+        from pathlib import Path
+        path = Path(os.environ['RUNNER_TEMP']) / 'diary'
+        path.mkdir(exist_ok=True)
+        page.set_viewport_size({'width': 1040, 'height': 720})
+        def snap(i):
+            page.wait_for_timeout(600)
+            assert not page.locator('input[type=password]:visible').count()
+            page.screenshot(path=path / f'0{i}.png', clip=dict(x=0,y=0,width=1040,height=496))
+        expect(page.locator('.item-quick-log')).to_contain_text('Yogurt with berries')
+        snap(1)
+        page.locator('#openModal').click()
+        page.locator('#StandardAdderSearchbar').fill('Bananas')
+        item = page.locator('[id^="StandardAdderSearchResult-"]').filter(has=page.get_by_text('Bananas', exact=True)).first
+        item.wait_for()
+        snap(2)
+        item.click()
+        page.locator('#FractionInputInput').fill('100')
+        page.locator('#Select-GRAM').click()
+        snap(3)

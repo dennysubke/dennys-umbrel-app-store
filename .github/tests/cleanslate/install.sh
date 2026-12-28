@@ -117,6 +117,7 @@ wait_for_service() {
     sleep 2
   done
   echo "$name did not become healthy" >&2
+  host docker logs --tail 50 "$name" 2>&1 | grep -Eio 'permission denied|not found|failed to [a-z ]{1,32}|invalid configuration|initialization failed|migration failed|not permitted|emerg|cannot find module|connection refused' | sort -u || true
   return 1
 }
 
