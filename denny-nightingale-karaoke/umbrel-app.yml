@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-nightingale-karaoke
+name: Nightingale Karaoke
+category: media
+version: "1.5.0"
+tagline: A karaoke player with vocal separation and pitch scoring
+port: 6740
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale-karaoke/logo.png
+description: |-
+  Turn tracks from your own music collection into karaoke sessions. Nightingale separates vocals from the backing track, lines up lyrics and compares your pitch with the song. Use singer profiles to keep scores separate and queue the next track from another browser.
+
+  Put your own recordings in the Music folder on Umbrel. Open the setup wizard and allow several gigabytes of downloads for tools and models. This package runs on the CPU, so analysis can take a while. For scoring, use HTTPS and grant microphone access on the device you sing into.
+releaseNotes: Nightingale 1.5.0 adds support for multiple music sources, a French interface and an experimental two-pass timing option for English lyrics.
+developer: rzru
+website: https://nightingale.cafe
+repo: https://github.com/rzru/nightingale
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/548
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale-karaoke/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale-karaoke/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nightingale-karaoke/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
