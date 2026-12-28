@@ -116,6 +116,11 @@ wait_for_service() {
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
+  host docker inspect -f '{{.State.Status}} {{.State.ExitCode}} {{.RestartCount}}' "$name" || true
+  if [[ $name == "${app}_analytics_1" ]]; then
+    host docker logs --tail 30 "$name" 2>&1 | grep -Eio 'permission denied|read.only database|unable to open database file|no ca certificates|builder error|database is locked|address already in use|failed to read GitHub token file|disk I/O error|invalid utf-8|not writable|not found|operation not permitted|not a directory|unknown issuer' | sort -u || true
+    host docker run --rm --volumes-from "$name" --entrypoint /bin/sh --user 1000:1000 --network none --cap-drop ALL "$(host docker inspect -f '{{.Image}}' "$name")" -c 'id; ls -ldn /app/data /run/settings; test -w /app/data && echo writable; test -r /run/settings/github-token && echo readable' || true
+  fi
   echo "$name did not become healthy" >&2
   return 1
 }
