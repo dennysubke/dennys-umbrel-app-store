@@ -119,7 +119,7 @@ wait_for_service() {
   host docker inspect -f '{{.State.Status}} {{.State.ExitCode}} {{.RestartCount}}' "$name" || true
   if [[ $name == "${app}_analytics_1" ]]; then
     host docker logs --tail 30 "$name" 2>&1 | grep -Eio 'permission denied|read.only database|unable to open database file|no ca certificates|builder error|database is locked|address already in use|failed to read GitHub token file|disk I/O error|invalid utf-8|not writable|not found|operation not permitted|not a directory|unknown issuer' | sort -u || true
-    host docker run --rm --volumes-from "$name" --entrypoint /bin/sh --user 1000:1000 --network none --cap-drop ALL "$(host docker inspect -f '{{.Image}}' "$name")" -c 'id; ls -ldn /app/data /run/settings; test -w /app/data && echo writable; test -r /run/settings/github-token && echo readable' || true
+    host docker run --rm --volumes-from "$name" --entrypoint /bin/sh --user 1000:1000 --network none --cap-drop ALL "$(host docker inspect -f '{{.Image}}' "$name")" -c 'id; ls -ldn /app/data /app/data/config; test -w /app/data && echo writable; test -r /app/data/config/github-token && echo readable' || true
   fi
   echo "$name did not become healthy" >&2
   return 1
@@ -155,8 +155,9 @@ for phase in "${phases[@]}"; do
   printf '%s\n' "$password" | python3 -u .github/tests/ghstats/browser.py "$domain" "$phase" "$fixture" "$version"
   if [[ $phase != restart && $version == "$target" ]]; then
     # Exercise the token-file startup path without granting GitHub access.
-    cfg=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/run/settings"}}{{.Source}}{{end}}{{end}}' "${app}_analytics_1")
-    [[ $cfg == */denny-ghstats/data/config ]]
+    cfg=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Source}}{{end}}{{end}}' "${app}_analytics_1")
+    [[ $cfg == */denny-ghstats/data ]]
+    cfg="$cfg/config"
     host sh -ec 'umask 077; printf "%s\n" offline-fixture > "$1/github-token"; chown 1000:1000 "$1/github-token"' sh "$cfg"
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null
