@@ -138,6 +138,12 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
+  host docker exec "$service" sh -ec 'test -s /db/baby-tracker.db && test -s /app/env/.env && test -w /app/Files || exit 1'
+  if [[ $phase == install ]]; then
+    host docker exec "$service" sh -ec 'touch /app/Files/.ci-persistence'
+  else
+    host docker exec "$service" test -f /app/Files/.ci-persistence
+  fi
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
