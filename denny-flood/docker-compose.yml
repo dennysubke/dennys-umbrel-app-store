@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-flood_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/jesec/flood:4.20.1@sha256:d4791651cc5e3b91a10ba80e2bb9374c4109cc12e3c3c62156cd27ed232cb6ee
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      FLOOD_OPTION_HOST: "0.0.0.0"
+      FLOOD_OPTION_RUNDIR: /state
+      FLOOD_OPTION_ALLOWEDPATH: /files
+      HOME: /state
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/state
+      - ${APP_DATA_DIR}/data/files:/files
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/auth/verify').then(r=>process.exit([200,401].includes(r.status)?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-flood
+name: Flood
+category: files
+version: "4.20.1"
+tagline: A web dashboard for managing your torrent client
+port: 6777
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flood/logo.png
+description: |-
+  Monitor transfers, organize torrents with tags and adjust bandwidth limits from a browser. Flood connects to an existing client such as Transmission, qBittorrent, Deluge or rTorrent. The available controls depend on your client.
+
+  Create your first administrator account and enter the connection details for your client's API. Flood does not include a torrent client. Choose a server reachable from the app without an interactive proxy login.
+
+  Your downloads stay on the client. This package has no access to shared Umbrel files or host sockets. Only transfer content you are authorized to share.
+releaseNotes: Flood 4.20.1 fixes the handling of mount points with spaces in their names.
+developer: jesec
+website: https://flood.js.org
+repo: https://github.com/jesec/flood
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/583
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flood/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flood/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flood/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
