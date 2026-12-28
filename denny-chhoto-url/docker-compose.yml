@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-chhoto-url_web_1
+      APP_PORT: 4567
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/sintan1729/chhoto-url:7.11.17-alpine@sha256:64a032c9a5efc9783a72cb0ea98d3790bb75e574103e87648bf68d73b43e61c3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CHHOTO_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      CHHOTO_SITE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      CHHOTO_DB_URL: /data/urls.sqlite
+      CHHOTO_SQLITE_USE_WAL_MODE: 'True'
+      CHHOTO_EXIT_ON_NO_AUTH: 'True'
+      CHHOTO_REDIRECT_METHOD: TEMPORARY
+      CHHOTO_SLUG_STYLE: Pair
+      CHHOTO_TRY_LONGER_SLUG: 'True'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /app/frontend/final:uid=1000,gid=1000,mode=0700,size=16m
+    volumes:
+      - ${APP_DATA_DIR}/data/links:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO-
+        - http://127.0.0.1:1729/healthz
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
