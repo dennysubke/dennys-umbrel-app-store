@@ -33,8 +33,6 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hyperhdr/1.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hyperhdr/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hyperhdr/3.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hyperhdr/4.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hyperhdr/5.jpg
 releaseNotes: >-
   HyperHDR 21 introduces automatic HDR tone mapping, P010 HDR10 video support, MP4-based LUT calibration, Home Assistant light integration, and experimental Zigbee2MQTT support.
 

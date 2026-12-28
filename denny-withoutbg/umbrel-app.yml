@@ -21,8 +21,6 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-withoutbg/1.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-withoutbg/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-withoutbg/3.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-withoutbg/4.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-withoutbg/5.jpg
 releaseNotes: >-
   Version v1.0.1 delivers much sharper edge detail, more natural hair and fur rendering, and overall better generalization across diverse image types. A multi-architecture Docker image was also added, making the model available on all major platforms.
 dependencies: []
