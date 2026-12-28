@@ -1,0 +1,77 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-gocron_web_1
+      APP_PORT: 8156
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/flohoss/gocron:2026.12.1@sha256:4c118ce951d1a5eb1939fd6e80ed3aefdae4ebdde263d66459e2f99b67bc186d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,nodev,size=64m,mode=1777
+    entrypoint:
+      - dumb-init
+      - --
+      - /bin/sh
+      - -eu
+      - -c
+      - |
+        if [ ! -e /app/config/config.yaml ]; then
+          umask 077
+          cat > /app/config/initial.yaml <<'CONFIG'
+        time_zone: UTC
+        log_level: info
+        delete_runs_after_days: 7
+        db:
+          location: '.'
+          name: db.sqlite
+        server:
+          address: '0.0.0.0'
+          port: 8156
+        terminal:
+          allow_all_commands: false
+          allowed_commands: {}
+        software: []
+        jobs:
+          - name: Scheduler check
+            disable_cron: true
+            commands:
+              - echo Scheduler ready
+        CONFIG
+          mv /app/config/initial.yaml /app/config/config.yaml
+        fi
+        exec /app/gocron
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:8156/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
