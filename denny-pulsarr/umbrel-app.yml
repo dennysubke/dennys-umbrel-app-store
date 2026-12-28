@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-pulsarr
+name: Pulsarr
+category: media
+version: "1.2.0"
+tagline: A Plex watchlist manager for Radarr and Sonarr
+port: 6772
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulsarr/logo.png
+description: |-
+  Turn Plex watchlist additions into requests for your media library. Set routing rules for different Radarr and Sonarr instances, review pending requests and track activity across your household.
+
+  Create an administrator account and connect Plex to begin. Plex Pass is optional and enables faster watchlist updates. Your watchlist privacy settings determine what Pulsarr can see.
+
+  This package keeps the Umbrel login enabled on all routes. Use outbound connections to reachable services. Incoming webhooks from clients without an Umbrel session will not work. Only request media you have permission to access.
+releaseNotes: Version 1.2.0 adds options for reactivating unmonitored titles when they appear on a watchlist again.
+developer: jamcalli
+website: https://jamcalli.github.io/Pulsarr/
+repo: https://github.com/jamcalli/Pulsarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/jamcalli/Pulsarr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulsarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulsarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pulsarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
