@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-chhoto-url
+name: Chhoto URL
+category: networking
+version: "7.11.17"
+tagline: A private link shortener with memorable aliases and visit counts
+port: 6726
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chhoto-url/logo.png
+description: |-
+  Turn long addresses into short links you can remember. Pick a custom alias or let Chhoto URL suggest one. Set an expiration date for a temporary link and use notes to find it later.
+
+  Review destinations and visit counts in the link table. Open a link’s details to check its history or edit the destination without changing the shortcut. Sign in with the app password shown by Umbrel. Even redirects require Umbrel access, so these shortcuts are for private use.
+releaseNotes: Chhoto URL 7.11.17 fixes rate limiting for public requests, prevents short link names from conflicting with table identifiers and stops startup on invalid OIDC issuer URLs.
+developer: Sayantan Santra
+website: https://chhoto.link
+repo: https://github.com/SinTan1729/chhoto-url
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/SinTan1729/chhoto-url
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chhoto-url/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chhoto-url/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chhoto-url/3.webp
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+defaultPassword: ""
