@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ots
+name: OTS
+category: social
+version: "1.24.2"
+tagline: A private way to share messages and files that open once
+port: 6730
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ots/logo.png
+description: |-
+  Send a note or small attachment to another browser without keeping a shared inbox. OTS encrypts the contents in your browser and puts the key in the link fragment. The recipient chooses when to reveal the message. Once fetched, it cannot be fetched again.
+
+  Sign in to Umbrel on both devices first. Treat the full link as private. Unread messages expire within seven days. Recipients can still save a copy, and anyone with access to the link and your Umbrel session can read it first.
+releaseNotes: OTS 1.24.2 fixes a security issue by removing repeated storage scans from HTTP metrics requests.
+developer: Knut Ahlers
+website: https://github.com/Luzifer/ots
+repo: https://github.com/Luzifer/ots
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/539
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ots/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ots/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ots/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
