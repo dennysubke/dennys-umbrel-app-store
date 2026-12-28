@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-gocron
+name: GoCron
+category: developer
+version: "2026.12.1"
+tagline: A job scheduler with YAML configuration and searchable run history
+port: 6728
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gocron/logo.png
+description: |-
+  Schedule recurring tasks in a YAML file and follow each run in your browser. Check the next start time, trigger a job manually and read its output. Filter past runs to see when a task last succeeded.
+
+  Run Scheduler check to try it without enabling a recurring task. Only add jobs you trust. They run inside an isolated container without internet access, host control or access to other apps. Umbrel login protects the dashboard. The interactive terminal has no allowed commands.
+releaseNotes: GoCron 2026.12.1 rejects empty commands, improves argument handling in restricted terminals and lets you query run history by job name.
+developer: Florian Hoss
+website: https://github.com/flohoss/gocron
+repo: https://github.com/flohoss/gocron
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/538
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gocron/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gocron/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gocron/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
