@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-rssmonster
+name: RSSMonster
+category: media
+version: "2.3.0"
+tagline: An RSS reader with smart folders and automatic filing rules
+port: 6757
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rssmonster/logo.png
+description: |-
+  Read stories from your favorite publications without losing your place in the headlines. Browse subscriptions, scan the article list and open a story alongside it. Save a search as a smart folder to follow a topic across sources.
+
+  Review subscriptions before importing an OPML file. Set rules to organize new items while a dedicated worker checks your feeds in the background.
+
+  Create the first account to become administrator. This lightweight SQLite edition is for personal reading. It does not include AI inference, email delivery or push notifications. The Umbrel login protects all routes, including third-party client endpoints.
+releaseNotes: Version 2.3.0 expands feed discovery and gives readers more ways to collect stories from websites. This package runs the web reader and crawl worker without the optional inference service.
+developer: Piethein Strengholt
+website: https://pietheinstrengholt.github.io/rssmonster/
+repo: https://github.com/pietheinstrengholt/rssmonster
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/565
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rssmonster/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rssmonster/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rssmonster/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

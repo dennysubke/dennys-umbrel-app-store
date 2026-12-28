@@ -1,0 +1,98 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-rssmonster_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: rssmonster/rssmonster:sha-e6ad401@sha256:cbd8f34d81a5ec57d069fdb39897c1059b242fdcec16f41a5e17a70bb35cb5c0
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      HOME: /tmp
+      PORT: '3000'
+      DB_DIALECT: sqlite
+      DB_STORAGE: /app/data/rssmonster.sqlite
+      TRUST_PROXY: '1'
+      INFERENCE_AI_ENABLED: 'false'
+      SKIP_ARTICLE_CLASSIFICATION_ANALYSIS: 'true'
+      SKIP_ARTICLE_EMBEDDINGS: 'true'
+      SKIP_SEMANTIC_LABELING: 'true'
+      CRAWL_WORKER_HEALTH_FILE: /app/worker-health/crawl-worker-health.json
+      JWT_SECRET: ${APP_DENNY_RSSMONSTER_JWT_SECRET:?Missing APP_DENNY_RSSMONSTER_JWT_SECRET}
+      FEVER_CREDENTIAL_SECRET: ${APP_DENNY_RSSMONSTER_FEVER_CREDENTIAL_SECRET:?Missing APP_DENNY_RSSMONSTER_FEVER_CREDENTIAL_SECRET}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/app/data
+      - ${APP_DATA_DIR}/data/health:/app/worker-health:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  worker:
+    image: rssmonster/rssmonster:sha-e6ad401@sha256:cbd8f34d81a5ec57d069fdb39897c1059b242fdcec16f41a5e17a70bb35cb5c0
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      HOME: /tmp
+      PORT: '3000'
+      DB_DIALECT: sqlite
+      DB_STORAGE: /app/data/rssmonster.sqlite
+      TRUST_PROXY: '1'
+      INFERENCE_AI_ENABLED: 'false'
+      SKIP_ARTICLE_CLASSIFICATION_ANALYSIS: 'true'
+      SKIP_ARTICLE_EMBEDDINGS: 'true'
+      SKIP_SEMANTIC_LABELING: 'true'
+      CRAWL_WORKER_HEALTH_FILE: /app/worker-health/crawl-worker-health.json
+      JWT_SECRET: ${APP_DENNY_RSSMONSTER_JWT_SECRET:?Missing APP_DENNY_RSSMONSTER_JWT_SECRET}
+      FEVER_CREDENTIAL_SECRET: ${APP_DENNY_RSSMONSTER_FEVER_CREDENTIAL_SECRET:?Missing APP_DENNY_RSSMONSTER_FEVER_CREDENTIAL_SECRET}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/app/data
+      - ${APP_DATA_DIR}/data/health:/app/worker-health
+    command: [npm, run, "start:worker"]
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, src/workers/checkCrawlWorkerHealth.js]
+      start_period: 120s
+      interval: 15s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
