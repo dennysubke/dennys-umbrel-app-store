@@ -5,7 +5,7 @@ def verify(page, phase, fixture, version):
     form = page.locator('form[action*=source-validate]')
     form.wait_for()
     # Submit no URL: exercise proxy origin and CSRF checks without contacting YouTube.
-    with page.expect_response(lambda r: r.request.method == 'POST') as pending:
+    with page.expect_navigation(wait_until='domcontentloaded') as pending:
         form.evaluate('(f) => HTMLFormElement.prototype.submit.call(f)')
     assert pending.value.status == 200
     page.goto('/services')
