@@ -117,6 +117,8 @@ wait_for_service() {
     sleep 2
   done
   echo "$name did not become healthy" >&2
+  host docker inspect -f 'exit={{.State.ExitCode}} restarts={{.RestartCount}}' "$name" || true
+  host docker logs --tail 60 "$name" 2>&1 | grep -Eio 'invalid configuration|permission denied|storage seed too short|read.only|cannot serve the web app|failed to [a-z ]{1,35}|not found|bad substitution|invalid port|address already in use|validation error|invalid frontend_url|unable to open database|ENCRYPTION_KEY|JWT_SECRET_KEY' | sort -u || true
   return 1
 }
 

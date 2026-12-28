@@ -9,15 +9,7 @@ services:
       PROXY_AUTH_ADD: 'true'
   web:
     image: ghcr.io/meerkatcrm/meerkat-crm:2.0.1@sha256:03670cde91987731a946023793e50ce40c1deda174c577d0a50ba57e4bd79219
-    command:
-      - /bin/sh
-      - -ec
-      - |
-        test "$${#MEERKAT_KEY}" -ge 32
-        ENCRYPTION_KEY=$$(printf '%.32s' "$$MEERKAT_KEY" | base64)
-        export ENCRYPTION_KEY
-        unset MEERKAT_KEY
-        exec /app/meerkat
+    command: [/bin/sh, /app/start.sh]
     restart: on-failure
     stop_grace_period: 1m
     networks:
@@ -27,12 +19,14 @@ services:
     environment:
       FRONTEND_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       CARDDAV_ENABLED: 'false'
+      BLOCK_PRIVATE_URLS: 'true'
       JWT_SECRET_KEY: ${APP_DENNY_MEERKAT_CRM_JWT_SECRET_KEY:?Missing APP_DENNY_MEERKAT_CRM_JWT_SECRET_KEY}
       MEERKAT_KEY: ${APP_DENNY_MEERKAT_CRM_MEERKAT_KEY:?Missing APP_DENNY_MEERKAT_CRM_MEERKAT_KEY}
     user: 1000:1000
     cap_drop:
       - ALL
     volumes:
+      - ${APP_DATA_DIR}/start.sh:/app/start.sh:ro
       - ${APP_DATA_DIR}/data/database:/app/data
       - ${APP_DATA_DIR}/data/photos:/app/static/photos
     healthcheck:
