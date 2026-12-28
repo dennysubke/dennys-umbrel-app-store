@@ -47,7 +47,7 @@ def verify(page, phase, fixture, version):
         path.mkdir(exist_ok=True)
         page.set_viewport_size({'width': 1600, 'height': 820})
         for name in ['Design studies', 'Travel journals', 'Winter photography']:
-            assert api.post('/api/v1/buckets', data={'name': name}).status == 201
+            assert api.post('/api/v1/buckets', headers=headers, data={'name': name}).status == 201
         for i, url in enumerate([None, '/', '/activity', '/admin/dashboard', '/settings/preferences'], 1):
             if url:
                 page.goto(url)
