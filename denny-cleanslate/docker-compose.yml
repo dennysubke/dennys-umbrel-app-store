@@ -1,0 +1,162 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-cleanslate_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: &id001
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - nginx
+    - -g
+    - daemon off;
+    volumes:
+    - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      client:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+  client:
+    image: ghcr.io/successible/cleanslate/client:v4.36.0@sha256:f2b3604f8e41e05a9c5c675bf407c86e890dbb9792a743244b5dc34c38f1f963
+    restart: on-failure
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3000/
+      interval: 10s
+      start_period: 90s
+      retries: 8
+    logging: *id001
+    user: 1000:1000
+    cap_drop:
+    - ALL
+  auth:
+    image: ghcr.io/successible/cleanslate/authentication-server:v4.36.0@sha256:fd8a0b2355e2d376062ff0fd3285414e3ac92cc80f97254908af3ccf1a7d7904
+    restart: on-failure
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1))
+      interval: 10s
+      start_period: 90s
+      retries: 8
+    logging: *id001
+    command:
+    - node
+    - /app/profile.cjs
+    volumes:
+    - ${APP_DATA_DIR}/profile.cjs:/app/profile.cjs:ro
+    environment:
+      HASURA_GRAPHQL_ADMIN_SECRET: ${APP_DENNY_CLEANSLATE_ADMIN:?Missing APP_DENNY_CLEANSLATE_ADMIN}
+      JWT_SIGNING_SECRET: ${APP_DENNY_CLEANSLATE_SIGNING:?Missing APP_DENNY_CLEANSLATE_SIGNING}
+      DIARY_PASS: ${APP_PASSWORD:?Missing password}
+      DOMAIN: ${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      HASURA_HOST: graphql:8080
+      NEXT_PUBLIC_USE_FIREBASE: 'false'
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    depends_on:
+      graphql:
+        condition: service_healthy
+  graphql:
+    image: ghcr.io/successible/cleanslate/graphql-server:v4.36.0@sha256:3691eb74aafe027d8492dbe0678f0b2fa170a4c082183835cd94329e6c063b5e
+    restart: on-failure
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/healthz?strict=true
+      interval: 10s
+      start_period: 90s
+      retries: 8
+    logging: *id001
+    environment:
+      HASURA_GRAPHQL_ADMIN_SECRET: ${APP_DENNY_CLEANSLATE_ADMIN:?Missing APP_DENNY_CLEANSLATE_ADMIN}
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:${APP_DENNY_CLEANSLATE_DATABASE:?Missing APP_DENNY_CLEANSLATE_DATABASE}@database:5432/postgres
+      HASURA_GRAPHQL_JWT_SECRET: '{"type": "HS256", "key": "${APP_DENNY_CLEANSLATE_SIGNING:?Missing APP_DENNY_CLEANSLATE_SIGNING}", "audience": "urn:${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}"}'
+      HASURA_GRAPHQL_CORS_DOMAIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: 'false'
+      HASURA_GRAPHQL_ENABLE_CONSOLE: 'false'
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup
+    depends_on:
+      database:
+        condition: service_healthy
+  database:
+    image: postgres:15.20@sha256:5d4ebd8c2a83b1322d09de54bbc5cf9aa452dad0437209204f6410603599b538
+    restart: on-failure
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      interval: 10s
+      start_period: 90s
+      retries: 8
+    logging: *id001
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_CLEANSLATE_DATABASE:?Missing APP_DENNY_CLEANSLATE_DATABASE}
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+networks:
+  frontend: {}
+  backend:
+    internal: true

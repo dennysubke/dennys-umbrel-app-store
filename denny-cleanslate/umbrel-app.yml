@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-cleanslate
+name: Clean Slate
+category: files
+version: "4.36.0"
+tagline: A food diary for meals, exercise and protein tracking
+port: 6744
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanslate/logo.png
+description: |-
+  Log a meal by searching for ingredients or enter just the calories and protein when you are short on time. Save your own foods and recipes for another day, record exercise and choose which numbers to show in your diary.
+
+  This package creates one personal profile. Enter the password shown by Umbrel in the Token field. Your journal is stored in PostgreSQL on Umbrel. Barcode searches use Open Food Facts and require internet access.
+releaseNotes: Clean Slate 4.36.0 adds automated browser tests for common diary tasks and updates dependencies.
+developer: successible
+website: https://cleanslate.sh
+repo: https://github.com/successible/cleanslate
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/552
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanslate/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanslate/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cleanslate/3.webp
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+defaultPassword: ""
