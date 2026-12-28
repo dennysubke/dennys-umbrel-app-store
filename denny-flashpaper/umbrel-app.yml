@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-flashpaper
+name: FlashPaper
+category: files
+version: "2.6.1"
+tagline: A one-time message service with a confirmation before reading
+port: 6786
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flashpaper/logo.png
+description: |-
+  Write a short message and send its one-time link to someone who already has access to your Umbrel. Opening the link shows a confirmation first. Once the recipient chooses to read the message, FlashPaper removes it from its active database.
+
+  Use the HTTPS address of your Umbrel. Treat each link as confidential and never share your Umbrel credentials. A recipient can still copy a message, and backups can retain older data.
+releaseNotes: This release rebuilds the container with PHP 8.5.13.
+developer: Andrew Paglusch
+website: https://github.com/AndrewPaglusch/FlashPaper
+repo: https://github.com/AndrewPaglusch/FlashPaper
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/AndrewPaglusch/FlashPaper
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flashpaper/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flashpaper/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flashpaper/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
