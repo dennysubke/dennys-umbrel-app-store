@@ -1,0 +1,112 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-tiny-tiny-rss_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/tt-rss/tt-rss-web-nginx:sha-df4b527@sha256:ea191d6d3b83e1b243522c21181536c165b67203933b51e193feeb09422e727d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_WEB_ROOT: /var/www/html/tt-rss
+      APP_BASE: ""
+      APP_UPSTREAM: reader
+    volumes:
+      - ${APP_DATA_DIR}/data/site:/var/www/html:ro
+    depends_on:
+      reader: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, 'http://127.0.0.1/index.php']
+      interval: 10s
+      timeout: 8s
+      retries: 10
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  reader:
+    image: ghcr.io/tt-rss/tt-rss:sha-df4b527@sha256:2713318681216482f4522bdd1fbd7df4caba962c03220ba7017f0e24910fb753
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    volumes:
+      - ${APP_DATA_DIR}/data/site:/var/www/html
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+    environment:
+      TTRSS_DB_TYPE: pgsql
+      TTRSS_DB_HOST: db
+      TTRSS_DB_USER: reader
+      TTRSS_DB_NAME: reader
+      TTRSS_DB_PASS: ${APP_DENNY_TINY_TINY_RSS_DB_PASSWORD:?Missing database credential}
+      TTRSS_SELF_URL_PATH: http://${DEVICE_DOMAIN_NAME}:6756
+      TTRSS_NO_STARTUP_PLUGIN_UPDATES: 'true'
+      ADMIN_USER_PASS: ${APP_PASSWORD:?Missing app password}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'test -f /var/www/html/tt-rss/.app_is_ready && php85 -r "exit(fsockopen(\"127.0.0.1\",9000) ? 0 : 1);"']
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  updater:
+    image: ghcr.io/tt-rss/tt-rss:sha-df4b527@sha256:2713318681216482f4522bdd1fbd7df4caba962c03220ba7017f0e24910fb753
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
+    volumes:
+      - ${APP_DATA_DIR}/data/site:/var/www/html
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+    environment:
+      TTRSS_DB_TYPE: pgsql
+      TTRSS_DB_HOST: db
+      TTRSS_DB_USER: reader
+      TTRSS_DB_NAME: reader
+      TTRSS_DB_PASS: ${APP_DENNY_TINY_TINY_RSS_DB_PASSWORD:?Missing database credential}
+      TTRSS_SELF_URL_PATH: http://${DEVICE_DOMAIN_NAME}:6756
+      TTRSS_NO_STARTUP_PLUGIN_UPDATES: 'true'
+    depends_on:
+      reader: {condition: service_healthy}
+    command: /opt/tt-rss/updater.sh
+    healthcheck:
+      test: [CMD-SHELL, 'pgrep -f "[u]pdate_daemon2.php" >/dev/null']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_TINY_TINY_RSS_PG_ADMIN:?Missing database admin credential}
+      APP_ROLE_PASSWORD: ${APP_DENNY_TINY_TINY_RSS_DB_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, reader, -d, reader]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true
