@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-pinry
+name: Pinry
+category: files
+version: "2.2.1"
+tagline: A visual pinboard for collecting images and design ideas
+port: 6737
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinry/logo.png
+description: |-
+  Collect design references, recipes or travel ideas as a wall of images. Upload a picture or paste an image URL, add a description and tags, then group related pins on boards. Search by tag when you want to find an idea again.
+
+  Choose Sign up to create your Pinry account after opening the app through Umbrel. Registration remains available behind Umbrel login. Use private boards for personal collections. Uploaded files and the SQLite database stay on your device.
+releaseNotes: Pinry now uses Django 5.2 LTS, Python 3.12 and Pillow 11. The updated proxy configuration preserves the port for HTTPS origin checks.
+developer: Pinry contributors
+website: https://pinry.github.io/pinry/
+repo: https://github.com/pinry/pinry
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/pinry/pinry
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinry/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinry/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pinry/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
