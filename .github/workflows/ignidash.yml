@@ -53,6 +53,12 @@ jobs:
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify login, core feature and persistence
         run: bash .github/tests/ignidash/install.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: diary
+          path: ${{ runner.temp }}/diary/*.png
+          retention-days: 1
+          if-no-files-found: error
       - name: Remove disposable test host
         if: always()
         run: |

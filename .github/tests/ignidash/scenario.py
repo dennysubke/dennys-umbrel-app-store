@@ -17,6 +17,14 @@ def verify(page, phase, fixture, version):
         page.get_by_role('button', name='Create', exact=True).click()
         dialog = page.get_by_role('dialog')
         dialog.get_by_label('Name').fill(name)
+        from pathlib import Path
+        path = Path(os.environ['RUNNER_TEMP']) / 'diary'
+        path.mkdir(exist_ok=True)
+        page.set_viewport_size(dict(width=1200,height=573))
+        page.mouse.move(2,2)
+        dialog.get_by_label('Name').blur()
+        page.wait_for_timeout(900)
+        page.screenshot(path=path/'03.png')
         dialog.get_by_role('button', name=re.compile('create|save', re.I)).click()
     page.get_by_text(name, exact=True).filter(visible=True).first.wait_for()
     assert any(url.scheme == 'wss' and url.netloc == urlsplit(page.url).netloc and url.path.endswith('/sync') for url in connections)
