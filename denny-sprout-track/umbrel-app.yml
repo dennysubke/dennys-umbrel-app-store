@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-sprout-track
+name: Sprout Track
+category: files
+version: "1.6.8"
+tagline: A shared baby log for feeds, naps and diaper changes
+port: 6735
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sprout-track/logo.png
+description: |-
+  When did your baby last eat, and how long was the afternoon nap? Record feeds, sleep, diaper changes and milestones in a family log. Review the day together, find past entries and export a report for your next appointment.
+
+  For non-commercial use only. Open the first-run wizard with the factory PIN listed in the upstream README. Change the PIN and the family manager password before entering personal data. Umbrel login stays enabled. This package uses local SQLite storage without push notifications.
+releaseNotes: Record different amounts and units for each food in a meal, use timers in Nursery Mode and import Huckleberry records.
+developer: Oak and Sprout
+website: https://www.sprout-track.com
+repo: https://github.com/Oak-and-Sprout/sprout-track
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/543
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sprout-track/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sprout-track/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sprout-track/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
