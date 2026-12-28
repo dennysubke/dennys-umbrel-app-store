@@ -16,10 +16,10 @@ def verify(page, phase, fixture, version):
         form.locator('[name=itemUrlOrName]').fill(name)
         form.locator('[name=note]').fill(note)
         form.locator('input[type=submit]').first.click()
-        page.get_by_text(name, exact=True).first.wait_for()
+        page.get_by_text(name, exact=True).filter(visible=True).first.wait_for()
     if phase == 'install':
         add('Stoneware coffee mug', 'Forest green, with a large handle')
-    page.get_by_text('Stoneware coffee mug', exact=True).first.wait_for()
+    page.get_by_text('Stoneware coffee mug', exact=True).filter(visible=True).first.wait_for()
     assert urlsplit(page.url).path.rstrip('/') == '/wishlist/Robin'
     if phase == 'restart':
         from pathlib import Path
