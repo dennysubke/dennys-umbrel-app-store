@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-tiny-tiny-rss
+name: Tiny Tiny RSS
+category: media
+version: "2026.12.27"
+tagline: A feed reader with filters, labels and separate user accounts
+port: 6756
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tiny-tiny-rss/logo.png
+description: |-
+  Follow independent blogs, newspapers and release announcements from a single inbox. Group your feeds by topic and use filters to label stories or skip headlines you never read.
+
+  Star articles to revisit them later. Create separate accounts so each reader has their own subscriptions and unread counts. A background worker checks for new articles even when your browser is closed.
+
+  Sign in as admin with the password shown by Umbrel. This password is reapplied at every start. Create a regular account for everyday reading.
+releaseNotes: This snapshot of the stable main branch groups queries for article counters to reduce database work. The version follows the upstream commit date.
+developer: Tiny Tiny RSS contributors
+website: https://tt-rss.org/
+repo: https://github.com/tt-rss/tt-rss
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/tt-rss/tt-rss
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tiny-tiny-rss/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tiny-tiny-rss/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tiny-tiny-rss/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
