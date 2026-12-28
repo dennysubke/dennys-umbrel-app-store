@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-davis
+name: Davis
+category: files
+version: "5.6.4"
+tagline: A CalDAV and CardDAV server for calendars and contacts
+port: 6788
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-davis/logo.png
+description: |-
+  Manage calendars and address books on Umbrel and sync them with your phone or desktop. Create separate users, choose who can share a calendar and review the server status in your browser.
+
+  Sign in to the dashboard as admin with the password shown by Umbrel. Create a separate Davis user for each person who needs to sync. Connect your client to the HTTPS address of the app at /dav/ using that user’s credentials.
+releaseNotes: This release includes bug fixes and an optional update check that stays off by default.
+developer: tchap
+website: https://github.com/tchapi/davis
+repo: https://github.com/tchapi/davis
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/tchapi/davis
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-davis/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-davis/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-davis/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
