@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-spendspentspent_web_1
+      APP_PORT: 9001
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: gonzague/spendspentspent:2.16.1@sha256:787c45afdf6e0a6679e568b372e75225420b96c19678297373fc222d074883e5
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DB_PATH: jdbc:postgresql://db:5432/sss
+      DB_USER: sss
+      TIMEZONE: UTC
+      FILES_PATH: /app-files
+      ALLOW_SIGNUP: '1'
+      HOME: /tmp
+      SALT: ${APP_DENNY_SPENDSPENTSPENT_SALT:?Missing APP_DENNY_SPENDSPENTSPENT_SALT}
+      DB_PASSWORD: ${APP_DENNY_SPENDSPENTSPENT_DB_PASSWORD:?Missing APP_DENNY_SPENDSPENTSPENT_DB_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/receipts:/app-files
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - 'exec 3<>/dev/tcp/127.0.0.1/9001; printf "GET /config HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; read -r proto code rest <&3; test "$$code" = 200'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_SPENDSPENTSPENT_PG_ADMIN:?Missing database admin credential}
+      SSS_DB_PASSWORD: ${APP_DENNY_SPENDSPENTSPENT_DB_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, sss, -d, sss]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true
