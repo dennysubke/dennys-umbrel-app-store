@@ -1,0 +1,103 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-mantium_web_1
+      APP_PORT: 8501
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/diogovalentte/mantium-dashboard:v6.12.1@sha256:b3d4cc2265ba30f68d1c5d99eb3a5775b9f6c78a85832cc2487016673916bc4e
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      API_ADDRESS: http://api:8080
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: 'false'
+      STREAMLIT_BROWSER_SERVER_ADDRESS: ${DEVICE_DOMAIN_NAME}
+      STREAMLIT_BROWSER_SERVER_PORT: ${APP_PROXY_PORT}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=4)
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  api:
+    image: ghcr.io/diogovalentte/mantium-api:v6.12.1@sha256:34fdff51bfc0fe445ed4a90a0005cffdd1db475d5c7523d8cb9ee5db1b6aa907
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontend, backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: mantium
+      POSTGRES_USER: mantium
+      POSTGRES_PASSWORD: ${APP_DENNY_MANTIUM_DB_PASSWORD:?Missing database credential}
+      UPDATE_MANGAS_PERIODICALLY: 'false'
+      ALLOW_PRIVATE_URLS: 'false'
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |-
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /v1/health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          read -r proto code rest <&3
+          test "$$code" = 200
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_MANTIUM_PG_ADMIN:?Missing database admin credential}
+      APP_ROLE_PASSWORD: ${APP_DENNY_MANTIUM_DB_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, mantium, -d, mantium]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true

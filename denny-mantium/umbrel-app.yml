@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-mantium
+name: Mantium
+category: media
+version: "6.12.1"
+tagline: A manga tracker for following chapters across sites
+port: 6752
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mantium/logo.png
+description: |-
+  See which series have new chapters without checking each site separately. Mantium compares the latest release with the last chapter you marked as read. Switch between a cover grid and a compact list, or filter by reading status.
+
+  Add a series by searching a supported source or pasting a link. Mantium retrieves metadata and covers from external sites and links back to the source for reading. It does not download chapter images.
+
+  Open the dashboard through Umbrel. Everyone with access shares the same library. Source availability varies, and sites that require extra browser verification may not work.
+releaseNotes: Mantium 6.12.1 updates the KLManga domain and improves handling of proxy addresses with credentials.
+developer: Diogo Valentim
+website: https://github.com/diogovalentte/mantium
+repo: https://github.com/diogovalentte/mantium
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/diogovalentte/mantium
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mantium/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mantium/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mantium/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
