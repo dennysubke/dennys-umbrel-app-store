@@ -1,0 +1,5 @@
+export APP_DENNY_BEWCLOUD_JWT_SECRET="$(derive_entropy "app-denny-bewcloud-seed-signing")"
+export APP_DENNY_BEWCLOUD_PASSWORD_SALT="$(derive_entropy "app-denny-bewcloud-seed-password-salt")"
+export APP_DENNY_BEWCLOUD_MFA_KEY="$(derive_entropy "app-denny-bewcloud-seed-mfa-key")"
+export APP_DENNY_BEWCLOUD_MFA_SALT="$(derive_entropy "app-denny-bewcloud-seed-mfa-salt")"
+export APP_DENNY_BEWCLOUD_POSTGRESQL_PASSWORD="$(derive_entropy "app-denny-bewcloud-seed-database")"

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+[ ! -L files ] || exit 1
+install -d -o 1993 -g 1993 -m 0750 files
