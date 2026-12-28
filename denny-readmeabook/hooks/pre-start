@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+umask 077
+# initdb requires an empty directory on first boot. Remove only the empty packaging marker.
+pg="${APP_DATA_ROOT:-${APP_DATA_DIR}/data}/postgres"
+[ ! -L "$pg" ] || exit 1
+if [ ! -e "$pg/PG_VERSION" ] && [ -f "$pg/.gitkeep" ] && [ ! -s "$pg/.gitkeep" ] && [ ! -L "$pg/.gitkeep" ]; then
+  rm -- "$pg/.gitkeep"
+fi
+folder="${UMBREL_ROOT:?}/home/Downloads/ReadMeABook"
+setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$folder/incoming" "$folder/library/audiobooks"

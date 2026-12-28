@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-readmeabook
+name: ReadMeABook
+category: media
+version: "1.4.0"
+tagline: An audiobook request manager for Plex and Audiobookshelf
+port: 6763
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readmeabook/logo.png
+description: |-
+  Browse audiobook series, compare editions and follow a request from approval to library import. Readers can check the status of their own requests while an administrator manages the queue.
+
+  You need an existing Audiobookshelf library or a Plex audiobook library with the Audnexus agent, plus Prowlarr and a compatible download client. These services are not included. They must accept API connections from ReadMeABook. Follow the setup wizard and select the Audible region that matches your library.
+
+  ReadMeABook can move and rename files in its dedicated folders under Downloads. Only use sources and books you have permission to access and copy. External searches can disclose your interests to the configured services.
+releaseNotes: Version 1.4.0 disables request approval with API tokens by default. Review permissions before enabling integrations.
+developer: kikootwo
+website: https://github.com/kikootwo/ReadMeABook
+repo: https://github.com/kikootwo/ReadMeABook
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/571
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readmeabook/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readmeabook/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-readmeabook/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
