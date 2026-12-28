@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-mydia_web_1
+      APP_PORT: 4000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/getmydia/mydia:0.21.0@sha256:5c135c556b4a4e20d19ce5b36e6dcb4e125aeaf5726942879956d6680208e793
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PHX_HOST: ${DEVICE_DOMAIN_NAME}
+      PHX_CHECK_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      ENABLE_PLAYER: 'false'
+      PUID: '1000'
+      PGID: '1000'
+      MOVIES_PATH: /media/library/movies
+      TV_PATH: /media/library/tv
+      SECRET_KEY_BASE: ${APP_DENNY_MYDIA_SECRET_KEY_BASE:?Missing APP_DENNY_MYDIA_SECRET_KEY_BASE}
+      GUARDIAN_SECRET_KEY: ${APP_DENNY_MYDIA_GUARDIAN_SECRET_KEY:?Missing APP_DENNY_MYDIA_GUARDIAN_SECRET_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${UMBREL_ROOT}/home/Videos/Mydia:/media
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:4000/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
