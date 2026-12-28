@@ -23,7 +23,9 @@ def verify(page, phase, fixture, version):
     if initial:
         page.get_by_text('Add Website', exact=True).first.click()
         page.get_by_label('Domain Name').fill('example.org')
-        page.get_by_text('Add Website', exact=True).last.click()
+        page.get_by_label('Domain Name').press('Enter')
+        page.wait_for_url('**/example.org*')
+        page.goto('/')
     expect(page.get_by_text('example.org', exact=True).first).to_be_visible(timeout=15000)
     remote = page.context.browser.new_context()
     try:
