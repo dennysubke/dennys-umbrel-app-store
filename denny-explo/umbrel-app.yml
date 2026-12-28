@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-explo
+name: Explo
+category: media
+version: "1.2.0"
+tagline: A playlist scheduler for ListenBrainz recommendations
+port: 6761
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-explo/logo.png
+description: |-
+  Turn your ListenBrainz listening history into a regular playlist for your own music server. Choose a weekly selection or daily mixes, set a schedule and tell Explo which library to update. You can also use its discovery API mode when you have little listening history.
+
+  Sign in as admin with the password shown by Umbrel. The setup wizard needs a ListenBrainz account and token, plus a compatible music system such as Jellyfin or a Subsonic server. Connect only trusted services. They must be reachable from Explo and accept API requests without a separate browser login.
+
+  Only use sources and music you have permission to access and copy. Files in Music/Explo are writable by the app. Keep your existing collection outside this folder and back it up separately.
+releaseNotes: Version 1.2.0 adds a Lidarr integration for requesting albums from a playlist. It requires a separate Lidarr instance.
+developer: Markus Kuuse
+website: https://github.com/LumePart/Explo/wiki
+repo: https://github.com/LumePart/Explo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/LumePart/Explo
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-explo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-explo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-explo/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: ""
