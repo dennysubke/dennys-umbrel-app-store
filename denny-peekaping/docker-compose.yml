@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-peekaping_web_1
+      APP_PORT: 8383
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/0xfurai/peekaping:0.2.1@sha256:89c87fa6c1170613915ecd90534730c988367b659521740b648faacb3bc28ba5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CLIENT_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      DB_TYPE: sqlite
+      SIGNUP_MODE: invite
+      TELEMETRY: 'off'
+      ERROR_REPORTING: 'off'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/monitoring:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8383/api/v1/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

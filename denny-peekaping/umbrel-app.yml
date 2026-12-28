@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-peekaping
+name: Peekaping
+category: networking
+version: "0.2.1"
+tagline: An uptime monitor with response charts and incident alerts
+port: 6741
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peekaping/logo.png
+description: |-
+  Check that a service responds and see how long each request takes. Compare a slow period with recent outages, review failed checks and send alerts to a notification channel when a service goes down or recovers.
+
+  Create the first administrator account and name your workspace. This edition runs the web interface, local probe and SQLite database together. Umbrel login protects the dashboard and status pages, so they are not public links.
+releaseNotes: Version 0.2.1 prevents MySQL checks from reading local files through a connection option.
+developer: 0xfurai
+website: https://peekaping.com
+repo: https://github.com/0xfurai/peekaping
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/549
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peekaping/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peekaping/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-peekaping/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
