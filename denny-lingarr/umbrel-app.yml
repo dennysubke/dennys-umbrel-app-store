@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-lingarr
+name: Lingarr
+category: media
+version: "1.5.0"
+tagline: A subtitle translator for movies and TV shows
+port: 6765
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lingarr/logo.png
+description: |-
+  Translate subtitles for your movie and TV libraries. Pick source and target languages, put translation services in order and track jobs from the dashboard. If a service fails, Lingarr can try the next one in your list.
+
+  Create an account on first launch. Connect your media managers and a compatible translation service such as LibreTranslate. These services are not bundled. Remote providers receive subtitle text and may charge for use.
+
+  Lingarr can write to Videos/Lingarr/movies and Videos/Lingarr/tv in Umbrel Files. Back up your subtitles before enabling automation.
+releaseNotes: Version 1.5.0 supports an ordered list of translation services with individual settings and prompts.
+developer: Lingarr
+website: https://github.com/lingarr-translate/lingarr
+repo: https://github.com/lingarr-translate/lingarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/573
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lingarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lingarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lingarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
