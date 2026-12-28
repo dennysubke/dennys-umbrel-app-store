@@ -32,7 +32,8 @@ def verify(page, phase, fixture, version):
         page.goto('/users/')
     api = page.context.browser.new_context(base_url=page.url.split('/users/')[0]).request
     endpoint = '/dav/calendars/studio/default/'
-    assert api.fetch(endpoint, method='PROPFIND', headers={'Depth': '0'}).status == 401
+    challenge = api.fetch(endpoint, method='PROPFIND', headers={'Depth': '0'}, max_redirects=0)
+    assert challenge.status == 401, challenge.status
     auth = base64.b64encode(('studio:' + key.read_text()).encode()).decode()
     response = api.fetch(endpoint, method='PROPFIND', headers={'Depth': '0', 'Authorization': 'Basic ' + auth})
     assert response.status == 207 and 'multistatus' in response.text()

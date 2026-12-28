@@ -7,7 +7,7 @@ services:
       APP_HOST: denny-davis_web_1
       APP_PORT: 9000
       PROXY_AUTH_ADD: 'true'
-      PROXY_AUTH_WHITELIST: /dav/,/.well-known/caldav,/.well-known/carddav
+      PROXY_AUTH_WHITELIST: /dav/*,/.well-known/caldav,/.well-known/carddav
   web:
     image: ghcr.io/tchapi/davis-standalone:5.6.4@sha256:9e05152f92b62a32e2c42672bcf983b9a5c4fec3b410aca5002990442fe97e3c
     command:
