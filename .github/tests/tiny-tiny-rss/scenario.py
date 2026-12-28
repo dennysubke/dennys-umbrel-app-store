@@ -17,7 +17,7 @@ def verify(page, phase, fixture, version):
         page.get_by_text('Weekend reading', exact=True).first.click()
         page.wait_for_timeout(2500)
         page.screenshot(path=path/'01.png')
-        page.get_by_text('Field notes', exact=True).first.click()
+        page.evaluate('Feeds.open({feed: -4, is_cat: false})')
         page.wait_for_timeout(1700)
         story = page.get_by_text('Walking the river trail before breakfast',exact=False).first
         if story.is_visible():

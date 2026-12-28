@@ -149,14 +149,13 @@ for phase in "${phases[@]}"; do
   if [[ $phase == install ]]; then
     host docker exec "${app}_db_1" psql -U reader -d reader -v ON_ERROR_STOP=1 -c "INSERT INTO ttrss_feed_categories(owner_uid,title) SELECT id,'Weekend reading' FROM ttrss_users WHERE login='admin'"
     host docker exec "${app}_db_1" psql -U reader -d reader -v ON_ERROR_STOP=1 -c "INSERT INTO ttrss_feeds(owner_uid,title,feed_url,cat_id,last_updated,update_interval) SELECT owner_uid,'Field notes','https://example.invalid/feed',id,NOW(),-1 FROM ttrss_feed_categories WHERE title='Weekend reading'"
-    host docker exec -i "${app}_db_1" psql -U reader -d reader -v ON_ERROR_STOP=1 <<'SQL'
+    host docker exec "${app}_db_1" psql -U reader -d reader -v ON_ERROR_STOP=1 -c "
 WITH articles AS (
 INSERT INTO ttrss_entries(title,guid,link,updated,content,content_hash,date_entered,date_updated,author)
 SELECT title,'field-'||n,'https://example.invalid/'||n,now()-n*interval '1 hour','<p>Leave the main path just before the old wooden bridge. A narrow trail follows the river upstream through a stand of silver birches.</p><h3>At the water’s edge</h3><p>Look for the pale line of stones on the far bank. It marks the height of the last winter flood. In summer, the same stones make a sunny perch for grey wagtails.</p>',md5(title),now(),now(),'Field notes'
 FROM unnest(ARRAY['Walking the river trail before breakfast','The quiet return of the red kite','What to pack for a night under the stars','A pocket guide to woodland birds','Five ways to read a weather map','Finding shelter on a windy ridge','The first frost of the season','Sketching the coast in watercolour','Following an old railway through the hills','A field journal for every season','Learning the names of wildflowers','How to navigate by the stars']) WITH ORDINALITY AS t(title,n) RETURNING id,guid)
 INSERT INTO ttrss_user_entries(ref_id,uuid,feed_id,owner_uid,marked,tag_cache,label_cache)
-SELECT a.id,md5(a.guid),f.id,f.owner_uid,a.id%3=0,'','' FROM articles a CROSS JOIN ttrss_feeds f WHERE f.title='Field notes';
-SQL
+SELECT a.id,md5(a.guid),f.id,f.owner_uid,a.id%3=0,'','' FROM articles a CROSS JOIN ttrss_feeds f WHERE f.title='Field notes';"
   fi
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
