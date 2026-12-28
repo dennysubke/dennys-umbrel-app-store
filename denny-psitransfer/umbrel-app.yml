@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-psitransfer
+name: PsiTransfer
+category: files
+version: "2.4.8"
+tagline: A temporary file drop with resumable uploads and optional passwords
+port: 6782
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-psitransfer/logo.png
+description: |-
+  Drop files onto the upload page, add a note to each one and choose when the transfer should expire. A single link lets the recipient download individual files or retrieve the whole collection as an archive.
+
+  Choose a one-time download for a quick handoff, or use a timed link and add a password. Keep a separate copy of important files. Transfers are designed to expire.
+
+  The Umbrel login protects both uploads and downloads. Only share links with people who already have trusted access to the same Umbrel. No separate PsiTransfer account is required.
+releaseNotes: Version 2.4.8 fixes password handling when locking an upload and rejects invalid transfer identifiers.
+developer: Christoph Wiechert
+website: https://github.com/psi-4ward/psitransfer
+repo: https://github.com/psi-4ward/psitransfer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/psi-4ward/psitransfer
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-psitransfer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-psitransfer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-psitransfer/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
