@@ -1,0 +1,90 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-tradetally_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: potentialmidas/tradetally:2.21.2@sha256:f6c138afc83c3f19f6fd5dd2750a3b2df6617e98e5f23899e0a819fb2477af85
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      DB_HOST: db
+      DB_NAME: journal
+      DB_USER: journal
+      DB_PORT: '5432'
+      INSTANCE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      FRONTEND_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      REGISTRATION_MODE: approval
+      VITE_POSTHOG_ENABLED: 'false'
+      TELEMETRY_DISABLED: 'true'
+      ENABLE_PRICE_MONITORING: 'false'
+      ENABLE_BROKER_SYNC_SCHEDULER: 'false'
+      ENABLE_TRADE_ENRICHMENT: 'false'
+      ENABLE_PRICE_HISTORY_SCHEDULER: 'false'
+      ENABLE_OPTIONS_SCHEDULER: 'false'
+      ENABLE_WEEKLY_DIGESTS: 'false'
+      ENABLE_SWAGGER: 'false'
+      BILLING_ENABLED: 'false'
+      JWT_SECRET: ${APP_DENNY_TRADETALLY_JWT_SECRET:?Missing APP_DENNY_TRADETALLY_JWT_SECRET}
+      BROKER_ENCRYPTION_KEY: ${APP_DENNY_TRADETALLY_BROKER_ENCRYPTION_KEY:?Missing APP_DENNY_TRADETALLY_BROKER_ENCRYPTION_KEY}
+      DB_PASSWORD: ${APP_DENNY_TRADETALLY_DB_PASSWORD:?Missing APP_DENNY_TRADETALLY_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/backend/uploads
+      - ${APP_DATA_DIR}/data/files:/app/backend/src/data
+      - ${APP_DATA_DIR}/data/logs:/app/backend/src/logs
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_PASSWORD: ${APP_DENNY_TRADETALLY_PG_ADMIN:?Missing database admin credential}
+      APP_ROLE_PASSWORD: ${APP_DENNY_TRADETALLY_DB_PASSWORD:?Missing database credential}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, journal, -d, journal]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true
