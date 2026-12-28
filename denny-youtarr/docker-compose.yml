@@ -1,0 +1,85 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-youtarr_web_1
+      APP_PORT: 3011
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: dialmaster/youtarr:v1.97.2@sha256:6467cdd6cfb186a539d2c103bc3c0ab7001550af99319dbca904af2cab5954c5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DB_HOST: db
+      DB_USER: youtarr
+      DB_NAME: youtarr
+      DB_PORT: '3306'
+      IN_DOCKER_CONTAINER: '1'
+      YOUTUBE_OUTPUT_DIR: /usr/src/app/data
+      AUTH_ENABLED: 'true'
+      EXTERNAL_API_ENABLED: 'false'
+      AUTH_PRESET_USERNAME: admin
+      AUTH_PRESET_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      DB_PASSWORD: ${APP_DENNY_YOUTARR_DB_PASSWORD:?Missing APP_DENNY_YOUTARR_DB_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/images:/app/server/images
+      - ${APP_DATA_DIR}/data/jobs:/app/jobs
+      - ${UMBREL_ROOT}/home/Videos/Youtarr:/usr/src/app/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:3011/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: youtarr
+      MARIADB_USER: youtarr
+      MARIADB_PASSWORD: ${APP_DENNY_YOUTARR_DB_PASSWORD:?Missing database password}
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_YOUTARR_DB_ADMIN:?Missing database admin password}
+      MARIADB_ROOT_HOST: localhost
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true

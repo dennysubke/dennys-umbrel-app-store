@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-youtarr
+name: Youtarr
+category: media
+version: "1.97.2"
+tagline: A YouTube archive manager with scheduled channel downloads
+port: 6776
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-youtarr/logo.png
+description: |-
+  Organize a local collection of YouTube videos by channel. Choose which uploads to archive, schedule downloads and review the queue. Filter your library by channel and browse regular videos, Shorts and streams separately.
+
+  Sign in as admin with the password provided by Umbrel. This password is reapplied on every restart. Youtarr stores videos in Videos/Youtarr in Umbrel Files. Check available space before enabling a schedule.
+
+  Only download content you are authorized to archive and respect the service's terms. No external API access is enabled by this package.
+releaseNotes: Version 1.97.2 fixes an issue where empty folders could block downloads.
+developer: Christopher G Dial
+website: https://youtarr.com
+repo: https://github.com/DialmasterOrg/Youtarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/DialmasterOrg/Youtarr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-youtarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-youtarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-youtarr/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: ""
