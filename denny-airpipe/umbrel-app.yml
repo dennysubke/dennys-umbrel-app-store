@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-airpipe
+name: AirPipe
+category: files
+version: "5.2.0"
+tagline: An encrypted file transfer relay for your own devices
+port: 6727
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airpipe/logo.png
+description: |-
+  Move a file from your laptop to your phone without setting up a shared folder. Open the mailbox at /send, drop in your files and use the passphrase or private link on your other device. Your browser encrypts the files before uploading them.
+
+  Sign in to Umbrel on both devices and use the local HTTPS hostname. The mailbox holds encrypted data for ten minutes at most. A restart clears pending transfers. Save the download before closing the page and keep the original until you check it.
+releaseNotes: AirPipe 5.2.0 checks transfer sizes, reports mistyped passphrases sooner and detects interrupted direct connections faster.
+developer: Sanyam Garg
+website: https://github.com/Sanyam-G/Airpipe
+repo: https://github.com/Sanyam-G/Airpipe
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/537
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airpipe/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airpipe/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airpipe/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
