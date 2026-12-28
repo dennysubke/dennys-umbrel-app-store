@@ -1,0 +1,46 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-readmeabook_web_1
+      APP_PORT: 3030
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/kikootwo/readmeabook:1.4.0@sha256:0a25c054677cd3c72961ccec4aa3b030387ebea99c32b439ca9739c2780f5409
+    restart: on-failure
+    stop_grace_period: 90s
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/cache:/app/cache
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/data/redis:/var/lib/redis
+      - ${UMBREL_ROOT}/home/Downloads/ReadMeABook/incoming:/downloads
+      - ${UMBREL_ROOT}/home/Downloads/ReadMeABook/library:/media
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:3030/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
