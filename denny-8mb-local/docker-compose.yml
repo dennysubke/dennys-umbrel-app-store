@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-8mb-local_web_1
+      APP_PORT: 8001
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: jms1717/8mblocal:144.0.1.0@sha256:3871e51c825f5b7e654163083be8fa9cef60564ac29c227fba03a2e04b42ad00
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      REDIS_URL: redis://127.0.0.1:6379/0
+      SETTINGS_FILE: /app/state/settings.json
+      ENV_FILE: /app/state/.env
+      HISTORY_FILE: /app/state/history.json
+      FOLDER_WATCH_STATE_FILE: /app/state/folder_watch_state.json
+      MEDIA_STORAGE: disk
+      TMPDIR: /app/uploads/.tmp
+      HOME: /tmp
+      MAX_UPLOAD_SIZE_MB: '1024'
+      WORKER_CONCURRENCY: '1'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+      - ${APP_DATA_DIR}/data/outputs:/app/outputs
+      - ${APP_DATA_DIR}/data/state:/app/state
+      - ${APP_DATA_DIR}/data/redis:/var/lib/redis
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/readyz', timeout=3).read()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
