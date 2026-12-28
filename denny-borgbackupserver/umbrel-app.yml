@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-borgbackupserver
+name: Borg Backup Server
+category: files
+version: "2.102.5"
+tagline: A control panel for scheduling and monitoring Borg backups
+port: 6716
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-borgbackupserver/logo.png
+description: |-
+  Manage backup plans, repositories and restores for multiple computers from a browser. Review the job queue and storage usage, then inspect individual runs to see which backups need attention.
+
+  Install a separate Borg Backup Server agent on each client. This package is designed for preinstalled agents on a trusted network. Agents poll with their own tokens over HTTPS and transfer backup data over SSH on TCP port 6717. The dashboard stays behind Umbrel login.
+releaseNotes: Borg Backup Server 2.102.5 introduces a repository lock that detects client-side archive deletions and lets administrators review changes before pruning or compacting a local repository.
+developer: Marc Pope
+website: https://www.borgbackupserver.com
+repo: https://github.com/marcpope/borgbackupserver
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/marcpope/borgbackupserver
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-borgbackupserver/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-borgbackupserver/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-borgbackupserver/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
