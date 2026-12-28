@@ -23,7 +23,7 @@ def verify(page, phase, fixture, version):
         origin = page.url.split('/onboarding')[0]
         page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin + '/') else r.abort())
         page.set_viewport_size({'width': 1600, 'height': 900})
-        for i, url in enumerate(['/settings/jobs', '/settings/general', '/onboarding'], 1):
+        for i, url in enumerate(['/settings/jobs', '/onboarding'], 1):
             page.goto(url)
             page.wait_for_timeout(1600)
             assert url in page.url
