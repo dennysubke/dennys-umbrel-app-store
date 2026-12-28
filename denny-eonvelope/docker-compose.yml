@@ -1,0 +1,88 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-eonvelope_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  db:
+    image: mariadb:11.8.6@sha256:78a5047d3ba33975f183f183c2464cc7f1eab13ec8667e57cc9a5821d6da7577
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    environment:
+      MARIADB_DATABASE: email_archive_django
+      MARIADB_USER: archive
+      MARIADB_PASSWORD: ${APP_DENNY_EONVELOPE_DATABASE_PASSWORD:?Missing database password}
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_EONVELOPE_ROOT:?Missing database root password}
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 10
+  web:
+    image: nginx:1.30.2-alpine@sha256:5f979dcfed4ce6461873f087e8c980d6e29b084b9e8776d9704a7e989b5f4898
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [frontend]
+    security_opt: ['no-new-privileges:true']
+    depends_on:
+      archive:
+        condition: service_started
+    volumes:
+      - ${APP_DATA_DIR}/proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/users/login/']
+      start_period: 150s
+      interval: 10s
+      timeout: 8s
+      retries: 10
+  archive:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: dacid99/eonvelope:0.9.0@sha256:37abb5c3dfb12ef1e3394d748c2611ec1c834947ca828d614bbdf285721e4b2f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE: email_archive_django
+      DATABASE_USER: archive
+      DJANGO_SUPERUSER_PASSWORD: ${APP_PASSWORD}
+      ALLOWED_HOSTS: ${DEVICE_DOMAIN_NAME}
+      CSRF_TRUSTED_ORIGINS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      REGISTRATION_ENABLED: 'False'
+      DATABASE_PASSWORD: ${APP_DENNY_EONVELOPE_DATABASE_PASSWORD:?Missing APP_DENNY_EONVELOPE_DATABASE_PASSWORD}
+      SECRET_KEY: ${APP_DENNY_EONVELOPE_SECRET_KEY:?Missing APP_DENNY_EONVELOPE_SECRET_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/archive:/mnt/archive
+      - ${APP_DATA_DIR}/data/logs:/var/log/eonvelope
+    healthcheck:
+      test:
+        - CMD
+        - django-admin
+        - health_check
+        - health_check
+        - --no-http
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true

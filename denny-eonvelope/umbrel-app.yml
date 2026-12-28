@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-eonvelope
+name: Eonvelope
+category: files
+version: "0.9.0"
+tagline: An email archive for searching messages and attachments
+port: 6787
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eonvelope/logo.png
+description: |-
+  Keep a searchable copy of your mail on Umbrel. Connect a mailbox, choose what to retrieve and browse archived conversations by date or correspondent. You can also import saved messages into a mailbox and download copies later.
+
+  Sign in as admin with the password shown by Umbrel. This installation uses the minimal configuration for manual archiving. Scheduled jobs and background monitoring are not included. Keep a separate backup of important email.
+releaseNotes: This version upgrades Django to 6.0 and updates dependencies.
+developer: David Aderbauer and the Eonvelope contributors
+website: https://eonvelope.readthedocs.io/latest/
+repo: https://github.com/Dacid99/Eonvelope
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/592
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eonvelope/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eonvelope/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-eonvelope/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
