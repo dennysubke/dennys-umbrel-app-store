@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-workout-challenge
+name: Workout Challenge
+category: files
+version: "0.23.4"
+tagline: A fitness challenge tracker for friends and teams
+port: 6745
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-challenge/logo.png
+description: |-
+  Organize a step challenge with friends or compare workout minutes across teams. Choose what counts toward the competition, log activities by hand and follow changes in the standings. Your personal dashboard shows active days, training time and progress toward your own goals.
+
+  Create an account with an email address and a password. Participants need access through Umbrel as well as their own Workout Challenge accounts. This package supports manual activity entry without a wearable. Strava sync, email delivery and AI features are not configured.
+releaseNotes: This package uses production tag 0.23.4 with the bundled web interface, Django API and background workers.
+developer: vanalmsick
+website: https://github.com/vanalmsick/workout_challenge
+repo: https://github.com/vanalmsick/workout_challenge
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/553
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-challenge/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-challenge/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-workout-challenge/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,80 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-workout-challenge_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: vanalmsick/workout_challenge:0.23.4@sha256:cc64c3f4a0fb5b49a9122a5caa1dd1d14cddbb09174ca4cddf3da31d5b3240f8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      MAIN_HOST: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      HOSTS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT},https://${DEVICE_DOMAIN_NAME},http://localhost,http://127.0.0.1
+      POSTGRES_HOST: database
+      POSTGRES_DB: workoutchallenge
+      POSTGRES_USER: postgres
+      DEBUG: 'false'
+      SECRET_KEY: ${APP_DENNY_WORKOUT_CHALLENGE_SECRET_KEY:?Missing APP_DENNY_WORKOUT_CHALLENGE_SECRET_KEY}
+      POSTGRES_PASSWORD: ${APP_DENNY_WORKOUT_CHALLENGE_POSTGRES_PASSWORD:?Missing APP_DENNY_WORKOUT_CHALLENGE_POSTGRES_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/activity:/workout_challenge/src-backend/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1/healthz && nc -z 127.0.0.1 8000 && nc -z 127.0.0.1 6379
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      database:
+        condition: service_healthy
+  database:
+    image: postgres:15.20@sha256:5d4ebd8c2a83b1322d09de54bbc5cf9aa452dad0437209204f6410603599b538
+    restart: on-failure
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      - -d
+      - workoutchallenge
+      interval: 10s
+      start_period: 90s
+      retries: 8
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_WORKOUT_CHALLENGE_POSTGRES_PASSWORD:?Missing APP_DENNY_WORKOUT_CHALLENGE_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: workoutchallenge
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+networks:
+  frontend: {}
+  backend:
+    internal: true
