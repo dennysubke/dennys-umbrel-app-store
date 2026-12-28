@@ -1,0 +1,40 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-storyden_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/southclaws/storyden:1.26.17@sha256:78bdc4d7b2134fc65ec04262364382edd3040ad6534a0deb1b116c7a6a99036d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUBLIC_WEB_ADDRESS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      PUBLIC_API_ADDRESS: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      JWT_SECRET: ${APP_DENNY_STORYDEN_JWT_SECRET:?Missing APP_DENNY_STORYDEN_JWT_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/data/community:/storyden/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:8000/register').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

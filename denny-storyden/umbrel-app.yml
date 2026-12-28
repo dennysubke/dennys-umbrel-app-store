@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-storyden
+name: Storyden
+category: social
+version: "1.26.17"
+tagline: A community forum with discussion threads and a shared library
+port: 6720
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storyden/logo.png
+description: |-
+  Start a discussion, organize replies by topic and turn useful answers into pages in a shared library. Bring related links, posts and pages together in collections so the best contributions stay easy to find.
+
+  Members can build profiles and follow conversations. Administrators manage roles and permissions. This installation keeps the community behind Umbrel login and stores its database, uploads and search index locally.
+releaseNotes: Storyden 1.26.17 improves how members catch up on discussions and includes security fixes for role management.
+developer: Southclaws
+website: https://www.storyden.org/
+repo: https://github.com/Southclaws/storyden
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/530
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storyden/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storyden/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-storyden/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
