@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-sharry_web_1
+      APP_PORT: 9090
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: eikek0/sharry:v1.17.0@sha256:e70cf90528c1e1d8c991e0f3c1e5e76a121e68152e262cbeebdb0de84ca8b4f6
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SHARRY_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      SHARRY_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      HOME: /tmp
+      JAVA_TOOL_OPTIONS: -Duser.home=/tmp -XX:ActiveProcessorCount=2 -Xmx512m
+      SIGNING_KEY: ${APP_DENNY_SHARRY_SIGNING_KEY:?Missing APP_DENNY_SHARRY_SIGNING_KEY}
+      DB_PASSWORD: ${APP_DENNY_SHARRY_DB_PASSWORD:?Missing APP_DENNY_SHARRY_DB_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    command: [/opt/sharry.conf]
+    volumes:
+      - ${APP_DATA_DIR}/sharry.conf:/opt/sharry.conf:ro
+      - ${APP_DATA_DIR}/data/db:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:9090/api/v2/open/info/version
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

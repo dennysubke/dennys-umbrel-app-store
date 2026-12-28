@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-sharry
+name: Sharry
+category: files
+version: "1.17.0"
+tagline: A file sharing service with expiring links and download limits
+port: 6781
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharry/logo.png
+description: |-
+  Bundle files into a share and decide how long it should stay available. Set a download limit or require a password before someone can retrieve your files. Review existing shares and revoke access when you no longer need them.
+
+  Sign in as admin with the password shown by Umbrel. Registration is closed. Umbrel login protects all routes, including share links, so recipients must already have trusted access to the same Umbrel. Never send anyone your Umbrel credentials.
+
+  Uploaded files and share settings are stored in the local database. Check your available space before sharing large folders.
+releaseNotes: Sharry 1.17.0 includes improvements to ZIP downloads.
+developer: Eike Kettner
+website: https://eikek.github.io/sharry
+repo: https://github.com/eikek/sharry
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/586
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharry/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharry/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sharry/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: ""
