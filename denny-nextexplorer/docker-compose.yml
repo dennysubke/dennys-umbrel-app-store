@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nextexplorer_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nxzai/explorer:v4.0.1@sha256:3b3f441d3ea3c0b2ee3094c292dbc59a1fbf54b70a492f6d96513f99caf4facc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      AUTH_MODE: local
+      TERMINAL_ENABLED: 'false'
+      VOLUME_ROOT: /mnt
+      TRUST_PROXY: loopback,uniquelocal
+      SESSION_SECRET: ${APP_DENNY_NEXTEXPLORER_SESSION_SECRET:?Missing APP_DENNY_NEXTEXPLORER_SESSION_SECRET}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${UMBREL_ROOT}/home/Downloads/NextExplorer:/mnt/Workspace
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/cache:/cache
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - /app/healthcheck.js
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
