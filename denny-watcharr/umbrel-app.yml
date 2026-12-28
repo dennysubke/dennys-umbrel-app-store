@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-watcharr
+name: Watcharr
+category: media
+version: "4.6.1"
+tagline: A watchlist for films, series, anime and games
+port: 6731
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-watcharr/logo.png
+description: |-
+  Keep a list of the films you want to see and pick up a series where you left off. Mark episodes as watched, rate a title and add a note to remember what you thought of it. Explore cast and crew pages to find your next film.
+
+  Create the first Watcharr account to become the administrator. Each account gets a separate watchlist. Watcharr stores your history on Umbrel and looks up titles and artwork online. Game tracking requires your own Twitch application credentials for IGDB.
+releaseNotes: Watcharr 4.6.1 marks activities that have notes and fixes links from the top crew list to individual profiles.
+developer: sbondCo
+website: https://watcharr.app
+repo: https://github.com/sbondCo/Watcharr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/540
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-watcharr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-watcharr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-watcharr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
