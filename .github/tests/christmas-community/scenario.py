@@ -10,7 +10,7 @@ def verify(page, phase, fixture, version):
     page.locator('input[name=username]').fill('Robin')
     page.locator('input[name=password]').fill(password)
     page.locator('form input[type=submit]').first.click()
-    page.locator('a[href="/wishlist/Robin"]').first.click()
+    page.locator('.box a[href="/wishlist/Robin"]').first.click()
     def add(name, note):
         form = page.locator('#addWishlistItem')
         form.locator('[name=itemUrlOrName]').fill(name)
@@ -49,5 +49,5 @@ def verify(page, phase, fixture, version):
             page.locator('[name=newUserUsername]').press('Enter')
             page.wait_for_url('**/edit/'+name)
         page.goto('/')
-        page.locator('a[href="/wishlist/Robin"]').first.wait_for()
+        page.locator('.box a[href="/wishlist/Robin"]').first.wait_for()
         shot(1)
