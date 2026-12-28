@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-bewcloud
+name: bewCloud
+category: files
+version: "4.27.0"
+tagline: A personal cloud for files, photos, notes and expenses
+port: 6718
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bewcloud/logo.png
+description: |-
+  Organize documents in folders, browse photos by month and keep Markdown notes next to your files. Start with a dashboard or jump straight to the tool you need.
+
+  Follow news feeds and track spending against separate budget envelopes. This browser edition keeps your files and PostgreSQL database on Umbrel. Public sharing, external sync clients, calendar and contacts are not enabled.
+releaseNotes: Version 4.27.0 updates the dependencies used by bewCloud.
+developer: bewCloud
+website: https://bewcloud.com
+repo: https://github.com/bewcloud/bewcloud
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/bewcloud/bewcloud
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bewcloud/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bewcloud/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bewcloud/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

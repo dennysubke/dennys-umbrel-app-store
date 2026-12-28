@@ -1,0 +1,73 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-bewcloud_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/bewcloud/bewcloud:v4.27.0@sha256:4e1de55025a9dbe2a1cefeb6bd0a560a76c5c6bc381c60fab6513821fc3bbf9b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      POSTGRESQL_HOST: db
+      POSTGRESQL_USER: bewcloud
+      POSTGRESQL_DBNAME: bewcloud
+      POSTGRESQL_PORT: '5432'
+      JWT_SECRET: ${APP_DENNY_BEWCLOUD_JWT_SECRET:?Missing APP_DENNY_BEWCLOUD_JWT_SECRET}
+      PASSWORD_SALT: ${APP_DENNY_BEWCLOUD_PASSWORD_SALT:?Missing APP_DENNY_BEWCLOUD_PASSWORD_SALT}
+      MFA_KEY: ${APP_DENNY_BEWCLOUD_MFA_KEY:?Missing APP_DENNY_BEWCLOUD_MFA_KEY}
+      MFA_SALT: ${APP_DENNY_BEWCLOUD_MFA_SALT:?Missing APP_DENNY_BEWCLOUD_MFA_SALT}
+      POSTGRESQL_PASSWORD: ${APP_DENNY_BEWCLOUD_POSTGRESQL_PASSWORD:?Missing APP_DENNY_BEWCLOUD_POSTGRESQL_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["deno task migrate-db && exec deno task preview"]
+    volumes:
+      - ${APP_DATA_DIR}/bewcloud.config.ts:/app/bewcloud.config.ts:ro
+      - ${APP_DATA_DIR}/data/files:/app/data-files
+    healthcheck:
+      test:
+        - CMD
+        - deno
+        - eval
+        - const r=await fetch('http://127.0.0.1:8000/login');if(!r.ok)Deno.exit(1)
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: bewcloud
+      POSTGRES_USER: bewcloud
+      POSTGRES_PASSWORD: ${APP_DENNY_BEWCLOUD_POSTGRESQL_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bewcloud", "-d", "bewcloud"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+networks:
+  frontend: {}
+  backend:
+    internal: true
