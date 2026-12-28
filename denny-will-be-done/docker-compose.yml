@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-will-be-done_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/will-be-done/will-be-done:0.17.0@sha256:ae267fde3e8c46fca94ab7a993e87278671094a7ac3b3c4e768f61cf2ed938c5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/planner:/var/lib/will-be-done
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
