@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-jelu
+name: Jelu
+category: media
+version: "0.90.5"
+tagline: A reading journal for books you own or want to read
+port: 6750
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jelu/logo.png
+description: |-
+  Remember when you first read a book, what you thought of it and which volume comes next. Jelu keeps a timeline for each title, so a reread adds to your history instead of replacing it.
+
+  Add a book by hand or look up its details by ISBN. Organize your shelves with tags, browse an author's other books and keep a list of titles to read next. You can also bring over a Goodreads export.
+
+  Create the first administrator account when you open Jelu. Your library stays on Umbrel. Online lookups send search terms or book identifiers to external metadata providers.
+releaseNotes: Jelu 0.90.5 no longer creates sessions for anonymous requests or requests authenticated with API tokens.
+developer: bayang
+website: https://github.com/bayang/jelu
+repo: https://github.com/bayang/jelu
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/bayang/jelu
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jelu/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jelu/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jelu/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
