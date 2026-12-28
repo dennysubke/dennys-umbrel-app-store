@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-cypht
+name: Cypht
+category: social
+version: "2.15.0"
+tagline: A webmail inbox for reading and searching multiple accounts
+port: 6719
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cypht/logo.png
+description: |-
+  Read messages from several mailboxes in a single list. Switch between unread and flagged mail, search by date or sender and open a conversation without switching accounts.
+
+  Connect existing mail providers and choose the outgoing account when you compose a reply. Cypht is a webmail client, not a mail server. Your mail stays with your provider, while your settings and session data are stored on Umbrel.
+releaseNotes: Cypht 2.15.0 introduces a configuration option to disable version checks. This package uses that option.
+developer: Cypht
+website: https://cypht.org
+repo: https://github.com/cypht-org/cypht
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/cypht-org/cypht
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cypht/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cypht/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cypht/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""

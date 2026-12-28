@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cypht_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: cypht/cypht:2.15.0@sha256:3ba9247d42aa2906ab94eb49cf72bcef5914fe1b89e833d5a95b2644a9677c18
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      AUTH_TYPE: DB
+      AUTH_USERNAME: admin
+      AUTH_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      DB_CONNECTION_TYPE: host
+      DB_DRIVER: mysql
+      DB_HOST: db
+      DB_NAME: cypht
+      DB_USER: cypht
+      SESSION_TYPE: DB
+      USER_CONFIG_TYPE: DB
+      DISABLE_VERSION_CHECK: 'true'
+      DB_PASS: ${APP_DENNY_CYPHT_DB_PASS:?Missing APP_DENNY_CYPHT_DB_PASS}
+    volumes:
+      - ${APP_DATA_DIR}/data/attachments:/var/lib/hm3/attachments
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MARIADB_DATABASE: cypht
+      MARIADB_USER: cypht
+      MARIADB_PASSWORD: ${APP_DENNY_CYPHT_DB_PASS:?Missing database password}
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_CYPHT_ROOT_KEY:?Missing root secret}
+      MARIADB_ROOT_HOST: localhost
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+networks:
+  frontend: {}
+  backend:
+    internal: true
