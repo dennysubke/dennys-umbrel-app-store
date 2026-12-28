@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-html2rss
+name: html2rss
+category: media
+version: "1.23.1"
+tagline: A feed generator for websites without an RSS link
+port: 6758
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-html2rss/logo.png
+description: |-
+  Follow a project changelog or a newsroom from your feed reader. Paste the address of a public listing page, preview the entries and copy the RSS or JSON Feed link. Customize the selection when automatic extraction misses a headline.
+
+  When prompted for the access token, enter the app password shown by Umbrel. Only share a generated link with a trusted reader. Anyone holding the signed link can read the feed without signing in to Umbrel.
+
+  This installation fetches regular HTML. It does not run a separate browser to render JavaScript. The reader must be able to reach your Umbrel and trust its HTTPS certificate.
+releaseNotes: This release moves the container to Ruby 4.1 and reports the running application version in instance metadata.
+developer: Gil Desmarais and contributors
+website: https://html2rss.github.io/web-application/
+repo: https://github.com/html2rss/html2rss-web
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/html2rss/html2rss-web
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-html2rss/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-html2rss/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-html2rss/3.webp
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+defaultPassword: ""
