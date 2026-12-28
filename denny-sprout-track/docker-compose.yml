@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-sprout-track_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: sprouttrack/sprout-track:1.6.8@sha256:3c41cac23f69d8b4fe4a8abbd3dc26eec43fbf78261ede4fe3d426834e51eeb1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      DATABASE_PROVIDER: sqlite
+      ENABLE_NOTIFICATIONS: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    cap_add: [DAC_OVERRIDE]
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/db
+      - ${APP_DATA_DIR}/data/env:/app/env
+      - ${APP_DATA_DIR}/data/uploads:/app/Files
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:3000/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
