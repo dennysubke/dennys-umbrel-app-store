@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-cinephage
+name: Cinephage
+category: media
+version: "0.19.0"
+tagline: A media library manager for movies, TV and music
+port: 6774
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinephage/logo.png
+description: |-
+  Keep track of movies, TV series and albums in one library. Browse titles, review recent imports and set quality profiles for the formats you want to keep. Smart lists let you follow new titles that match your filters.
+
+  Create an administrator account on first launch. You will need your own TMDB API key for media setup. Use the Umbrel device domain over HTTPS for sign-in.
+
+  This package uses private media and download folders. It does not expose your other Umbrel files. Only use sources and content you have permission to access.
+releaseNotes: Version 0.19.0 improves accessibility in the profile dialog and on the Quality page.
+developer: Cinephage
+website: https://github.com/Cinephage/Cinephage
+repo: https://github.com/Cinephage/Cinephage
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Cinephage/Cinephage
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinephage/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinephage/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinephage/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
