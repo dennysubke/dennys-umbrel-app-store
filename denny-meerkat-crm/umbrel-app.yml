@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-meerkat-crm
+name: Meerkat CRM
+category: files
+version: "2.0.1"
+tagline: A personal address book with reminders and relationship maps
+port: 6743
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meerkat-crm/logo.png
+description: |-
+  Remember when you last saw a friend, what you talked about and who introduced you. Group contacts into circles, record notes and activities, and explore how people know one another on a relationship map. Check the dashboard for upcoming birthdays and reminders to get back in touch.
+
+  Sign up after opening Meerkat through Umbrel. The first account becomes the administrator. Contacts and profile photos stay on your Umbrel. Direct CardDAV access from external clients is not enabled in this package.
+releaseNotes: Meerkat CRM 2.0.1 fixes a startup failure in the ARM64 container introduced in 2.0.0.
+developer: Frederic Buchner
+website: https://meerkat-crm.com
+repo: https://github.com/meerkatcrm/meerkat-crm
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/551
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meerkat-crm/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meerkat-crm/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meerkat-crm/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
