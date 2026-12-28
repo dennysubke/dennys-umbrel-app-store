@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-quackback
+name: Quackback
+category: files
+version: "0.18.0"
+tagline: A support inbox and feedback board for product teams
+port: 6736
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quackback/logo.png
+description: |-
+  Read support conversations alongside feature requests. Collect votes, group related ideas and show the team which changes are planned. Write help articles and publish release notes in the same workspace.
+
+  Create the first administrator account with an email address and password. The portal stays behind Umbrel login. Use your Umbrel hostname rather than an IP address. Email delivery and external integrations require separate configuration. This package runs PostgreSQL and S3-compatible storage locally.
+releaseNotes: Link tracker items from posts or tickets, set status rules for individual boards and search support tickets faster.
+developer: Quackback
+website: https://quackback.io
+repo: https://github.com/QuackbackIO/quackback
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/QuackbackIO/quackback
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quackback/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quackback/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quackback/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
