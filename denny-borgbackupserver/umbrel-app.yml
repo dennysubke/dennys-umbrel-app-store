@@ -19,7 +19,7 @@ website: https://www.borgbackupserver.com
 repo: https://github.com/marcpope/borgbackupserver
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/marcpope/borgbackupserver
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/527
 dependencies: []
 permissions: []
 gallery:
