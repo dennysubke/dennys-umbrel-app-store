@@ -4,8 +4,9 @@ const http = require('node:http');
 const password = process.env.DIARY_PASS;
 if (!password) throw Error('Missing app password');
 delete process.env.DIARY_PASS;
-const initial = crypto.createHmac('sha256', process.env.JWT_SIGNING_SECRET)
-  .update('diary:' + password).digest('hex').slice(0, 32)
+// Use a stable, per-install salt so the initial UUID survives restarts.
+const salt = crypto.createHmac('sha256', process.env.JWT_SIGNING_SECRET).update('diary-v1').digest();
+const initial = crypto.scryptSync(password, salt, 16, {N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024}).toString('hex')
   .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 const post = (url, body, headers = {}) => fetch(url, {
   method: 'POST', headers: {'Content-Type': 'application/json', ...headers},
