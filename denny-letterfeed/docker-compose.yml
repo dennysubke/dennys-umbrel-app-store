@@ -1,0 +1,72 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-letterfeed_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    depends_on:
+      backend:
+        condition: service_healthy
+    image: ghcr.io/leonmuscoden/letterfeed-frontend:0.5.4@sha256:ea31228f1b398e43a14724acb126b07083bfe79b5e28b2adc602a85473bb0716
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - mail
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      LETTERFEED_BACKEND_URL: http://backend:8000
+      HOME: /tmp
+      NEXT_TELEMETRY_DISABLED: '1'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  backend:
+    image: ghcr.io/leonmuscoden/letterfeed-backend:0.5.4@sha256:29e5c53520c4a1750674c3f02f5a463cbe6726f73c0580c9fb58e93314e36594
+    user: 1000:1000
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [mail]
+    volumes:
+      - ${APP_DATA_DIR}/data/mail:/data
+    environment:
+      LETTERFEED_SECRET_KEY: ${APP_DENNY_LETTERFEED_LETTERFEED_SECRET_KEY:?Missing APP_DENNY_LETTERFEED_LETTERFEED_SECRET_KEY}
+      LETTERFEED_APP_BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/api
+      LETTERFEED_DATABASE_URL: sqlite:////data/letterfeed.db
+      PYTHONDONTWRITEBYTECODE: '1'
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4).close()"]
+      start_period: 60s
+      interval: 20s
+      timeout: 6s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  mail: {}
+  frontend: {}
