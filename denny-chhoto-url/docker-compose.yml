@@ -8,7 +8,7 @@ services:
       APP_PORT: 4567
       PROXY_AUTH_ADD: 'true'
   web:
-    image: ghcr.io/sintan1729/chhoto-url:7.11.17@sha256:a53d69ab90c5aceaf4bc55c4cfd1af54260945e804349f66db546754c716946c
+    image: ghcr.io/sintan1729/chhoto-url:7.11.17-alpine@sha256:64a032c9a5efc9783a72cb0ea98d3790bb75e574103e87648bf68d73b43e61c3
     restart: on-failure
     stop_grace_period: 1m
     networks:
