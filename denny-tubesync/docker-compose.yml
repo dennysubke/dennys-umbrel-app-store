@@ -1,0 +1,39 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-tubesync_web_1
+      APP_PORT: 4848
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/meeb/tubesync:v0.20.2@sha256:e6073aeab387f12a972279b2cb43940dabb97240b48cd61e6189a66a127b8f77
+    restart: on-failure
+    stop_grace_period: 30m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      DJANGO_SECRET_KEY: ${APP_DENNY_TUBESYNC_DJANGO_SECRET_KEY:?Missing APP_DENNY_TUBESYNC_DJANGO_SECRET_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/downloads:/downloads
+    healthcheck:
+      test:
+        - CMD
+        - /app/healthcheck.py
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

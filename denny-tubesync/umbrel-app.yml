@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-tubesync
+name: TubeSync
+category: media
+version: "0.20.2"
+tagline: A YouTube channel and playlist sync tool for your media server
+port: 6775
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tubesync/logo.png
+description: |-
+  Save videos from selected YouTube channels and playlists to a local archive. Choose formats and retention rules for each source and follow the queue as background workers process new videos.
+
+  Open Sources after signing in to Umbrel and add a channel or playlist. TubeSync uses private storage for downloads. You can connect a reachable Plex or Jellyfin server to request a library refresh, but it needs separate access to the files.
+
+  Start with a small playlist and check free space before syncing larger collections. Only archive videos you have permission to download and follow the source service's terms.
+releaseNotes: TubeSync 0.20.2 fixes how video heights are compared when evaluating quality upgrades.
+developer: meeb
+website: https://github.com/meeb/tubesync
+repo: https://github.com/meeb/tubesync
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/meeb/tubesync
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tubesync/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tubesync/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tubesync/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
