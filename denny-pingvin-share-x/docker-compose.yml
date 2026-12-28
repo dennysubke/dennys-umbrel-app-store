@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-pingvin-share-x_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/smp46/pingvin-share-x:v2.3.0@sha256:bc396247d3e5109a0297e6adf3e37621400622735af62fecd8671a669ab93768
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      CONFIG_FILE: /tmp/umbrel.yaml
+      APP_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      TRUST_PROXY: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    command:
+      - sh
+      - -ec
+      - |
+        node -e 'require("fs").writeFileSync(process.env.CONFIG_FILE, JSON.stringify({general:{appUrl:process.env.APP_ORIGIN},security:{secureCookies:"true"}}))'
+        exec sh ./scripts/docker/entrypoint.sh
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/opt/app/backend/data
+      - ${APP_DATA_DIR}/data/images:/opt/app/frontend/public/img
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:3000/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
