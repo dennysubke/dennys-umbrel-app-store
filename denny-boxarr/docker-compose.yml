@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-boxarr_web_1
+      APP_PORT: 8888
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/iongpt/boxarr:2.4.1@sha256:3603eaa9bf6019692bdb506d7c001e35ec3a2488a286a50e983c50ce7dab9bbc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /config
+      BOXARR_AUTH_METHOD: forms
+      BOXARR_AUTH_USERNAME: admin
+      BOXARR_AUTH_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      BOXARR_AUTH_COOKIE_SECURE: always
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8888/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
