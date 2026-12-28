@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-filesync
+name: FileSync
+category: files
+version: "5.5.0"
+tagline: A direct way to share files between browsers on your local network
+port: 6779
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filesync/logo.png
+description: |-
+  Send a folder of photos from a laptop to another device without uploading it to a storage service. Start a room, open the invitation on another trusted device and choose which files to download. You can also exchange short messages while both browsers are connected.
+
+  Use the secure Umbrel address on both devices and sign in to Umbrel on each one before opening the room link. Keep both tabs open. This package supports direct WebRTC connections on your local network only. It does not include a TURN relay or public guest access.
+
+  Save the files you want to keep on the receiving device. Rooms, messages and transfers are temporary and do not form a server-side archive.
+releaseNotes: FileSync 5.5.0 adds keyboard-accessible theme choices that take effect immediately and persist in your browser.
+developer: Pol Alzina
+website: https://github.com/polius/FileSync
+repo: https://github.com/polius/FileSync
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/585
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filesync/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filesync/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filesync/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
