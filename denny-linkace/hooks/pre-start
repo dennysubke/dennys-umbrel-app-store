@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "${APP_DATA_ROOT:-${APP_DATA_DIR}/data}"
+# PHP Alpine runs as www-data. Leave existing files untouched.
+for dir in library files; do
+  [ ! -L "$dir" ] || exit 1
+  mkdir -p -- "$dir"
+  chown --no-dereference 82:82 "$dir"
+  chmod 700 "$dir"
+done

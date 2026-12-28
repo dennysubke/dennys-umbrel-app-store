@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-linkace
+name: LinkAce
+category: files
+version: "2.6.5"
+tagline: A bookmark archive with lists, tags and automatic link checks
+port: 6712
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkace/logo.png
+description: |-
+  Save a page with a short note about why it matters. Group bookmarks into lists, add tags across projects and search titles, descriptions or URLs when you need to find a reference again.
+
+  Import an existing browser collection, review recent additions on the dashboard and let LinkAce check saved links in the background. Your library lives in a local SQLite database. Link checks and previews contact the sites you save.
+releaseNotes: LinkAce 2.6.5 tightens access to private lists and tags, improves invitation validation and invalidates existing bookmarklet and Atom sessions after a password change.
+developer: Kovah
+website: https://www.linkace.org
+repo: https://github.com/Kovah/LinkAce
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/523
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkace/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkace/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-linkace/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
