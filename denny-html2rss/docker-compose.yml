@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-html2rss_web_1
+      APP_PORT: 4000
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /api/v1/feeds/*
+  web:
+    image: html2rss/web:1.23.1@sha256:e98a25df152ea4c1562da258f09a0f890f55c4d71f8bc4dc50d420a174de46c3
+    restart: on-failure
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RACK_ENV: production
+      PORT: '4000'
+      BUNDLE_USER_HOME: /tmp/bundler
+      HTML2RSS_ACCESS_TOKEN: ${APP_PASSWORD:?Missing credential}
+      AUTO_SOURCE_ENABLED: 'true'
+      BOTASAURUS_SCRAPER_URL: ""
+      HTML2RSS_SECRET_KEY: ${APP_DENNY_HTML2RSS_HTML2RSS_SECRET_KEY:?Missing APP_DENNY_HTML2RSS_HTML2RSS_SECRET_KEY}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/feeds:/app/data/feeds
+    healthcheck:
+      test:
+        - CMD
+        - /app/bin/docker-healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
