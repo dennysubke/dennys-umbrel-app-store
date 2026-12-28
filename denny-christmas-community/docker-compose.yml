@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-christmas-community_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: wingysam/christmas-community:1.42.1@sha256:7a2a5225e69d21eccfcc07e297d6a3e5d333d86d639c35b897bd1a221ff45153
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PORT: '3000'
+      DB_EXPOSE_PORT: '0'
+      LISTS_PUBLIC: 'false'
+      UPDATE_GPD: 'false'
+      UPDATE_CHECK: 'false'
+      HOME: /tmp
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/christmas:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:3000/login
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
