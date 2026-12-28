@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-tradetally
+name: TradeTally
+category: finance
+version: "2.21.2"
+tagline: A trading journal for reviewing trades and tracking performance
+port: 6748
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tradetally/logo.png
+description: |-
+  Record trades and keep the reasoning behind them alongside your results. Import a supported broker file or enter trades manually, then use the calendar to compare trading days and spot patterns in your gains and losses.
+
+  Add notes and screenshots to your journal while a session is still fresh. Filter your trade history by date or symbol when you want to revisit a decision.
+
+  Register the first account to become the administrator. Further registrations require approval. Umbrel login stays enabled. Automatic broker sync and price monitoring are off. Some market data features need external API keys.
+releaseNotes: Version 2.21.2 fixes tax reports, report exports and account cash flow on self-hosted databases without the optional simulation column.
+developer: GeneBO98
+website: https://tradetally.io
+repo: https://github.com/GeneBO98/tradetally
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/556
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tradetally/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tradetally/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tradetally/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
