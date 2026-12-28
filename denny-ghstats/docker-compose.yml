@@ -1,0 +1,66 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ghstats_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 1000:1000
+    cap_drop: [ALL]
+    volumes:
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/ready']
+      interval: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  analytics:
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        until [ -s /run/settings/github-token ]; do sleep 3; done
+        exec /app/ghstats
+    image: ghcr.io/vladkens/ghstats:v0.12.2@sha256:7e27574d2f4bda88f55e9815e0388d0943eef252787c4f98875b0b1adb734515
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      GHS_DISABLE_VERSION_CHECK: 'true'
+      GITHUB_TOKEN_FILE: /run/settings/github-token
+      GHS_INCLUDE_PRIVATE: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/app/data
+      - ${APP_DATA_DIR}/data/config:/run/settings:ro
+    healthcheck:
+      test: [CMD-SHELL, 'test ! -s /run/settings/github-token || wget -q -O /dev/null http://127.0.0.1:8080/health']
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

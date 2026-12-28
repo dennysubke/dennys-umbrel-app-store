@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ghstats
+name: ghstats
+category: developer
+version: "0.12.2"
+tagline: A GitHub dashboard for long-term repository traffic
+port: 6734
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ghstats/logo.png
+description: |-
+  GitHub shows the last two weeks of repository traffic. Keep a longer history on Umbrel and compare views and clones with changes in stars, forks and open issues. Explore individual repositories and preview SVG cards for your projects.
+
+  You need a GitHub access token and permission to view traffic for your repositories. Open the app for instructions on adding a private token file. The dashboard stays behind Umbrel login, so its cards are not public embeds.
+releaseNotes: This version keeps temporary SQLite data in memory when the temporary directory is not writable and logs the cause of unexpected page and API errors.
+developer: vladkens
+website: https://github.com/vladkens/ghstats
+repo: https://github.com/vladkens/ghstats
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/vladkens/ghstats
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ghstats/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ghstats/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ghstats/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
