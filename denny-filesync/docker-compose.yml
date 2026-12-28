@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-filesync_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: poliuscorp/filesync:5.5.0@sha256:b15ba283b0332f93d7d6fb06c3cd3f7fc3c8fbf274ac55b1bef4a89f120d7ad0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SECRET_KEY: ${APP_DENNY_FILESYNC_SECRET_KEY:?Missing APP_DENNY_FILESYNC_SECRET_KEY}
+    command: [/bin/bash, /filesync/start.sh]
+    volumes:
+      - ${APP_DATA_DIR}/direct.py:/filesync/direct.py:ro
+      - ${APP_DATA_DIR}/start.sh:/filesync/start.sh:ro
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO
+        - /dev/null
+        - http://127.0.0.1/healthz
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
