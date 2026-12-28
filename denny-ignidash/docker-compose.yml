@@ -1,0 +1,144 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ignidash_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginxinc/nginx-unprivileged:1.30.0-alpine@sha256:808f7846d21a9c94cf53833e8807a00a33fd0b65cc47fb05b79efe366c2d201f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      planner:
+        condition: service_healthy
+    volumes:
+      - ${APP_DATA_DIR}/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  convex:
+    image: ghcr.io/convex/convex-backend:3d585751a2de8c9066dc3fc5ac18340c1ef48810@sha256:d4e012c68640830310139632481f8d1c1915bdf66de5c3a594a99799eab51679
+    restart: on-failure
+    stop_signal: SIGINT
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      CONVEX_CLOUD_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      CONVEX_SITE_ORIGIN: http://convex:3211
+      RUST_LOG: warn
+    volumes:
+      - ${APP_DATA_DIR}/data/convex:/convex/data
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, 'http://127.0.0.1:3210/version']
+      interval: 5s
+      timeout: 4s
+      retries: 25
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  keygen:
+    image: ghcr.io/convex/convex-backend:3d585751a2de8c9066dc3fc5ac18340c1ef48810@sha256:d4e012c68640830310139632481f8d1c1915bdf66de5c3a594a99799eab51679
+    restart: 'no'
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    depends_on:
+      convex:
+        condition: service_healthy
+    volumes:
+      - ${APP_DATA_DIR}/data/convex:/convex/data:ro
+      - ${APP_DATA_DIR}/data/setup:/credentials
+    tmpfs:
+      - /tmp:size=4m,mode=0700
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cd /convex
+        umask 077
+        export CREDENTIALS_DIR=/tmp/credentials
+        mkdir -p "$$CREDENTIALS_DIR"
+        cp /convex/data/credentials/instance_name /convex/data/credentials/instance_secret "$$CREDENTIALS_DIR/"
+        ./generate_admin_key.sh > /credentials/admin-key.tmp
+        test -s /credentials/admin-key.tmp
+        chown 1001:1001 /credentials/admin-key.tmp
+        mv /credentials/admin-key.tmp /credentials/admin-key
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  setup:
+    image: ghcr.io/schelskedevco/ignidash-convex-init:0.4.0@sha256:d9761dc8391a60782c6995432caf0c874247aee372dbcec93badf348afa25ffb
+    restart: 'no'
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    depends_on:
+      keygen:
+        condition: service_completed_successfully
+    volumes:
+      - ${APP_DATA_DIR}/data/setup:/run/ignidash:ro
+    environment:
+      SELF_HOSTED: 'true'
+      CONVEX_SELF_HOSTED_URL: http://convex:3210
+      CONVEX_ADMIN_KEY_FILE: /run/ignidash/admin-key
+      BETTER_AUTH_SECRET: ${APP_DENNY_IGNIDASH_AUTH:?Missing auth secret}
+      CONVEX_API_SECRET: ${APP_DENNY_IGNIDASH_API:?Missing API secret}
+      CONVEX_DISABLE_BEACON: '1'
+      SITE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      NEXT_PUBLIC_CONVEX_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      NEXT_PUBLIC_CONVEX_SITE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  planner:
+    image: ghcr.io/schelskedevco/ignidash:0.4.0@sha256:25c3ca6b83ff3c427d2b3d8f49f8ac47e6913d8b6773bb24747ba85964ef2d37
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      SELF_HOSTED_CONVEX_URL: http://convex:3210
+      SELF_HOSTED_CONVEX_SITE_URL: http://convex:3211
+      NEXT_TELEMETRY_DISABLED: '1'
+      SITE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      NEXT_PUBLIC_CONVEX_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      NEXT_PUBLIC_CONVEX_SITE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/health']
+      interval: 10s
+      start_period: 60s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true

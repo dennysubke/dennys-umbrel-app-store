@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-ignidash
+name: Ignidash
+category: finance
+version: "0.4.0"
+tagline: A financial planner for comparing long-term savings scenarios
+port: 6749
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ignidash/logo.png
+description: |-
+  Model your income, expenses and investments over time. Create separate plans to compare how a career break, a different savings rate or an earlier retirement could change your finances.
+
+  Run simulations to explore a range of outcomes rather than relying on a single forecast. Projections depend on your assumptions and are not guarantees.
+
+  On first launch, wait for the local database setup to finish and sign up with an email address and password. Plans are stored on Umbrel. AI chat, AI insights and email delivery are not configured.
+releaseNotes: Ignidash 0.4.0 includes a dedicated setup container to deploy the server functions and run database migrations before the planner starts.
+developer: schelskedevco
+website: https://ignidash.com
+repo: https://github.com/schelskedevco/ignidash
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/557
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ignidash/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ignidash/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ignidash/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
