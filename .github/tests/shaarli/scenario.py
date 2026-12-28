@@ -12,10 +12,10 @@ def verify(page, phase, fixture, version):
         page.locator('#installform [type=submit]').click()
     else:
         page.goto('/login')
-    page.locator('input[name=login]').fill('reader')
-    page.locator('input[name=password]').fill(password)
-    page.locator('form[name=loginform] [type=submit]').click()
-    page.locator('#shaarli-menu-shaare').wait_for(state='attached')
+    page.locator('input[name=login]:visible').first.fill('reader')
+    page.locator('input[name=password]:visible').first.fill(password)
+    page.locator('form[name=loginform] [type=submit]:visible').first.click()
+    page.locator('#shaarli-menu-shaare').first.wait_for(state='attached')
 
     def note(title, text, tags):
         page.goto('/admin/shaare?post=')
