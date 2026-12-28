@@ -116,6 +116,9 @@ wait_for_service() {
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
+  host docker inspect "$name" | jq '.[0].State | {Status, ExitCode, OOMKilled, probes: [.Health.Log[]? | .ExitCode]}'
+  host docker logs "$name" 2>&1 | grep -oE '[a-zA-Z0-9.]+(Exception|Error)|Permission denied|Read-only file system|SQLITE_[A-Z_]+|Started Jelu[A-Za-z]*|Tomcat started on port [0-9]+' | sort | uniq -c || true
+  host docker exec "$name" curl -sS -o /dev/null -w 'HTTP %{http_code}' http://127.0.0.1:11111/ || true
   echo "$name did not become healthy" >&2
   return 1
 }
