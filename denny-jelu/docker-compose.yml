@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-jelu_web_1
+      APP_PORT: 11111
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: wabayang/jelu:0.90.5@sha256:412d4182aef1c306b29eabd2c5c0ff01dc461133008463332fae737e32580189
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      JELU_LUCENE_DATADIRECTORY: /database/lucene
+      JELU_LUCENE_INDEXANALYZER_MINGRAM: '3'
+      JELU_LUCENE_INDEXANALYZER_MAXGRAM: '10'
+      JELU_LUCENE_INDEXANALYZER_PRESERVEORIGINAL: 'true'
+      JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/database:/database
+      - ${APP_DATA_DIR}/data/images:/files/images
+      - ${APP_DATA_DIR}/data/imports:/files/imports
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:11111/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
