@@ -1,7 +1,7 @@
 def verify(page, phase, fixture, version):
     import os
     password = os.environ.pop('JETLOG_TEST_PASS')
-    page.goto('/login')
+    page.wait_for_url('**/login')
     page.locator('input[name=username]').fill('admin')
     page.locator('input[name=password]').fill(password)
     with page.expect_response(lambda r:r.url.endswith('/api/auth/token')) as result:
