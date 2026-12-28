@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-bookheaven
+name: BookHeaven
+category: media
+version: "1.1.1"
+tagline: An ebook library with a browser reader and reading profiles
+port: 6751
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bookheaven/logo.png
+description: |-
+  Upload an ebook and start reading it in your browser. BookHeaven sorts your library by author, series and collection. Use tags to group books across series or add a favorite font to the reader.
+
+  Create a reading profile when you open the app. Profiles keep your progress separate on a shared shelf. They are not password-protected accounts. Umbrel login protects access to the whole library.
+
+  Keep a copy of your originals. When you edit metadata or change a cover, BookHeaven writes the changes back to the stored ebook. Optional cover and metadata searches contact external providers.
+releaseNotes: BookHeaven 1.1.1 restores readable text colors in both the light and dark themes of the browser reader.
+developer: BookHeaven
+website: https://bookheaven.ggarrido.dev/
+repo: https://github.com/BookHeaven/BookHeaven.Server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/BookHeaven/BookHeaven.Server
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bookheaven/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bookheaven/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bookheaven/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

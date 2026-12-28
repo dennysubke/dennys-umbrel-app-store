@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-bookheaven_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/bookheaven/bookheaven-server:1.1.1@sha256:b05f5258dfe49581b8633ba7cc21bd52e6b4910cff54fea63878fdfb06259b32
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      ASPNETCORE_HTTP_PORTS: '8080'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/app/data
+      - ${APP_DATA_DIR}/data/import:/app/import
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |-
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /profiles HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          read -r proto code rest <&3
+          test "$$code" = 200
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
