@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-christmas-community
+name: Christmas Community
+category: files
+version: "1.42.1"
+tagline: A shared wishlist for family gift exchanges
+port: 6746
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-christmas-community/logo.png
+description: |-
+  Make a wishlist for each person in your gift exchange. Add a gift by name or paste a product link, then leave a note about the size, colour or edition you have in mind.
+
+  Check someone else's list before shopping. Pledge a gift so others know it is taken without spoiling the surprise for the recipient. The family overview shows which lists still need attention.
+
+  Create an administrator account on first launch and add family members in Admin Settings. Everyone needs access through Umbrel as well as a Christmas Community account.
+releaseNotes: This first community package uses Christmas Community 1.42.1 with private lists, local accounts and persistent storage for wishlists and profile pictures.
+developer: Wingysam
+website: https://github.com/Wingysam/Christmas-Community
+repo: https://github.com/Wingysam/Christmas-Community
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Wingysam/Christmas-Community
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-christmas-community/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-christmas-community/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-christmas-community/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
