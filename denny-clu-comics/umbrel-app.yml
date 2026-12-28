@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-clu-comics
+name: Comic Library Utilities
+category: media
+version: "7.6"
+tagline: A comic library manager for reading and editing archives
+port: 6753
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-clu-comics/logo.png
+description: |-
+  Browse your comics by cover, read an issue in the browser and revisit earlier reads on a timeline. Comic Library Utilities can convert CBR archives to CBZ, edit ComicInfo.xml and help you find duplicate issues.
+
+  Sign in as owner with the app password shown by Umbrel. Choose /data in Guided Setup for the app's own library. Work with copies of your comics because conversion and metadata edits can change the files.
+
+  This package focuses on local files. The server has no direct internet access, so online lookups, release feeds and download services are unavailable. The browser may load external interface assets.
+releaseNotes: Version 7.6 improves duplicate detection and adds more ways to browse the OPDS catalog. Umbrel login still applies to every route.
+developer: allaboutduncan
+website: https://clucomics.org
+repo: https://github.com/allaboutduncan/clu-comics
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/561
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-clu-comics/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-clu-comics/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-clu-comics/3.webp
+path: ""
+defaultUsername: owner
+deterministicPassword: true
+defaultPassword: ""
