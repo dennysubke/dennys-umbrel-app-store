@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-letterfeed
+name: LetterFeed
+category: files
+version: "0.5.4"
+tagline: A newsletter organizer that turns email into Atom feeds
+port: 6739
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-letterfeed/logo.png
+description: |-
+  Group newsletter senders into individual feeds or read their latest issues together in one master feed. Give each feed a short address and choose which folder to check for new messages.
+
+  Connect a dedicated mailbox in Settings using IMAP over TLS on port 993. LetterFeed stores mailbox settings and imported messages on Umbrel. The dashboard and feeds require an active Umbrel session. External readers that cannot authenticate with Umbrel cannot subscribe directly.
+releaseNotes: LetterFeed 0.5.4 quotes IMAP folder names, matches sender addresses regardless of case and checks for server support before sending the ID command.
+developer: LeonMusCoden
+website: https://github.com/LeonMusCoden/LetterFeed
+repo: https://github.com/LeonMusCoden/LetterFeed
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/547
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-letterfeed/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-letterfeed/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-letterfeed/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
