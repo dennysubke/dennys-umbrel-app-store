@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-pingvin-share-x
+name: Pingvin Share X
+category: files
+version: "2.3.0"
+tagline: A file sharing workspace for sending files and requesting uploads
+port: 6783
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pingvin-share-x/logo.png
+description: |-
+  Send a collection of files with a single link, set an expiration date and add a password when needed. Reverse shares let another trusted user send files back to you without setting up a separate file server.
+
+  Sign in to Umbrel and register the first account immediately. That account becomes the administrator. Turn off further registration in the security settings if you do not need more accounts.
+
+  Umbrel login also protects shared links and upload requests. Recipients need trusted access to the same Umbrel. This package does not include antivirus scanning or an email server.
+releaseNotes: Pingvin Share X 2.3.0 adds Portuguese language support.
+developer: smp46
+website: https://smp46.github.io/pingvin-share-x/
+repo: https://github.com/smp46/pingvin-share-x
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/588
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pingvin-share-x/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pingvin-share-x/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pingvin-share-x/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
