@@ -1,0 +1,61 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ots_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/luzifer/ots:v1.24.2@sha256:8f3c13ef2635da0de3251258b0bd20ea15fa4b7c10f36f85438566939a0c993a
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      REDIS_URL: redis://valkey:6379/0
+      STORAGE_TYPE: redis
+      SECRET_EXPIRY: '604800'
+      LOG_REQUESTS: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    read_only: true
+    depends_on:
+      valkey:
+        condition: service_healthy
+    # Scratch image: probe the web endpoint from the disposable CI host.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: [valkey-server, --appendonly, "yes", --appendfsync, always, --save, ""]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      start_period: 15s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '2'}
+networks:
+  frontend:
+    internal: true
+  backend:
+    internal: true
