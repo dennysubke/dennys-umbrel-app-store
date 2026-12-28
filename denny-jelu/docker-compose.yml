@@ -17,6 +17,7 @@ services:
       - no-new-privileges:true
     environment:
       HOME: /tmp
+      JELU_LUCENE_DATADIRECTORY: /database/lucene
       JAVA_TOOL_OPTIONS: -Duser.home=/tmp
     user: 1000:1000
     cap_drop:
