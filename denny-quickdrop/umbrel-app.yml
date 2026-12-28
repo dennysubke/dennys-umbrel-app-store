@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-quickdrop
+name: QuickDrop
+category: files
+version: "2.1.0"
+tagline: A file transfer tool with expiring links and download limits
+port: 6715
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quickdrop/logo.png
+description: |-
+  Drop a file or folder into your browser and open its download link on another device signed in to Umbrel. Add a description, protect the file with a password or limit how long a link works and how often it can be used.
+
+  Set an administrator password on first launch. The dashboard shows transfer activity and storage use. Umbrel login protects all routes, so this package is for transfers between trusted devices rather than public sharing.
+releaseNotes: QuickDrop 2.1.0 adds a public base URL setting, richer Discord notifications and an optional NetAPI reputation feed for shortened links.
+developer: RoastSlav
+website: https://github.com/RoastSlav/quickdrop
+repo: https://github.com/RoastSlav/quickdrop
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/526
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quickdrop/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quickdrop/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-quickdrop/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
