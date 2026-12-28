@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-ytdlp-web-player
+name: YT-DLP Web Player
+category: media
+version: "1.3.4"
+tagline: A browser video player for links supported by yt-dlp
+port: 6778
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytdlp-web-player/logo.png
+description: |-
+  Play a video from a supported link without installing a desktop player. Paste a URL into the search field and choose a quality level when multiple formats are available. FFmpeg handles conversions on your server.
+
+  Sign in through Umbrel. Only open trusted links to content you have permission to play. The player fetches URLs from your server, so keep it private and do not share access with untrusted users.
+
+  Temporary playback data expires automatically. This is not a permanent archive. The packaged yt-dlp version is used instead of unattended pip upgrades. Changes to external sites can affect playback.
+releaseNotes: Version 1.3.4 fixes missing HLS sources and improves shutdown when media processes are still running.
+developer: Matszwe02
+website: https://github.com/Matszwe02/ytdlp_web_player
+repo: https://github.com/Matszwe02/ytdlp_web_player
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/584
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytdlp-web-player/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytdlp-web-player/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytdlp-web-player/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
