@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-jetlog
+name: Jetlog
+category: files
+version: "1.2"
+tagline: A personal flight log with route maps and travel statistics
+port: 6742
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jetlog/logo.png
+description: |-
+  Keep a record of the flights you take. Enter a date and two airports, then add details such as your seat, aircraft and flight number. Look back at individual routes or compare the airports you visit most often and the distance you travel each year.
+
+  Sign in as admin with the password shown by Umbrel. Your log lives in a SQLite database on Umbrel. Automatic flight lookups are disabled in this package, so enter your trips manually.
+releaseNotes: Version 1.2 redesigns the flight list, entry form and statistics pages while keeping the existing backend.
+developer: pbogre
+website: https://github.com/pbogre/jetlog
+repo: https://github.com/pbogre/jetlog
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/550
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jetlog/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jetlog/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-jetlog/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""

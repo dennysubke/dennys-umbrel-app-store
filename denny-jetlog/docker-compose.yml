@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-jetlog_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: pbogre/jetlog:1.2@sha256:065c5a49f8747ee2031554bd7c7606db9d2e40566b06ceb8be28976d313b16a9
+    entrypoint: [/usr/bin/tini, --, python, -m, initialize]
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      JETLOG_INITIAL_PASSWORD: ${APP_PASSWORD:?Missing credential}
+      ENABLE_EXTERNAL_APIS: 'false'
+      PYTHONDONTWRITEBYTECODE: '1'
+      SECRET_KEY: ${APP_DENNY_JETLOG_SECRET_KEY:?Missing APP_DENNY_JETLOG_SECRET_KEY}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/journal:/data
+      - ${APP_DATA_DIR}/initialize.py:/app/initialize.py:ro
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:3000/config
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
