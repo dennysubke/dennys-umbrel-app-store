@@ -1,0 +1,62 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-davis_web_1
+      APP_PORT: 9000
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /dav/,/.well-known/caldav,/.well-known/carddav
+  web:
+    image: ghcr.io/tchapi/davis-standalone:5.6.4@sha256:9e05152f92b62a32e2c42672bcf983b9a5c4fec3b410aca5002990442fe97e3c
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        chown www-data:www-data /data
+        su -s /bin/sh www-data -c 'php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration'
+        exec /usr/bin/supervisord -c /etc/supervisord.conf
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      ADMIN_LOGIN: admin
+      ADMIN_PASSWORD: ${APP_PASSWORD}
+      DATABASE_DRIVER: sqlite
+      DATABASE_URL: sqlite:////data/davis.db
+      SYMFONY_TRUSTED_PROXIES: 127.0.0.1,REMOTE_ADDR
+      AUTH_REALM: SabreDAV
+      AUTH_METHOD: Basic
+      CALDAV_ENABLED: 'true'
+      CARDDAV_ENABLED: 'true'
+      WEBDAV_ENABLED: 'false'
+      PUBLIC_CALENDARS_ENABLED: 'false'
+      MAILER_DSN: null://null
+      APP_SECRET: ${APP_DENNY_DAVIS_APP_SECRET:?Missing APP_DENNY_DAVIS_APP_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:9000/dashboard
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
