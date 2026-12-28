@@ -1,0 +1,35 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-medama_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /script.js,/api/event/ping,/api/event/hit
+  web:
+    image: ghcr.io/medama-io/medama:v0.6.3@sha256:6286f3a9a09d84cf1c658b9256ddbf1192a439e402443c101b567a9a2ec1a701
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PORT: '8080'
+      HOME: /app/data
+      DEMO_MODE: 'false'
+      PROFILER: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/medama:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
