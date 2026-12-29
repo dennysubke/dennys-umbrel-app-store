@@ -24,7 +24,9 @@ def verify(page, phase, fixture, version):
         page.locator('input[name=username]').fill('robin')
         page.locator('input[name=password]').fill(key.read_text())
         page.locator('button[type=submit]:visible').first.click()
-    expect(page.locator('a[href="/hosts"]').first).to_be_visible(timeout=30000)
+    expect(page.get_by_role('button', name='Collapse sidebar').first).to_be_visible(timeout=30000)
+    page.add_locator_handler(page.get_by_role('heading', name="What's New", exact=True),
+                             lambda: page.get_by_role('button', name='Close', exact=True).last.click())
     assert page.request.get('/api/v1/hosts/install').status == 401
     page.goto('/settings/host-groups')
     if phase == 'install':
@@ -37,7 +39,7 @@ def verify(page, phase, fixture, version):
             page.get_by_placeholder('#3B82F6').fill(color)
             page.get_by_role('button', name='Create Group', exact=True).click()
             expect(page.get_by_text(group, exact=True).first).to_be_visible()
-    expect(page.get_by_text('Weekend maintenance window', exact=True).first).to_be_visible()
+    expect(page.get_by_text('Storage', exact=True).first).to_be_visible()
     if phase == 'install':
         from pathlib import Path
         path = Path(os.environ['RUNNER_TEMP']) / 'diary'
