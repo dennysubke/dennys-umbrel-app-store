@@ -1,0 +1,90 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-ideon_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/3xpyth0n/ideon:1.2.2@sha256:1b2b49e98e4f8fa0477db1e42ba8b30c5869d5d7e7e11981c380f64e79f340fb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_PORT: '3000'
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      SHELL_MAX_SESSIONS: '0'
+      AUTH_PROXY_ENABLED: 'false'
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_NAME: ideon
+      DB_USER: ideon
+      DB_PASS: ${APP_DENNY_IDEON_DB_PASS:?Missing APP_DENNY_IDEON_DB_PASS}
+      SECRET_KEY: ${APP_DENNY_IDEON_SECRET_KEY:?Missing APP_DENNY_IDEON_SECRET_KEY}
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/app/storage
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://localhost:3000/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGDATA: /var/lib/postgresql/18/docker
+      POSTGRES_DB: ideon
+      POSTGRES_PASSWORD: ${APP_DENNY_IDEON_ROOT_PASSWORD:?Missing APP_DENNY_IDEON_ROOT_PASSWORD}
+      IDEON_PASSWORD: ${APP_DENNY_IDEON_DB_PASS:?Missing APP_DENNY_IDEON_DB_PASS}
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/postgresql
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      - -d
+      - ideon
+      interval: 5s
+      timeout: 5s
+      retries: 20
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
