@@ -19,7 +19,7 @@ website: https://deluge-torrent.org
 repo: https://github.com/deluge-torrent/deluge
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/deluge-torrent/deluge
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/623
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
