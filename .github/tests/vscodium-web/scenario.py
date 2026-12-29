@@ -1,0 +1,19 @@
+from playwright.sync_api import expect
+
+
+def verify(page, phase, fixture, version):
+    page.set_viewport_size({'width': 1440, 'height': 704})
+    page.goto('/?folder=/config/workspace')
+    entry = page.locator('.monaco-list-row').filter(has_text='reef.js').first
+    expect(entry).to_be_visible(timeout=90000)
+    page.keyboard.press('Escape')
+    entry.dblclick()
+    editor = page.locator('.editor-instance .monaco-editor .view-lines').first
+    expect(editor).to_contain_text('coral', timeout=30000)
+    if phase == 'install':
+        editor.locator('.view-line').first.click()
+        page.keyboard.press('Control+Home')
+        page.keyboard.insert_text('// Reef survey log')
+        page.keyboard.press('Enter')
+        page.keyboard.press('Control+s')
+    expect(editor).to_contain_text('Reef survey log')
