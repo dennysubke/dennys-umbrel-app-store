@@ -1,0 +1,95 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-meetable_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/aaronpk/meetable:main@sha256:f909f532d857040dfce37639cb3be6da86028d6e3c905ff408908deccef6be71
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_NAME: Meetable
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      AUTH_METHOD: session
+      ALLOW_MANAGE_EVENTS: admins
+      ALLOW_MANAGE_SITE: admins
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: '3306'
+      DB_DATABASE: meetable
+      DB_USERNAME: meetable
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: 'true'
+      QUEUE_CONNECTION: sync
+      CACHE_DRIVER: file
+      MAIL_MAILER: array
+      KEY_MATERIAL: ${APP_DENNY_MEETABLE_KEY_MATERIAL:?Missing APP_DENNY_MEETABLE_KEY_MATERIAL}
+      DB_PASSWORD: ${APP_DENNY_MEETABLE_DB_PASSWORD:?Missing APP_DENNY_MEETABLE_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        test "$${#KEY_MATERIAL}" -ge 32
+        export APP_KEY="$${KEY_MATERIAL:0:32}"
+        unset KEY_MATERIAL
+        install -d -o www-data -g www-data /var/www/html/storage/app/public /var/www/html/storage/app/private
+        chown www-data:www-data /var/www/html/storage/app
+        exec /usr/local/bin/entrypoint.sh apache2-foreground
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/var/www/html/storage/app
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS -o /dev/null http://127.0.0.1/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - backend
+    environment:
+      MARIADB_DATABASE: meetable
+      MARIADB_USER: meetable
+      MARIADB_PASSWORD: ${APP_DENNY_MEETABLE_DB_PASSWORD:?Missing APP_DENNY_MEETABLE_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_MEETABLE_DB_ROOT:?Missing APP_DENNY_MEETABLE_DB_ROOT}
+      MARIADB_AUTO_UPGRADE: '1'
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 10s
+      retries: 12
+      timeout: 5s
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true

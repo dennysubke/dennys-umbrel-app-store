@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-meetable
+name: Meetable
+category: social
+version: "2026.11.28"
+tagline: An event calendar for planning meetups and workshops
+port: 6800
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meetable/logo.png
+description: |-
+  Plan meetups, workshops and recurring events in a local calendar. Add a venue and agenda, then browse upcoming dates and individual event pages.
+
+  Sign in through Umbrel and choose Log In to create the first administrator and register a passkey. Use a trusted HTTPS connection and keep the same device domain. Public calendars and external integrations that need unrestricted access are not supported.
+releaseNotes: This snapshot accepts times without seconds when editing events. Meetable publishes its Docker installation from main without numbered releases. The package version follows the source commit date.
+developer: Aaron Parecki
+website: https://meetable.org
+repo: https://github.com/aaronpk/Meetable
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/aaronpk/Meetable
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meetable/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meetable/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-meetable/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
