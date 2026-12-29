@@ -1,0 +1,66 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-self-hosted-metrics_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /v1/register,/v1/activate,/v1/snapshot
+  web:
+    image: ghcr.io/kolapsis/shm:1.3.0@sha256:2f544923576f278c9de18164dce2c618a00f166cc4c3fd75ff3a8eed6b246cc7
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      postgres: {condition: service_healthy}
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SHM_DB_DSN: postgres://shm:${APP_DENNY_SELF_HOSTED_METRICS_DB_PASSWORD:?Missing database password}@postgres:5432/metrics?sslmode=disable
+    user: 1000:1000
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/api/v1/healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  postgres:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      POSTGRES_DB: metrics
+      POSTGRES_PASSWORD: ${APP_DENNY_SELF_HOSTED_METRICS_DB_ADMIN:?Missing database admin secret}
+      DB_PASSWORD: ${APP_DENNY_SELF_HOSTED_METRICS_DB_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/config:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, metrics]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+
+networks:
+  frontend: {}
+  backend: {internal: true}

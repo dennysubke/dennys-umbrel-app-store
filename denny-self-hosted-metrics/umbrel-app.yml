@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-self-hosted-metrics
+name: Self-Hosted Metrics
+category: developer
+version: "1.3.0"
+tagline: A telemetry dashboard for software running on your users’ servers
+port: 6814
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-self-hosted-metrics/logo.png
+description: |-
+  Self-Hosted Metrics helps developers see which versions of their software are in use. Connect applications through the SDK or HTTP API, then compare releases, deployment environments and activity in one dashboard.
+
+  Each installation can report its own counters, such as completed jobs or uploaded files. The dashboard turns those values into charts and lets you inspect individual instances. PostgreSQL stores the data on Umbrel.
+releaseNotes: This release moves the reference deployment to PostgreSQL 18. The Umbrel package starts with a fresh PostgreSQL 18 database and includes the application schema.
+developer: kOlapsis
+website: https://self-hosted-metrics.com
+repo: https://github.com/kOlapsis/shm
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/617
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-self-hosted-metrics/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-self-hosted-metrics/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-self-hosted-metrics/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
