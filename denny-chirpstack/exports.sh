@@ -1,0 +1,5 @@
+export APP_DENNY_CHIRPSTACK_DB_PASSWORD="$(derive_entropy "app-denny-chirpstack-seed-postgres-user")"
+export APP_DENNY_CHIRPSTACK_API_SECRET="$(derive_entropy "app-denny-chirpstack-seed-jwt-key")"
+export APP_DENNY_CHIRPSTACK_MQTT_PASSWORD="$(derive_entropy "app-denny-chirpstack-seed-mqtt-service")"
+export APP_DENNY_CHIRPSTACK_DB_ADMIN="$(derive_entropy "app-denny-chirpstack-seed-postgres-admin")"
+export APP_DENNY_CHIRPSTACK_GATEWAY_PASSWORD="$(derive_entropy "app-denny-chirpstack-seed-mqtt-gateway")"

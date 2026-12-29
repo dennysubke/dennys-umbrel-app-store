@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-chirpstack
+name: ChirpStack
+category: networking
+version: "4.20.2"
+tagline: A LoRaWAN network server for gateways and sensor fleets
+port: 6805
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chirpstack/logo.png
+description: |-
+  Organize LoRaWAN gateways, device profiles and sensor applications by tenant. Inspect device activity and manage integrations from your browser.
+
+  Sign in as admin using the app password shown by Umbrel. This package is configured for EU868. A compatible gateway and an MQTT forwarder are required for radio traffic. MQTT is limited to host loopback for secure forwarding, not exposed to the LAN. See the package README for connection details.
+releaseNotes: This upstream release corrects a crash in the SQLite variant. This package uses PostgreSQL.
+developer: Orne Brocaar
+website: https://www.chirpstack.io/
+repo: https://github.com/chirpstack/chirpstack
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/chirpstack/chirpstack
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chirpstack/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chirpstack/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chirpstack/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
