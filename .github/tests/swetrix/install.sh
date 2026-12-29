@@ -150,7 +150,7 @@ for phase in "${phases[@]}"; do
     for unit in api ui clickhouse; do
       cid=$(host docker ps -q --filter "label=com.docker.compose.project=$app" --filter "label=com.docker.compose.service=$unit")
       echo "$unit diagnostics"
-      host docker logs "$cid" 2>&1 | grep -Eio 'connection refused|ECONNREFUSED|ETIMEDOUT|not found|[a-z]+exception|AUTHENTICATION_FAILED|not enough privileges|ENOTFOUND|illegal type|unknown identifier|UNKNOWN_TABLE|memory limit|version mismatch|NOAUTH|Redis error|fetch failed|cross.origin|Invalid Origin|action origin|EACCES|READONLY|registration is disabled|Server Error|invalid url' | sort | uniq -c | cut -c1-64 || true
+      host docker logs "$cid" 2>&1 | grep -Eo '([a-zA-Z_.-]+\.(js|ts):[0-9]+)|(^| )Code: [0-9]+|TypeError|RangeError|ReferenceError|ERR_[A-Z_]+|(UNKNOWN|MEMORY|CANNOT|BAD|UNSUPPORTED|NO_|TOO_|NOT_|INVALID|ACCESS|QUERY|DATABASE|TYPE|ILLEGAL|TABLE|READ|AUTH|SYSTEM|LOGICAL|INCORRECT|MISSING|DNS|SOCKET|TIMEOUT|WRONG|ERR)_[A-Z_]{3,48}|syntax error|permission denied|is not defined|is not a function|cannot read properties|no such file|not enough space|failed to|invalid|Timeout|duplicate|not allowed|does not exist|connection refused|ECONNREFUSED|ETIMEDOUT|not found|[a-z]+exception|AUTHENTICATION_FAILED|not enough privileges|ENOTFOUND|illegal type|unknown identifier|UNKNOWN_TABLE|memory limit|version mismatch|NOAUTH|Redis error|fetch failed|cross.origin|Invalid Origin|action origin|EACCES|READONLY|registration is disabled|Server Error|invalid url' | sort | uniq -c | cut -c1-64 || true
     done
   }
   trap report ERR

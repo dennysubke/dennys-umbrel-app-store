@@ -23,6 +23,7 @@ def verify(page, phase, fixture, version):
         assert 200 <= res.status < 400, (path, res.status)
         return res
 
+    page.wait_for_timeout(15000)
     form('/signup' if first else '/login', user)
     if first:
         form('/onboarding', {'intent': 'create-project', 'name': 'Vinyl studio'})
