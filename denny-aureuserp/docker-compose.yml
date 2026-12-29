@@ -1,0 +1,96 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-aureuserp_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: webkul/aureuserp:1.8.0@sha256:5c405f88b379b5488fecb9c09975c1d7b2090f8be9d7728683ccb6e81098fea3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DB_PASSWORD: ${APP_DENNY_AUREUSERP_DB_PASSWORD:?Missing APP_DENNY_AUREUSERP_DB_PASSWORD}
+      KEY_MATERIAL: ${APP_DENNY_AUREUSERP_KEY_MATERIAL:?Missing APP_DENNY_AUREUSERP_KEY_MATERIAL}
+      DB_HOST: db
+      DB_PORT: '3306'
+      DB_DATABASE: aureus
+      DB_USERNAME: aureus
+      DB_CONNECTION: mysql
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_LOCALE: en
+      APP_CURRENCY: USD
+      SESSION_SECURE_COOKIE: 'true'
+      MAIL_MAILER: array
+      BOOTSTRAP_PASSWORD: ${APP_PASSWORD}
+      MYSQL_AUTOSTART: 'false'
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/var/www/aureuserp/storage
+    - ${APP_DATA_DIR}/startup.sh:/opt/startup.sh:ro
+    - ${APP_DATA_DIR}/setup.php:/opt/setup.php:ro
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/admin/login
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options: &id001
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+    - bash
+    - /opt/startup.sh
+  db:
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      MYSQL_DATABASE: aureus
+      MYSQL_USER: aureus
+      MYSQL_PASSWORD: ${APP_DENNY_AUREUSERP_DB_PASSWORD:?Missing APP_DENNY_AUREUSERP_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_AUREUSERP_ROOT_PASSWORD:?Missing APP_DENNY_AUREUSERP_ROOT_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h
+      - 127.0.0.1
+      - --silent
+      interval: 5s
+      timeout: 4s
+      retries: 25
+    logging:
+      driver: json-file
+      options: *id001
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
