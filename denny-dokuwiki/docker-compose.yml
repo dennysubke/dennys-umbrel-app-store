@@ -1,0 +1,38 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-dokuwiki_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/dokuwiki:2026-07-14d-ls342@sha256:fddfa15edff7bdb1fc9661080b067395c216ccb58fff430d681d494b9d70f83d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 8 http://127.0.0.1/doku.php > /dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
