@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-dokuwiki
+name: DokuWiki
+category: files
+version: 2026-07-14d
+tagline: A wiki that keeps your knowledge in plain text files
+port: 6815
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dokuwiki/logo.png
+description: |-
+  Turn scattered instructions into a searchable handbook. Link related pages, group them into namespaces and add pictures with the media manager. DokuWiki stores pages as plain text files without a database.
+
+  Compare revisions, restore earlier versions and decide who can read or edit each section.
+
+  On first launch, open /install.php on the same app address. Create your administrator, choose a closed wiki and disable registration. Restart the app in Umbrel and sign in to DokuWiki.
+releaseNotes: Initial community package for DokuWiki 2026-07-14d using LinuxServer.io build ls342. Configuration, pages, revisions, media and plugins persist across container replacements.
+developer: Andreas Gohr and the DokuWiki community
+website: https://www.dokuwiki.org
+repo: https://github.com/dokuwiki/dokuwiki
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/618
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dokuwiki/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dokuwiki/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dokuwiki/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
