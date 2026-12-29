@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-deluge_web_1
+      APP_PORT: 8112
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/deluge:2.2.0-ls392@sha256:be7e2533d8dab5dca054352016393033a333c7162e7a3e5fb2c84104af21dae3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      DELUGE_LOGLEVEL: error
+      INITIAL_WEB_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -e /config/web.conf ]; then
+          /lsiopy/bin/python /bootstrap.py
+        fi
+        unset INITIAL_WEB_PASSWORD
+        exec /init
+    volumes:
+      - ${APP_DATA_DIR}/bootstrap.py:/bootstrap.py:ro
+      - ${UMBREL_ROOT}/data/storage/downloads/Deluge:/downloads
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - nc -z 127.0.0.1 8112
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
