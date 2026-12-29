@@ -1,0 +1,6 @@
+user server
+topic readwrite #
+user gateway
+topic write eu868/gateway/+/event/+
+topic read eu868/gateway/+/command/+
+topic write eu868/gateway/+/state/+

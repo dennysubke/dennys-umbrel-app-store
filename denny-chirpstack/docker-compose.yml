@@ -1,0 +1,112 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-chirpstack_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: chirpstack/chirpstack:4.20.2@sha256:8dc272e14f323c1cbc437a3fda2eff6a130bea060db9eb906d3a5bbdba772f74
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      broker: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "/etc/chirpstack/start.sh"]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DB_PASSWORD: ${APP_DENNY_CHIRPSTACK_DB_PASSWORD:?Missing APP_DENNY_CHIRPSTACK_DB_PASSWORD}
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      API_SECRET: ${APP_DENNY_CHIRPSTACK_API_SECRET:?Missing APP_DENNY_CHIRPSTACK_API_SECRET}
+      MQTT_PASSWORD: ${APP_DENNY_CHIRPSTACK_MQTT_PASSWORD:?Missing APP_DENNY_CHIRPSTACK_MQTT_PASSWORD}
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/state
+      - ${APP_DATA_DIR}/config:/etc/chirpstack:ro
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8081/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      POSTGRES_DB: chirpstack
+      POSTGRES_PASSWORD: ${APP_DENNY_CHIRPSTACK_DB_ADMIN:?Missing database admin secret}
+      DB_PASSWORD: ${APP_DENNY_CHIRPSTACK_DB_PASSWORD:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, chirpstack]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+  redis:
+    image: redis:7.4.7-alpine@sha256:02f2cc4882f8bf87c79a220ac958f58c700bdec0dfb9b9ea61b62fb0e8f1bfcf
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    user: '1000:1000'
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend, gateway]
+    ports: ['127.0.0.1:16883:1883/tcp']
+    user: '1883:1883'
+    entrypoint: ["/bin/sh", "/config/broker.sh"]
+    environment:
+      MQTT_PASSWORD: ${APP_DENNY_CHIRPSTACK_MQTT_PASSWORD:?Missing MQTT password}
+      GATEWAY_PASSWORD: ${APP_DENNY_CHIRPSTACK_GATEWAY_PASSWORD:?Missing gateway password}
+    tmpfs: ['/tmp:mode=1777,noexec,nosuid,nodev']
+    volumes:
+      - ${APP_DATA_DIR}/config:/config:ro
+    healthcheck:
+      test: [CMD-SHELL, 'nc -z 127.0.0.1 1883']
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+networks:
+  frontend: {}
+  backend: {internal: true}
+  gateway: {}
