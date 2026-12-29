@@ -1,0 +1,6 @@
+export APP_DENNY_PATCHMON_JWT_SECRET="$(derive_entropy "app-denny-patchmon-seed-jwt-key")"
+export APP_DENNY_PATCHMON_SESSION_SECRET="$(derive_entropy "app-denny-patchmon-seed-session-key")"
+export APP_DENNY_PATCHMON_AI_ENCRYPTION_KEY="$(derive_entropy "app-denny-patchmon-seed-encryption-key")"
+export APP_DENNY_PATCHMON_REDIS_PASSWORD="$(derive_entropy "app-denny-patchmon-seed-redis-auth")"
+export APP_DENNY_PATCHMON_DB_PASSWORD="$(derive_entropy "app-denny-patchmon-seed-db-password")"
+export APP_DENNY_PATCHMON_DB_ADMIN="$(derive_entropy "app-denny-patchmon-seed-db-admin")"

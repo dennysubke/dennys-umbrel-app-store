@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-patchmon
+name: PatchMon
+category: developer
+version: "2.1.8"
+tagline: A Linux package inventory and patch management dashboard
+port: 6807
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-patchmon/logo.png
+description: |-
+  PatchMon collects package information from Linux machines you manage. See which hosts need attention, compare installed versions and group machines by environment or maintenance window.
+
+  Review pending security updates before scheduling work. The server lives on Umbrel; only machines you explicitly enroll with a PatchMon agent report to it. Installing this app does not patch umbrelOS.
+releaseNotes: PatchMon 2.1.8 disables automatic APT retries during patching. Keep APT up to date on managed hosts.
+developer: PatchMon
+website: https://patchmon.net
+repo: https://github.com/PatchMon/PatchMon
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/610
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-patchmon/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-patchmon/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-patchmon/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
