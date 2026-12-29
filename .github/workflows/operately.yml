@@ -29,7 +29,7 @@ jobs:
           if grep -hE '^port:[[:space:]]*6795([[:space:]]|$)' "$tools"/*/umbrel-app.yml; then exit 1; fi
           node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-operately --check-images
   install:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/test-operately-1.12.0-gallery' && github.repository == 'dennysubke/dennys-umbrel-app-store') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:
