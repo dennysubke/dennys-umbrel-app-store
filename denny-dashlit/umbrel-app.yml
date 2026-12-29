@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-dashlit
+name: DashLit
+category: files
+version: "1.1.3"
+tagline: A dashboard for shortcuts, service status and keyboard navigation
+port: 6804
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashlit/logo.png
+description: |-
+  Collect links in groups, assign keyboard shortcuts and check whether your services are available. Choose rows or columns and set who can see each dashboard.
+
+  Open DashLit through Umbrel and register your first account to become the administrator. Keep Umbrel login enabled and choose private dashboards for personal links.
+releaseNotes: This version restores the black theme and removes rounded corners from icons in square tiles.
+developer: codewec
+website: https://codewec.github.io/dashlit/
+repo: https://github.com/codewec/dashlit
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/608
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashlit/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashlit/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dashlit/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
