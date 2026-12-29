@@ -3,14 +3,14 @@ id: denny-review-board
 name: Review Board
 category: developer
 version: "8.1"
-tagline: A code and document review workspace for development teams
+tagline: A code review workspace for discussing changes and tracking feedback
 port: 6810
 requiresHttps: true
 storage:
   dataRoot: data
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-review-board/logo.png
 description: |-
-  Review Board gives your team a place to discuss changes before they ship. Open a review request for code, a design or a document. Describe what changed and how you tested it, then use the review history to follow comments and revisions.
+  Review Board gives your team a place to discuss changes before they ship. Open a review request for a code change or attach a design for feedback. Describe what changed and how you tested it, then use the review history to follow comments and revisions.
 
   Start with a file attachment or configure a supported repository in the administration area. The dashboard keeps drafts and incoming reviews together so you can see which changes need attention.
 releaseNotes: Review Board 8.1 adds support for Perforce 2026.1 and updates how it handles authentication with that release.

@@ -1,17 +1,31 @@
 import os
+import secrets
 from playwright.sync_api import expect
 
 
 def verify(page, phase, fixture, version):
-    page.goto('/account/login/')
-    page.fill('#id_username', 'admin')
-    page.fill('#id_password', os.environ.pop('INITIAL_LOGIN'))
-    page.locator('#login_form button[type=submit]').click()
-    page.wait_for_url(lambda url: '/account/login' not in url)
-    if phase == 'install':
+    def login(user, password):
+        page.goto('/account/login/')
+        page.fill('#id_username', user)
+        page.fill('#id_password', password)
+        page.locator('#login_form button[type=submit]').click()
+        page.wait_for_url(lambda url: '/account/login' not in url)
         origin = page.evaluate('location.origin')
         csrf = next(c['value'] for c in page.context.cookies() if c['name'] == 'csrftoken')
-        headers = {'X-CSRFToken': csrf, 'Referer': origin + '/', 'Origin': origin}
+        return {'X-CSRFToken': csrf, 'Referer': origin + '/', 'Origin': origin}
+
+    key = fixture / '.reviewer'
+    if phase == 'install':
+        headers = login('admin', os.environ.pop('INITIAL_LOGIN'))
+        with os.fdopen(os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as stream:
+            stream.write(secrets.token_urlsafe(27))
+        user = page.request.post('/api/users/', headers=headers, form={
+            'username': 'ellis', 'first_name': 'Ellis', 'last_name': 'River',
+            'email': 'ellis@example.invalid', 'password': key.read_text()})
+        assert user.status == 201, user.status
+        page.context.clear_cookies(name='rbsessionid')
+    headers = login('ellis', key.read_text())
+    if phase == 'install':
         for title, description, testing in [
             ('Improve keyboard navigation', 'Move focus to the selected tab and restore it when the dialog closes.',
              'Checked the tab order in the settings dialog and the command palette.'),
@@ -41,6 +55,7 @@ def verify(page, phase, fixture, version):
         page.goto('/dashboard/?view=mine')
         page.wait_for_timeout(1400)
         shoot(2)
-        page.goto('/r/new/')
+        page.goto('/account/preferences/')
+        expect(page.locator('body')).to_contain_text('syntax highlighting')
         page.wait_for_timeout(1400)
         shoot(3)
