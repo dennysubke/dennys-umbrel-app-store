@@ -19,7 +19,7 @@ website: https://www.reviewboard.org/
 repo: https://github.com/reviewboard/reviewboard
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/reviewboard/reviewboard
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/613
 dependencies: []
 permissions: []
 gallery:
