@@ -49,7 +49,7 @@ def verify(page, phase, fixture, version):
         from pathlib import Path
         path = Path(os.environ['RUNNER_TEMP']) / 'diary'
         path.mkdir(exist_ok=True)
-        page.set_viewport_size({'width': 1380, 'height': 670})
+        page.set_viewport_size({'width': 1630, 'height': 780})
         def shot(n):
             page.mouse.move(2, 2)
             page.wait_for_timeout(1200)
@@ -67,6 +67,8 @@ def verify(page, phase, fixture, version):
             page.locator('[data-slot="menu-sub-trigger"]').filter(has_text='Color').hover()
             page.get_by_role('menuitem', name=['Violet','Amber','Teal'][idx], exact=True).click()
             page.keyboard.press('Escape')
+        page.wait_for_timeout(4800)
+        page.get_by_role('group', name='Sketchbook').evaluate("el => el.scrollIntoView({inline:'start', block:'nearest'})")
         shot(1)
         page.get_by_text(first, exact=True).first.click()
         button('Close card').wait_for()
