@@ -27,7 +27,15 @@ def verify(page, phase, fixture, version):
     expect(page.get_by_role('button', name='Collapse sidebar').first).to_be_visible(timeout=30000)
     page.add_locator_handler(page.get_by_role('heading', name="What's New", exact=True),
                              lambda: page.get_by_role('button', name='Close', exact=True).last.click())
-    assert page.request.get('/api/v1/hosts/install').status == 401
+    guest = page.context.browser.new_context(base_url=page.evaluate('location.origin'))
+    try:
+        api = guest.request
+        for endpoint in ['hosts/install', 'settings/update-interval', 'patching/runs/active']:
+            assert api.get('/api/v1/' + endpoint, max_redirects=0).status == 401, endpoint
+        for endpoint in ['output', 'items']:
+            assert api.post('/api/v1/patching/runs/1/' + endpoint, max_redirects=0).status == 401, endpoint
+    finally:
+        guest.close()
     page.goto('/settings/host-groups')
     if phase == 'install':
         for group, desc, color in [('Canary', 'First wave for package validation', '#10B981'),
@@ -37,7 +45,7 @@ def verify(page, phase, fixture, version):
             page.get_by_placeholder('e.g., Production Servers').fill(group)
             page.get_by_placeholder('Optional description for this group').fill(desc)
             page.get_by_placeholder('#3B82F6').fill(color)
-            page.get_by_role('button', name='Create Group', exact=True).click()
+            page.locator('button[type=submit]').filter(has_text='Create Group').click()
             expect(page.get_by_text(group, exact=True).first).to_be_visible()
     expect(page.get_by_text('Storage', exact=True).first).to_be_visible()
     if phase == 'install':

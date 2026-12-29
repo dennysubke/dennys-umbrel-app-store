@@ -7,7 +7,7 @@ services:
       APP_HOST: denny-patchmon_web_1
       APP_PORT: 3000
       PROXY_AUTH_ADD: 'true'
-      PROXY_AUTH_WHITELIST: "/api/v1/hosts/install,/api/v1/hosts/remove,/api/v1/hosts/agent/version,/api/v1/hosts/agent/download,/api/v1/hosts/ping,/api/v1/hosts/update,/api/v1/hosts/bootstrap/exchange,/api/v1/hosts/integrations,/api/v1/hosts/integration-status,/api/v1/agents/ws"
+      PROXY_AUTH_WHITELIST: "/api/v1/hosts/install,/api/v1/hosts/remove,/api/v1/hosts/agent/version,/api/v1/hosts/agent/download,/api/v1/hosts/ping,/api/v1/hosts/update,/api/v1/hosts/bootstrap/exchange,/api/v1/hosts/integrations,/api/v1/hosts/integration-status,/api/v1/agents/ws,/api/v1/settings/update-interval,/api/v1/patching/runs/*"
   web:
     hostname: patchmon-server
     image: ghcr.io/patchmon/patchmon-server:2.1.8@sha256:bee093a3ad55925aad5efa9874c5075020b65c9adb8fa412958e211aac9cd094
