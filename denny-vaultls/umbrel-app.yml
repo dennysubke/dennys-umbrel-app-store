@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-vaultls
+name: VaulTLS
+category: networking
+version: "1.5.0"
+tagline: A private certificate manager for mutual TLS authentication
+port: 6808
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vaultls/logo.png
+description: |-
+  VaulTLS lets you issue client certificates for private services that use mutual TLS. Create a local certificate authority, assign certificates to users and see when each one expires. Users can sign in to download their own certificates.
+
+  Organize trust with intermediate authorities and revoke certificates when a device is retired. Configure your reverse proxy separately to verify clients against your chosen authority and its revocation list.
+releaseNotes: VaulTLS 1.5.0 introduces intermediate certificate authorities and IP addresses for server certificates. Automatic renewals now retain the original issuing authority unless you configure a replacement. This release also includes security fixes.
+developer: 7ritn
+website: https://github.com/7ritn/VaulTLS
+repo: https://github.com/7ritn/VaulTLS
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/7ritn/VaulTLS
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vaultls/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vaultls/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vaultls/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
