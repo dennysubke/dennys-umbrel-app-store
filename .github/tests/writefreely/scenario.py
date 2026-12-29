@@ -45,5 +45,15 @@ def verify(page, phase, fixture, version):
         page.locator('#writer').press('Control+Home')
         page.locator('#writer').blur()
         shot(1)
-        page.goto('/me/c/journal')
+        for name, text in [
+            ('Postcards from the coast', 'A week of rain, a yellow lighthouse and the long walk back along the dunes.'),
+            ('A garden after dark', 'At dusk, the jasmine opens and the stone path gives back the heat of the afternoon.'),
+            ('A map of small bookstores', 'My favorite shop has no sign. Look for the blue bicycle leaning against the door.')]:
+            page.evaluate("""async data => {
+                const res = await fetch('/api/posts', {method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify(data)});
+                if (!res.ok) throw new Error('Draft status ' + res.status);
+            }""", dict(title=name, body=text, font='serif'))
+        page.goto('/me/posts/')
+        expect(page.locator('body')).to_contain_text('Postcards from the coast')
         shot(3)

@@ -116,7 +116,6 @@ wait_for_service() {
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
-  host docker logs --tail 150 "$name" 2>&1 | grep -Eio 'permission denied|read-only file system|invalid username|unable to open database file|invalid configuration|no such file or directory|unknown flag|failed to load|connection refused|not found|unable to create|cannot create|no such table|created table|SQL logic error|database is locked|address already in use' | sort -u || true
   echo "$name did not become healthy" >&2
   return 1
 }
