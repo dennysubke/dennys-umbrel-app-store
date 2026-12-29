@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ech0
+name: Ech0
+category: social
+version: "6.1.0"
+tagline: A personal microblog for sharing short notes and photos
+port: 6798
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ech0/logo.png
+description: |-
+  Turn observations, photographs and links into a personal timeline. Write a short post, group related entries with tags and revisit earlier ideas in the archive.
+
+  Create the owner account on first launch. Umbrel authentication stays enabled, so even posts marked public are not directly accessible from the internet. External readers and connections requiring anonymous access may not work.
+releaseNotes: This version adds support for sharing public posts and profile information with compatible Ech0 Connect instances.
+developer: L1nSn0w
+website: https://ech0.app
+repo: https://github.com/lin-snow/Ech0
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/602
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ech0/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ech0/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ech0/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
