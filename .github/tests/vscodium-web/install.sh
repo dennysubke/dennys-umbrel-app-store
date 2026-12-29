@@ -164,6 +164,9 @@ console.table(survey);
 Record coral samples at each site.
 '
   fi
+  if [[ $phase == restart ]]; then
+    host docker exec -u 1000:1000 "$service" sh -c 'cd /config/workspace && mkdir -p .vscode && printf "%s" "$1" > .vscode/settings.json' '{"editor.fontSize":20,"workbench.colorTheme":"Default Dark Modern","editor.minimap.enabled":false}'
+  fi
   printf '%s\n' "$password" | python3 -u .github/tests/vscodium-web/browser.py "$domain" "$phase" "$fixture" "$version"
   host docker exec "$service" grep -q "Reef survey log" /config/workspace/reef.js
   if [[ $phase != restart && $version == "$target" ]]; then
