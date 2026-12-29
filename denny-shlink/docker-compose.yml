@@ -1,0 +1,105 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-shlink_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: shlinkio/shlink-web-client:4.9.1@sha256:732c291bcc099d6ff51038bcfba374be87494fa2916683a44d3135ea57cbe935
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SHLINK_SERVER_NAME: My links
+      SHLINK_SERVER_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/s
+      SHLINK_SERVER_API_KEY: ${APP_DENNY_SHLINK_SHLINK_SERVER_API_KEY:?Missing APP_DENNY_SHLINK_SHLINK_SERVER_API_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:8080/s/rest/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  api:
+    volumes:
+      - ${APP_DATA_DIR}/ShortUrlStringifier.php:/etc/shlink/module/Core/src/ShortUrl/Helper/ShortUrlStringifier.php:ro
+    image: shlinkio/shlink:5.2.1@sha256:541d6ac3d3465e82588b716a48b3aa0d43ae5fec7c8b01ec78e8b185bef651f1
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      INITIAL_API_KEY: ${APP_DENNY_SHLINK_SHLINK_SERVER_API_KEY:?Missing APP_DENNY_SHLINK_SHLINK_SERVER_API_KEY}
+      DEFAULT_DOMAIN: ${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      BASE_PATH: /s
+      IS_HTTPS_ENABLED: 'true'
+      AUTO_RESOLVE_TITLES: 'false'
+      SKIP_INITIAL_GEOLITE_DOWNLOAD: 'true'
+      DB_DRIVER: postgres
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_NAME: shlink
+      DB_USER: shlink
+      DB_PASSWORD: ${APP_DENNY_SHLINK_DB_PASSWORD:?Missing APP_DENNY_SHLINK_DB_PASSWORD}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/s/rest/health']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - backend
+    environment:
+      POSTGRES_USER: shlink
+      POSTGRES_DB: shlink
+      POSTGRES_PASSWORD: ${APP_DENNY_SHLINK_DB_PASSWORD:?Missing APP_DENNY_SHLINK_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, shlink, -d, shlink]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true
