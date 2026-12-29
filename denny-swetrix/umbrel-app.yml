@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-swetrix
+name: Swetrix
+category: developer
+version: "5.5.4"
+tagline: A privacy-focused web analytics platform with custom events and funnels
+port: 6813
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swetrix/logo.png
+description: |-
+  Swetrix Community Edition helps you follow visits from the first page to a goal. Compare traffic sources, explore sessions and build funnels around actions such as starting a trial or finishing a purchase.
+
+  Organize websites as separate projects. ClickHouse stores your analytics on Umbrel, and Redis handles queues and short-lived data.
+releaseNotes: This version fixes form submissions behind HTTPS proxies with custom ports. It also avoids duplicate database initialization and corrects the import limit for files up to 100 MiB.
+developer: Swetrix
+website: https://swetrix.com
+repo: https://github.com/Swetrix/swetrix
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Swetrix/swetrix
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swetrix/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swetrix/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-swetrix/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
