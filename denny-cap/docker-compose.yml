@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cap_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: tiago2/cap:4.2.1@sha256:5d1596918b31bf339a088bff60623fa88a5476f7a0cc980b69583e81542ceec1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      valkey: {condition: service_healthy}
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ADMIN_KEY: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      VALKEY_URL: redis://valkey:6379
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/usr/src/app/data
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - fetch("http://127.0.0.1:3000/health").then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  valkey:
+    image: valkey/valkey:9-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: [valkey-server, --appendonly, 'yes', --appendfsync, everysec, --save, '60', '1', --maxmemory-policy, noeviction, --hash-max-listpack-value, '128', --loglevel, warning]
+    networks: [backend]
+    user: '1000:1000'
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - ${APP_DATA_DIR}/data/valkey:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: &logs
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  widget:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    user: '101:101'
+    networks: [frontend]
+    ports: ['127.0.0.1:16811:8080']
+    volumes:
+      - ${APP_DATA_DIR}/config/widget.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      web: {condition: service_healthy}
+    logging: *logs
+networks:
+  frontend: {}
+  backend: {internal: true}
