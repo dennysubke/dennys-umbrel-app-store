@@ -16,11 +16,13 @@ def verify(page, phase, fixture, version):
         assert api.post(root + 'entity', data=entity).ok
         assert api.post(root + 'project/routes', data=project).ok
     assert 'Migration routes' in api.get(root + 'projects').text()
+    # Exercise an ordinary browser event fixture; automation traffic is not a pageview.
+    visitor = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:135.0) Gecko/20100101 Firefox/135.0'}
     guest = page.context.browser.new_context(base_url=page.evaluate('location.origin'))
     try:
         assert guest.request.get('/script.js', max_redirects=0).ok
         event = {'entity_id': 'atlas', 'name': 'pageview', 'url': 'https://atlas.example.org/swifts'}
-        assert guest.request.post('/api/event', data=event, max_redirects=0).ok
+        assert guest.request.post('/api/event', data=event, headers=visitor, max_redirects=0).ok
         assert guest.request.get(root + 'projects', max_redirects=0).status in (301, 302, 303, 307, 308)
     finally:
         guest.close()
@@ -39,8 +41,8 @@ def verify(page, phase, fixture, version):
 
         for i, bird in enumerate(['swifts', 'storks', 'cranes', 'geese', 'terns', 'swifts', 'cranes']):
             event.update(url='https://atlas.example.org/' + bird, referrer='https://birds.example.org/')
-            assert api.post('/api/event', data=event).ok
-        page.wait_for_timeout(6500)
+            assert api.post('/api/event', data=event, headers=visitor).ok
+        page.wait_for_timeout(14000)
         for n, dest in enumerate(['p/routes', 'settings/projects/routes', 'settings/collection',
                                   'settings/entities/atlas', 'settings/teams'], 1):
             page.goto('/' + dest)
@@ -48,5 +50,5 @@ def verify(page, phase, fixture, version):
             shoot(n)
         page.goto('/p/routes')
         page.wait_for_timeout(1900)
-        page.mouse.wheel(0, 504)
+        page.mouse.wheel(0, 468)
         shoot(6)
