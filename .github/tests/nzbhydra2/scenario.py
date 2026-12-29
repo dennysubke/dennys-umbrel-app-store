@@ -2,15 +2,31 @@ import re
 from playwright.sync_api import expect
 
 
+def dismiss(page):
+    page.wait_for_timeout(1600)
+    for _ in range(5):
+        dialog = page.get_by_role('dialog').last
+        if not dialog.is_visible():
+            break
+        close = dialog.get_by_role('button', name=re.compile('^(Close|OK|Dismiss)$', re.I))
+        if close.count():
+            close.last.click()
+        else:
+            page.keyboard.press('Escape')
+        page.wait_for_timeout(550)
+
+
 def verify(page, phase, fixture, version):
     page.set_viewport_size({'width': 1440, 'height': 704})
     expect(page.locator('body')).to_contain_text('Search', timeout=60000)
-    if phase == 'install':
-        page.get_by_role('button', name='Close', exact=True).last.click(timeout=20000)
-    else:
-        expect(page.get_by_text('Welcome to NZBHydra 2')).to_have_count(0)
-    page.goto('/config/categories')
-    expect(page.locator('body')).to_contain_text('Categories')
-    page.goto('/config/indexers')
-    page.get_by_role('button', name=re.compile('Add new indexer', re.I)).click()
-    expect(page.get_by_role('dialog')).to_contain_text('Add indexer')
+    # New browser contexts have independent first-visit announcements.
+    dismiss(page)
+    nav = page.locator('a[href$="/config/main"]:visible').first
+    expect(nav).to_be_visible()
+    nav.click()
+    page.locator('a[href$="/config/categories"]:visible').first.click()
+    expect(page.get_by_test_id('config-tab-body')).to_be_visible()
+    page.locator('a[href$="/config/indexers"]:visible').first.click()
+    expect(page.get_by_test_id('config-indexer-add')).to_be_visible()
+    page.get_by_test_id('config-indexer-add').click()
+    expect(page.get_by_role('dialog')).to_contain_text(re.compile('Add indexer', re.I))
