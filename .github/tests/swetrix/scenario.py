@@ -14,7 +14,12 @@ def verify(page, phase, fixture, version):
     user = {'email': 'studio@example.org', 'password': record.read_text()}
 
     def form(path, fields):
-        res = api.post(path, form=fields, headers={'Origin': origin}, max_redirects=0)
+        res = api.post(path + '.data', form=fields, headers={'Origin': origin}, max_redirects=0)
+        if res.status >= 400:
+            body = res.text().lower()
+            print('response flags', [i for i in ['invalid origin', 'invalid request', 'csrf', 'bad request',
+                  'not allowed', 'failed', 'forbidden', 'server error', 'disabled', 'invalid email', 'unauthorized',
+                  'invalid url', 'already used', 'session expired', 'network error', 'fieldErrors', 'internal error'] if i.lower() in body])
         assert 200 <= res.status < 400, (path, res.status)
         return res
 
