@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-writefreely
+name: WriteFreely
+category: files
+version: "0.17.3"
+tagline: A private Markdown blog for writing and organizing essays
+port: 6797
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-writefreely/logo.png
+description: |-
+  Write in a distraction-free editor, keep unfinished drafts and collect finished posts in a personal blog. Format headings, lists and links with Markdown without leaving the keyboard.
+
+  Sign in through Umbrel, then use the author account shown in the app settings. This single-user installation keeps articles behind the Umbrel login. Public registration, federation and outgoing email are disabled.
+releaseNotes: This release fixes authentication and private blog access issues and updates Web Monetization support.
+developer: Musing Studio
+website: https://writefreely.org
+repo: https://github.com/writefreely/writefreely
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/writefreely/writefreely
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-writefreely/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-writefreely/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-writefreely/3.webp
+path: /login
+deterministicPassword: true
+defaultUsername: journal
+defaultPassword: ${APP_PASSWORD}
