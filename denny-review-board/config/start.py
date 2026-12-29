@@ -11,11 +11,15 @@ admin = os.environ.pop('INITIAL_LOGIN')
 database = os.environ.pop('DB_PASSWORD')
 if not marker.exists():
     if not settings.exists():
+        # Only the shipped placeholders and the static directory bind mount may exist.
+        for path in site.rglob('*'):
+            if path.is_symlink() or str(path.relative_to(site)) not in {'.gitkeep', 'htdocs', 'htdocs/.gitkeep'}:
+                raise RuntimeError('Unexpected site contents; restore or inspect the site before retrying')
         # Avoid the upstream shell entrypoint: it traces credentials and uses a fixed password.
         from reviewboard.cmdline.rbsite import main
         domain = os.environ['DOMAIN']
         port = os.environ['SITE_PORT']
-        sys.argv = ['rb-site', 'install', '--noinput', '--copy-media',
+        sys.argv = ['rb-site', 'install', '--noinput', '--allow-non-empty-sitedir', '--copy-media',
                     '--admin-user=admin', '--admin-email=admin@example.invalid',
                     '--admin-password=' + admin, '--allowed-host=127.0.0.1',
                     '--allowed-host=' + domain, '--domain-name=' + domain + ':' + port,
