@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-netbox
+name: NetBox
+category: networking
+version: "4.7.8"
+tagline: A network inventory for racks, sites and IP addresses
+port: 6824
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netbox/logo.png
+description: |-
+  Document your network from physical locations down to individual IP addresses. Record which devices occupy each rack, track address space and trace connections between interfaces. NetBox stores the inventory you enter rather than scanning your network.
+
+  Allow several minutes for database initialization. Open the app through your Umbrel hostname and sign in as admin with the password from Umbrel. Update the account email and change the initial password. Create a site before adding racks and devices.
+releaseNotes: Initial NetBox 4.7.8 package with LinuxServer.io ls402, PostgreSQL 17 and a private Valkey queue.
+developer: NetBox Labs and contributors
+website: https://netboxlabs.com/products/netbox/
+repo: https://github.com/netbox-community/netbox
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/627
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netbox/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netbox/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-netbox/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true

@@ -1,0 +1,90 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-netbox_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/netbox:v4.7.8-ls402@sha256:b4d0604f131d36f2f4e2f9736160d47204c5851394c0261bab64fd06d0946d24
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      database: {condition: service_healthy}
+      queue: {condition: service_healthy}
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      SUPERUSER_EMAIL: admin@example.invalid
+      SUPERUSER_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      ALLOWED_HOST: ${DEVICE_DOMAIN_NAME:?Missing domain}
+      CSRF_TRUSTED_ORIGINS: '''https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}'''
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${APP_SEED:?Missing APP_SEED}
+      DB_HOST: database
+      DB_PORT: '5432'
+      REDIS_HOST: queue
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - nc -z 127.0.0.1 8000
+      start_period: 5m
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  database:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_USER: netbox
+      POSTGRES_DB: netbox
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing APP_SEED}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, netbox, -d, netbox]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  queue:
+    image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    command: [valkey-server, --appendonly, 'yes']
+    volumes:
+      - ${APP_DATA_DIR}/data/queue:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true
