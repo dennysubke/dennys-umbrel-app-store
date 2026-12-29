@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-atlas-cmms
+name: Atlas CMMS
+category: files
+version: "1.9.0"
+tagline: A maintenance workspace for equipment, work orders and spare parts
+port: 6794
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-atlas-cmms/logo.png
+description: |-
+  Keep an inventory of machines and spare parts, schedule preventive maintenance and assign work orders to your team. Record locations, attach documentation and review maintenance history in one place.
+
+  Sign in to Umbrel and register your first organization in Atlas. Use the community features with local accounts. Email delivery, external clients and single sign-on are not configured. Advanced features require a separate commercial license.
+releaseNotes: This version improves asset filtering, PDF generation and access controls across the application.
+developer: INTELLOOP LLC
+website: https://atlas-cmms.com/
+repo: https://github.com/Grashjs/cmms
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/598
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-atlas-cmms/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-atlas-cmms/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-atlas-cmms/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
