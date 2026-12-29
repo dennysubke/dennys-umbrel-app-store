@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-vscodium-web
+name: VSCodium Web
+category: developer
+version: "1.143.17232"
+tagline: A browser workspace for editing and running code
+port: 6819
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vscodium-web/logo.png
+description: |-
+  Edit a project on your Umbrel from a browser. Navigate files, search across the workspace and use the integrated terminal to run tools inside the container. VSCodium Web serves the open source editor directly instead of streaming a desktop.
+
+  Sign in through Umbrel and save projects under /config/workspace. Open only trusted projects and extensions. The terminal runs inside the app, not on the Umbrel host.
+releaseNotes: Initial web package using LinuxServer.io build ls53. The workspace and editor configuration persist under /config.
+developer: VSCodium contributors
+website: https://vscodium.com
+repo: https://github.com/VSCodium/vscodium
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/622
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vscodium-web/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vscodium-web/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vscodium-web/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
