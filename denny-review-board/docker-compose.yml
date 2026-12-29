@@ -45,6 +45,8 @@ services:
       DOMAIN: ${DEVICE_DOMAIN_NAME}
       SITE_PORT: ${APP_PROXY_PORT}
       HOME: /tmp
+      USER: reviewboard
+      LOGNAME: reviewboard
       DB_PASSWORD: ${APP_DENNY_REVIEW_BOARD_DB_PASSWORD:?Missing APP_DENNY_REVIEW_BOARD_DB_PASSWORD}
       INITIAL_LOGIN: ${APP_PASSWORD:?Missing APP_PASSWORD}
     user: 1000:1000

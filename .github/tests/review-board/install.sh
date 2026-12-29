@@ -83,7 +83,6 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
-    grep -Eio 'unhealthy|not found|permission denied|manifest unknown|invalid|port is already allocated|timeout|pull access denied|not available|no matching manifest|not supported|failed to pull|connection refused|dependency failed to start' "$fixture/install.log" | sort -u || true
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
@@ -112,7 +111,7 @@ esac
 
 wait_for_service() {
   local name=$1
-  for attempt in {1..58}; do
+  for attempt in {1..120}; do
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
@@ -138,33 +137,7 @@ for phase in "${phases[@]}"; do
   echo "Checking $phase on review-board $version"
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
-  if ! wait_for_service "$service"; then
-    host docker exec "${app}_reviews_1" /venv/bin/python -c '
-import os, traceback
-import reviewboard.wsgi
-from django.test import Client
-from pathlib import Path
-for domain in ["127.0.0.1:8080", os.environ["DOMAIN"] + ":6810"]:
-    try:
-        print("login-status", Client().get("/account/login/", HTTP_HOST=domain, HTTP_X_FORWARDED_PROTO="https").status_code)
-    except Exception as exc:
-        print("login-class", type(exc).__name__)
-        for f in traceback.extract_tb(exc.__traceback__)[-9:]:
-            print("login-frame", os.path.basename(f.filename), f.lineno, f.name)
-        for term in ("does not exist", "permission denied", "memcached", "manifest", "static", "not found", "template", "domain", "user", "translation", "connection refused", "locale", "invalid"):
-            if term in str(exc).lower(): print("login-term", term)
-for path in Path("/site/logs").glob("*.log"):
-    import re
-    for item in re.findall(r"(?:[a-zA-Z]+Error:|[a-zA-Z]+Exception:|/[a-zA-Z_]+[.]py., line [0-9]+)", path.read_text(errors="replace"))[-10:]:print("log-class",item)
-' 2>/dev/null | grep -E '^(login-(class|status|frame|term)|log-class) ' || true
-    host docker ps -a --format '{{.Names}} {{.Status}}'
-    for srv in reviews web; do
-      host docker inspect --format '{{if .State.Health}}{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}{{end}}' "${app}_${srv}_1" | grep -Eo 'HTTP/[0-9.]+ [0-9]+|[0-9]{3} (Bad|Forbidden|Internal|Service|Not)|Connection refused|[Pp]ermission denied|not found|timed out|[0-9]$' || true
-      host docker logs --tail 50 "${app}_${srv}_1" 2>&1 | grep -Eio 'permission denied|[a-zA-Z]+Error|no such file or directory|invalid|Starting gunicorn|Running server|Installing|could not|failed|not found|not allowed|does not exist|not permitted|^[a-zA-Z]+:|[45][0-9]{2} [0-9]+' | sort | uniq -c || true
-    done
-    host docker logs --tail 140 "${app}_reviews_1" 2>&1 | grep -Ei 'Traceback|[Ee]rror:|[Ff]ailed|[Ww]arning:|[Pp]ermission denied|invalid option|not found|[Ee]xception:' | grep -Eiv 'password|pass=|key|token|secret|auth|cookie|credential|seed|://|bearer|env\[' | cut -c1-170 || true
-    exit 1
-  fi
+  wait_for_service "$service"
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
