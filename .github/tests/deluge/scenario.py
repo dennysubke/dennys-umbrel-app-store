@@ -31,7 +31,7 @@ def verify(page, phase, fixture, version):
         page.get_by_text('Ocean Atlas.pdf', exact=True).first.click()
         page.wait_for_timeout(1400)
         page.screenshot(path='shots/1.png')
-        page.get_by_text('Add', exact=True).first.click()
+        page.get_by_role('button', name='Add', exact=True).first.click()
         page.wait_for_timeout(800)
         page.screenshot(path='shots/2.png')
         page.keyboard.press('Escape')
