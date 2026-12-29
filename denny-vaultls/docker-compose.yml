@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-vaultls_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/7ritn/vaultls:v1.5.0@sha256:2ee69a625a4f5c9578280cc66b28330e401118b96e9f681c54b791d8e1817b13
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      VAULTLS_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/
+      VAULTLS_LOG_LEVEL: warn
+      VAULTLS_API_SECRET: ${APP_DENNY_VAULTLS_VAULTLS_API_SECRET:?Missing APP_DENNY_VAULTLS_VAULTLS_API_SECRET}
+      VAULTLS_DB_SECRET: ${APP_DENNY_VAULTLS_VAULTLS_DB_SECRET:?Missing APP_DENNY_VAULTLS_VAULTLS_DB_SECRET}
+    user: 1000:1000
+    tmpfs:
+      - /var/cache/nginx:uid=1000,gid=1000,mode=0700
+      - /run:uid=1000,gid=1000,mode=0755
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1/api/server/version
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
