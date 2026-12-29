@@ -15,11 +15,6 @@ def verify(page, phase, fixture, version):
 
     def form(path, fields):
         res = api.post(path + '.data', form=fields, headers={'Origin': origin}, max_redirects=0)
-        if res.status >= 400:
-            body = res.text().lower()
-            print('response flags', [i for i in ['invalid origin', 'invalid request', 'csrf', 'bad request',
-                  'not allowed', 'failed', 'forbidden', 'server error', 'disabled', 'invalid email', 'unauthorized',
-                  'invalid url', 'already used', 'session expired', 'network error', 'fieldErrors', 'internal error'] if i.lower() in body])
         assert 200 <= res.status < 400, (path, res.status)
         return res
 
@@ -32,9 +27,12 @@ def verify(page, phase, fixture, version):
     href = page.locator('a[href*="/projects/"]').first.get_attribute('href')
     pid = href.split('/projects/')[-1].split('?')[0].strip('/')
     assert pid and '/' not in pid
-    visitor = page.context.browser.new_context(base_url=origin)
+    visitor = page.context.browser.new_context(
+        base_url=origin, user_agent='Mozilla/5.0 (X11; Linux x86_64; rv:135.0) Gecko/20100101 Firefox/135.0')
     try:
-        res = visitor.request.post('/backend/v1/log', data={'pid': pid, 'pg': '/records'}, max_redirects=0)
+        res = visitor.request.post('/backend/v1/log',
+                                   data={'pid': pid, 'pg': '/records', 'lc': 'en-GB', 'tz': 'Europe/London'},
+                                   headers={'Origin': 'https://studio.example.org'}, max_redirects=0)
         assert res.ok, res.status
         assert visitor.request.get('/backend/v1/project', max_redirects=0).status in (301, 302, 303, 307, 308)
     finally:
@@ -52,6 +50,17 @@ def verify(page, phase, fixture, version):
 
         for title in ['Record sleeves', 'Listening room', 'Pressing plant']:
             form('/onboarding', {'intent': 'create-project', 'name': title})
+        page.goto('/dashboard')
+        page.wait_for_timeout(2400)
+        sites = page.locator('a[href*="/projects/"]').evaluate_all('(links) => links.map(a=>a.pathname.split("/")[2])')
+        test = page.context.browser.new_context(base_url=origin,
+            user_agent='Mozilla/5.0 (X11; Linux x86_64; rv:135.0) Gecko/20100101 Firefox/135.0')
+        for i, site in enumerate(set(sites + [pid])):
+            for path in ['/', '/albums', '/new-releases', '/singles', '/checkout', '/records'][:i+2]:
+                test.request.post('/backend/v1/log', data={'pid': site, 'pg': path, 'lc': 'en-GB', 'tz': 'Europe/London'},
+                                  headers={'Origin': 'https://studio.example.org'})
+        test.close()
+        page.wait_for_timeout(19000)
         for n, dest in enumerate(['/dashboard', f'/projects/settings/{pid}', f'/projects/{pid}', '/user-settings'], 1):
             page.goto(dest, wait_until='domcontentloaded')
             page.wait_for_timeout(2100)

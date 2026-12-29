@@ -146,14 +146,6 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  function report {
-    for unit in api ui clickhouse; do
-      cid=$(host docker ps -q --filter "label=com.docker.compose.project=$app" --filter "label=com.docker.compose.service=$unit")
-      echo "$unit diagnostics"
-      host docker logs "$cid" 2>&1 | grep -Eo '([a-zA-Z_.-]+\.(js|ts):[0-9]+)|(^| )Code: [0-9]+|TypeError|RangeError|ReferenceError|ERR_[A-Z_]+|(UNKNOWN|MEMORY|CANNOT|BAD|UNSUPPORTED|NO_|TOO_|NOT_|INVALID|ACCESS|QUERY|DATABASE|TYPE|ILLEGAL|TABLE|READ|AUTH|SYSTEM|LOGICAL|INCORRECT|MISSING|DNS|SOCKET|TIMEOUT|WRONG|ERR)_[A-Z_]{3,48}|syntax error|permission denied|is not defined|is not a function|cannot read properties|no such file|not enough space|failed to|invalid|Timeout|duplicate|not allowed|does not exist|connection refused|ECONNREFUSED|ETIMEDOUT|not found|[a-z]+exception|AUTHENTICATION_FAILED|not enough privileges|ENOTFOUND|illegal type|unknown identifier|UNKNOWN_TABLE|memory limit|version mismatch|NOAUTH|Redis error|fetch failed|cross.origin|Invalid Origin|action origin|EACCES|READONLY|registration is disabled|Server Error|invalid url' | sort | uniq -c | cut -c1-64 || true
-    done
-  }
-  trap report ERR
   printf '%s\n' "$password" | python3 -u .github/tests/swetrix/browser.py "$domain" "$phase" "$fixture" "$version"
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
