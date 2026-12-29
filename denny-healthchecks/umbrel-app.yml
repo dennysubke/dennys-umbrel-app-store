@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-healthchecks
+name: Healthchecks
+category: developer
+version: "5.1"
+tagline: A watchdog for scheduled jobs and backups
+port: 6816
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthchecks/logo.png
+description: |-
+  Know when a scheduled backup never ran. Create a check, set the expected schedule and send a ping from your script when it finishes. If the next ping misses its grace period, Healthchecks marks the job as down.
+
+  Review run times and recent events, group jobs with tags and connect a webhook for alerts. Sign in with the credentials shown in Umbrel. Outbound email is not configured; replace the placeholder email integration before relying on alerts.
+releaseNotes: Initial community package for Healthchecks 5.1 with the LinuxServer.io ls378 image, persistent SQLite storage and password login.
+developer: Pēteris Caune
+website: https://healthchecks.io
+repo: https://github.com/healthchecks/healthchecks
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/619
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthchecks/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthchecks/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-healthchecks/3.webp
+path: ""
+defaultUsername: admin@example.invalid
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
