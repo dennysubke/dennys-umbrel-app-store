@@ -1,0 +1,133 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-swetrix_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /backend/v1/log,/backend/v1/log/custom,/backend/v1/log/hb,/backend/v1/log/outbound
+  web:
+    depends_on:
+      ui: {condition: service_healthy}
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - services
+    security_opt:
+      - no-new-privileges:true
+    user: 101:101
+    volumes:
+      - ${APP_DATA_DIR}/config/proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/backend/ping
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  ui:
+    image: swetrix/swetrix-fe:v5.5.4@sha256:29edb8211782bf6a4487d09b460861fbf740d12520920b2e608b7d990e2eb4ed
+    user: '1000:1000'
+    networks: [services]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    logging: *logs
+    environment:
+      BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      API_ORIGIN: http://api:5005
+      HOME: /tmp
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3000/login").then(r=>process.exit(r.ok?0:1))']
+      interval: 10s
+      timeout: 6s
+      start_period: 1m
+  api:
+    image: swetrix/swetrix-api:v5.5.4@sha256:4444c3445e1d7b233e20371771ed044b335c1d952cd20b8fb2cc984ddedb653d
+    user: '999:999'
+    networks: [services, backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    logging: *logs
+    depends_on:
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      SECRET_KEY_BASE: ${APP_DENNY_SWETRIX_SECRET_KEY_BASE:?Missing APP_DENNY_SWETRIX_SECRET_KEY_BASE}
+      CLICKHOUSE_PASSWORD: ${APP_DENNY_SWETRIX_CLICKHOUSE_PASSWORD:?Missing APP_DENNY_SWETRIX_CLICKHOUSE_PASSWORD}
+      REDIS_PASSWORD: ${APP_DENNY_SWETRIX_REDIS_PASSWORD:?Missing APP_DENNY_SWETRIX_REDIS_PASSWORD}
+      BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      HOME: /tmp
+      DISABLE_REGISTRATION: 'true'
+      IP_GEOLOCATION_DB_PATH: /app/ip-geolocation-db.mmdb
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      CLICKHOUSE_HOST: http://clickhouse
+      CLICKHOUSE_PORT: '8123'
+      CLICKHOUSE_DATABASE: analytics
+      CLICKHOUSE_USER: default
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:5005/ping").then(r=>process.exit(r.ok?0:1))']
+      interval: 10s
+      timeout: 6s
+      start_period: 2m
+  redis:
+    image: redis:8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    user: '1000:1000'
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    logging: *logs
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_SWETRIX_REDIS_PASSWORD:?Missing Redis password}
+    command: [sh, -ec, 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.36.3-alpine@sha256:f5443f9ffa48f0154cdd50cab39fed732201762574a27f04f1f564bbba81832d
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    logging: *logs
+    environment:
+      CLICKHOUSE_DB: analytics
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${APP_DENNY_SWETRIX_CLICKHOUSE_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/clickhouse:/var/lib/clickhouse
+      - ${APP_DATA_DIR}/config/limits.xml:/etc/clickhouse-server/config.d/limits.xml:ro
+      - ${APP_DATA_DIR}/config/profile.xml:/etc/clickhouse-server/users.d/profile.xml:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8123/ping']
+      interval: 5s
+      timeout: 4s
+      start_period: 1m
+networks:
+  frontend: {}
+  services: {internal: true}
+  backend: {internal: true}
