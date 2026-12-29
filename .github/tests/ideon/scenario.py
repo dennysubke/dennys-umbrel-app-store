@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 def verify(page, phase, fixture, version):
     first = phase == 'install'
     key = fixture / 'workspace'
-    project = 'Aurora Observatory'
+    project = 'Aurora'
     if first:
         key.write_text(secrets.token_hex(14) + 'Az7!')
         key.chmod(0o600)
@@ -48,8 +48,11 @@ def verify(page, phase, fixture, version):
             assert not page.locator('input[type=password]').count()
             page.screenshot(path=path / f'{n}.png', animations='disabled')
         page.keyboard.press('Control+0')
+        page.wait_for_timeout(1450)
+        page.locator('button[title="Zoom In"]:visible').first.click()
         shot(1)
-        page.locator('.canvas-search-bar-input').click()
+        page.locator('button.command-palette-hint:visible').first.click()
+        page.locator('.add-block-modal').wait_for()
         shot(2)
         for name, description in [('Arctic Field Guide','Identify the constellations above the polar circle.'),('Night Photography','Camera settings, lenses and tripods.'),('Winter Base Camp','Shelters, maps and a packing checklist.')]:
             assert page.evaluate("""async data => (await fetch('/api/projects', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).ok""", dict(name=name,description=description))
