@@ -113,6 +113,16 @@ wait_for_service() {
   local name=$1
   for attempt in {1..120}; do
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
+    if [[ $attempt == 44 || $attempt == 82 ]]; then
+      for s in web ui api db minio; do
+        echo "Stage ${s}"
+        host docker inspect -f '{{.State.Status}} {{.RestartCount}} {{.State.ExitCode}}' "${app}_${s}_1" || true
+        host docker logs --tail 1400 "${app}_${s}_1" 2>&1 | grep -Eo 'Caused by: [A-Za-z.]+|ERROR: [a-z ]{3,42}|Could not resolve placeholder .[A-Z_]+|permission denied|Connection refused|could not be resolved|upstream sent too big header|upstream prematurely closed|UnknownHostException|[0-9]{3} Bad Gateway|Started [A-Za-z]+ in [0-9.]+|FATAL: [a-z ]{3,38}|[a-zA-Z]+Exception: [A-Za-z ]{4,44}' | sort | uniq -c | tail -25 || true
+      done
+      for p in / /api/health-check; do
+        host docker exec "$service" wget -S -O /dev/null "http://127.0.0.1:8080$p" 2>&1 | grep -Eo 'HTTP/1.[01] [0-9]{3}' || true
+      done
+    fi
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
