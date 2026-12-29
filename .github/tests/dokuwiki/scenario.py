@@ -38,5 +38,6 @@ A shared notebook for the natural history team. Follow the links below to plan a
   * Record sightings in the [[journal|trip journal]].""")
         page.locator('#edit__summary').fill('Add the summer survey schedule')
         page.locator('#edbtn__save').click()
+        expect(page.get_by_role('cell', name='Alpine ibex')).to_be_visible()
     page.goto('/doku.php?id=start')
-    expect(page.locator('.page').first).to_contain_text('Alpine ibex')
+    expect(page.get_by_role('cell', name='Alpine ibex')).to_be_visible()
