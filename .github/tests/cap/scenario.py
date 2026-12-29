@@ -39,6 +39,10 @@ def verify(page, phase, fixture, version):
             page.wait_for_timeout(850)
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
+        for _ in range(10):
+            assert page.request.post(f'/{site}/challenge').ok
+            page.wait_for_timeout(470)
+        page.wait_for_timeout(7500)
         for n, tab in enumerate(['activity', 'rules', 'events', 'account-settings'], 1):
             page.goto(f'/keys/{site}/{tab}')
             page.wait_for_timeout(1500)
@@ -46,4 +50,9 @@ def verify(page, phase, fixture, version):
                 page.get_by_text('Skip setup', exact=True).click()
             if 'sk-' in page.locator('body').inner_text():
                 raise RuntimeError('Check view before capture')
+            page.wait_for_timeout(4300)
             shoot(n)
+        page.get_by_text('Instance settings', exact=True).first.click()
+        page.wait_for_timeout(1800)
+        if 'sk-' not in page.locator('body').inner_text():
+            shoot(5)
