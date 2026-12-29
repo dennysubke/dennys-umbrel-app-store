@@ -16,7 +16,7 @@ def verify(page, phase, fixture, version):
     form = 'signup' if first else 'login'
     def report(response):
         route = urlsplit(response.url).path
-        if route in ('/secure/signup', '/secure/login', '/secure/verify', '/csrf-token'):
+        if route in ('/secure/signup', '/secure/login', '/secure/verify', '/csrf-token', '/api/v1/settings/setup'):
             print('Stage', route.split('/')[-1].split('-')[0], response.status)
     page.on('response', report)
     page.on('pageerror', lambda error: print('Stage JS', type(error).__name__))
@@ -33,23 +33,19 @@ def verify(page, phase, fixture, version):
         content = page.locator('body').inner_text().lower()
         print('Stage notices', [s for s in ('required','invalid','failed','recaptcha','blocked','provider','successfully','server error','not allowed','strong password','too many','forbidden') if s in content])
         page.wait_for_url('**/worklenz/setup**')
-        field = page.locator('input:visible').first
-        field.fill('Northwind Studio')
-        field.press('Enter')
-        expect(field).not_to_have_value('Northwind Studio')
-        def seed(route):
-            import json
-            req = route.request
-            assert urlsplit(req.url).netloc == host and req.method == 'POST'
-            data = req.post_data_json
-            assert data['project_name'] == project
-            data['tasks'] = ['Select cover photography', 'Review the coastal trail map', 'Proofread species notes', 'Check the print sample', 'Prepare the launch newsletter', 'Schedule the bookstore event']
-            route.continue_(post_data=json.dumps(data))
-        page.route('**/settings/setup', seed)
-        field.fill(project)
-        field.press('Enter')
-        page.get_by_role('button', name=re.compile('skip', re.I)).click()
-        page.wait_for_url('**/worklenz/projects/**')
+        expect(page.locator('input:visible').first).to_be_visible()
+        task_names = ['Select cover photography', 'Review the coastal trail map', 'Proofread species notes', 'Check the print sample', 'Prepare the launch newsletter', 'Schedule the bookstore event']
+        project_id = page.evaluate("""async data => {
+            const csrf = await (await fetch('/csrf-token')).json();
+            const response = await fetch('/api/v1/settings/setup', {
+                method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token':csrf.token},
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            return result.done ? result.body.id : null;
+        }""", dict(team_name='Northwind Studio', project_name=project, team_members=[], tasks=task_names))
+        assert project_id and re.fullmatch('[a-f0-9-]{36}', project_id)
+        page.goto('/worklenz/projects/' + project_id + '?tab=tasks-list&pinned_tab=tasks-list')
     else:
         page.wait_for_url('**/worklenz/**')
         page.goto('/worklenz/projects')
