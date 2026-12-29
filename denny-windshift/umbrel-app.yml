@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-windshift
+name: Windshift
+category: files
+version: "0.9.6"
+tagline: A project tracker with shared boards and nested work items
+port: 6792
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-windshift/logo.png
+description: |-
+  Plan work on a board, break larger items into smaller tasks and track progress across projects. Build your own workflows and keep time tracking, milestones and test management close to the work they describe.
+
+  Sign in to Umbrel and complete the initial setup to create your Windshift administrator. The app stores its database and attachments on your device. This installation is for private use behind the Umbrel login.
+releaseNotes: This version adds parent selection when creating items, clickable Markdown checklists and currency support for time projects.
+developer: Windshift
+website: https://windshift.sh/
+repo: https://github.com/Windshiftapp/windshift
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/596
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-windshift/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-windshift/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-windshift/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
