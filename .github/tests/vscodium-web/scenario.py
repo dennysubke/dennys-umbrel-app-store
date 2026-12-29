@@ -13,8 +13,8 @@ def verify(page, phase, fixture, version):
     if phase == 'install':
         editor.locator('.view-line').first.click()
         page.keyboard.press('Control+Home')
-        page.keyboard.insert_text('// Reef survey log')
-        page.keyboard.press('Enter')
+        page.keyboard.press('End')
+        page.keyboard.insert_text('  // Reef survey log')
         page.keyboard.press('Control+s')
         expect(page.locator('.tab.dirty')).to_have_count(0)
         page.wait_for_timeout(1200)
