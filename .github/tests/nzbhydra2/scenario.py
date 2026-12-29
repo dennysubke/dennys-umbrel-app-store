@@ -14,3 +14,13 @@ def verify(page, phase, fixture, version):
     page.goto('/config/indexers')
     page.get_by_role('button', name=re.compile('Add new indexer', re.I)).click()
     expect(page.get_by_role('dialog')).to_contain_text('Add indexer')
+    if phase == 'restart':
+        page.wait_for_timeout(900)
+        page.screenshot(path='shots/2.png')
+        page.goto('/config/categories')
+        page.wait_for_timeout(2200)
+        page.screenshot(path='shots/3.png')
+        page.goto('/')
+        page.wait_for_timeout(2000)
+        page.locator('input[type=text]:visible, input[type=search]:visible').first.fill('Northern lights')
+        page.screenshot(path='shots/1.png')
