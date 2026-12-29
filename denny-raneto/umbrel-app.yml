@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-raneto
+name: Raneto
+category: files
+version: "0.18.1"
+tagline: A searchable knowledge base built from Markdown files
+port: 6817
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-raneto/logo.png
+description: |-
+  Organize how-to guides, troubleshooting notes and team policies in a knowledge base that runs without a database. Raneto turns folders into categories and Markdown files into searchable articles.
+
+  Browse the included documentation after signing in to Umbrel. To create or change pages, log in to Raneto with the editor credentials shown in Umbrel. All pages stay on your device.
+releaseNotes: This package pairs Raneto 0.18.1 with LinuxServer.io build ls220. A generated editor password replaces the sample accounts. Pages and images persist across restarts.
+developer: Ryan Lelek and Raneto contributors
+website: https://raneto.com
+repo: https://github.com/ryanlelek/Raneto
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/ryanlelek/Raneto
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-raneto/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-raneto/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-raneto/3.webp
+path: ""
+defaultUsername: editor
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
