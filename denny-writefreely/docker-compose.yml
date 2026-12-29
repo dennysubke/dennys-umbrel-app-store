@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-writefreely_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/writefreely/writefreely:v0.17.3@sha256:cf82aaddd1de1618c3a6c6804810b88d7799977f763671ac877b67e47502c784
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      HASH_SEED: ${APP_DENNY_WRITEFREELY_HASH_SEED:?Missing APP_DENNY_WRITEFREELY_HASH_SEED}
+      BLOG_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      OWNER_PASSWORD: ${APP_PASSWORD}
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/journal:/data
+    - ${APP_DATA_DIR}/startup.sh:/opt/startup.sh:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:8080/login
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/sh
+    - /opt/startup.sh
+networks:
+  frontend:
+    internal: true
