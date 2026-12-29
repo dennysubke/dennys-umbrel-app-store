@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-aureuserp
+name: AureusERP
+category: files
+version: "1.8.0"
+tagline: A modular business workspace for companies, teams and operations
+port: 6796
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aureuserp/logo.png
+description: |-
+  Manage company records, users and access rights in a shared business workspace. Explore modules for sales, inventory and accounting, then enable the tools your team needs.
+
+  Sign in through Umbrel and use the administrator credentials shown in the app settings. The first launch initializes a private MySQL database. Outgoing mail and external integrations are not configured.
+releaseNotes: This version adds a CRM module, more dashboard charts and live theme previews.
+developer: Webkul
+website: https://aureuserp.com
+repo: https://github.com/aureuserp/aureuserp
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/aureuserp/aureuserp
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aureuserp/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aureuserp/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-aureuserp/3.webp
+path: /admin
+deterministicPassword: true
+defaultUsername: admin@example.org
+defaultPassword: ${APP_PASSWORD}
