@@ -12,6 +12,9 @@ def verify(page, phase, fixture, version):
         assert result.ok, ('setup', result.status, 'cross-origin' in result.text(),
                            'permission' in result.text().lower())
         page.locator('#editor-toggle').wait_for(state='attached')
+        expect(page.locator('.editor-palette').first).to_be_visible(timeout=20000)
+        page.locator('#editor-toggle').click()
+        expect(page.locator('.editor-palette')).to_have_count(0)
         origin = page.evaluate('location.origin')
 
         def save(**body):
@@ -35,10 +38,9 @@ def verify(page, phase, fixture, version):
                  dict(timezone='Europe/Paris', label='Paris'), dict(timezone='Asia/Tokyo', label='Tokyo')])})
         save(op='addWidget', page=0, path=[1, 1], widgetType='calendar', fields={})
         page.goto('/', wait_until='domcontentloaded')
-    expect(page.locator('body')).to_contain_text('Inkscape')
+    expect(page.locator('body')).to_contain_text('Inkscape', timeout=20000)
     expect(page.locator('body')).to_contain_text('Tokyo', ignore_case=True)
-    if phase != 'install':
-        page.locator('#editor-toggle').click()
+    page.locator('#editor-toggle').click()
     expect(page.locator('.editor-palette').first).to_be_visible()
     if phase == 'install':
         import os
