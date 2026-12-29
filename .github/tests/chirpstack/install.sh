@@ -117,6 +117,12 @@ wait_for_service() {
     sleep 2
   done
   echo "$name did not become healthy" >&2
+  host docker logs --tail 22 "${app}_web_1" 2>&1 | python3 -c '
+import sys,re
+words=set("error caused by fatal panic at on panicked main thread failed to run application start starting parse invalid syntax expected missing field line column toml file reading configuration config storage setup postgres postgresql database db pool server connection url closed connect timeout refused could not resolve address host name or service known temporary failure lookup port redis migration migrations run running role already exists does exist permission denied no such found command invalid value required password hash email set reset user admin stdin read empty new unexpected argument recognized matched version authentication failed api bind listen open device cannot create table relation public schema network gateway backend mqtt enabled region eu868 extension type operator function unavailable cache setup initializing logging directory path bad option usage in for from of with an is and has this key identifier unknown unsupported os broken pipe static error returned early eof terminal io bytes length too short long dotenv secret must be least characters string utf format client input invalid method ssl pg pgsql sql type null violation access denied system configuration cause ca error health unable unable env using struct duplicate was not cannot initialize there are more than one output token process trace code dataset deserializing invalid variant data table pool timed out version channel closed could create app command chirpstack etc config configfile migration migrations applying statement db pgdb new password resetting creating running failed opening connection".split())
+for l in sys.stdin:
+ print("stage:"," ".join(w for w in re.findall(r"[a-z]+|[0-9]+",l.lower()) if w in words or (w.isdigit() and len(w)<=2))[:150])' || true
+  host docker exec "${app}_postgres_1" psql -U postgres -d chirpstack -Atc "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public'" || true
   for part in web postgres redis broker; do
     host docker inspect -f '{{.Name}} {{.State.Status}} {{.RestartCount}} {{.State.Health.Status}}' "${app}_${part}_1" || true
     host docker logs --tail 30 "${app}_${part}_1" 2>&1 | grep -Eio 'permission denied|access denied|connection refused|not found|authentication failed|invalid config|unknown option|not authorised|already exists|failed to start|parse error|no such file|invalid argument|invalid port|bad option' | sort -u || true
