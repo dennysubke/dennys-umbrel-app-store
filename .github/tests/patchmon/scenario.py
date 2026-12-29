@@ -46,8 +46,8 @@ def verify(page, phase, fixture, version):
             page.get_by_placeholder('Optional description for this group').fill(desc)
             page.get_by_placeholder('#3B82F6').fill(color)
             page.locator('button[type=submit]').filter(has_text='Create Group').click()
-            expect(page.get_by_text(group, exact=True).first).to_be_visible()
-    expect(page.get_by_text('Storage', exact=True).first).to_be_visible()
+            expect(page.get_by_role('cell', name=group, exact=True)).to_be_visible()
+    expect(page.get_by_role('cell', name='Storage', exact=True)).to_be_visible()
     if phase == 'install':
         from pathlib import Path
         path = Path(os.environ['RUNNER_TEMP']) / 'diary'
@@ -55,6 +55,7 @@ def verify(page, phase, fixture, version):
         page.set_viewport_size({'width': 1330, 'height': 637})
 
         def shoot(n):
+            page.mouse.move(0, 0)
             page.wait_for_timeout(850)
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
