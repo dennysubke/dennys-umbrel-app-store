@@ -52,10 +52,18 @@ def verify(page, phase, fixture, version):
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
         shoot(1)
+        for title in ['Align navigation icons', 'Use consistent form labels', 'Simplify the filters',
+                      'Keep focus after a search', 'Add a clear button', 'Adjust the tablet layout']:
+            request = page.request.post('/api/review-requests/', headers=headers, form={})
+            number = request.json()['review_request']['id']
+            result = page.request.put(f'/api/review-requests/{number}/draft/', headers=headers,
+                                      form={'summary': title})
+            assert result.ok
         page.goto('/dashboard/?view=mine')
         page.wait_for_timeout(1400)
         shoot(2)
         page.goto('/account/preferences/')
-        expect(page.locator('body')).to_contain_text('syntax highlighting')
+        page.get_by_text('Settings', exact=True).filter(visible=True).first.click()
+        expect(page.get_by_text('Enable syntax highlighting', exact=False).first).to_be_visible()
         page.wait_for_timeout(1400)
         shoot(3)

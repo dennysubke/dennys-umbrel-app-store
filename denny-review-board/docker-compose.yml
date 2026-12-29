@@ -37,7 +37,7 @@ services:
       - outbound
     depends_on:
       postgres: {condition: service_healthy}
-      memcached: {condition: service_started}
+      memcached: {condition: service_healthy}
     entrypoint: ["/venv/bin/python", "/start.py"]
     security_opt:
       - no-new-privileges:true
@@ -97,6 +97,11 @@ services:
     stop_grace_period: 1m
     security_opt: ["no-new-privileges:true"]
     networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'printf "version\r\nquit\r\n" | nc -w 2 127.0.0.1 11211 | grep -q "^VERSION "']
+      interval: 10s
+      timeout: 4s
+      retries: 5
     logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
 networks:
   frontend: {}
