@@ -22,6 +22,8 @@ def verify(page, phase, fixture, version):
         post('init/owner', dict(**account, email='robin@example.org', locale='en-US',
                                 site_title='Island Notes'))
     token = post('login', account)['access_token']
+    settings = api.get('/api/settings', headers={'Authorization': 'Bearer ' + token})
+    assert settings.json()['data']['allow_register'] is False
     title = 'The first ferry has left the harbour'
     if phase == 'install':
         entries = [
@@ -39,8 +41,18 @@ def verify(page, phase, fixture, version):
         from pathlib import Path
         path = Path(os.environ['RUNNER_TEMP']) / 'diary'
         path.mkdir(exist_ok=True)
-        page.set_viewport_size({'width': 1510, 'height': 720})
+        page.set_viewport_size({'width': 1250, 'height': 598})
         for n, url in enumerate(['/', '/panel/dashboard', '/panel/setting', '/publish', '/zen'], 1):
             page.goto(url)
             page.wait_for_timeout(2700)
+            if n == 1:
+                hide = page.get_by_text('Hide', exact=True).first
+                if hide.is_visible():
+                    hide.click()
+            if n == 4:
+                field = page.locator('textarea:visible').first
+                if field.is_visible():
+                    field.fill('A kingfisher landed on the alder just before sunset. One bright call, a flash of blue and then only circles on the water.')
+                    field.blur()
+            page.wait_for_timeout(800)
             page.screenshot(path=path / f'{n}.png', animations='disabled')

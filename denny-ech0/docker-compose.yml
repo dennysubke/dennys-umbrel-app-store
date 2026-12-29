@@ -16,6 +16,8 @@ services:
     security_opt:
       - no-new-privileges:true
     user: 1000:1000
+    environment:
+      ECH0_SETTING_ALLOW_REGISTER: 'false'
     volumes:
       - ${APP_DATA_DIR}/data/journal:/app/data
     healthcheck:
