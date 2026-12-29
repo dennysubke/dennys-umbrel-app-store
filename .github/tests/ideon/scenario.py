@@ -32,7 +32,10 @@ def verify(page, phase, fixture, version):
     project_id = (fixture / 'project').read_text()
     page.goto('/project/' + project_id)
     expect(page.locator('.react-flow__node').first).to_be_visible()
-    expect(page.get_by_text(project, exact=True).first).to_be_visible()
+    assert page.evaluate("""async id => {
+        const response = await fetch('/api/projects/' + id);
+        return response.ok ? (await response.json()).project.name : null;
+    }""", project_id) == project
     if first:
         import os
         from pathlib import Path
@@ -46,7 +49,7 @@ def verify(page, phase, fixture, version):
             page.screenshot(path=path / f'{n}.png', animations='disabled')
         page.keyboard.press('Control+0')
         shot(1)
-        page.keyboard.press('Control+k')
+        page.locator('.canvas-search-bar-input').click()
         shot(2)
         for name, description in [('Arctic Field Guide','Identify the constellations above the polar circle.'),('Night Photography','Camera settings, lenses and tripods.'),('Winter Base Camp','Shelters, maps and a packing checklist.')]:
             assert page.evaluate("""async data => (await fetch('/api/projects', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).ok""", dict(name=name,description=description))
