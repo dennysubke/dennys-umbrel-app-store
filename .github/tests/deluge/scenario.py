@@ -27,3 +27,16 @@ def verify(page, phase, fixture, version):
     page.reload()
     expect(page.get_by_text('Ocean Atlas.pdf', exact=True).first).to_be_visible(timeout=45000)
     assert len(rpc('core.get_torrents_status', {'state': 'Paused'}, ['name'])) == 4
+    if phase == 'restart':
+        page.get_by_text('Ocean Atlas.pdf', exact=True).first.click()
+        page.wait_for_timeout(1400)
+        page.screenshot(path='shots/1.png')
+        page.get_by_text('Add', exact=True).first.click()
+        page.wait_for_timeout(800)
+        page.screenshot(path='shots/2.png')
+        page.keyboard.press('Escape')
+        page.reload()
+        page.get_by_text('Preferences', exact=True).first.click()
+        page.get_by_text('Bandwidth', exact=True).first.click()
+        page.wait_for_timeout(800)
+        page.screenshot(path='shots/3.png')
