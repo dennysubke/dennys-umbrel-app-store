@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-healthchecks_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: '/ping/*'
+  web:
+    image: ghcr.io/linuxserver/healthchecks:v5.1-ls378@sha256:9a66cd963fec8abdb2bbdc9ec429bd06d70578e4e1387f640801d6741c377a28
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: UTC
+      SITE_ROOT: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      ALLOWED_HOSTS: ${DEVICE_DOMAIN_NAME},localhost,127.0.0.1
+      SUPERUSER_EMAIL: admin@example.invalid
+      SUPERUSER_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      GUNICORN_DISABLE_LOGGING: 'true'
+      DEBUG: 'False'
+      REGISTRATION_OPEN: 'False'
+      LISTEN_IPV6: 'false'
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 7 http://127.0.0.1:8000/health > /dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
