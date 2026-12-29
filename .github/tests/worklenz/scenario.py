@@ -37,8 +37,16 @@ def verify(page, phase, fixture, version):
         field.fill('Northwind Studio')
         field.press('Enter')
         expect(field).not_to_have_value('Northwind Studio')
+        def seed(route):
+            import json
+            req = route.request
+            assert urlsplit(req.url).netloc == host and req.method == 'POST'
+            data = req.post_data_json
+            assert data['project_name'] == project
+            data['tasks'] = ['Select cover photography', 'Review the coastal trail map', 'Proofread species notes', 'Check the print sample', 'Prepare the launch newsletter', 'Schedule the bookstore event']
+            route.continue_(post_data=json.dumps(data))
+        page.route('**/settings/setup', seed)
         field.fill(project)
-        page.locator(".ant-card-hoverable").first.click()
         field.press('Enter')
         page.get_by_role('button', name=re.compile('skip', re.I)).click()
         page.wait_for_url('**/worklenz/projects/**')
