@@ -1,0 +1,37 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ech0_web_1
+      APP_PORT: 6277
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: sn0wl1n/ech0:v6.1.0@sha256:d2861b77ef24fc2dbef84024fb8d74f0978166148283e2a33a70a1162c733417
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 1000:1000
+    environment:
+      ECH0_SETTING_ALLOW_REGISTER: 'false'
+    volumes:
+      - ${APP_DATA_DIR}/data/journal:/app/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:6277/api/init/status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
