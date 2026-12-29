@@ -62,10 +62,10 @@ def verify(page, phase, fixture, version):
         card('In print', 'The spring collection', '## First edition\nTwelve botanical prints on cotton paper.')
         card('In print', 'Bind the journal', '- [x] Fold the sheets\n- [x] Stitch the spine')
         for idx, name in enumerate(['Sketchbook','In the field','In print']):
+            expect(page.get_by_role('menu')).to_have_count(0)
             button(name + ' actions').click()
-            page.get_by_role('menuitem', name='Color').click()
-            page.get_by_role('menuitem', name='Violet', exact=True).wait_for()
-            page.get_by_role('menu').last.get_by_role('menuitem').nth([2,4,6][idx]).click()
+            page.locator('[data-slot="menu-sub-trigger"]').filter(has_text='Color').hover()
+            page.get_by_role('menuitem', name=['Violet','Amber','Teal'][idx], exact=True).click()
             page.keyboard.press('Escape')
         shot(1)
         page.get_by_text(first, exact=True).first.click()
