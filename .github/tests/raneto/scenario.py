@@ -27,3 +27,8 @@ See [Creating pages](/usage/creating-pages) for more examples."""
         assert saved.json()['status'] == 0
     page.goto('/usage/catalog')
     expect(page.locator('body')).to_contain_text('Organize your cards')
+    if phase == 'restart':
+        page.set_viewport_size({'width': 1440, 'height': 704})
+        for n, url in enumerate(['/', '/usage/catalog', '/?search=configuration'], 1):
+            page.goto(url, wait_until='networkidle')
+            page.screenshot(path=f'shots/{n}.png')
