@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-flexget
+name: FlexGet
+category: automation
+version: "3.23.0"
+tagline: An automation tool for filtering feeds and managing downloads
+port: 6822
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flexget/logo.png
+description: |-
+  Turn a feed into a list of files you actually want. Use YAML rules to filter new entries, avoid duplicates and download matches to a private folder on your Umbrel. Review task runs and edit your configuration in the browser.
+
+  Sign in as flexget using the password shown by Umbrel. Replace the example task with your own feed and filters before enabling schedules. The example feed is a placeholder, not a working subscription.
+releaseNotes: Initial package for FlexGet 3.23.0 with LinuxServer.io ls412, persistent task history and private download storage.
+developer: FlexGet Team
+website: https://flexget.com
+repo: https://github.com/Flexget/Flexget
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Flexget/Flexget
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flexget/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flexget/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flexget/3.webp
+path: ""
+defaultUsername: flexget
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
