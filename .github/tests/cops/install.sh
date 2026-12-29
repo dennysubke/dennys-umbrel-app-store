@@ -153,6 +153,29 @@ for phase in "${phases[@]}"; do
     git clone --quiet --depth 1 -b 4.6.1 https://github.com/mikespub-org/seblucas-cops.git "$fixture/catalog"
     test "$(git -C "$fixture/catalog" rev-parse HEAD)" = 856e45308371ef578d7492929b321dff66beb2a2
     sample="$fixture/catalog/tests/BaseWithSomeBooks"
+    python3 -m pip install --quiet Pillow==11.3.0
+    python3 - "$sample" <<'PY'
+import sys, sqlite3, textwrap, math
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+base=Path(sys.argv[1]).resolve()
+font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',34)
+small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',19)
+for i,t,p,author in sqlite3.connect(base/'metadata.db').execute('select id,title,path,author_sort from books'):
+    dest=(base/p/'cover.jpg').resolve()
+    assert base in dest.parents
+    if dest.exists():continue
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    bg=['#4a2645','#23605e','#243854','#723229','#5c412d','#2b4959','#195242'][i%7]
+    im=Image.new('RGB',(440,660),bg); d=ImageDraw.Draw(im);gold='#edce8f'
+    for z in [12,22]:d.rectangle((z,z,440-z,660-z),outline=gold,width=2)
+    d.text((220,76),author,fill=gold,font=small,anchor='mm')
+    d.multiline_text((220,216),textwrap.fill(t,15),font=font,fill='#fff5d8',anchor='mm',align='center')
+    for j in range(80):
+        a=j*math.pi/40;b=a*(2+i%8)
+        d.line((220+137*math.cos(a),465+137*math.sin(a),220+86*math.cos(b),465+86*math.sin(b)),gold,2)
+    im.save(dest,quality=95)
+PY
     chmod -R a+rX "$sample"
     tar -C "$sample" -cf - . | docker exec -i cops-host docker run --rm -i --network none --security-opt no-new-privileges -v "$library:/fixture" --entrypoint tar "$image" -xf - -C /fixture
   fi
