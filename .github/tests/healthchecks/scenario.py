@@ -33,3 +33,8 @@ def verify(page, phase, fixture, version):
         client.close()
     page.reload()
     expect(page.get_by_text('Archive backup', exact=True).first).to_be_visible()
+    if phase == 'restart':
+        page.set_viewport_size({'width': 1440, 'height': 704})
+        for n, url in enumerate([base, '/checks/' + codes[0] + '/details/', base.replace('/checks/', '/integrations/')], 1):
+            page.goto(url, wait_until='networkidle')
+            page.screenshot(path=f'shots/{n}.png')
