@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-raneto_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/raneto:0.18.1-ls220@sha256:cbbd5fde822b5ef5b56af1c0b43a173a983540a14e710113813767dfdfa45b8f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: UTC
+      EDITOR_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      SESSION_SECRET: ${APP_DENNY_RANETO_SESSION_SECRET:?Missing APP_DENNY_RANETO_SESSION_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/defaults.js:/defaults/config.js:ro
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - nc -z 127.0.0.1 3000
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
