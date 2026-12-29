@@ -147,13 +147,14 @@ for phase in "${phases[@]}"; do
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
   library=$(host docker inspect "$service" | jq -er '.[0].Mounts[] | select(.Destination == "/books" and .RW == false) | .Source')
-  [[ $library == */data/storage/downloads/Calibre ]]
+  echo "Read-only catalog mount: $library"
+  [[ $library == /home/umbrel/umbrel/home/Downloads/Calibre ]]
   if [[ $phase == install ]]; then
     git clone --quiet --depth 1 -b 4.6.1 https://github.com/mikespub-org/seblucas-cops.git "$fixture/catalog"
     test "$(git -C "$fixture/catalog" rev-parse HEAD)" = 856e45308371ef578d7492929b321dff66beb2a2
     sample="$fixture/catalog/tests/BaseWithSomeBooks"
     chmod -R a+rX "$sample"
-    docker cp "$sample/." "cops-host:$library/"
+    tar -C "$sample" -cf - . | docker exec -i cops-host docker run --rm -i --network none --security-opt no-new-privileges -v "$library:/fixture" --entrypoint tar "$image" -xf - -C /fixture
   fi
   host docker exec "$service" test -r /books/metadata.db
   printf '%s\n' "$password" | python3 -u .github/tests/cops/browser.py "$domain" "$phase" "$fixture" "$version"
