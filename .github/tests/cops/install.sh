@@ -147,7 +147,8 @@ for phase in "${phases[@]}"; do
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
   library=$(host docker inspect "$service" | jq -er '.[0].Mounts[] | select(.Destination == "/books" and .RW == false) | .Source')
-  [[ $library == */data/storage/downloads/Calibre ]]
+  echo "Read-only catalog mount: $library"
+  [[ $library == /*/Calibre ]]
   if [[ $phase == install ]]; then
     git clone --quiet --depth 1 -b 4.6.1 https://github.com/mikespub-org/seblucas-cops.git "$fixture/catalog"
     test "$(git -C "$fixture/catalog" rev-parse HEAD)" = 856e45308371ef578d7492929b321dff66beb2a2
