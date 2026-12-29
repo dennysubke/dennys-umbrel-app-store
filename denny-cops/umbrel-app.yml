@@ -19,7 +19,7 @@ website: https://github.com/mikespub-org/seblucas-cops/wiki
 repo: https://github.com/mikespub-org/seblucas-cops
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/mikespub-org/seblucas-cops
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/626
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
