@@ -14,6 +14,8 @@ def verify(page, phase, fixture, version):
         key.write_text(secrets.token_hex(14) + 'Az7!')
         key.chmod(0o600)
     form = 'signup' if first else 'login'
+    reject = page.get_by_role('button', name=re.compile('reject', re.I))
+    page.add_locator_handler(reject, lambda: reject.click())
     page.goto('/auth/' + form)
     assert page.evaluate('window.VITE_API_URL === location.origin')
     if first:
