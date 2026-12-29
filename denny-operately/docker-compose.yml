@@ -1,0 +1,118 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-operately_web_1
+      APP_PORT: 4000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: operately/operately:1.12.0@sha256:b65cbcc87e7e708115fdc1ddb56a5f6c9526f402510241494b580c94ea656de6
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      SECRET_KEY_BASE: ${APP_DENNY_OPERATELY_SECRET_KEY_BASE:?Missing APP_DENNY_OPERATELY_SECRET_KEY_BASE}
+      OPERATELY_BLOB_TOKEN_SECRET_KEY: ${APP_DENNY_OPERATELY_OPERATELY_BLOB_TOKEN_SECRET_KEY:?Missing APP_DENNY_OPERATELY_OPERATELY_BLOB_TOKEN_SECRET_KEY}
+      SYSTEM_SETTINGS_ENCRYPTION_KEYS: ${APP_DENNY_OPERATELY_SYSTEM_SETTINGS_ENCRYPTION_KEYS:?Missing APP_DENNY_OPERATELY_SYSTEM_SETTINGS_ENCRYPTION_KEYS}
+      DATABASE_URL: ecto://operately:${APP_DENNY_OPERATELY_DB_PASSWORD:?Missing APP_DENNY_OPERATELY_DB_PASSWORD}@db:5432/operately
+      OPERATELY_HOST: ${DEVICE_DOMAIN_NAME}
+      OPERATELY_URL_PORT: ${APP_PROXY_PORT}
+      OPERATELY_URL_SCHEME: https
+      OPERATELY_VERSION: 1.12.0
+      OPERATELY_STORAGE_TYPE: local
+      CERT_AUTO_RENEW: 'no'
+      CERT_DOMAIN: ${DEVICE_DOMAIN_NAME}
+      CERT_EMAILS: ''
+      CERT_DB_DIR: /tmp/certs
+      ALLOW_LOGIN_WITH_EMAIL: 'yes'
+      ALLOW_SIGNUP_WITH_EMAIL: 'no'
+      REQUIRE_EMAIL_VERIFICATION: 'no'
+      OPERATELY_BEACON_ENABLED: 'false'
+      OPERATELY_ANALYTICS_ENABLED: 'false'
+      OPERATELY_BILLING_ENABLED: 'false'
+      HOME: /tmp
+    volumes:
+    - ${APP_DATA_DIR}/data/media:/media
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:4000/health
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+      media:
+        condition: service_completed_successfully
+    command:
+    - /bin/sh
+    - -ec
+    - mkdir -p /tmp/certs && bin/migrate && exec bin/server
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: operately
+      POSTGRES_PASSWORD: ${APP_DENNY_OPERATELY_ROOT_PASSWORD:?Missing APP_DENNY_OPERATELY_ROOT_PASSWORD}
+      OPERATELY_PASSWORD: ${APP_DENNY_OPERATELY_DB_PASSWORD:?Missing APP_DENNY_OPERATELY_DB_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      - -d
+      - operately
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  media:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    entrypoint:
+    - chown
+    - 65534:65534
+    - /media
+    volumes:
+    - ${APP_DATA_DIR}/data/media:/media
+    network_mode: none
+    security_opt:
+    - no-new-privileges:true
+    restart: 'no'
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
