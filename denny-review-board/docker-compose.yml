@@ -23,7 +23,7 @@ services:
       - ${APP_DATA_DIR}/config/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ${APP_DATA_DIR}/data/state/htdocs:/site/htdocs:ro
     healthcheck:
-      test: [CMD, wget, -q, -T, '4', -O, /dev/null, 'http://127.0.0.1:8080/health/']
+      test: [CMD, wget, -q, -T, '4', -O, /dev/null, 'http://127.0.0.1:8080/account/login/']
       interval: 20s
       timeout: 6s
       retries: 5

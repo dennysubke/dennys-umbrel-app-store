@@ -112,7 +112,7 @@ esac
 
 wait_for_service() {
   local name=$1
-  for attempt in {1..120}; do
+  for attempt in {1..58}; do
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
@@ -139,6 +139,11 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   if ! wait_for_service "$service"; then
+    host docker ps -a --format '{{.Names}} {{.Status}}'
+    for srv in reviews web; do
+      host docker inspect --format '{{if .State.Health}}{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}{{end}}' "${app}_${srv}_1" | grep -Eo 'HTTP/[0-9.]+ [0-9]+|[0-9]{3} (Bad|Forbidden|Internal|Service|Not)|Connection refused|[Pp]ermission denied|not found|timed out|[0-9]$' || true
+      host docker logs --tail 50 "${app}_${srv}_1" 2>&1 | grep -Eio 'permission denied|[a-zA-Z]+Error|no such file or directory|invalid|Starting gunicorn|Running server|Installing|could not|failed|not found|not allowed|does not exist|not permitted|^[a-zA-Z]+:|[45][0-9]{2} [0-9]+' | sort | uniq -c || true
+    done
     host docker logs --tail 140 "${app}_reviews_1" 2>&1 | grep -Ei 'Traceback|[Ee]rror:|[Ff]ailed|[Ww]arning:|[Pp]ermission denied|invalid option|not found|[Ee]xception:' | grep -Eiv 'password|pass=|key|token|secret|auth|cookie|credential|seed|://|bearer|env\[' | cut -c1-170 || true
     exit 1
   fi
