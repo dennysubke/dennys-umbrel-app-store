@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-cops
+name: COPS
+category: files
+version: "4.6.1"
+tagline: A browser catalog for your existing Calibre library
+port: 6823
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cops/logo.png
+description: |-
+  Browse your Calibre collection by author, series or tag. Look up a title in the browser and open its details without starting Calibre on your computer.
+
+  Before opening COPS, copy a complete, closed Calibre library into Downloads/Calibre in Umbrel Files. Place metadata.db directly in that folder alongside the author folders. COPS reads this copy without changing it. An empty folder will show a database error. Umbrel login protects the catalog and feed, so standalone OPDS clients that cannot sign in will not work.
+releaseNotes: Initial package for COPS 4.6.1 using LinuxServer.io ls27 with read-only library access.
+developer: COPS contributors
+website: https://github.com/mikespub-org/seblucas-cops/wiki
+repo: https://github.com/mikespub-org/seblucas-cops
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/626
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cops/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cops/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cops/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
