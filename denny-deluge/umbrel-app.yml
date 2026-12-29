@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-deluge
+name: Deluge
+category: files
+version: "2.2.0"
+tagline: A BitTorrent client with a browser-based download queue
+port: 6820
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-deluge/logo.png
+description: |-
+  Manage torrents in your browser. Select files, prioritize downloads and set bandwidth limits without leaving your computer switched on. Deluge keeps the queue on your Umbrel.
+
+  After Umbrel login enter the generated web password shown in the app settings. In Connection Manager, select the local daemon and click Connect. Downloads go to the Deluge folder in Downloads. No incoming peer port or remote daemon port is published.
+releaseNotes: Initial package for Deluge 2.2.0 using LinuxServer.io ls392. The web password is initialized once and existing preferences are preserved.
+developer: Deluge Team
+website: https://deluge-torrent.org
+repo: https://github.com/deluge-torrent/deluge
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/623
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-deluge/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-deluge/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-deluge/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
