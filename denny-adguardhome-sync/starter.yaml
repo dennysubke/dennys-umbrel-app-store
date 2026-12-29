@@ -1,0 +1,26 @@
+# Replace both local placeholders with your own AdGuard Home URLs.
+# Add username and password privately to each instance when needed.
+cron: ""
+runOnStart: false
+origin:
+  url: http://127.0.0.1:3101
+replica:
+  url: http://127.0.0.1:3102
+  autoSetup: false
+api:
+  port: 8080
+  darkMode: true
+  metrics:
+    enabled: false
+features:
+  clientSettings: false
+  dhcp: {serverConfig: false, staticLeases: false}
+  dns: {accessLists: false, rewrites: true, serverConfig: false}
+  filters: false
+  generalSettings: false
+  protectionStatus: false
+  queryLogConfig: false
+  services: false
+  statsConfig: false
+  theme: false
+  tlsConfig: false

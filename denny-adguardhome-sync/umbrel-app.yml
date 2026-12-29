@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-adguardhome-sync
+name: AdGuard Home Sync
+category: networking
+version: "0.10.4"
+tagline: A one-way sync tool for AdGuard Home instances
+port: 6827
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-adguardhome-sync/logo.png
+description: |-
+  Copy DNS rewrites from a primary AdGuard Home server to a replica. The dashboard lets you start a sync and review logs. This is a companion for existing servers, not a DNS server.
+
+  Before use, edit data/config/adguardhome-sync.yaml in the app data and restart the app. The dashboard does not edit the file. Replace both loopback placeholders with reachable AdGuard Home admin URLs and set credentials privately. Back up your replica before clicking Synchronize. Automatic runs are off and only DNS rewrites are selected initially.
+releaseNotes: Initial LinuxServer.io ls187 package for AdGuard Home Sync 0.10.4 with a manual-only starter configuration.
+developer: bakito and contributors
+website: https://github.com/bakito/adguardhome-sync
+repo: https://github.com/bakito/adguardhome-sync
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/630
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-adguardhome-sync/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-adguardhome-sync/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-adguardhome-sync/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
