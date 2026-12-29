@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-liwan_web_1
+      APP_PORT: 9042
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: /script.js,/api/event
+  tools:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    user: '1000:1000'
+    security_opt: ['no-new-privileges:true']
+    restart: 'no'
+    command: [sh, -ec, 'cp /bin/busybox /tools/new && chmod 755 /tools/new && mv /tools/new /tools/busybox']
+    volumes:
+      - ${APP_DATA_DIR}/data/tools:/tools
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  web:
+    entrypoint: [/tools/busybox, sh, /start.sh]
+    depends_on:
+      tools: {condition: service_completed_successfully}
+    image: ghcr.io/explodingcamera/liwan:1.9.0@sha256:8c56504d72487be6544bd7ad788da90fbac24de17f1a8da74c8d29e85e067ad3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      LIWAN_BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      LIWAN_DISABLE_FAVICONS: 'true'
+      LIWAN_DISABLE_NTP_CHECK: 'true'
+      LIWAN_DUCKDB_THREADS: '2'
+      LIWAN_DUCKDB_MEMORY_LIMIT: 512MB
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/tools:/tools:ro
+      - ${APP_DATA_DIR}/config/start.sh:/start.sh:ro
+    healthcheck:
+      test:
+        - CMD
+        - /tools/busybox
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:9042/script.js
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
