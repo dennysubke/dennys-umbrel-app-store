@@ -26,6 +26,8 @@ def verify(page, phase, fixture, version):
     if first:
         page.fill('#signup_name', 'Alex Morgan')
     page.fill('#' + form + '_email', 'alex@example.org')
+    if not first:
+        page.locator('#login_email').press('Enter')
     page.locator('form input[type=password]:visible').fill(key.read_text())
     page.locator('#' + form + ' button[type=submit]').click()
     if first:

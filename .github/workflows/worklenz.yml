@@ -61,6 +61,7 @@ jobs:
       - name: Verify login, core feature and persistence
         run: bash .github/tests/worklenz/install.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: diary
           path: ${{ runner.temp }}/diary/*.png
