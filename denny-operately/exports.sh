@@ -1,0 +1,5 @@
+export APP_DENNY_OPERATELY_DB_PASSWORD="$(derive_entropy "app-denny-operately-seed-database")"
+export APP_DENNY_OPERATELY_ROOT_PASSWORD="$(derive_entropy "app-denny-operately-seed-postgres")"
+export APP_DENNY_OPERATELY_SECRET_KEY_BASE="$(derive_entropy "app-denny-operately-seed-session")"
+export APP_DENNY_OPERATELY_OPERATELY_BLOB_TOKEN_SECRET_KEY="$(derive_entropy "app-denny-operately-seed-blobs")"
+export APP_DENNY_OPERATELY_SYSTEM_SETTINGS_ENCRYPTION_KEYS="$(derive_entropy "app-denny-operately-seed-settings")"
