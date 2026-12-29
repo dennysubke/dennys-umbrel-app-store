@@ -19,7 +19,7 @@ website: https://github.com/SickGear/SickGear/wiki
 repo: https://github.com/SickGear/SickGear
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/SickGear/SickGear
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/629
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
