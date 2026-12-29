@@ -160,7 +160,7 @@ for phase in "${phases[@]}"; do
       for task in field-recordings maps expedition-notes photos; do
         printf "  %s:\n    filesystem: /data/%s\n    accept_all: yes\n" "$task" "$task" >> .flexget/config.yml
       done
-      /lsiopy/bin/flexget -c /config/.flexget/config.yml execute
+      /lsiopy/bin/flexget -c /config/.flexget/config.yml execute --tasks field-recordings maps expedition-notes photos
     '
   fi
   printf '%s\n' "$password" | INITIAL_LOGIN="$initial" python3 -u .github/tests/flexget/browser.py "$domain" "$phase" "$fixture" "$version"
