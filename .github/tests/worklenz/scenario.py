@@ -60,8 +60,31 @@ def verify(page, phase, fixture, version):
         path.mkdir(exist_ok=True)
         page.set_viewport_size({'width': 1500, 'height': 740})
         project_url = page.url.split('?')[0]
-        for idx, url in enumerate([page.url, project_url + '?tab=board&pinned_tab=board', '/worklenz/home'], 1):
+        def settle(url):
             page.goto(url)
-            page.wait_for_timeout(4200)
+            page.wait_for_timeout(3400)
+            reject = page.get_by_role('button', name=re.compile('reject', re.I))
+            if reject.count():
+                reject.first.click()
+                page.wait_for_timeout(800)
+            expect(page.get_by_text('We use cookies', exact=True)).not_to_be_visible()
+        board_url = project_url + '?tab=board&pinned_tab=board'
+        list_url = page.url
+        settle(board_url)
+        for task, group in zip(task_names[:4], ['Doing', 'Done', 'Doing', 'Done']):
+            item = page.get_by_text(task, exact=True).first
+            header = page.get_by_text(re.compile('^' + group + r'\s*\(')).first
+            if item.is_visible() and header.is_visible():
+                src, dst = item.bounding_box(), header.bounding_box()
+                page.mouse.move(src['x'] + 10, src['y'] + 8)
+                page.mouse.down()
+                page.mouse.move(src['x'] + 28, src['y'] + 8, steps=6)
+                page.wait_for_timeout(250)
+                page.mouse.move(dst['x'] + 50, dst['y'] + 85, steps=24)
+                page.wait_for_timeout(360)
+                page.mouse.up()
+                page.wait_for_timeout(900)
+        for idx, url in enumerate([list_url, board_url, '/worklenz/home'], 1):
+            settle(url)
             assert '/worklenz/' in page.url and not page.locator('input[type=password]').count()
             page.screenshot(path=path / f'{idx}.png', animations='disabled')
