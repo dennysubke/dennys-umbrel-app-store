@@ -1,0 +1,1 @@
+Use the Umbrel app password as the admin key. Site integration requires a separate HTTPS reverse proxy to the loopback API on port 16811. No public endpoint is set up automatically.
