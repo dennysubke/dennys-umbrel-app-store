@@ -1,0 +1,97 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-patchmon_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: "/api/v1/hosts/install,/api/v1/hosts/remove,/api/v1/hosts/agent/version,/api/v1/hosts/agent/download,/api/v1/hosts/ping,/api/v1/hosts/update,/api/v1/hosts/bootstrap/exchange,/api/v1/hosts/integrations,/api/v1/hosts/integration-status,/api/v1/agents/ws"
+  web:
+    hostname: patchmon-server
+    image: ghcr.io/patchmon/patchmon-server:2.1.8@sha256:bee093a3ad55925aad5efa9874c5075020b65c9adb8fa412958e211aac9cd094
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      PATCHMON_SSH_KNOWN_HOSTS: /data/ssh/known_hosts
+      JWT_SECRET: ${APP_DENNY_PATCHMON_JWT_SECRET:?Missing APP_DENNY_PATCHMON_JWT_SECRET}
+      SESSION_SECRET: ${APP_DENNY_PATCHMON_SESSION_SECRET:?Missing APP_DENNY_PATCHMON_SESSION_SECRET}
+      AI_ENCRYPTION_KEY: ${APP_DENNY_PATCHMON_AI_ENCRYPTION_KEY:?Missing APP_DENNY_PATCHMON_AI_ENCRYPTION_KEY}
+      REDIS_PASSWORD: ${APP_DENNY_PATCHMON_REDIS_PASSWORD:?Missing APP_DENNY_PATCHMON_REDIS_PASSWORD}
+      DATABASE_URL: postgresql://patchmon:${APP_DENNY_PATCHMON_DB_PASSWORD:?Missing database password}@postgres:5432/patchmon?sslmode=disable
+      CORS_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/ssh:/data/ssh
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:3000/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      POSTGRES_DB: patchmon
+      POSTGRES_PASSWORD: ${APP_DENNY_PATCHMON_DB_ADMIN:?Missing database admin secret}
+      DB_PASSWORD: ${APP_DENNY_PATCHMON_DB_PASSWORD:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/config/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, patchmon]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+  redis:
+    image: redis:7.4.7-alpine@sha256:02f2cc4882f8bf87c79a220ac958f58c700bdec0dfb9b9ea61b62fb0e8f1bfcf
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    user: '1000:1000'
+    environment:
+      REDIS_PASSWORD: ${APP_DENNY_PATCHMON_REDIS_PASSWORD:?Missing Redis password}
+      REDISCLI_AUTH: ${APP_DENNY_PATCHMON_REDIS_PASSWORD:?Missing Redis password}
+    command: ["/bin/sh", "-ec", 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+networks:
+  frontend: {}
+  backend: {internal: true}
