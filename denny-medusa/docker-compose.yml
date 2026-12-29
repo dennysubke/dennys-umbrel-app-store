@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-medusa_web_1
+      APP_PORT: 8081
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/medusa:v1.0.29-ls305@sha256:1c1c6fcea9a8017811c580fb8778dd5f22fc9baa9a99f71e09e5bad2a5c3b48c
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for path in /tv /downloads; do
+          if [ -z "$$(ls -A "$$path")" ]; then chown 1000:1000 "$$path"; fi
+        done
+        exec /init
+    volumes:
+      - ${UMBREL_ROOT}/data/storage/downloads/Medusa/TV:/tv
+      - ${UMBREL_ROOT}/data/storage/downloads/Medusa/Incoming:/downloads
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - nc -z 127.0.0.1 8081
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
