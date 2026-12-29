@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 def verify(page, phase, fixture, version):
     page.goto('/account/login')
+    assert page.evaluate("window.__RUNTIME_CONFIG__.API_URL === location.origin + '/api'")
     expect(page.locator('input[type=password]').first).to_be_visible()
     key = fixture / 'workspace'
     first = phase == 'install'

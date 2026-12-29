@@ -107,11 +107,9 @@ services:
       options:
         max-size: 10m
         max-file: '3'
-    environment:
-      API_URL: /api
-      CLOUD_VERSION: 'false'
-      NODE_ENV: production
-      HOME_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    command: ["nginx", "-g", "daemon off;"]
+    volumes:
+    - ${APP_DATA_DIR}/runtime-env.js:/usr/share/nginx/html/runtime-env.js:ro
   api:
     image: intelloop/atlas-cmms-backend:v1.9.0@sha256:07b6e0ab5114bc8d726232af9aef73f2a0c2e9e866083f258d4ac5fd8a5573da
     restart: on-failure
