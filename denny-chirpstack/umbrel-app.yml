@@ -19,7 +19,7 @@ website: https://www.chirpstack.io/
 repo: https://github.com/chirpstack/chirpstack
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/chirpstack/chirpstack
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/609
 dependencies: []
 permissions: []
 gallery:
