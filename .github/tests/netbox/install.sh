@@ -111,7 +111,7 @@ esac
 
 wait_for_service() {
   local name=$1
-  for attempt in {1..120}; do
+  for attempt in {1..360}; do
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
