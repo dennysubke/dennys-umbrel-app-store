@@ -1,0 +1,159 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-atlas-cmms_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginx:1.30.2-alpine@sha256:5f979dcfed4ce6461873f087e8c980d6e29b084b9e8776d9704a7e989b5f4898
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - workspace
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:8080/ && wget -q -O /dev/null http://127.0.0.1:8080/api/health-check
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 16
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+    - ui
+    - api
+    - minio
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: atlas
+      POSTGRES_PASSWORD: ${APP_DENNY_ATLAS_CMMS_ROOT_PASSWORD:?Missing APP_DENNY_ATLAS_CMMS_ROOT_PASSWORD}
+      ATLAS_PASSWORD: ${APP_DENNY_ATLAS_CMMS_DB_PASSWORD:?Missing APP_DENNY_ATLAS_CMMS_DB_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      - -d
+      - atlas
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  minio:
+    image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - workspace
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      MINIO_ROOT_USER: atlas-storage
+      MINIO_ROOT_PASSWORD: ${APP_DENNY_ATLAS_CMMS_STORAGE_SECRET:?Missing APP_DENNY_ATLAS_CMMS_STORAGE_SECRET}
+    command:
+    - server
+    - --address
+    - :9000
+    - --console-address
+    - :9001
+    - /data
+    volumes:
+    - ${APP_DATA_DIR}/data/objects:/data
+  ui:
+    image: intelloop/atlas-cmms-frontend:v1.9.0@sha256:073c1f9883b237dad74d9a5718142e029c7d7d3646fbbe08c03ad67e5b151eef
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - workspace
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      API_URL: /api
+      CLOUD_VERSION: 'false'
+      NODE_ENV: production
+      HOME_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+  api:
+    image: intelloop/atlas-cmms-backend:v1.9.0@sha256:07b6e0ab5114bc8d726232af9aef73f2a0c2e9e866083f258d4ac5fd8a5573da
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - workspace
+    - database
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      DB_URL: db/atlas
+      DB_USER: atlas
+      DB_PWD: ${APP_DENNY_ATLAS_CMMS_DB_PASSWORD:?Missing APP_DENNY_ATLAS_CMMS_DB_PASSWORD}
+      PUBLIC_API_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/api
+      PUBLIC_FRONT_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      MAIL_RECIPIENTS: ''
+      JWT_SECRET_KEY: ${APP_DENNY_ATLAS_CMMS_JWT_SECRET_KEY:?Missing APP_DENNY_ATLAS_CMMS_JWT_SECRET_KEY}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_BUCKET: atlas-bucket
+      MINIO_ACCESS_KEY: atlas-storage
+      MINIO_SECRET_KEY: ${APP_DENNY_ATLAS_CMMS_STORAGE_SECRET:?Missing APP_DENNY_ATLAS_CMMS_STORAGE_SECRET}
+      STORAGE_TYPE: minio
+      PUBLIC_MINIO_ENDPOINT: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/storage
+      INVITATION_VIA_EMAIL: 'false'
+      ENABLE_EMAIL_NOTIFICATIONS: 'false'
+      SINGLE_INGRESS: 'true'
+      ENABLE_SSO: 'false'
+      ENABLE_CORS: 'false'
+networks:
+  frontend:
+    internal: true
+  workspace:
+    internal: true
+  database:
+    internal: true
