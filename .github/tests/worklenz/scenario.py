@@ -38,6 +38,7 @@ def verify(page, phase, fixture, version):
         field.press('Enter')
         expect(field).not_to_have_value('Northwind Studio')
         field.fill(project)
+        page.locator(".ant-card-hoverable").first.click()
         field.press('Enter')
         page.get_by_role('button', name=re.compile('skip', re.I)).click()
         page.wait_for_url('**/worklenz/projects/**')

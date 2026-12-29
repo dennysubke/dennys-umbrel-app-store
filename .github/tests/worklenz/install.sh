@@ -146,9 +146,6 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  host docker exec "$service" wget -q -O /dev/null http://backend:3000/csrf-token || echo 'Stage backend probe failed'
-  host docker exec "$service" wget -q -O /dev/null http://127.0.0.1:8080/csrf-token || echo 'Stage web probe failed'
-  host docker logs "$service" 2>&1 | grep -Eo 'could not be resolved|Connection refused|upstream prematurely closed|upstream sent too big header|no live upstreams|Host is unreachable|timed out|invalid header|Network unreachable|reset by peer' | sort | uniq -c || true
   printf '%s\n' "$password" | python3 -u .github/tests/worklenz/browser.py "$domain" "$phase" "$fixture" "$version"
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
