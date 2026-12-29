@@ -56,8 +56,8 @@ def verify(page, phase, fixture, version):
         test = page.context.browser.new_context(base_url=origin,
             user_agent='Mozilla/5.0 (X11; Linux x86_64; rv:135.0) Gecko/20100101 Firefox/135.0')
         for i, site in enumerate(set(sites + [pid])):
-            for path in ['/', '/albums', '/new-releases', '/singles', '/checkout', '/records'][:i+2]:
-                test.request.post('/backend/v1/log', data={'pid': site, 'pg': path, 'lc': 'en-GB', 'tz': 'Europe/London'},
+            for route in ['/', '/albums', '/new-releases', '/singles', '/checkout', '/records'][:i+2]:
+                test.request.post('/backend/v1/log', data={'pid': site, 'pg': route, 'lc': 'en-GB', 'tz': 'Europe/London'},
                                   headers={'Origin': 'https://studio.example.org'})
         test.close()
         page.wait_for_timeout(19000)
