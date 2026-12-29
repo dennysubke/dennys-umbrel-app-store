@@ -13,7 +13,7 @@ def poster(n):
     for y in range(260):
         raw.append(0)
         for x in range(400):
-            c = tuple(int(v * (0.63 + y / 420)) for v in sky)
+            c = tuple(int(v * (0.63 + y / 720)) for v in sky)
             if (x - 90 - n * 68)**2 + (y - 100)**2 < 43**2:
                 c = (255, 242, 174)
             for i in range(3):
