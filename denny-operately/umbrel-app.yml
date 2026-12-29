@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-operately
+name: Operately
+category: files
+version: "1.12.0"
+tagline: A team workspace for goals, projects and progress updates
+port: 6795
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-operately/logo.png
+description: |-
+  Link projects to company goals, assign work and discuss progress in a shared workspace. Use the work map to see how individual projects contribute to a larger plan, then open a project to review its tasks and milestones.
+
+  Create the first company and owner account on your Umbrel. This private installation uses local email and password sign-in without outgoing email or single sign-on.
+releaseNotes: This release improves task comments, diagram rendering and the layout of work map settings.
+developer: Operately
+website: https://operately.com
+repo: https://github.com/operately/operately
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/operately/operately
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-operately/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-operately/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-operately/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
