@@ -16,4 +16,6 @@ def verify(page, phase, fixture, version):
         page.keyboard.insert_text('// Reef survey log')
         page.keyboard.press('Enter')
         page.keyboard.press('Control+s')
+        expect(page.locator('.tab.dirty')).to_have_count(0)
+        page.wait_for_timeout(1200)
     expect(editor).to_contain_text('Reef survey log')
