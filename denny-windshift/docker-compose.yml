@@ -1,0 +1,52 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-windshift_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    restart: 'no'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    command: ['chown', '65534:65534', '/data']
+    volumes:
+      - ${APP_DATA_DIR}/data/workspace:/data
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: ghcr.io/windshiftapp/windshift:0.9.6@sha256:b430c45b1449486bfae157636a76cd98a41cca849c1305ec100747a0e3c50b9b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      SSO_SECRET: ${APP_DENNY_WINDSHIFT_SSO_SECRET:?Missing APP_DENNY_WINDSHIFT_SSO_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/data/workspace:/data
+    healthcheck:
+      test:
+        - CMD
+        - /windshift
+        - healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
