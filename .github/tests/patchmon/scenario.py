@@ -60,7 +60,8 @@ def verify(page, phase, fixture, version):
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
         shoot(1)
-        page.goto('/reporting')
+        page.goto('/automation')
+        expect(page.get_by_text('Scheduled Tasks', exact=True).first).to_be_visible()
         page.wait_for_timeout(1600)
         shoot(2)
         page.goto('/settings/agent-config')
