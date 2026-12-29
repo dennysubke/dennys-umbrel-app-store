@@ -40,3 +40,8 @@ A shared notebook for the natural history team. Follow the links below to plan a
         page.locator('#edbtn__save').click()
     page.goto('/doku.php?id=start')
     expect(page.locator('.page').first).to_contain_text('Alpine ibex')
+    if phase == 'restart':
+        page.set_viewport_size({'width': 1440, 'height': 704})
+        for n, action in enumerate(['show', 'edit', 'admin'], 1):
+            page.goto('/doku.php?id=start&do=' + action, wait_until='networkidle')
+            page.screenshot(path=f'shots/{n}.png')
