@@ -1,0 +1,43 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-dashlit_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/codewec/dashlit:v1.1.3@sha256:d30eff92e789d8e95f14fcfd642589dc84486d35167310a19b658d72187ea830
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      JWT_SECRET: ${APP_DENNY_DASHLIT_JWT_SECRET:?Missing APP_DENNY_DASHLIT_JWT_SECRET}
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/dashlit:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/api/auth/config
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
