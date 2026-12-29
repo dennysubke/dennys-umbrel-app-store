@@ -27,15 +27,16 @@ services:
       OPERATELY_VERSION: 1.12.0
       OPERATELY_STORAGE_TYPE: local
       CERT_AUTO_RENEW: 'no'
-      CERT_DOMAIN: ''
+      CERT_DOMAIN: ${DEVICE_DOMAIN_NAME}
       CERT_EMAILS: ''
-      CERT_DB_DIR: /tmp
+      CERT_DB_DIR: /tmp/certs
       ALLOW_LOGIN_WITH_EMAIL: 'yes'
       ALLOW_SIGNUP_WITH_EMAIL: 'no'
       REQUIRE_EMAIL_VERIFICATION: 'no'
       OPERATELY_BEACON_ENABLED: 'false'
       OPERATELY_ANALYTICS_ENABLED: 'false'
       OPERATELY_BILLING_ENABLED: 'false'
+      HOME: /tmp
     volumes:
     - ${APP_DATA_DIR}/data/media:/media
     healthcheck:
@@ -63,7 +64,7 @@ services:
     command:
     - /bin/sh
     - -ec
-    - bin/migrate && exec bin/server
+    - mkdir -p /tmp/certs && bin/migrate && exec bin/server
   db:
     image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: on-failure
