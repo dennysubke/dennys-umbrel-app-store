@@ -1,0 +1,118 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-doska_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/romenkova/doska-web:0.33.0@sha256:2437dd3eb5af2a1e854a6f08d8240c731c586ee3ceada32fc1225b1f8a969e93
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - sync
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:80/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      server:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: doska
+      POSTGRES_PASSWORD: ${APP_DENNY_DOSKA_ROOT_PASSWORD:?Missing APP_DENNY_DOSKA_ROOT_PASSWORD}
+      DOSKA_PASSWORD: ${APP_DENNY_DOSKA_DB_PASSWORD:?Missing APP_DENNY_DOSKA_DB_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      - -d
+      - doska
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  server:
+    image: ghcr.io/romenkova/doska-server:0.33.0@sha256:aac7ba84563d2f61b967b26c1f3af9823461281789b2bb13bc29dd6828180508
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      sync:
+        aliases:
+        - doska-api
+      database: {}
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      DATABASE_URL: postgres://doska:${APP_DENNY_DOSKA_DB_PASSWORD:?Missing APP_DENNY_DOSKA_DB_PASSWORD}@db:5432/doska
+      AUTH_LOGIN: admin
+      AUTH_PASSWORD: ${APP_PASSWORD}
+      AUTH_SECRET: ${APP_DENNY_DOSKA_AUTH_SECRET:?Missing APP_DENNY_DOSKA_AUTH_SECRET}
+      ALWAYS_AUTH: 'true'
+      NODE_ENV: production
+      BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    volumes:
+    - ${APP_DATA_DIR}/data/files:/data/files
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/api/version').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 12s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+networks:
+  frontend:
+    internal: true
+  sync:
+    internal: true
+  database:
+    internal: true

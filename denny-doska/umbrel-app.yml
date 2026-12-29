@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-doska
+name: Doska
+category: files
+version: "0.33.0"
+tagline: A Kanban board with Markdown cards and local-first editing
+port: 6791
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doska/logo.png
+description: |-
+  Organize a project into columns and move cards as work progresses. Write Markdown notes on each card, set deadlines and switch to a compact list when you want to scan the whole board.
+
+  Doska keeps a working copy in your browser and syncs changes to your Umbrel. Use the credentials shown by Umbrel for your first sign-in. Keep the Umbrel login enabled. External sharing and public links are not configured.
+releaseNotes: Set start dates and due times on cards, choose a time zone and download calendar events from the deadline picker.
+developer: Margarita Romenkova
+website: https://doska.sh/
+repo: https://github.com/romenkova/doska
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/595
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doska/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doska/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-doska/3.webp
+path: ""
+deterministicPassword: true
+defaultUsername: admin
+defaultPassword: ${APP_PASSWORD}
