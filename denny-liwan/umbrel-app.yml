@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-liwan
+name: Liwan
+category: developer
+version: "1.9.0"
+tagline: A lightweight analytics dashboard for websites and custom events
+port: 6812
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-liwan/logo.png
+description: |-
+  Liwan shows which pages people visit, where they arrive from and what they do next. Track page views and custom events across sites, then group them into projects with separate access controls.
+
+  Compare a launch with the week before, look up popular landing pages or check which pages have visitors right now. Liwan stores the reports and settings on your own device.
+releaseNotes: Compare reporting periods, see live visitors by page and browse longer breakdowns with pagination. This release adds session management and display name changes, improves the world map and updates DuckDB to 2.0.1.
+developer: explodingcamera
+website: https://liwan.dev
+repo: https://github.com/explodingcamera/liwan
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/explodingcamera/liwan
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-liwan/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-liwan/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-liwan/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
