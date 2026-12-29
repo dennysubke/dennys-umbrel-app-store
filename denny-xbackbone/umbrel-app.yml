@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-xbackbone
+name: XBackBone
+category: files
+version: "3.8.2"
+tagline: A private library for screenshots and file uploads
+port: 6818
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xbackbone/logo.png
+description: |-
+  Drop screenshots, photos and other files into your browser. Review previews in a grid, search your collection or switch to a list to manage files. Create separate accounts and set storage quotas for each user.
+
+  On first launch, set the base URL to the HTTPS app address including its port. Use SQLite and local storage, then choose your administrator email and password. Sign in as admin.
+
+  This private setup keeps Umbrel login on all routes. Links require Umbrel access and standalone upload clients cannot sign in through the Umbrel login page.
+releaseNotes: Initial community package for XBackBone 3.8.2 using the LinuxServer.io ls256 image. The database, configuration and local uploads persist together.
+developer: Sergio Brighenti and XBackBone contributors
+website: https://xbackbone.app
+repo: https://github.com/SergiX44/XBackBone
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/SergiX44/XBackBone
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xbackbone/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xbackbone/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xbackbone/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
