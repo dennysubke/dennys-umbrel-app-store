@@ -1,0 +1,44 @@
+import json
+from playwright.sync_api import expect
+
+
+def verify(page, phase, fixture, version):
+    page.goto('/', wait_until='domcontentloaded')
+    if phase == 'install':
+        page.locator('#page-name').fill('Studio')
+        with page.expect_response(lambda r: r.url.endswith('/api/setup')) as setup:
+            page.locator('#setup-submit').click()
+        result = setup.value
+        assert result.ok, ('setup', result.status, 'cross-origin' in result.text(),
+                           'permission' in result.text().lower())
+        page.locator('#editor-toggle').wait_for(state='attached')
+        expect(page.locator('.editor-palette').first).to_be_visible(timeout=20000)
+        page.locator('#editor-toggle').click()
+        expect(page.locator('.editor-palette')).to_have_count(0)
+        origin = page.evaluate('location.origin')
+
+        def save(**body):
+            response = page.context.request.post('/api/editor/config', data=body,
+                                                 headers={'Origin': origin})
+            assert response.ok, (body['op'], body.get('widgetType'), response.status)
+            page.wait_for_timeout(1300)
+
+        groups = [dict(title=name, links=[dict(title=t, url=u) for t, u in links])
+                  for name, links in [
+                      ('Design', [('Blender', 'https://www.blender.org/'), ('Inkscape', 'https://inkscape.org/'), ('Krita', 'https://krita.org/')]),
+                      ('Development', [('Python', 'https://python.org/'), ('Git', 'https://git-scm.com/'), ('Rust', 'https://rust-lang.org/')]),
+                      ('Library', [('Open Library', 'https://openlibrary.org/'), ('Gutenberg', 'https://www.gutenberg.org/'), ('Wikimedia', 'https://www.wikimedia.org/')]),
+                  ]]
+        save(op='addWidget', page=0, path=[0, 0], widgetType='search', fields={})
+        save(op='addWidget', page=0, path=[0, 1], widgetType='bookmarks',
+             fields={'title': 'Studio resources'}, rawFields={'groups': json.dumps(groups)})
+        save(op='addColumn', page=0, index=1, size='small')
+        save(op='addWidget', page=0, path=[1, 0], widgetType='clock',
+             fields={'title': 'World clocks'}, rawFields={'timezones': json.dumps([
+                 dict(timezone='Europe/Paris', label='Paris'), dict(timezone='Asia/Tokyo', label='Tokyo')])})
+        save(op='addWidget', page=0, path=[1, 1], widgetType='calendar', fields={})
+        page.goto('/', wait_until='domcontentloaded')
+    expect(page.locator('body')).to_contain_text('Inkscape', timeout=20000)
+    expect(page.locator('body')).to_contain_text('Tokyo', ignore_case=True)
+    page.locator('#editor-toggle').click()
+    expect(page.locator('.editor-palette').first).to_be_visible()

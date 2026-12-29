@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-dynacat
+name: Dynacat
+category: files
+version: "3.0.4"
+tagline: A customizable dashboard for bookmarks, calendars and widgets
+port: 6802
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dynacat/logo.png
+description: |-
+  Build a personal start page with search, clocks, bookmarks and calendar widgets. Organize your tools into pages and edit the layout directly in your browser.
+
+  Name your first page and select a layout. Use the pencil icon to edit it. Umbrel login protects the dashboard and its editor. No access to the Docker socket is provided.
+releaseNotes: This version restores images from private addresses when the widget already uses the same host for its requests.
+developer: Panonim
+website: https://dynacat.artur.zone
+repo: https://github.com/Panonim/dynacat
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/606
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dynacat/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dynacat/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dynacat/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
