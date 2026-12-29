@@ -13,3 +13,8 @@ def verify(page, phase, fixture, version):
     expect(page.locator('body')).to_contain_text('Beacon Point')
     page.goto('/ipam/prefixes/')
     expect(page.locator('body')).to_contain_text('192.0.2.0/24')
+    if phase == 'restart':
+        for n, route in enumerate(['/dcim/sites/', '/dcim/racks/', '/ipam/prefixes/'], 1):
+            page.goto(route)
+            page.wait_for_timeout(1600)
+            page.screenshot(path=f'shots/{n}.png')
