@@ -153,6 +153,10 @@ for phase in "${phases[@]}"; do
     git clone --quiet --depth 1 -b 4.6.1 https://github.com/mikespub-org/seblucas-cops.git "$fixture/catalog"
     test "$(git -C "$fixture/catalog" rev-parse HEAD)" = 856e45308371ef578d7492929b321dff66beb2a2
     sample="$fixture/catalog/tests/BaseWithSomeBooks"
+    (cd "$fixture" && apt-get download fonts-noto-cjk && dpkg-deb -x fonts-noto-cjk*.deb fonts)
+    mkdir -p "$HOME/.local/share/fonts"
+    cp "$fixture"/fonts/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc "$HOME/.local/share/fonts/"
+    fc-cache -f "$HOME/.local/share/fonts"
     python3 -m pip install --quiet Pillow==11.3.0
     python3 - "$sample" <<'PY'
 import sys, sqlite3, textwrap, math
