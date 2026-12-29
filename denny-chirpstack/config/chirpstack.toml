@@ -1,0 +1,21 @@
+[logging]
+level = "info"
+[postgresql]
+dsn = "postgresql://chirpstack:$DB_PASSWORD@postgres/chirpstack?sslmode=disable"
+[redis]
+servers = ["redis://redis/"]
+[network]
+net_id = "000000"
+enabled_regions = ["eu868"]
+[api]
+bind = "0.0.0.0:8080"
+secret = "$API_SECRET"
+[monitoring]
+bind = "127.0.0.1:8081"
+[integration]
+enabled = ["mqtt"]
+[integration.mqtt]
+server = "tcp://broker:1883/"
+username = "server"
+password = "$MQTT_PASSWORD"
+json = true

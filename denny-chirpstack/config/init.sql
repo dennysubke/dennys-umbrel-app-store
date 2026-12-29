@@ -1,0 +1,5 @@
+\getenv app_pw DB_PASSWORD
+CREATE ROLE chirpstack LOGIN PASSWORD :'app_pw';
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS hstore;
+GRANT CREATE ON SCHEMA public TO chirpstack;
