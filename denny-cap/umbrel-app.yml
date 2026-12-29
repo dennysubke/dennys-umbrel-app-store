@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-cap
+name: Cap
+category: developer
+version: "4.2.1"
+tagline: A self-hosted CAPTCHA server with site keys and traffic rules
+port: 6811
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cap/logo.png
+description: |-
+  Cap gives visitors a small proof-of-work challenge instead of asking them to pick objects in photos. Add the widget to a form and have your backend verify its token before accepting a submission.
+
+  Create separate keys for different sites, inspect challenge activity and set rules for unusual traffic. This package runs capd with Valkey for state and DuckDB for local analytics.
+releaseNotes: This release improves bot detection for iPhone browsers and Chinese text input. You can restrict your first key to specific sites during setup. Bot charts now consistently use red for blocked traffic and blue for allowed traffic.
+developer: tiagozip
+website: https://trycap.dev
+repo: https://github.com/tiagozip/cap
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/tiagozip/cap
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cap/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cap/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cap/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
