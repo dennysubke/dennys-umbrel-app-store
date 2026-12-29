@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-medusa
+name: Medusa
+category: media
+version: "1.0.29"
+tagline: A TV series organizer for tracking and naming episodes
+port: 6825
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medusa/logo.png
+description: |-
+  Track upcoming episodes, choose quality filters and organize your TV library. Preview naming rules before applying them to completed downloads. Medusa works with external providers and download clients you configure yourself.
+
+  After Umbrel login add a show or select an existing collection under /tv. Use /downloads for completed files. Start with a copy and review post-processing settings before enabling automatic moves. No provider or downloader account is included.
+releaseNotes: Initial package for Medusa 1.0.29 with LinuxServer.io ls305 and separate incoming and library folders.
+developer: Medusa Team
+website: https://github.com/pymedusa/Medusa/wiki
+repo: https://github.com/pymedusa/Medusa
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/pymedusa/Medusa
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medusa/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medusa/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-medusa/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
