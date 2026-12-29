@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-nzbhydra2
+name: NZBHydra 2
+category: media
+version: "9.6.0"
+tagline: A single search interface for multiple Usenet indexers
+port: 6821
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbhydra2/logo.png
+description: |-
+  Search several Usenet indexers with one query. NZBHydra 2 groups matching results, lets you filter by category and keeps track of which indexers respond reliably.
+
+  After Umbrel login open Config and add an indexer you have permission to use. No accounts or subscriptions are included. Some providers charge for access. Use only material you are entitled to download.
+releaseNotes: Initial community package for NZBHydra 2 with LinuxServer.io ls122. Configuration and search history persist under /config.
+developer: theotherp
+website: https://github.com/theotherp/nzbhydra2
+repo: https://github.com/theotherp/nzbhydra2
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/624
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbhydra2/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbhydra2/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nzbhydra2/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
