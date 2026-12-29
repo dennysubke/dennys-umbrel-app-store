@@ -1,0 +1,5 @@
+export APP_DENNY_WORKLENZ_DB_PASSWORD="$(derive_entropy "app-denny-worklenz-seed-database")"
+export APP_DENNY_WORKLENZ_ROOT_PASSWORD="$(derive_entropy "app-denny-worklenz-seed-postgres")"
+export APP_DENNY_WORKLENZ_SESSION_SECRET="$(derive_entropy "app-denny-worklenz-seed-session")"
+export APP_DENNY_WORKLENZ_JWT_SECRET="$(derive_entropy "app-denny-worklenz-seed-jwt")"
+export APP_DENNY_WORKLENZ_COOKIE_SECRET="$(derive_entropy "app-denny-worklenz-seed-cookie")"

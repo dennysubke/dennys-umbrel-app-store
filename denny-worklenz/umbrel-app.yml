@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-worklenz
+name: Worklenz
+category: files
+version: "3.5.0"
+tagline: A project workspace for planning tasks and tracking team progress
+port: 6790
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worklenz/logo.png
+description: |-
+  Plan a project with your team, break the work into tasks and see who is responsible for each step. Switch between a list and a board, track time and keep notes alongside your work.
+
+  Sign in to Umbrel and register a local Worklenz account. Create your workspace and first project, then skip invitations. Email delivery, external sign-in, client portals and public sharing outside Umbrel are not configured.
+releaseNotes: This release adds standalone documents, page version history and improvements to PDF reports.
+developer: Worklenz
+website: https://worklenz.com/
+repo: https://github.com/Worklenz/worklenz
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/594
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worklenz/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worklenz/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-worklenz/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
