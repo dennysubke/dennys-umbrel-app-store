@@ -139,6 +139,24 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   if ! wait_for_service "$service"; then
+    host docker exec "${app}_reviews_1" /venv/bin/python -c '
+import os, traceback
+import reviewboard.wsgi
+from django.test import Client
+from pathlib import Path
+for domain in ["127.0.0.1:8080", os.environ["DOMAIN"] + ":6810"]:
+    try:
+        print("login-status", Client().get("/account/login/", HTTP_HOST=domain, HTTP_X_FORWARDED_PROTO="https").status_code)
+    except Exception as exc:
+        print("login-class", type(exc).__name__)
+        for f in traceback.extract_tb(exc.__traceback__)[-9:]:
+            print("login-frame", os.path.basename(f.filename), f.lineno, f.name)
+        for term in ("does not exist", "permission denied", "memcached", "manifest", "static", "not found", "template", "domain", "user", "translation", "connection refused", "locale", "invalid"):
+            if term in str(exc).lower(): print("login-term", term)
+for path in Path("/site/logs").glob("*.log"):
+    import re
+    for item in re.findall(r"(?:[a-zA-Z]+Error:|[a-zA-Z]+Exception:|/[a-zA-Z_]+[.]py., line [0-9]+)", path.read_text(errors="replace"))[-10:]:print("log-class",item)
+' 2>/dev/null | grep -E '^(login-(class|status|frame|term)|log-class) ' || true
     host docker ps -a --format '{{.Names}} {{.Status}}'
     for srv in reviews web; do
       host docker inspect --format '{{if .State.Health}}{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}{{end}}' "${app}_${srv}_1" | grep -Eo 'HTTP/[0-9.]+ [0-9]+|[0-9]{3} (Bad|Forbidden|Internal|Service|Not)|Connection refused|[Pp]ermission denied|not found|timed out|[0-9]$' || true
