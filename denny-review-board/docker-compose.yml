@@ -15,7 +15,7 @@ services:
     networks: [frontend, backend]
     user: '1000:1000'
     depends_on:
-      reviews: {condition: service_healthy}
+      reviews: {condition: service_started}
     tmpfs:
       - /var/cache/nginx:uid=1000,gid=1000,mode=0700
       - /run:uid=1000,gid=1000,mode=0755

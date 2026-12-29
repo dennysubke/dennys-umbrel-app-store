@@ -83,6 +83,7 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    grep -Eio 'unhealthy|not found|permission denied|manifest unknown|invalid|port is already allocated|timeout|pull access denied|not available|no matching manifest|not supported|failed to pull|connection refused|dependency failed to start' "$fixture/install.log" | sort -u || true
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
@@ -137,7 +138,10 @@ for phase in "${phases[@]}"; do
   echo "Checking $phase on review-board $version"
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
-  wait_for_service "$service"
+  if ! wait_for_service "$service"; then
+    host docker logs --tail 140 "${app}_reviews_1" 2>&1 | grep -Ei 'Traceback|[Ee]rror:|[Ff]ailed|[Ww]arning:|[Pp]ermission denied|invalid option|not found|[Ee]xception:' | grep -Eiv 'password|pass=|key|token|secret|auth|cookie|credential|seed|://|bearer|env\[' | cut -c1-170 || true
+    exit 1
+  fi
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
