@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-bugsink
+name: Bugsink
+category: developer
+version: "2.7.4"
+tagline: A self-hosted error tracker for applications using Sentry SDKs
+port: 6809
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bugsink/logo.png
+description: |-
+  Bugsink collects exceptions from applications using a Sentry SDK. See which errors keep coming back, inspect the stack trace behind each one and mark issues resolved when a fix ships.
+
+  Create a separate project for each service. Point the SDK at the connection string shown in that project and send a test exception to check the connection. This installation is for a single administrator and stores events locally.
+releaseNotes: Bugsink 2.7.4 changes email-verified signup so that mailbox owners choose their own passwords using the confirmation link. The Umbrel package disables public registration.
+developer: Bugsink B.V.
+website: https://www.bugsink.com/
+repo: https://github.com/bugsink/bugsink
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/612
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bugsink/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bugsink/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bugsink/3.webp
+path: ""
+defaultUsername: admin@example.invalid
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true

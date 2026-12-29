@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-bugsink_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+      PROXY_AUTH_WHITELIST: "/api/1*,/api/2*,/api/3*,/api/4*,/api/5*,/api/6*,/api/7*,/api/8*,/api/9*"
+  web:
+    image: bugsink/bugsink:2.7.4@sha256:307214ecfaa99ce0af721d4014e7b80bffb6f6a794f99d89e125f388b67b7416
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CREATE_SUPERUSER: admin@example.invalid:${APP_PASSWORD:?Missing APP_PASSWORD}
+      PORT: '8000'
+      BEHIND_HTTPS_PROXY: 'true'
+      BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      SINGLE_USER: 'true'
+      PHONEHOME: 'false'
+      ALLOWED_HOSTS: ${DEVICE_DOMAIN_NAME},localhost,127.0.0.1
+      SECRET_KEY: ${APP_DENNY_BUGSINK_SECRET_KEY:?Missing APP_DENNY_BUGSINK_SECRET_KEY}
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import requests; requests.get("http://localhost:8000/health/ready", timeout=4).raise_for_status()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
