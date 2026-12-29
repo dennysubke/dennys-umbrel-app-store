@@ -7,7 +7,7 @@ import uuid
 from playwright.sync_api import expect
 
 
-def send_error(api, key, operation):
+def send_error(api, key, operation, project=1):
     try:
         operation()
     except (ValueError, KeyError, ZeroDivisionError) as error:
@@ -20,7 +20,7 @@ def send_error(api, key, operation):
                                            'stacktrace': {'frames': frames}}]}}
         data = '\n'.join([json.dumps({'event_id': event['event_id']}),
                           json.dumps({'type': 'event'}), json.dumps(event), ''])
-        result = api.post('/api/1/envelope/', data=data, max_redirects=0, headers={
+        result = api.post(f'/api/{project}/envelope/', data=data, max_redirects=0, headers={
             'Content-Type': 'application/x-sentry-envelope',
             'X-Sentry-Auth': 'Sentry sentry_version=7, sentry_key=' + key})
         assert result.status == 200, result.status
@@ -63,9 +63,25 @@ def verify(page, phase, fixture, version):
             page.wait_for_timeout(850)
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
+        warning = page.locator('form[action*="silence-email-system-warning"] button')
+        warning.click()
+        expect(warning).to_have_count(0)
         shoot(1)
         page.locator('a[href*="/issues/issue/"]').filter(has_text='ZeroDivisionError').first.click()
         page.wait_for_load_state('domcontentloaded')
         shoot(2)
+        client = page.context.browser.new_context(base_url=page.evaluate('location.origin'))
+        try:
+            for i, name in enumerate(['Inventory Sync', 'Shipping', 'Checkout'], 2):
+                page.goto('/projects/new/')
+                page.fill('#id_name', name)
+                page.locator('button[name=action]').click()
+                page.wait_for_url(f'**/projects/{i}/sdk-setup/**')
+                dsn = page.locator('.js-copy-source').first.inner_text()
+                send_error(client.request, urlsplit(dsn.strip()).username, lambda: {}['sku'], i)
+        finally:
+            client.close()
+        page.wait_for_timeout(2400)
         page.goto('/projects/')
+        expect(page.get_by_text('Checkout', exact=True).first).to_be_visible()
         shoot(3)
