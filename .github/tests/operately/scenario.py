@@ -31,7 +31,7 @@ def verify(page, phase, fixture, version):
         field('login-page').wait_for(state='hidden')
         page.goto(location.read_text())
         field('project-page').wait_for()
-    expect(page.get_by_text(project, exact=True).first).to_be_visible()
+    expect(field('project-page')).to_contain_text(project)
     if phase == 'install':
         import os
         from pathlib import Path
@@ -46,13 +46,18 @@ def verify(page, phase, fixture, version):
             assert key.read_text() not in page.locator('body').inner_text()
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
+        for idx, label in enumerate(['Approve the fabric samples', 'Complete the seaside photo shoot', 'Launch the summer collection']):
+            page.get_by_role('button', name='Add milestone' if idx else 'Add your first milestone', exact=True).first.click()
+            field('milestone-name-input').fill(label)
+            field('add-milestone-form').get_by_role('button', name='Add milestone', exact=True).click()
+            field('add-milestone-form').wait_for(state='hidden')
         shot(1)
-        field('tab-tasks').click()
+        page.get_by_role('link', name='Tasks', exact=True).click()
         for task in ['Choose a coastal color palette', 'Photograph the linen samples', 'Review the print proofs', 'Publish the lookbook']:
             page.get_by_role('button', name='New task', exact=True).first.click(timeout=9000)
             page.get_by_placeholder('Enter task title').fill(task)
             page.get_by_role('button', name='Create task', exact=True).click()
-            page.get_by_text(task, exact=True).first.wait_for()
+            field('add-task-form').wait_for(state='hidden')
         shot(2)
-        page.get_by_text('Review the print proofs', exact=True).first.click()
+        page.get_by_text('Review the print proofs', exact=True).filter(visible=True).first.click()
         shot(3)

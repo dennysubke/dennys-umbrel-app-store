@@ -116,7 +116,6 @@ wait_for_service() {
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
   done
-  host docker logs --tail 200 "$name" 2>&1 | grep -Eo 'could not [a-z ]{2,32}|/(opt/operately|tmp|media|certs|var/lib)/[a-zA-Z0-9./_-]{1,80}|no such file or directory|[a-z_]+\.exs?:[0-9]+|ERROR [A-Z0-9]{5}|[A-Za-z.]+Error\)|permission denied|connection refused|[A-Za-z_]+ is missing|invalid option|Running migrations|could not translate host name|password authentication failed|unknown database' | sort -u || true
   echo "$name did not become healthy" >&2
   return 1
 }
