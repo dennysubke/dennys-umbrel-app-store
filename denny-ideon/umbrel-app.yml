@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ideon
+name: Ideon
+category: files
+version: "1.2.2"
+tagline: A visual workspace for connecting project notes, files and tasks
+port: 6793
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ideon/logo.png
+description: |-
+  Lay out a project on an infinite canvas. Place notes, checklists and files next to each other, connect related blocks and zoom out to see how everything fits together.
+
+  Create the first administrator from the setup screen and sign in with a local password. This private installation keeps the Umbrel login enabled. External integrations, email delivery and interactive shell sessions are disabled or unavailable.
+releaseNotes: This release checks administrator privileges on each session and requires email verification for address changes and public registration.
+developer: 3xpyth0n
+website: https://www.theideon.com/
+repo: https://github.com/3xpyth0n/ideon
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/597
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ideon/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ideon/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ideon/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
