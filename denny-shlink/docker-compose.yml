@@ -38,6 +38,8 @@ services:
         max-size: 10m
         max-file: '3'
   api:
+    volumes:
+      - ${APP_DATA_DIR}/ShortUrlStringifier.php:/etc/shlink/module/Core/src/ShortUrl/Helper/ShortUrlStringifier.php:ro
     image: shlinkio/shlink:5.2.1@sha256:541d6ac3d3465e82588b716a48b3aa0d43ae5fec7c8b01ec78e8b185bef651f1
     restart: on-failure
     stop_grace_period: 1m
