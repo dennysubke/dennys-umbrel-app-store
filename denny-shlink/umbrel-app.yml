@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-shlink
+name: Shlink
+category: developer
+version: "5.2.1"
+tagline: A URL shortener with custom links, tags and visit statistics
+port: 6801
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shlink/logo.png
+description: |-
+  Create short links with memorable names, group them by tag and see how often each link is opened. Manage everything through the official Shlink web client.
+
+  Select My links on first launch. Both the dashboard and redirects require Umbrel authentication. Use these links for your own bookmarks, not public sharing. Anyone with access to the app can manage all links.
+releaseNotes: This version fixes redirects with invalid date conditions. It ships here with the official Shlink web client 4.9.1.
+developer: Alejandro Celaya
+website: https://shlink.io
+repo: https://github.com/getshlink/shlink
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/605
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shlink/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shlink/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-shlink/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
