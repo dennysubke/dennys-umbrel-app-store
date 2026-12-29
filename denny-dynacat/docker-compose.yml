@@ -16,6 +16,8 @@ services:
     security_opt:
       - no-new-privileges:true
     user: 1000:1000
+    tmpfs:
+      - /app/.cache:uid=1000,gid=1000,mode=0750,size=128m,noexec,nosuid,nodev
     volumes:
       - ${APP_DATA_DIR}/data/config:/app/config
       - ${APP_DATA_DIR}/data/assets:/app/assets

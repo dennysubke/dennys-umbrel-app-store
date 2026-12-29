@@ -37,7 +37,7 @@ def verify(page, phase, fixture, version):
         page.goto('/', wait_until='domcontentloaded')
     expect(page.locator('body')).to_contain_text('Inkscape')
     expect(page.locator('body')).to_contain_text('Tokyo', ignore_case=True)
-    if not page.locator('.editor-palette').first.is_visible():
+    if phase != 'install':
         page.locator('#editor-toggle').click()
     expect(page.locator('.editor-palette').first).to_be_visible()
     if phase == 'install':
@@ -52,11 +52,9 @@ def verify(page, phase, fixture, version):
             page.screenshot(path=path / f'{n}.png', animations='disabled')
 
         shoot(2)
-        page.locator('.header .theme-picker').first.click()
-        shoot(3)
-        page.keyboard.press('Escape')
-        page.goto('/', wait_until='domcontentloaded')
+        page.locator('#editor-toggle').click()
+        expect(page.locator('.editor-palette')).to_have_count(0)
         expect(page.locator('body')).to_contain_text('Inkscape')
-        if page.locator('.editor-palette').first.is_visible():
-            page.locator('#editor-toggle').click()
         shoot(1)
+        page.locator('.header .theme-picker').first.hover()
+        shoot(3)
