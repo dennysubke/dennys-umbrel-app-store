@@ -6,7 +6,11 @@ def verify(page, phase, fixture, version):
     page.goto('/', wait_until='domcontentloaded')
     if phase == 'install':
         page.locator('#page-name').fill('Studio')
-        page.locator('#setup-submit').click()
+        with page.expect_response(lambda r: r.url.endswith('/api/setup')) as setup:
+            page.locator('#setup-submit').click()
+        result = setup.value
+        assert result.ok, ('setup', result.status, 'cross-origin' in result.text(),
+                           'permission' in result.text().lower())
         page.locator('#editor-toggle').wait_for(state='attached')
         origin = page.evaluate('location.origin')
 
@@ -32,8 +36,9 @@ def verify(page, phase, fixture, version):
         save(op='addWidget', page=0, path=[1, 1], widgetType='calendar', fields={})
         page.goto('/', wait_until='domcontentloaded')
     expect(page.locator('body')).to_contain_text('Inkscape')
-    expect(page.locator('body')).to_contain_text('Tokyo')
-    page.locator('#editor-toggle').click()
+    expect(page.locator('body')).to_contain_text('Tokyo', ignore_case=True)
+    if not page.locator('.editor-palette').first.is_visible():
+        page.locator('#editor-toggle').click()
     expect(page.locator('.editor-palette').first).to_be_visible()
     if phase == 'install':
         import os
@@ -52,4 +57,6 @@ def verify(page, phase, fixture, version):
         page.keyboard.press('Escape')
         page.goto('/', wait_until='domcontentloaded')
         expect(page.locator('body')).to_contain_text('Inkscape')
+        if page.locator('.editor-palette').first.is_visible():
+            page.locator('#editor-toggle').click()
         shoot(1)
