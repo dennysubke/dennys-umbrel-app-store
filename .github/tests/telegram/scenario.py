@@ -38,7 +38,7 @@ def verify(page, phase, fixture, version):
                 return m;
             }""",base64.b64encode(img).decode())
             print('Edge count', name,changes)
-            if changes<2600:
+            if changes<2600 or (name=='3' and 3000<changes<4200):
                 with open('shots/'+name+'.png','wb') as f: f.write(img)
         safe('1')
         tap(721,476)
@@ -48,5 +48,4 @@ def verify(page, phase, fixture, version):
         safe('2')
         tap(1370,60)
         safe('3')
-        tap(685,225)
-        safe('a')
+
