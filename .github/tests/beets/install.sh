@@ -157,7 +157,7 @@ for phase in "${phases[@]}"; do
         n=0
         for title in Dawn Noon Dusk Midnight; do
           n=$((n+1)); i=$((i+1))
-          ffmpeg -loglevel error -f lavfi -i anullsrc=r=44100:cl=stereo -t $((40+i)) -metadata artist="Studio $album" -metadata album="$album Sessions" -metadata title="$title" -metadata track="$n/4" -metadata date=2025 -metadata comment="Silent test track for local playback and catalog checks." /samples/$album/$n.flac
+          ffmpeg -loglevel error -f lavfi -i anullsrc=r=44100:cl=stereo -t $((40+i)) -metadata artist="Studio $album" -metadata album="$album Sessions" -metadata title="$title" -metadata track="$n" -metadata TRACKTOTAL=4 -metadata date=2025 -metadata comment="Studio archive · $album Sessions · Silent reference" /samples/$album/$n.flac
         done
       done
     '
