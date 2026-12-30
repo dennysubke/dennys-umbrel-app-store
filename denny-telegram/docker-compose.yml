@@ -8,7 +8,7 @@ services:
       APP_PORT: 3000
       PROXY_AUTH_ADD: 'true'
   web:
-    image: ghcr.io/linuxserver/telegram:7.5.4-ls120@sha256:794457a30da18cc478af648f907356b898cfaff04cfd961b7863246f14b3cd23
+    image: ghcr.io/linuxserver/telegram:7.4.7-ls108@sha256:a298ec2b5d9f482e174aae39c16d47116e8fdf4e12e7d297e9ec9feccc248e1f
     shm_size: 1gb
     restart: on-failure
     stop_grace_period: 1m
