@@ -163,6 +163,7 @@ assert actual==[sys.argv[1]]' "$version-r0"
       ffmpeg -loglevel error -f lavfi -i "nullsrc=s=420x420,geq=lum=126+63*sin(X/120+Y/80+$n)+44*lt(hypot(X-210\,Y-172)\,98):cb=128+69*sin(Y/160+$n):cr=128+77*cos(X/210+$n)" -frames:v 1 -threads 1 "$dir/cover.jpg"
       ffmpeg -loglevel error -f lavfi -i anullsrc -t 122 -metadata artist="Valley Lights" -metadata album="$album" -metadata title="$album at Noon" -metadata genre=Ambient -metadata date="201$n" "$dir/01.flac"
     done
+    chmod -R a+rX "$fixture/records"
     tar -C "$fixture/records" -cf - . | docker exec -i lollypop-host tar -C "$music" -xf -
   fi
   host docker exec -u abc "$service" test -r /config/Music/Aurora/01.flac
