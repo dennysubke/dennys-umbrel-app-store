@@ -12,4 +12,4 @@ This is the software-rendered desktop, not a promise of playable speed. No direc
 
 ## Version
 
-LinuxServer.io release v0.8.134-ls101 contains build 0.8.141-8-gaebf21894f, not the version in the image tag. The manifest tracks the binary. Setup and persistence can be tested without console firmware; boot and gameplay need your own files.
+LinuxServer.io release v0.8.134-ls101 contains build 0.8.141-8-gaebf21894f, not the version in the image tag. The manifest tracks the binary. On ARM64 the image leaves root-owned application directories at mode 0700. The entrypoint applies the AMD64 directory mode (0755) only to these directories under /opt/xemu, not to files or user data. Setup and persistence can be tested without console firmware; boot and gameplay need your own files.

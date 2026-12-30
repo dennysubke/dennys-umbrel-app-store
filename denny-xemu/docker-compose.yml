@@ -19,6 +19,9 @@ services:
         if [ "$$owner" = '0:0' ] && [ -z "$$entries" ]; then
           chown 1000:1000 /exchange || exit 1
         fi
+        if [ "$$(uname -m)" = aarch64 ]; then
+          find /opt/xemu -xdev -type d -uid 0 -perm 0700 -exec chmod 0755 {} +
+        fi
         exec /init
     restart: on-failure
     stop_grace_period: 1m
