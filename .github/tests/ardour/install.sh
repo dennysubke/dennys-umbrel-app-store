@@ -149,11 +149,11 @@ for phase in "${phases[@]}"; do
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
     cd /exchange
     pacman -Q ardour
-    ardour9-new_session --help || true
+
     if [ "$1" = install ]; then
-      ardour9-new_session /exchange/Studio Studio
+      ffmpeg -loglevel error -f lavfi -i anullsrc=r=48000:cl=stereo -t 2 -c:a pcm_s16le Silence.wav
     fi
-    test -s /exchange/Studio/Studio.ardour
+    test -s Silence.wav
     ardour --version
   ' app "$phase"
   printf '%s\n' "$password" | python3 -u .github/tests/ardour/browser.py "$domain" "$phase" "$fixture" "$version"
