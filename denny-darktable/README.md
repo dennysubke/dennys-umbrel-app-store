@@ -12,4 +12,4 @@ Use Add to library to catalog working copies. Keep originals and XMP sidecars to
 
 ## Architecture versions
 
-LinuxServer.io build ls235 includes darktable 5.6.2 on AMD64 and 5.6.1 on ARM64. Keep a backup before moving a library between versions.
+LinuxServer.io build ls233 includes darktable 5.6.2 on AMD64 and 5.6.1 on ARM64. Keep a backup before moving a library between versions.
