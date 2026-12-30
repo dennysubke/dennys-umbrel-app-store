@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-qdirstat
+name: QDirStat
+category: files
+version: "2.0.1"
+tagline: A visual disk usage map for your Downloads folder
+port: 6837
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdirstat/logo.png
+description: |-
+  See which directories take up the most space in Downloads. Compare sizes in the folder tree, inspect individual files in the treemap and break down storage use by file type.
+
+  Choose /data in the directory dialog. Downloads is read-only here, so manage files in Umbrel Files. This desktop can see everything in Downloads, not the entire Umbrel drive. Keep access private.
+releaseNotes: Initial Community Store release with read-only Downloads analysis.
+developer: Stefan Hundhammer
+website: https://github.com/shundhammer/qdirstat
+repo: https://github.com/shundhammer/qdirstat
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/shundhammer/qdirstat
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdirstat/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdirstat/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdirstat/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

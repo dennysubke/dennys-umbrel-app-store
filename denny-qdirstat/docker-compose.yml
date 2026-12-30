@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-qdirstat_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/qdirstat:2.0.1-ls255@sha256:ed963a3b2f0e002353a88875d12c7c1e241d0a79fd90499c2c0652b7c8a8d6f1
+    shm_size: 1gb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      HARDEN_DESKTOP: 'true'
+      SELKIES_ENCODER: jpeg
+      SELKIES_FRAMERATE: '20'
+      SELKIES_COMMAND_ENABLED: 'false'
+      SELKIES_WEBCAM_ENABLED: 'false'
+      SELKIES_GAMEPAD_ENABLED: 'false'
+      DISABLE_DRI: 'true'
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads:/data:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/ >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
