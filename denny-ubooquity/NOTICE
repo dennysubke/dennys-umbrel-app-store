@@ -1,0 +1,4 @@
+Ubooquity 3.1.0 © Vaemendis. Free for non-commercial use only. https://www.vaemendis.net/ubooquity/static12/license
+No Ubooquity binaries are redistributed in this repository. Container: https://github.com/linuxserver/docker-ubooquity/tree/3.1.0-ls105
+Logo: https://github.com/linuxserver/docker-templates/blob/master/linuxserver.io/img/ubooquity-logo.png
+Caddy: https://github.com/caddyserver/caddy/tree/v2.11.9 (Apache-2.0).

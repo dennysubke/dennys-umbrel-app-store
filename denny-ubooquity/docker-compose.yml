@@ -1,0 +1,102 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ubooquity_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cat >/tmp/Caddyfile <<'EOF'
+        {
+          admin off
+          auto_https off
+          persist_config off
+        }
+        :8080 {
+          @management path /admin /admin/* /admin-api/* /admin-res/*
+          handle @management {
+            reverse_proxy library:2203
+          }
+          handle {
+            reverse_proxy library:2202
+          }
+        }
+        EOF
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - bookshelf
+    security_opt:
+      - no-new-privileges:true
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    depends_on:
+      - library
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  library:
+    image: ghcr.io/linuxserver/ubooquity:3.1.0-ls105@sha256:388c2fc891cc232a0a388c24bfd3745b8f079087503f79f0160ce2e9bc12737d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - bookshelf
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      MAXMEM: '512'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        jq '.reverseProxyPrefix="" | .isFilesProviderEnabled=false | .filesPaths=[]' /defaults/preferences.json >/tmp/library.json
+        cp /tmp/library.json /defaults/preferences.json
+        exec /init
+    volumes:
+      - ${UMBREL_ROOT}/data/storage/downloads/Ubooquity/Books:/books:ro
+      - ${UMBREL_ROOT}/data/storage/downloads/Ubooquity/Comics:/comics:ro
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO /dev/null http://127.0.0.1:2202/ && wget -qO /dev/null http://127.0.0.1:2203/admin
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  bookshelf:
+    internal: true
