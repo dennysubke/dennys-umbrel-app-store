@@ -1,0 +1,4 @@
+Mylar3 by MylarComics contributors, GPL-3.0. Source: https://github.com/MylarComics/mylar3/tree/v0.11.0
+Icon: https://github.com/MylarComics/mylar3/blob/v0.11.0/data/images/mylar_logo_128x128.png
+Container: https://github.com/linuxserver/docker-mylar3/tree/v0.11.0-ls286
+Unofficial community package.
