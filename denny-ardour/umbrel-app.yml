@@ -19,7 +19,7 @@ website: https://ardour.org
 repo: https://github.com/Ardour/ardour
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/Ardour/ardour
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/653
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
