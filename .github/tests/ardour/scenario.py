@@ -25,8 +25,13 @@ def verify(page, phase, fixture, version):
             for k in reversed(keys[:-1]):
                 page.keyboard.up(k)
             page.wait_for_timeout(1000)
-        page.screenshot(path='shots/1.png')
         for j in range(7):
-            key('Enter')
-            page.wait_for_timeout(2400)
-            page.screenshot(path=f'shots/{j+2}.png')
+            tap(1403,681)
+            page.screenshot(path=f'shots/{j+1}.png')
+        page.keyboard.type('Voiceover', delay=125)
+        key('Enter')
+        page.wait_for_timeout(4800)
+        page.screenshot(path='shots/8.png')
+        key('Enter')
+        page.wait_for_timeout(8200)
+        page.screenshot(path='shots/9.png')
