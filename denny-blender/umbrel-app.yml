@@ -19,7 +19,7 @@ website: https://www.blender.org
 repo: https://projects.blender.org/blender/blender
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://projects.blender.org/blender/blender
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/651
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
