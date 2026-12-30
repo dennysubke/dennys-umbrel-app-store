@@ -153,13 +153,11 @@ for phase in "${phases[@]}"; do
       echo "Private workspace" > Notes.txt
     fi
     test -s Notes.txt
-    ls -l /usr/bin/Telegram
-    ldd /usr/bin/Telegram | grep "not found" || true
+    if ldd /usr/bin/Telegram | grep "not found"; then exit 1; fi
     for n in $(seq 1 30); do
       if pgrep -ix "Telegram|telegram-deskto" >/dev/null && [ -d /config/.local/share/TelegramDesktop/tdata ]; then break; fi
       sleep 1
     done
-    pgrep -aix "Telegram|telegram-deskto" | cut -d" " -f1
     pgrep -ix "Telegram|telegram-deskto" >/dev/null || { echo "Missing Telegram process"; exit 1; }
     echo "Checking Telegram profile"
     test -d /config/.local/share/TelegramDesktop/tdata
