@@ -7,6 +7,7 @@ from playwright.sync_api import expect
 def verify(page, phase, fixture, version):
     password = os.environ.pop('INITIAL_LOGIN')
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    tls.minimum_version = ssl.TLSVersion.TLSv1_2
     tls.check_hostname = False  # Trust only the public certificate copied from this test instance.
     tls.load_verify_locations(cafile=str(fixture / 'znc.crt'))
     with socket.create_connection((os.environ['IRC_HOST'], 6831), timeout=12) as raw:
