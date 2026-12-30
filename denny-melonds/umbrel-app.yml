@@ -22,7 +22,7 @@ website: https://melonds.kuribo64.net
 repo: https://github.com/melonDS-emu/melonDS
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/melonDS-emu/melonDS
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/661
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
