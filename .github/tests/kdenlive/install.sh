@@ -152,7 +152,7 @@ for phase in "${phases[@]}"; do
     if [ "$1" = install ]; then
       ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25 -t 6 -an -c:v mpeg4 studio.mp4
     fi
-    melt studio.mp4 out=24 -consumer avformat:"$1.mp4" vcodec=mpeg4 an=1 real_time=-1
+    QT_QPA_PLATFORM=offscreen melt -silent -profile atsc_720p_25 studio.mp4 out=24 -consumer avformat:"$1.mp4" vcodec=libx264 threads=2 an=1 real_time=0
     test -s "$1.mp4"
   ' app "$phase"
   printf '%s\n' "$password" | python3 -u .github/tests/kdenlive/browser.py "$domain" "$phase" "$fixture" "$version"
