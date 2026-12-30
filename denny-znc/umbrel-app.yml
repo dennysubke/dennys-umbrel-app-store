@@ -19,7 +19,7 @@ website: https://znc.in
 repo: https://github.com/znc/znc
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/znc/znc
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/633
 dependencies: []
 permissions: []
 gallery:
