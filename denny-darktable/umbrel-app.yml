@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-darktable
 name: darktable
 category: media
-version: "25.6.2"
+version: "5.6.2"
 tagline: A photography workspace for non-destructive editing
 port: 6839
 requiresHttps: true
