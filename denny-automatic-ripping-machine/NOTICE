@@ -1,0 +1,8 @@
+Automatic Ripping Machine 2.25.0
+https://github.com/automatic-ripping-machine/automatic-ripping-machine
+Reference source ee5981ab5d5fd0a142b9df9e1f63e263ce2697f8
+Upstream MIT license included as LICENSE. The package references a prebuilt
+image. No upstream container layers, MakeMKV binaries, activation keys or
+physical media are included. Third-party components have their own terms.
+The gallery uses ARM UI views and an adapted version of the upstream icon.
+This is an independent community package.
