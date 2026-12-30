@@ -7,7 +7,7 @@ if __name__=='__main__':
     deadline=time.monotonic()+80
     seen=0
     while time.monotonic()<deadline:
-        out=subprocess.check_output(['docker','top','display','-eo','args'],text=True)
+        out=subprocess.check_output(['docker','top','display','-eo','pid,args'],text=True)
         seen=seen+1 if check(out.splitlines()) else 0
         if seen>=4:break
         time.sleep(2)
