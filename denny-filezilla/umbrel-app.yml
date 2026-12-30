@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-filezilla
+name: FileZilla
+category: files
+version: "3.69.6"
+tagline: A desktop client for transferring files over SFTP and FTPS
+port: 6850
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filezilla/logo.png
+description: |-
+  Transfer files between your Umbrel and a remote server from a browser desktop. Browse folders side by side, save server profiles and queue transfers over SFTP or FTPS.
+
+  Place copies in Downloads/FileZilla and enter /exchange as the local path. This is a shared desktop. Anyone with access can use the same session and saved sites. Do not save passwords.
+releaseNotes: |-
+  The first community package ships FileZilla Client 3.69.6 in LinuxServer.io build ls50 with routine security updates.
+
+  https://github.com/linuxserver/docker-filezilla/releases/tag/3.69.6-1-ls50
+developer: FileZilla Project
+website: https://filezilla-project.org/
+repo: https://github.com/linuxserver/docker-filezilla
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/linuxserver/docker-filezilla
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filezilla/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filezilla/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-filezilla/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
