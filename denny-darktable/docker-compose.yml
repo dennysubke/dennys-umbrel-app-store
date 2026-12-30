@@ -35,9 +35,9 @@ services:
         if [ "$$(stat -c '%u:%g' /exchange)" = '0:0' ] && [ -z "$$(ls -A /exchange)" ]; then
           chown 1000:1000 /exchange
         fi
-        if [ -f /exchange/coffee.png ]; then
-          printf '%s\n' 'rm -f /config/.config/darktable/library.db.lock /config/.config/darktable/data.db.lock' 'darktable /exchange' > /defaults/autostart_wayland
-        fi
+        for file in /defaults/autostart_wayland /defaults/autostart; do
+          printf '%s\n' 'rm -f /config/.config/darktable/library.db.lock /config/.config/darktable/data.db.lock' 'darktable /exchange/' > "$$file"
+        done
         exec /init
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
