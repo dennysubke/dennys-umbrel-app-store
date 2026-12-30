@@ -3,5 +3,5 @@ docker run -d --name desktop -p 127.0.0.1:39101:3000 --shm-size=1g --security-op
 trap 'docker rm -fv desktop' EXIT
 curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:39101/ >/dev/null
 python .github/tests/xemu/browser.py
-docker exec desktop sh -c 'find /config -name xemu.toml -exec grep -HE "welcome|fullscreen|scale|renderer" {} \; ; find /opt/xemu -name xemu -type f -exec sha256sum {} \;'
+docker exec desktop sh -c 'find /config -name xemu.toml -exec grep -HE "welcome|fullscreen|scale|renderer|memory|ram" {} \; ; find /opt/xemu -name xemu -type f -exec sha256sum {} \;'
 docker exec -u abc desktop sh -c 'timeout 6 /opt/xemu/AppRun -version 2>&1 | head -6' || true
