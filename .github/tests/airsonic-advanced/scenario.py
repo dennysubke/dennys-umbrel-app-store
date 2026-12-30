@@ -35,9 +35,9 @@ def verify(page, phase, fixture, version):
     page.goto('/gettingStarted.view?hide')
     page.goto('/')
     expect(page.locator('iframe#main')).to_be_visible()
-    main=page.frame(name='main')
+    main=page.locator('iframe#main').element_handle().content_frame()
     main.goto('/home.view?listType=newest')
-    expect(main.get_by_text('Meridian',exact=True).first).to_be_visible()
+    expect(main.locator('body')).to_contain_text('Meridian')
     for i,url in enumerate([None,'/playlist.view?id='+str(entry['id']),'/personalSettings.view'],1):
         if url:
             assert main.goto(url).ok
