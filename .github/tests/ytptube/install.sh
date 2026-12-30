@@ -103,10 +103,14 @@ wait_ready() {
     sed -E 's/[A-Za-z0-9_-]{24,}/[redacted]/g' | tail -20 | cut -c1-180 || true
   return 1
 }
+check_api() {
+  docker exec -i ytptube-host docker exec -i "$service" python - "$1" "$SCENARIO" "${2:-}" < .github/tests/ytptube/check.py
+}
 wait_ready
 if [[ $SCENARIO == upgrade ]]; then
+  check_api legacy
   app_exec test -s /config/ytptube.db
-  app_exec sh -ec 'echo keep > /downloads/existing.mp4; echo "# keep" > /config/.env'
+  app_exec sh -ec 'echo "# keep" > /config/.env'
   db_inode=$(app_exec stat -c %i /config/ytptube.db)
   cp -R "$app/." "$repo/$app/"
   git -C "$repo" add "$app"
@@ -119,7 +123,7 @@ if [[ $SCENARIO == upgrade ]]; then
   umbrel apps.update.mutate --appId "$app" >/dev/null
   wait_ready
   test "$db_inode" = "$(app_exec stat -c %i /config/ytptube.db)"
-  app_exec grep -Fxq keep /downloads/existing.mp4
+  app_exec test -s /downloads/legacy.mp4
   app_exec grep -Fxq '# keep' /config/.env
 fi
 
@@ -136,10 +140,7 @@ host docker inspect "$service" | jq -e '.[0] | .Config.User == "1000:1000" and (
 image=$(host docker inspect -f '{{.Image}}' "$service")
 test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$(host docker version -f '{{.Server.Arch}}')"
 app_exec deno --version
-app_exec sh -ec 'test -w /config/ytptube.db && test -w /downloads && test -w /tmp && test ! -f /tmp/existing.mp4'
-check_api() {
-  docker exec -i ytptube-host docker exec -i "$service" python - "$@" < .github/tests/ytptube/check.py
-}
+app_exec sh -ec 'test -w /config/ytptube.db && test -w /downloads && test -w /tmp && test ! -f /tmp/legacy.mp4'
 # Confirm the app password received by the container matches Umbrel's displayed credentials.
 test "$(app_exec printenv YTP_AUTH_PASSWORD)" = "$app_password"
 check_api download
