@@ -1,0 +1,67 @@
+manifestVersion: "2.0"
+id: denny-2fauth
+storage:
+  dataRoot: data
+environment:
+  - name: MAIL_MAILER
+    services: [server]
+    default: "array"
+    options: ["array", "smtp"]
+    note: >-
+      The default discards email. Choose smtp and configure your provider below to deliver verification and password reset links.
+  - name: MAIL_HOST
+    services: [server]
+    note: Your outgoing mail server, for example smtp.example.org.
+  - name: MAIL_PORT
+    services: [server]
+    default: "587"
+    note: Use your provider's SMTP port, typically 587 for STARTTLS or 465 for implicit TLS.
+  - name: MAIL_USERNAME
+    services: [server]
+    note: Your SMTP username, often your full email address.
+  - name: MAIL_PASSWORD
+    services: [server]
+    note: Use an app-specific password from your email provider when available.
+  - name: MAIL_FROM_ADDRESS
+    services: [server]
+    note: An address your provider allows you to send from.
+  - name: ENFORCE_EMAIL_VERIFICATION
+    services: [server]
+    default: "false"
+    options: ["false", "true"]
+    note: >-
+      Leave off only for private use behind Umbrel login. Set up and test SMTP first. Turning this on also affects existing accounts with unverified addresses.
+name: 2FAuth
+tagline: A self-hosted authenticator for one-time codes in your browser
+category: files
+version: "10.0.0"
+port: 8496
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-2fauth/logo.png
+description: |-
+  Pick a service on your phone or computer to see its current sign-in code. Group accounts by project, mark favorites or search by name. 2FAuth supports TOTP, HOTP and Steam Guard. Scan a QR code, enter a setup key or import an export from another authenticator.
+
+  Open 2FAuth over HTTPS from your Umbrel dashboard and register immediately. The first user becomes the administrator. For personal use, turn on Disable registration under Admin panel → Authentication. Keep Require Umbrel login enabled.
+
+  You can start without a mail server. Email verification is off and password reset emails cannot be delivered by default. Before adding other users, set up SMTP in the app's Umbrel settings, test delivery and enable email verification.
+
+  New installations encrypt sensitive account fields. Keep independent recovery codes and a protected backup. If Umbrel itself uses two-factor login, keep its code on another device so you can always reach the dashboard.
+releaseNotes: |-
+  First Community Store release of 2FAuth 10.0.0 for AMD64 and ARM64. This release adds email verification and passkey recovery codes. The Umbrel package enables strong passwords and encryption on new installations and turns off automatic update and icon lookups by default.
+
+  Full release notes at https://github.com/Bubka/2FAuth/releases/tag/v10.0.0
+developer: Bubka
+website: https://2fauth.app/
+repo: https://github.com/Bubka/2FAuth
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-2fauth
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-2fauth/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-2fauth/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-2fauth/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

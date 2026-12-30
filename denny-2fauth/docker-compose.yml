@@ -1,0 +1,57 @@
+services:
+  app_proxy:
+    networks: [default, authenticator]
+    environment:
+      APP_HOST: denny-2fauth_server_1
+      APP_PORT: 8000
+
+  server:
+    image: 2fauth/2fauth:10.0.0@sha256:b32d2096ea02496bd90d152e2f05f57fff8a048a363589823c554a9e07b55795
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [authenticator]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        chmod 700 /2fauth
+        exec /usr/local/bin/entrypoint.sh
+    environment:
+      APP_NAME: 2FAuth
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      # The only other member of the app network is Umbrel's proxy.
+      TRUSTED_PROXIES: REMOTE_ADDR
+      SESSION_COOKIE: denny_2fauth_session
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_ENCRYPT: "true"
+      LOG_LEVEL: warning
+      USERPREF_DEFAULT__GET_OFFICIAL_ICONS: "false"
+      # Private setup behind Umbrel login. Discard unsent mail including recovery links.
+      ENFORCE_EMAIL_VERIFICATION: "false"
+      MAIL_MAILER: array
+      MAIL_PORT: "587"
+      MAIL_REQUIRE_TLS: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/2fauth
+      - ${APP_DATA_DIR}/2026_12_31_000000_set_umbrel_defaults.php:/srv/database/migrations/2026_12_31_000000_set_umbrel_defaults.php:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8000/up"]
+      interval: 30s
+      timeout: 7s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+# Keep the registration endpoint off Umbrel's shared Docker network.
+# Outbound traffic is needed for optional SMTP and icon downloads.
+networks:
+  authenticator: {}
