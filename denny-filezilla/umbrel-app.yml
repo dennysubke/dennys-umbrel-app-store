@@ -22,7 +22,7 @@ website: https://filezilla-project.org/
 repo: https://github.com/linuxserver/docker-filezilla
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/linuxserver/docker-filezilla
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/659
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
