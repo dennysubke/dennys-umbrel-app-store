@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-lollypop
+name: Lollypop
+category: media
+version: "1.4.49"
+tagline: A desktop music player for browsing albums and artists
+port: 6851
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lollypop/logo.png
+description: |-
+  Explore your music collection by album, genre or artist. Search for a track, create playlists and listen from a browser using a streamed GNOME desktop.
+
+  Before installation, place music in Downloads/Lollypop and update the library with Ctrl+U. The music folder is read-only. Everyone with access shares the same session, playback and library settings.
+releaseNotes: |-
+  This first package brings Lollypop 1.4.49 to Umbrel with LinuxServer.io build ls94 and read-only access to a dedicated music folder.
+
+  https://github.com/linuxserver/docker-lollypop/releases/tag/1.4.49-r0-ls94
+developer: Lollypop contributors
+website: https://apps.gnome.org/Lollypop/
+repo: https://gitlab.gnome.org/World/Lollypop
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://gitlab.gnome.org/World/Lollypop
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lollypop/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lollypop/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-lollypop/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
