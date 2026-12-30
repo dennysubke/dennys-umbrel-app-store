@@ -19,7 +19,7 @@ website: https://github.com/MylarComics/mylar3
 repo: https://github.com/linuxserver/docker-mylar3
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/linuxserver/docker-mylar3
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/666
 dependencies: []
 permissions: []
 gallery:
