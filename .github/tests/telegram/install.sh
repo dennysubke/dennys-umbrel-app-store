@@ -11,13 +11,13 @@ host() { docker exec telegram-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec telegram-host umbreld client "$@"; }
 
 
-target=7.4.7
+target=7.4.4
 version=$target
 phases=(install restart)
 cp umbrel-app-store.yml "$repo/"
 if [[ ${SCENARIO:-fresh} == upgrade ]]; then
   cp -r "previous/$app" "$repo/"
-  version=7.4.7
+  version=7.4.4
   phases=(install upgrade restart)
 else
   cp -r "$app" "$repo/"

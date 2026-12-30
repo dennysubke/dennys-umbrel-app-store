@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-telegram
 name: Telegram Desktop
 category: social
-version: "7.4.7"
+version: "7.4.4"
 tagline: A desktop client for Telegram chats and channels
 port: 6847
 requiresHttps: true
