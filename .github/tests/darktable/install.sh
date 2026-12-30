@@ -155,8 +155,12 @@ for phase in "${phases[@]}"; do
   fi
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
     cd /exchange
-    pacman -Q darktable
-    pacman -Q darktable | grep -F 5.6.2
+    case $(uname -m) in
+      x86_64) expected=5.6.2 ;;
+      aarch64) expected=5.6.1 ;;
+      *) exit 1 ;;
+    esac
+    pacman -Q darktable | grep -F "$expected"
     mkdir -p /config/ci-profile
     darktable-cli coffee.png "/config/$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
     test -s "/config/$1.jpg"' app "$phase"

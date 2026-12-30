@@ -9,3 +9,7 @@ Use Add to library to catalog working copies. Keep originals and XMP sidecars to
 ## Files and backups
 
 `Downloads/darktable` in Umbrel Files is mounted read/write at `/exchange`. Other downloads are not shared. The home directory is `/config`. Stop the app before backing up `data/config` and the exchange folder separately. No host devices or Docker socket are exposed.
+
+## Architecture versions
+
+LinuxServer.io build ls235 includes darktable 5.6.2 on AMD64 and 5.6.1 on ARM64. Keep a backup before moving a library between versions.
