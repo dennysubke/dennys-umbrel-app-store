@@ -10,7 +10,11 @@ def verify(page, phase, fixture, version):
     personal = page.get_by_text('Personal Files', exact=True).first
     expect(personal).to_be_visible(timeout=90000)
     page.wait_for_timeout(3500)
-    page.keyboard.press('Escape')
+    skip = page.get_by_role('button', name='Skip', exact=False).first
+    if skip.is_visible():
+        skip.click()
+    else:
+        page.keyboard.press('Escape')
     page.wait_for_timeout(900)
     personal.evaluate('el => el.click()')
     page.wait_for_timeout(3000)
@@ -29,8 +33,8 @@ def verify(page, phase, fixture, version):
         page.locator('input[type=text]:visible').last.fill('Expedition notes')
         page.wait_for_timeout(700)
         page.screenshot(path='shots/2.png')
-        page.keyboard.press('Escape')
+        page.keyboard.press('Enter')
         page.wait_for_timeout(1000)
-        page.get_by_role('button', name='New', exact=False).last.click()
+        page.get_by_role('button', name='New', exact=False).last.evaluate('el => el.click()')
         page.wait_for_timeout(1400)
         page.screenshot(path='shots/3.png')
