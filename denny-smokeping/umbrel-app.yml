@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-smokeping
+name: SmokePing
+category: networking
+version: "2.9.0"
+tagline: A latency monitor for tracking response times and packet loss
+port: 6854
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smokeping/logo.png
+description: |-
+  Compare response times, spot failed probes and zoom in on changes across your network. SmokePing keeps a rolling history and ranks targets by latency, variation and loss.
+
+  The initial HTTP checks stay inside the container. To monitor services you own, edit the Targets file in the app configuration and restart SmokePing. No external monitoring destinations are enabled by default.
+releaseNotes: |-
+  SmokePing 2.9.0 is packaged using LinuxServer.io build ls197. This integration starts with local HTTP probes and stores measurement history separately from configuration.
+
+  https://github.com/oetiker/SmokePing/releases/tag/v2.9.0
+developer: Tobias Oetiker
+website: https://oss.oetiker.ch/smokeping/
+repo: https://github.com/oetiker/SmokePing
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/oetiker/SmokePing
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smokeping/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smokeping/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smokeping/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
