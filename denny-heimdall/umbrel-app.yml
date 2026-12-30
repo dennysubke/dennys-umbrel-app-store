@@ -22,7 +22,7 @@ website: https://heimdall.site
 repo: https://github.com/linuxserver/Heimdall
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/linuxserver/Heimdall
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/657
 dependencies: []
 permissions: []
 gallery:
