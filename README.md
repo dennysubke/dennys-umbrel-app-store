@@ -822,8 +822,9 @@ This repository contains my custom Umbrel App Store. Unlike the official store, 
 | 785 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zerobyte/logo.png" /> | [Zerobyte](https://github.com/nicotsx/zerobyte) | A backup tool with encryption, scheduling and file recovery | 4097 | Files & Productivity |
 | 786 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zipline/logo.png" /> | [Zipline](https://github.com/diced/zipline) | A self-hosted file and screenshot server with ShareX support | 3472 | Files & Productivity |
 | 787 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zitadel/logo.png" /> | [ZITADEL](https://github.com/zitadel/zitadel) | An identity provider for single sign-on, passkeys and access control | 8966 | Developer Tools |
-| 788 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 | Networking |
-| 789 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/logo.png" /> | [Zulip](https://github.com/zulip/zulip) | A team chat app that organizes conversations by topic | 8958 | Social |
+| 788 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-znc/logo.png" /> | [ZNC](https://github.com/znc/znc) | An IRC bouncer that keeps your chat sessions connected | 6830 | Social |
+| 789 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 | Networking |
+| 790 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/logo.png" /> | [Zulip](https://github.com/zulip/zulip) | A team chat app that organizes conversations by topic | 8958 | Social |
 
 🔄 All Apps are continually updated and new Apps are added over time.
 
