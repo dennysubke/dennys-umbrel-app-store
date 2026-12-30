@@ -19,7 +19,7 @@ website: https://inkscape.org
 repo: https://gitlab.com/inkscape/inkscape
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://gitlab.com/inkscape/inkscape
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/637
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
