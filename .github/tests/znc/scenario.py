@@ -29,3 +29,12 @@ def verify(page, phase, fixture, version):
     expect(page.locator('body')).to_contain_text('admin')
     page.goto('/mods/global/webadmin/traffic')
     expect(page.locator('body')).to_contain_text('Uptime')
+    if phase == 'restart':
+        page.screenshot(path='shots/3.png')
+        page.goto('/mods/global/webadmin/listusers')
+        page.screenshot(path='shots/2.png')
+        page.goto('/mods/global/webadmin/addnetwork?user=admin')
+        page.locator('#name').fill('Workshop')
+        page.locator('#nick').fill('atlas')
+        page.locator('#realname').fill('Atlas Field Station')
+        page.screenshot(path='shots/1.png')
