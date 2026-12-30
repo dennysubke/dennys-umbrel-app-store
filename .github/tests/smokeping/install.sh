@@ -141,6 +141,7 @@ for phase in "${phases[@]}"; do
   host docker logs "$service" 2>&1 | grep -Ei 'error:|unknown variable|syntax error|permission denied|not allowed|cannot open|illegal' | grep -Eiv 'secret|password|credential|token|key|@' | cut -c1-150 | tail -10 || true
     exit 1
   fi
+  host docker exec "$service" curl -sS -D - -o /dev/null http://127.0.0.1/ | grep -i "^Location: /smokeping/"
   host docker exec "$service" perl -00 -ne 'if (/^P:smokeping$/m && /^V:([^\n]+)/m){print "$1\n"}' /lib/apk/db/installed | grep -Fx "${version}-r0"
   host docker exec "$service" sh -ec 'test "$(grep -c "^host = 127.0.0.1$" /config/Targets)" = 3; ! grep -qi cloudflare /config/Targets'
   if [[ $phase == install ]]; then

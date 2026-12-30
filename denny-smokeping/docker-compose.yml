@@ -24,6 +24,8 @@ services:
       - -ec
       - |
         # Replace upstream public examples before init copies missing files.
+        # Retain the browser scheme and port behind the TLS proxy.
+        sed -i 's|^RewriteEngine On|RedirectRelative On|;s|^RewriteRule .*|RedirectMatch 302 ^/$$ /smokeping/|' /defaults/httpd.conf
         cd /defaults/smoke-conf
         cat > Targets <<'EOF'
         *** Targets ***
