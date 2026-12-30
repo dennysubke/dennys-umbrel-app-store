@@ -3,7 +3,7 @@ from scenario import capture
 from pathlib import Path
 with sync_playwright() as pw:
     b=pw.chromium.launch()
-    p=b.new_page(viewport={'width':1440,'height':704},base_url=__import__('os').environ['BASE'])
+    p=b.new_page(viewport={'width':1836,'height':895},base_url=__import__('os').environ['BASE'])
     Path('shots').mkdir(exist_ok=True)
     try:capture(p)
     except Exception:

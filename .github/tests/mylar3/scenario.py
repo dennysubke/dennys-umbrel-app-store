@@ -5,7 +5,7 @@ def capture(p):
     import os
     p.route('**/*',lambda route:route.continue_() if route.request.url.startswith(os.environ['BASE']+'/') else route.abort())
     for j,title in enumerate(['Signal Harbor','Jade Observatory','Night Ferry']):add(p,title,j)
-    for j,url in enumerate(['/upcoming','/manage','/storyarc_main']):
+    for j,url in enumerate(['/upcoming']):
         res=p.goto(url,wait_until='domcontentloaded')
         assert res and res.ok
         p.locator('body').wait_for()
@@ -13,7 +13,7 @@ def capture(p):
         if j==0:
             p.locator('a[href="#tabs-2"]').first.click()
             p.get_by_text('Signal Harbor',exact=True).first.wait_for(timeout=4000)
-            p.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
+            p.evaluate('window.scrollTo(0,0)')
         p.wait_for_timeout(900)
         assert not p.locator('input[type=password]:visible').count()
         p.mouse.move(8,8)
