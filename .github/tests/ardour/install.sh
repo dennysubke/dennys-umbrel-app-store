@@ -158,6 +158,9 @@ for phase in "${phases[@]}"; do
   ' app "$phase"
   printf '%s\n' "$password" | python3 -u .github/tests/ardour/browser.py "$domain" "$phase" "$fixture" "$version"
 
+  if [[ $phase == install || $phase == restart ]]; then
+    host docker exec -u abc "$service" test -s /config/Voiceover/Voiceover.ardour
+  fi
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null

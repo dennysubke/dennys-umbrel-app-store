@@ -12,7 +12,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Ardour is a digital audio workstation for arranging recordings and editing multitrack sessions. Split regions without altering the source, automate levels and use the mixer to balance a podcast or sound design project. The store version follows the LinuxServer build date.
 
-  Start a session in /exchange and choose PulseAudio for playback or Dummy for offline editing if available. Back up the entire session folder including its media. This browser desktop is not intended for low latency recording or direct access to hardware interfaces. Use /exchange inside the app to access Downloads/Ardour in Umbrel Files. Keep this shared desktop private.
+  Start a session in /exchange and select PulseAudio instead of ALSA, then click Start. A memory lock warning can appear. Keep sessions small and do not change host limits. Back up the entire session folder including its media. This browser desktop is not intended for low latency recording or direct access to hardware interfaces. Use /exchange inside the app to access Downloads/Ardour in Umbrel Files. Keep this shared desktop private.
 releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
 developer: Ardour
 website: https://ardour.org
