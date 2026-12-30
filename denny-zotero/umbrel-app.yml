@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-zotero
 name: Zotero
 category: files
-version: "11.0"
+version: "11.0-patch.1"
 tagline: A research library for references, notes and citations
 port: 6833
 requiresHttps: true
@@ -13,7 +13,7 @@ description: |-
   Collect sources for a paper and keep your notes beside them. Group references into collections, annotate PDFs and generate a bibliography in the citation style your publisher requires.
 
   Open Zotero and choose New Item to enter your first reference. You can work locally without a sync account. This is a separate desktop, not a connector for your own browser. Use /exchange inside the app to access Downloads/Zotero in Umbrel Files. Keep this shared desktop private.
-releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+releaseNotes: Allow desktop exports when Docker created the empty exchange folder as root. Existing files are left untouched.
 developer: Corporation for Digital Scholarship
 website: https://www.zotero.org
 repo: https://github.com/zotero/zotero
