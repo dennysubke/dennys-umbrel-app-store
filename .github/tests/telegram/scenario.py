@@ -25,7 +25,8 @@ def verify(page, phase, fixture, version):
             for k in reversed(keys[:-1]):
                 page.keyboard.up(k)
             page.wait_for_timeout(1000)
-        import base64
+        import base64, os
+        os.makedirs('shots',exist_ok=True)
         def safe(name):
             img = page.screenshot()
             changes = page.evaluate("""async data => {
