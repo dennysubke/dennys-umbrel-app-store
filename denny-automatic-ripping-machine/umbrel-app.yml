@@ -51,7 +51,7 @@ website: https://github.com/automatic-ripping-machine/automatic-ripping-machine
 repo: https://github.com/automatic-ripping-machine/automatic-ripping-machine
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/issues/207
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/649
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:

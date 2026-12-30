@@ -33,8 +33,13 @@ def main():
         page.wait_for_url(origin+"/login**")
         page.locator('input[name="username"]').fill("admin")
         page.locator('input[name="password"]').fill(password)
-        page.locator('input[name="password"]').press("Enter")
-        page.wait_for_url(origin+"/")
+        with page.expect_response(lambda r: r.request.method == "POST" and r.url == origin+"/login") as post:
+            page.locator('#form1 button[type="submit"]').click()
+        response = post.value
+        print("ARM login response", response.status)
+        assert response.status == 302
+        page.wait_for_url(origin+"/index", wait_until="domcontentloaded")
+        assert api.get("/index", max_redirects=0).status == 200
         assert api.get("/history", max_redirects=0).status == 200
         assert api.get("/setup", max_redirects=0).status == 403
         print("Umbrel HTTPS, ARM login and History verified")
