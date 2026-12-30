@@ -22,7 +22,7 @@ website: https://vaemendis.net/ubooquity/
 repo: https://github.com/linuxserver/docker-ubooquity
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/linuxserver/docker-ubooquity
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/664
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
