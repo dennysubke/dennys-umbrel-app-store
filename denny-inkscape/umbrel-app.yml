@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-inkscape
 name: Inkscape
 category: files
-version: "1.4.2"
+version: "1.4.2-patch.1"
 tagline: A vector graphics editor for scalable illustrations
 port: 6835
 requiresHttps: true
@@ -13,7 +13,7 @@ description: |-
   Draw a logo with Bézier curves, adjust individual nodes and combine shapes into a finished illustration. Keep your artwork editable as SVG and export a PNG at the size you need.
 
   Choose File → Open to load an SVG or start with a blank page. Save a working copy before exporting. Use /exchange inside the app to access Downloads/Inkscape in Umbrel Files. Keep this shared desktop private.
-releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+releaseNotes: Allow desktop exports when Docker created the empty exchange folder as root. Existing files are left untouched.
 developer: Inkscape contributors
 website: https://inkscape.org
 repo: https://gitlab.com/inkscape/inkscape
