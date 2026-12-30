@@ -1,0 +1,66 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-lollypop_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/lollypop:1.4.49-r0-ls94@sha256:1ce8c70cb967674d0bc1b8ac92cc38383c2775bcd616cfbdfea52b1116df7780
+    shm_size: 1gb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      HARDEN_DESKTOP: 'true'
+      SELKIES_ENCODER: jpeg
+      SELKIES_FRAMERATE: '20'
+      SELKIES_COMMAND_ENABLED: 'false'
+      SELKIES_WEBCAM_ENABLED: 'false'
+      SELKIES_GAMEPAD_ENABLED: 'false'
+      DISABLE_DRI: 'true'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cat > /usr/local/bin/umbrel-lollypop <<'LAUNCH'
+        #!/bin/sh
+        set -eu
+        mkdir -p "$$HOME/.XDG/app/org.gnome.Lollypop"
+        conf=$${XDG_CONFIG_HOME:-$$HOME/.config}
+        mkdir -p "$$conf"
+        if [ ! -e "$$conf/user-dirs.dirs" ] || ! grep -q '^XDG_MUSIC_DIR=' "$$conf/user-dirs.dirs"; then
+          printf '\n%s\n' 'XDG_MUSIC_DIR="$$HOME/Music"' >> "$$conf/user-dirs.dirs"
+        fi
+        exec lollypop
+        LAUNCH
+        chmod 755 /usr/local/bin/umbrel-lollypop
+        printf '%s\n' /usr/local/bin/umbrel-lollypop > /defaults/autostart_wayland
+        cp /defaults/autostart_wayland /defaults/autostart
+        exec /init
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads/Lollypop:/config/Music:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/ >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
