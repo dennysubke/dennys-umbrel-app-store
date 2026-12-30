@@ -31,6 +31,9 @@ def capture(p):
     click(1335,149);shot('history')
     click(71,335);shot('saved')
     click(575,544);shot('settings');shot('detail','Enter')
-    shot('back','Escape')
-    for j in range(3):shot('item'+str(j),'ArrowDown')
-    shot('config','Enter')
+    for _ in range(3):p.keyboard.press('ArrowDown',delay=120);p.wait_for_timeout(240)
+    shot('video','Enter');shot('back','Escape');shot('close','Escape')
+    click(380,149);shot('software','Enter');shot('boot','Enter')
+    for j in range(3):
+        p.wait_for_timeout(1800);shot('run'+str(j),'Space')
+    shot('machine','Tab')
