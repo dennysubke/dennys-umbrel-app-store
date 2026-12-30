@@ -19,7 +19,7 @@ website: https://xemu.app
 repo: https://github.com/linuxserver/docker-xemu
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/linuxserver/docker-xemu
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/668
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
