@@ -5,12 +5,16 @@ def capture(p):
     import os
     p.route('**/*',lambda route:route.continue_() if route.request.url.startswith(os.environ['BASE']+'/') else route.abort())
     for j,title in enumerate(['Signal Harbor','Jade Observatory','Night Ferry']):add(p,title,j)
-    for j,url in enumerate(['/upcoming#tabs-2','/manage','/storyarc_main','/manage#tabs-2','/manage#tabs-3']):
+    for j,url in enumerate(['/upcoming','/manage','/storyarc_main']):
         res=p.goto(url,wait_until='domcontentloaded')
-        print(j,res.status)
-        if not res.ok:continue
+        assert res and res.ok
         p.locator('body').wait_for()
         p.evaluate('document.fonts.ready')
-        p.wait_for_timeout(1250)
-        if p.locator('input[type=password]:visible').count():continue
-        p.screenshot(path=f'shots/view{j}.png',mask=[p.locator('input[value]:not([type=submit]):not([type=button]):visible')])
+        if j==0:
+            p.locator('a[href="#tabs-2"]').first.click()
+            p.get_by_text('Signal Harbor',exact=True).first.wait_for(timeout=4000)
+            p.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
+        p.wait_for_timeout(900)
+        assert not p.locator('input[type=password]:visible').count()
+        p.mouse.move(8,8)
+        if not p.evaluate("()=>[...document.querySelectorAll('input:not([type=hidden])')].some(e=>/[A-Za-z0-9_-]{26,}/.test(e.value))"):p.screenshot(path=f'shots/view{j}.png')
