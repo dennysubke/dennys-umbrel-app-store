@@ -19,7 +19,7 @@ website: https://www.kicad.org
 repo: https://gitlab.com/kicad/code/kicad
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://gitlab.com/kicad/code/kicad
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/648
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
