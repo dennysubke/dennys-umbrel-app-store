@@ -1,0 +1,5 @@
+Airsonic Advanced by its contributors, GPL-3.0. Unofficial integration.
+Source and license: https://github.com/kagemomiji/airsonic-advanced/tree/11.1.4
+Icon: airsonic-main/src/main/resources/static/icons/android-chrome-512x512.png from that release.
+Container: https://github.com/linuxserver/docker-airsonic-advanced/tree/11.1.4-ls201
+All trademarks belong to their respective owners.
