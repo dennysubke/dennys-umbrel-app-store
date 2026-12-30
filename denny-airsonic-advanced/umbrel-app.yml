@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-airsonic-advanced
+name: Airsonic Advanced
+category: media
+version: "11.1.4"
+tagline: A personal music server with playlists and browser playback
+port: 6849
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airsonic-advanced/logo.png
+description: |-
+  Airsonic Advanced brings your personal music collection to the browser. Browse albums by artist, queue tracks and keep favorite songs together in playlists. The server can transcode audio for playback.
+
+  Sign in through Umbrel and change the default administrator password before adding music. Upload your own tracks and scan the library. This package keeps your collection in private app storage and does not expose a separate port for third-party players.
+releaseNotes: |-
+  This first community package includes Airsonic Advanced 11.1.4 with updated dependencies and LinuxServer.io build ls201 for AMD64 and ARM64.
+
+  https://github.com/kagemomiji/airsonic-advanced/releases/tag/11.1.4
+developer: Airsonic Advanced contributors
+website: https://github.com/kagemomiji/airsonic-advanced
+repo: https://github.com/kagemomiji/airsonic-advanced
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/658
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airsonic-advanced/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airsonic-advanced/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-airsonic-advanced/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

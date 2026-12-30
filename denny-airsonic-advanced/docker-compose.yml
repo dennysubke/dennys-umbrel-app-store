@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-airsonic-advanced_web_1
+      APP_PORT: 4040
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/airsonic-advanced:11.1.4-ls201@sha256:05ab3464406da71d377a8aef10a509022becbde3f6da1efece5f73bcb8ba3fc4
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: UTC
+      JAVA_OPTS: -Dserver.servlet.session.cookie.name=DENNY_AIRSONIC_SID -Dserver.forward-headers-strategy=framework
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/music:/music
+      - ${APP_DATA_DIR}/data/playlists:/playlists
+      - ${APP_DATA_DIR}/data/podcasts:/podcasts
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 7 http://127.0.0.1:4040/login >/dev/null
+      start_period: 180s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
