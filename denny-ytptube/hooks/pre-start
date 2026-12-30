@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+# 1.0.1 wrote its private database and media as root. The new image runs as UID 1000.
+root="${APP_DATA_ROOT:-${APP_DATA_DIR:?}/data}"
+for dir in "$root" "$root/config" "$root/downloads"; do
+  [ -d "$dir" ] && [ ! -L "$dir" ] || exit 1
+done
+[ ! -L "$root/tmp" ] || exit 1
+mkdir -p -- "$root/tmp"
+
+# Only walk existing media on upgrade. Never follow links or change shared files.
+if [ -f "$root/config/ytptube.db" ] && [ "$(stat -c %u "$root/config/ytptube.db")" = 0 ]; then
+  find -P "$root/downloads" "$root/config" -xdev -uid 0 \( -type d -o \( -type f -links 1 \) \) \
+    -exec chown -h --from=0 1000:1000 -- {} +
+fi
+for dir in "$root/config" "$root/downloads" "$root/tmp"; do
+  chown -h --from=0 1000:1000 -- "$dir"
+done
