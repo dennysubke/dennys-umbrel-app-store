@@ -22,7 +22,7 @@ website: https://www.retroarch.com
 repo: https://github.com/libretro/RetroArch
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/libretro/RetroArch
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/662
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
