@@ -27,6 +27,9 @@ services:
       SELKIES_WEBCAM_ENABLED: 'false'
       SELKIES_GAMEPAD_ENABLED: 'false'
       DISABLE_DRI: 'true'
+      LP_NUM_THREADS: '1'
+      GALLIUM_DRIVER: llvmpipe
+      MESA_SHADER_CACHE_DISABLE: 'true'
       LIBGL_ALWAYS_SOFTWARE: '1'
     entrypoint:
       - /bin/sh
