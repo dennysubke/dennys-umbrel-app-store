@@ -151,8 +151,9 @@ for phase in "${phases[@]}"; do
     for name in chelsea coffee; do
       curl -fsSL --retry 3 "https://raw.githubusercontent.com/scikit-image/scikit-image/e8a42ba85aaf5fd9322ef9ca51bc21063b22fcae/skimage/data/$name.png" -o "$fixture/$name.png"
       chmod 644 "$fixture/$name.png"
-      docker cp "$fixture/$name.png" "darktable-host:/tmp/$name.png"
-      host docker cp "/tmp/$name.png" "$service:/exchange/$name.png"
+      dest=$(host docker inspect "$service" | jq -er '.[0].Mounts[] | select(.Destination == "/exchange") | .Source')
+      [[ $dest == */downloads/darktable || $dest == */Downloads/darktable ]]
+      docker cp "$fixture/$name.png" "darktable-host:$dest/$name.png"
     done
   fi
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
