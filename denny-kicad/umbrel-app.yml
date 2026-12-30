@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-kicad
+name: KiCad
+category: developer
+version: "10.0.8"
+tagline: An electronics design suite for printed circuit boards
+port: 6840
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kicad/logo.png
+description: |-
+  Capture a circuit in the schematic editor and turn it into a board layout. Place footprints, route tracks and inspect the assembly in 3D before generating manufacturing files.
+
+  Choose the default settings and library tables when prompted. Keep each project in its own folder. Allow extra storage for the bundled libraries and time for first launch. Use /exchange inside the app to access Downloads/KiCad in Umbrel Files. Keep this shared desktop private.
+releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+developer: KiCad Developers
+website: https://www.kicad.org
+repo: https://gitlab.com/kicad/code/kicad
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://gitlab.com/kicad/code/kicad
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kicad/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kicad/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kicad/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
