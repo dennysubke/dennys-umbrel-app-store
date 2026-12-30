@@ -27,6 +27,7 @@ services:
       SELKIES_WEBCAM_ENABLED: 'false'
       SELKIES_GAMEPAD_ENABLED: 'false'
       DISABLE_DRI: 'true'
+      VK_DRIVER_FILES: /dev/null
       LIBGL_ALWAYS_SOFTWARE: '1'
     entrypoint:
       - /bin/sh
