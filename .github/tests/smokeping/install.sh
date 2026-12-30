@@ -141,7 +141,7 @@ for phase in "${phases[@]}"; do
   host docker logs "$service" 2>&1 | grep -Ei 'error:|unknown variable|syntax error|permission denied|not allowed|cannot open|illegal' | grep -Eiv 'secret|password|credential|token|key|@' | cut -c1-150 | tail -10 || true
     exit 1
   fi
-  host docker exec "$service" apk query --installed --fields name,version --format json smokeping | grep -F "$version"
+  host docker exec "$service" apk info --exists "smokeping=$version-r0"
   host docker exec "$service" sh -ec 'test "$(grep -c "^host = 127.0.0.1$" /config/Targets)" = 3; ! grep -qi cloudflare /config/Targets'
   if [[ $phase == install ]]; then
     host docker exec -u abc "$service" sh -ec 'printf "\n# integration marker\n" >> /config/Targets'
@@ -161,7 +161,7 @@ for phase in "${phases[@]}"; do
       }
       sleep 4;
     }
-    die "Missing HTTP history";
+    die "Missing HTTP history for the local web gateway";
   '
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
