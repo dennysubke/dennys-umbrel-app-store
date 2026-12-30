@@ -27,6 +27,25 @@ services:
       SELKIES_WEBCAM_ENABLED: 'false'
       SELKIES_GAMEPAD_ENABLED: 'false'
       DISABLE_DRI: 'true'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cat > /usr/local/bin/umbrel-lollypop <<'LAUNCH'
+        #!/bin/sh
+        set -eu
+        mkdir -p "$$HOME/.XDG/app/org.gnome.Lollypop"
+        conf=$${XDG_CONFIG_HOME:-$$HOME/.config}
+        mkdir -p "$$conf"
+        if [ ! -e "$$conf/user-dirs.dirs" ] || ! grep -q '^XDG_MUSIC_DIR=' "$$conf/user-dirs.dirs"; then
+          printf '\n%s\n' 'XDG_MUSIC_DIR="$$HOME/Music"' >> "$$conf/user-dirs.dirs"
+        fi
+        exec lollypop
+        LAUNCH
+        chmod 755 /usr/local/bin/umbrel-lollypop
+        printf '%s\n' /usr/local/bin/umbrel-lollypop > /defaults/autostart_wayland
+        cp /defaults/autostart_wayland /defaults/autostart
+        exec /init
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
       - ${UMBREL_ROOT}/data/storage/downloads/Lollypop:/config/Music:ro

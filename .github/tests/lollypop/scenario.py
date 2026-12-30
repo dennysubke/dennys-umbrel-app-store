@@ -77,6 +77,8 @@ def verify(page,phase,fixture,version):
             page.mouse.move(900,690)
             page.wait_for_timeout(1900)
             page.screenshot(path=f'shots/{label}.png')
+        page.mouse.click(939,74)
+        page.mouse.click(94,235)
         snap('home')
         page.keyboard.press('Control+f')
         page.wait_for_timeout(600)
