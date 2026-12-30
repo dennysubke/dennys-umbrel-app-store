@@ -1,0 +1,23 @@
+2FAuth 10.0.0
+Copyright Bubka and the 2FAuth contributors.
+GNU Affero General Public License, version 3. See LICENSE.
+Source and build instructions
+https://github.com/Bubka/2FAuth/tree/v10.0.0
+https://github.com/Bubka/2FAuth/blob/v10.0.0/Dockerfile
+
+The package pulls the upstream image without rebuilding it. An additional
+read-only migration sets first-run preferences using the 2FAuth settings
+service. Its source is included under the same license in this package.
+https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-2fauth
+
+The app icon renders the upstream white mark on a square teal background.
+https://github.com/Bubka/2FAuth/blob/v10.0.0/public/logo.svg
+
+The gallery shows the 10.0.0 web interface with isolated demonstration
+accounts. Service icons are from the upstream demo fixtures and the
+selfh.st collection (GitHub and Apple). Product names and trademarks
+belong to their respective owners. No affiliation or endorsement is implied.
+https://github.com/Bubka/2FAuth/blob/v10.0.0/app/Console/Commands/Utils/DemoIcons.php
+https://github.com/selfhst/icons/blob/main/png/github.png
+https://github.com/selfhst/icons/blob/main/png/apple.png
+https://github.com/dennysubke/dennys-umbrel-app-gallery/tree/main/denny-2fauth
