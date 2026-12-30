@@ -35,6 +35,9 @@ def verify(page, phase, fixture, version):
     page.goto('/index.view')
     top=page.frame_locator('#upper')
     main=page.frame_locator('#main')
+    expect(top.locator('#connectionStatus')).to_contain_text('Connected')
+    page.wait_for_function('window.playQueue && window.playQueue.player && window.playQueue.player.tech')
+    page.wait_for_timeout(1500)
     top.get_by_text('Home',exact=True).first.click()
     expect(main.locator('body')).to_contain_text('Meridian',timeout=20000)
     for i, label in enumerate(['Home','Playlists','Settings'],1):
