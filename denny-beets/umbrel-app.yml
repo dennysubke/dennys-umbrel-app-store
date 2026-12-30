@@ -19,7 +19,7 @@ website: https://beets.io
 repo: https://github.com/beetbox/beets
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/beetbox/beets
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/631
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
