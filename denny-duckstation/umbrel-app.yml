@@ -22,7 +22,7 @@ website: https://www.duckstation.org
 repo: https://github.com/stenzek/duckstation
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/stenzek/duckstation
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/665
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
