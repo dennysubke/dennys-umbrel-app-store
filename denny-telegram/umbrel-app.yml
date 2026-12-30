@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-telegram
+name: Telegram Desktop
+category: social
+version: "7.5.4"
+tagline: A desktop client for Telegram chats and channels
+port: 6847
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telegram/logo.png
+description: |-
+  Telegram Desktop connects to the Telegram messaging service. Access your cloud chats, organize conversations in folders and save attachments through a browser desktop running on your server. This is a client, not a self-hosted messaging server.
+
+  An existing Telegram account is required. Link the desktop yourself and set a local passcode and automatic lock. Anyone with access to this shared desktop could read chats or send messages. Protect backups and revoke the session in Telegram Devices before uninstalling. External browser links are disabled. Save attachments in /exchange only when needed. Use /exchange inside the app to access Downloads/Telegram in Umbrel Files. Keep this shared desktop private.
+releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+developer: Telegram
+website: https://desktop.telegram.org
+repo: https://github.com/telegramdesktop/tdesktop
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/telegramdesktop/tdesktop
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telegram/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telegram/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-telegram/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
