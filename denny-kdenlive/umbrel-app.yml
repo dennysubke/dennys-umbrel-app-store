@@ -19,7 +19,7 @@ website: https://kdenlive.org
 repo: https://invent.kde.org/multimedia/kdenlive
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://invent.kde.org/multimedia/kdenlive
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/650
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
