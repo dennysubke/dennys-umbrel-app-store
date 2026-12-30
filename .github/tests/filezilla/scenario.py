@@ -27,11 +27,23 @@ def verify(page, phase, fixture, version):
     if phase == 'install':
         page.mouse.dblclick(52,511,delay=85)
         page.wait_for_timeout(2400)
-    for i, key in enumerate([None,'Control+s','F3'],1):
-        if key:
-            page.keyboard.press(key)
-            page.wait_for_timeout(1400)
-        page.screenshot(path=f'shots/{i}.png')
-        if key:
-            page.keyboard.press('Escape')
-            page.wait_for_timeout(750)
+    if phase == 'install':
+        page.mouse.click(110,88)
+        page.wait_for_timeout(1200)
+        page.screenshot(path='shots/1.png')
+        page.keyboard.press('Control+s')
+        page.wait_for_timeout(1100)
+        page.mouse.click(368,546)
+        page.wait_for_timeout(500)
+        page.keyboard.type('Print Studio',delay=100)
+        page.keyboard.press('Enter')
+        page.wait_for_timeout(800)
+        page.screenshot(path='shots/2.png')
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(1000)
+        page.keyboard.press('F3')
+        page.wait_for_timeout(1200)
+        field(475,235,'txt')
+        page.keyboard.press('Enter')
+        page.wait_for_timeout(1800)
+        page.screenshot(path='shots/3.png')
