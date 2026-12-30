@@ -32,3 +32,12 @@ def verify(page,phase,fixture,version):
             Path('diagnostics').mkdir(exist_ok=True)
             page.screenshot(path='diagnostics/panes.png',mask=[page.locator('input')])
         raise
+
+if __name__=='__main__':
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch()
+        p=browser.new_page(base_url='http://127.0.0.1:39101')
+        p.goto('/')
+        verify(p,'install',None,'2.9.0')
+        browser.close()
