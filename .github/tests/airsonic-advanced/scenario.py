@@ -8,7 +8,7 @@ def verify(page, phase, fixture, version):
     page.fill('[name=j_password]','admin')
     page.click('input[type=submit]')
     expect(page.locator('#j_username')).to_have_count(0)
-    def api(name, **params):
+    def api(name, /, **params):
         res = page.request.post('/rest/'+name+'.view', form=dict(u='admin', p='admin', v='1.16.1', c='UmbrelTest', f='json', **params))
         assert res.ok, (name,res.status)
         if name == 'stream':
