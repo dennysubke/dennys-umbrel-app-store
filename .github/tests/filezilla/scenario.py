@@ -24,6 +24,9 @@ def verify(page, phase, fixture, version):
     page.wait_for_timeout(2400)
     page.keyboard.press('Enter')
     page.wait_for_timeout(4200)
+    if phase == 'install':
+        page.mouse.dblclick(52,511,delay=85)
+        page.wait_for_timeout(2400)
     for i, key in enumerate([None,'Control+s','F3'],1):
         if key:
             page.keyboard.press(key)

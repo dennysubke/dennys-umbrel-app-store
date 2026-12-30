@@ -141,12 +141,14 @@ for phase in "${phases[@]}"; do
   host docker exec "$service" dpkg-query -W filezilla | grep -F "$version"
   host docker exec -u abc "$service" sh -ec 'pgrep -x filezilla; test -w /exchange; python3 --version'
   if [[ $phase == install ]]; then
-    python3 -m pip install --target "$fixture/testftp" --no-deps pyftpdlib==2.1.0
-    tar -C "$fixture" -cf - testftp/pyftpdlib | docker exec -i filezilla-host docker exec -i -u abc "$service" tar -C /config -xf -
+    python3 -m pip install --target "$fixture/testftp" pyftpdlib==2.1.0
+    tar -C "$fixture" -cf - testftp | docker exec -i filezilla-host docker exec -i -u abc "$service" tar -C /config -xf -
     host docker exec -u abc "$service" sh -ec 'mkdir -p /config/Transfer/Artwork /config/Transfer/Press /config/Transfer/Photography; echo "Cover proof" > /config/Transfer/Poster.txt; echo "Ready" > /exchange/proof.txt'
   fi
   host docker exec -u abc "$service" grep -qx Ready /exchange/proof.txt
-  host docker exec -d -u abc -e PYTHONPATH=/config/testftp "$service" python3 -m pyftpdlib -i 127.0.0.1 -p 2121 -d /config/Transfer
+  host docker exec -d -u abc -e PYTHONPATH=/config/testftp "$service" python3 -m pyftpdlib -i 127.0.0.1 -p 2121 -w -d /config/Transfer
+  sleep 2
+  host docker exec -u abc "$service" curl -fsS --max-time 8 ftp://127.0.0.1:2121/ | grep -q Poster.txt
 
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
