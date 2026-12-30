@@ -12,7 +12,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Open a source and destination side by side. Copy selected files between panels, compare text, browse archives and rename batches without leaving the file manager.
 
-  Place copies of your files in the exchange folder first. Open it by entering cd /exchange on the command line in Double Commander. Deleting a shared file affects the copy in Umbrel Files. Use /exchange inside the app to access Downloads/DoubleCommander in Umbrel Files. Keep this shared desktop private.
+  Place copies of your files in the exchange folder first. The left panel opens /exchange and the right panel opens /config. Deleting a shared file affects the copy in Umbrel Files. Use /exchange inside the app to access Downloads/DoubleCommander in Umbrel Files. Keep this shared desktop private.
 releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
 developer: Double Commander contributors
 website: https://doublecmd.sourceforge.io

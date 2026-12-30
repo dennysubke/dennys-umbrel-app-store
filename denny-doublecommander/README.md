@@ -4,7 +4,7 @@ A two-panel file manager for sorting project files
 
 ## Getting started
 
-Place copies of your files in the exchange folder first. Open it by entering cd /exchange on the command line in Double Commander. Deleting a shared file affects the copy in Umbrel Files. Use a current browser with trusted Umbrel HTTPS. Allow time for software rendering. Keep Umbrel login enabled, use only trusted files, and never publish this shared session. Anyone with access can use the same profile.
+Place copies of your files in the exchange folder first. The left panel opens /exchange and the right panel opens /config. Deleting a shared file affects the copy in Umbrel Files. Use a current browser with trusted Umbrel HTTPS. Allow time for software rendering. Keep Umbrel login enabled, use only trusted files, and never publish this shared session. Anyone with access can use the same profile.
 
 ## Files and backups
 
