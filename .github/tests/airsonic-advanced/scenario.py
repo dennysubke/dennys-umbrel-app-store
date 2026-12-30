@@ -9,7 +9,7 @@ def verify(page, phase, fixture, version):
     page.click('input[type=submit]')
     expect(page.locator('#j_username')).to_have_count(0)
     def api(name, /, **params):
-        res = page.request.post('/rest/'+name+'.view', form=dict(u='admin', p='admin', v='1.16.1', c='UmbrelTest', f='json', **params))
+        res = page.request.post('/rest/'+name+'.view', form=dict(u='admin', p='admin', v='1.16.1', c='Library', f='json', **params))
         assert res.ok, (name,res.status)
         if name == 'stream':
             assert len(res.body()) > 10000
@@ -25,23 +25,21 @@ def verify(page, phase, fixture, version):
             break
         page.wait_for_timeout(1500)
     assert len(songs) == 8
-    api('stream', id=str(songs[0]['id']), format='raw')
     if phase == 'install':
         api('createPlaylist',name='Morning Light',songId=str(songs[0]['id']))
         api('star',albumId=str(songs[0]['albumId']))
     playlists = api('getPlaylists')['playlists']['playlist']
     entry = next(p for p in playlists if p['name']=='Morning Light')
     assert entry['songCount']==1
-    page.on('console',lambda msg: print('Frame policy violation') if 'frame' in msg.text.lower() and msg.type=='error' else None)
     page.goto('/gettingStarted.view?hide')
-    page.goto('/?main=/home%3FlistType%3Dnewest')
+    page.goto('/index.view')
+    top=page.frame_locator('#upper')
     main=page.frame_locator('#main')
-    page.wait_for_timeout(3500)
-    print('Active frames', [(f.name[:8],f.url.split('?')[0].split('/')[-1][:25]) for f in page.frames])
-    page.screenshot(path='shots/1.png')
+    top.get_by_text('Home',exact=True).first.click()
     expect(main.locator('body')).to_contain_text('Meridian',timeout=20000)
-    for i, url in enumerate([None,'/playlist?id='+str(entry['id']),'/personalSettings'],1):
-        if url:
-            page.locator('#main').element_handle().content_frame().goto(url)
-        page.wait_for_timeout(2000)
+    for i, label in enumerate(['Home','Playlists','Settings'],1):
+        if i>1:
+            top.get_by_text(label,exact=True).first.click()
+        page.wait_for_timeout(2200)
         page.screenshot(path=f'shots/{i}.png')
+    api('stream', id=str(songs[0]['id']), format='raw')
