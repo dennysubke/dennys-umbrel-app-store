@@ -1,0 +1,56 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-melonds_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/melonds:1.1-ls50@sha256:2fce3bb53b9d6afa5e052636ceb628edc96e5f2975613acf4ebeaa995c3978f9
+    shm_size: 1gb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      HARDEN_DESKTOP: 'true'
+      SELKIES_ENCODER: jpeg
+      SELKIES_FRAMERATE: '20'
+      SELKIES_COMMAND_ENABLED: 'false'
+      SELKIES_WEBCAM_ENABLED: 'false'
+      SELKIES_GAMEPAD_ENABLED: 'false'
+      DISABLE_DRI: 'true'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # Docker creates a missing bind directory as root on first install.
+        if [ "$$(stat -c '%u:%g' /exchange)" = '0:0' ] && [ -z "$$(ls -A /exchange)" ]; then
+          chown 1000:1000 /exchange
+        fi
+        exec /init
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads/melonDS:/exchange:rw
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/ >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
