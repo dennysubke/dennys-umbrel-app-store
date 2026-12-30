@@ -138,7 +138,18 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
-  host docker exec "$service" apk info -v lollypop | grep -F "lollypop-$version"
+  host docker exec "$service" apk query --installed --fields name,version --format json lollypop | python3 -c '
+import sys,json
+result=json.load(sys.stdin)
+def versions(value):
+    if isinstance(value,dict):
+        if value.get("name")=="lollypop": yield value.get("version")
+        for entry in value.values(): yield from versions(entry)
+    if isinstance(value,list):
+        for entry in value: yield from versions(entry)
+actual=list(versions(result))
+print("installed Lollypop",actual)
+assert actual==[sys.argv[1]]' "$version-r0"
   music=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/config/Music"}}{{.Source}}{{end}}{{end}}' "$service")
   [[ $music == */data/storage/downloads/Lollypop ]]
   host docker exec -u abc "$service" test ! -w /config/Music
