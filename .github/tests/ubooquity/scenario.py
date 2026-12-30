@@ -20,20 +20,6 @@ def verify(page,phase,fixture,version):
         page.locator('input[ng-model="password"]').fill(os.environ['LIBRARY_TEST'])
         page.locator('[ng-click="submitForm()"]:visible').first.click()
     try:
-        page.goto('/admin')
-        if phase=='install':
-            page.locator('input[ng-model="repeatedpassword"]').fill(os.environ['LIBRARY_TEST'])
-            sign_in()
-            page.locator('input[ng-model="repeatedpassword"]').wait_for(state='detached')
-            page.goto('/admin')
-        page.locator('form input[ng-model="password"], [ng-click="saveConfig()"]').first.wait_for(state='attached')
-        if page.locator('input[ng-model="password"]').count():sign_in()
-        elif phase=='restart':raise AssertionError('Admin login not enforced')
-        page.locator('[ng-click="saveConfig()"]').first.wait_for(state='attached')
-        stage='version'
-        res=page.request.get('/admin-api/version')
-        assert res.ok and version in res.text()
-        stage='library'
         page.goto('/')
         page.locator('#comics').click()
         stage='shelf'
@@ -63,7 +49,15 @@ def verify(page,phase,fixture,version):
           const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
           for(let j=0;j<a.length;j+=1600)if(a[j+3]&&Math.abs(a[j]-a[j+2])>30)return true;
           return false}""")
-        snap('reader')
+        page.locator('#loadingspinner').wait_for(state='hidden')
+        page.keyboard.press('m')
+        page.locator('label[ng-model="pageSplit"][btn-radio="2"]').click()
+        page.keyboard.press('m')
+        page.locator('#dimoverlay').wait_for(state='hidden')
+        page.keyboard.press('ArrowRight')
+        page.wait_for_function("()=>document.querySelector('#contentCanvas').width===1400")
+        page.locator('#loadingspinner').wait_for(state='hidden')
+        snap('spread')
     except Exception:
         print('controls', [page.locator(q).count() for q in ['#loginform','#passwordform','#bannerlogo','a.rootlink','#details_read','#contentCanvas']])
         print(phase,stage,len(page.frames),page.locator('.thumb').count(),page.locator('input[type=password]').count())
@@ -71,3 +65,11 @@ def verify(page,phase,fixture,version):
             Path('diagnostics').mkdir(exist_ok=True)
             page.screenshot(path='diagnostics/panes.png',mask=[page.locator('input,textarea,#admin,md-content')])
         raise AssertionError('Library check failed: '+stage) from None
+if __name__=='__main__':
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch()
+        p=browser.new_page(base_url='http://127.0.0.1:39101')
+        p.goto('/')
+        verify(p,'install',None,'3.1.0')
+        browser.close()

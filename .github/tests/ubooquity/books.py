@@ -24,11 +24,30 @@ def paint(k,title):
     text(864,'THE COASTAL SKETCHBOOKS',22)
     stream=BytesIO();im.save(stream,'JPEG',quality=94);return stream.getvalue()
 
+def spread():
+    im=Image.new('RGB',(1400,680),'#fff2d6');d=ImageDraw.Draw(im)
+    for x,w,sky,sea,sun,h in [(20,540,'#f8885d','#326a7c','#ffefb2',223),(578,344,'#764a74','#303653','#ffaf6d',320),(940,440,'#1c3550','#10767b','#77d2c2',165)]:
+        d.rectangle((x,20,x+w,660),sky)
+        mid=x+w//2
+        d.ellipse((mid-90,h-90,mid+90,h+90),sun)
+        for k in range(10):
+            yy=385+k*24
+            pts=[(x+j,yy+math.sin(j/48+k)*13) for j in range(w)]
+            d.polygon(pts+[(x+w,660),(x,660)],sea if k%2==0 else '#163555')
+            d.line((mid-89+k*8,yy+6,mid+60-k*4,yy+6),sun,5)
+    d.polygon([(20,376),(156,329),(295,419),(20,551)],'#213041')
+    d.polygon([(84,365),(115,198),(157,198),(184,365)],'#fff0d9')
+    d.rectangle((106,189,167,210),'#152a41');d.rectangle((118,158,155,190),'#ffe878');d.polygon([(103,158),(137,128),(170,158)],'#192a41')
+    d.polygon([(1031,368),(1175,368),(1146,409),(1060,409)],'#35273f');d.polygon([(1103,244),(1103,355),(1036,355)],'#fff3bd');d.polygon([(1110,286),(1166,355),(1110,355)],'#fda269')
+    for x,y,title in [(43,44,'At first light.'),(598,550,'Across the bay.'),(968,43,'Home by nightfall.')]:
+        f=ImageFont.load_default(size=25);d.rectangle((x,y,x+f.getlength(title)+26,y+54),'#fff2d6');d.text((x+12,y+10),title,font=f,fill='#202840')
+    stream=BytesIO();im.save(stream,'JPEG',quality=95);return stream.getvalue()
+
 def build(root):
     root.mkdir(exist_ok=True,parents=True)
     for k,title in enumerate(names):
         with ZipFile(root/(title+'.cbz'),'w') as z:
-            for n in range(3):z.writestr('%02d.jpg'%n,paint((k+n)%12,title if n==0 else ['','Sunrise','Sundown'][n]))
+            for n in range(3):z.writestr('%02d.jpg'%n,spread() if n==1 else paint((k+n)%12,title if n==0 else ['','Sunrise','Sundown'][n]))
             z.writestr('ComicInfo.xml','<ComicInfo><Title>'+title+'</Title><Series>Field Notes</Series><Number>'+str(k+1)+'</Number><Writer>North Pier Studio</Writer><Summary>A journey through changing light along the coast, from the first morning crossing to the last ferry home.</Summary><Year>2026</Year></ComicInfo>')
 
 if __name__=='__main__':build(Path(sys.argv[1]))
