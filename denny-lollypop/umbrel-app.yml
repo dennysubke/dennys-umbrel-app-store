@@ -22,7 +22,7 @@ website: https://apps.gnome.org/Lollypop/
 repo: https://gitlab.gnome.org/World/Lollypop
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://gitlab.gnome.org/World/Lollypop
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/660
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
