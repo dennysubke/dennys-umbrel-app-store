@@ -1,0 +1,89 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-smokeping_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/smokeping:2.9.0-r0-ls197@sha256:c5f23a8d4ae609b02180a25d6b76f5667064f084ffdabb6aa98c06fd66d811a0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # Replace upstream public examples before init copies missing files.
+        # Retain the browser scheme and port behind the TLS proxy.
+        sed -i 's|^RewriteEngine On|RedirectRelative On|;s|^RewriteRule .*|RedirectMatch 302 ^/$$ /smokeping/|' /defaults/httpd.conf
+        cd /defaults/smoke-conf
+        cat > Targets <<'EOF'
+        *** Targets ***
+        probe = Curl
+        menu = Top
+        title = HTTP latency monitor
+        remark = Select Local services to explore response times from this container.
+
+        + Local
+        menu = Local services
+        title = Local services
+
+        ++ Gateway
+        menu = Web gateway
+        title = Web gateway
+        host = 127.0.0.1
+        urlformat = http://%host%/
+
+        ++ Graphs
+        menu = Graph controls
+        title = Graph controls
+        host = 127.0.0.1
+        urlformat = http://%host%/smokeping/js/smokeping.js
+
+        ++ Charts
+        menu = Chart library
+        title = Chart library
+        host = 127.0.0.1
+        urlformat = http://%host%/smokeping/js/prototype.js
+        EOF
+        cat > Probes <<'EOF'
+        *** Probes ***
+        + Curl
+        binary = /usr/bin/curl
+        forks = 3
+        pings = 5
+        step = 15
+        urlformat = http://%host%/
+        EOF
+        sed -i 's/^step .*/step = 15/;s/^pings .*/pings = 5/' Database
+        sed -i 's/^range = 10h/range = 15m/; /"Last 3 Hours"/i "Last 15 Minutes" 15m' Presentation
+        cd /
+        exec /init
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/history:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1/smokeping/smokeping.cgi >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
