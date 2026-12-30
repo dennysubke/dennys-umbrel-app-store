@@ -1,20 +1,32 @@
-version: "3.7"
-
 services:
   app_proxy:
     environment:
       APP_HOST: denny-ytptube_app_1
       APP_PORT: 8081
+      PROXY_AUTH_ADD: "true"
+    networks: [default, ytptube]
 
   app:
-    image: ghcr.io/arabcoders/ytptube:v1.0.1@sha256:0052762b4f1f0e2679a6a48c3112506271f1a923de4348ac0ddad9bf228df347
+    image: ghcr.io/arabcoders/ytptube:v2.8.7@sha256:4605f21c8bbdbbc3a698a2dca33d70329cb8a0281d9211a55a5e6c2768ed82a4
+    user: "1000:1000"
     restart: on-failure
-    user: "0:0"
+    stop_grace_period: 1m
+    networks: [ytptube]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       YTP_AUTH_USERNAME: admin
-      YTP_AUTH_PASSWORD: umbrel
+      YTP_AUTH_PASSWORD: "${APP_PASSWORD:?Missing Umbrel app password}"
+      YTP_YTDLP_AUTO_UPDATE: "true"
+      YTP_BGUTIL_ENABLED: "true"
+      UMASK: "0077"
     volumes:
-      - ${APP_DATA_DIR}/data/config:/config:rw
-      - ${APP_DATA_DIR}/data/downloads:/downloads:rw
-      - ${APP_DATA_DIR}/data/downloads:/tmp:rw
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/downloads:/downloads
+      - ${APP_DATA_DIR}/data/tmp:/tmp
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
 
+networks:
+  ytptube: {}

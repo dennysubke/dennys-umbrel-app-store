@@ -4,43 +4,32 @@ name: YTPTube
 tagline: A web interface for downloading videos with yt-dlp
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/logo.png
 category: media
-version: "1.0.1"
+version: "2.8.7"
 port: 8562
-description: >-
-  📥 YTPTube is a web-based interface for yt-dlp, designed to streamline the process of downloading videos from various online platforms. Originally a fork of MeTube, YTPTube has evolved significantly, introducing a wide range of additional features to enhance the user experience. The project aims to provide a more flexible and powerful solution for managing video downloads while maintaining an intuitive and user-friendly interface.
+environment:
+  - name: YTP_YTDLP_VERSION
+    services: [app]
+    note: Leave blank for the latest stable yt-dlp. Use nightly to test a pre-release or enter a specific version. GitHub builds run third-party code, so only use sources you trust. Clear the field and apply to return to stable.
+description: |-
+  Download videos and audio with yt-dlp from a web interface. Queue several links, schedule checks for new videos on a channel or playlist, and save presets for formats, filenames and subtitles. Browse and play your downloads in YTPTube.
 
-
-  One of the key aspects of YTPTube is its ability to handle multiple downloads simultaneously, allowing users to queue and process multiple videos at once without manual intervention. This is particularly useful for those who frequently download content in bulk. Additionally, the platform supports the downloading of livestreams, making it a versatile tool for capturing real-time content.
-
-
-  YTPTube also offers automation features that enable users to schedule downloads for specific times. This is especially beneficial for those who wish to automatically retrieve content from specific channels or playlists without needing to initiate the process manually. Alongside this, the platform includes a notification system that can alert users when a download is completed or if an issue occurs during the process.
-
-
-  A distinguishing feature of YTPTube is its ability to allow custom configurations on a per-link basis. Users can define specific yt-dlp JSON configurations, provide custom cookies, or set individual output formats for each download. This level of customization ensures that users can tailor the experience to their specific needs.
-
-
-  In addition to its download capabilities, YTPTube integrates a built-in video player that supports a wide range of formats, making it possible to preview downloaded content directly within the interface. It also offers support for external subtitle files, further enhancing the viewing experience.
-
-
-  Overall, YTPTube serves as a comprehensive and feature-rich tool for managing video downloads efficiently. With its advanced options and user-friendly design, it provides an all-in-one solution for anyone looking to download and organize online video content with ease.
-
-
-  🔑 The username is 'admin' and the password is 'umbrel'.
+  Sign in as admin with the password shown under Default credentials in Umbrel. Restart YTPTube to check for a new stable yt-dlp release. You can also choose a version in the app's environment settings.
 developer: Abdulmohsen
 website: https://github.com/arabcoders/ytptube
 submitter: dennysubke
-submission: https://github.com/getumbrel/umbrel-apps/pull/
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/issues/646
 repo: https://github.com/arabcoders/ytptube
-support: https://github.com/arabcoders/ytptube/issues
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/1.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/2.jpg
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/3.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/4.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ytptube/5.jpg
-releaseNotes: >-
-  Version 1.0.1 introduces several design improvements, updated external packages, and a quick contributing guide. It also adds support for loading different UIs and creating channel metadata with thumbnails.
-dependencies:
+releaseNotes: |-
+  Back up your app and let active downloads finish before updating from 1.0.1. YTPTube migrates its database on first start. Your configuration and downloads keep their existing folders. Sign in as admin with the password in Umbrel's Default credentials. The old shared password has changed.
+
+  YTPTube 2.8.7 includes Deno and a YouTube PO token provider. It checks for stable yt-dlp updates at startup. The new YTP_YTDLP_VERSION setting lets you try another build without editing files. YouTube SABR support is still experimental and requires a compatible yt-dlp build.
+dependencies: []
 path: ""
-defaultUsername: "admin"
-defaultPassword: "umbrel"
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
