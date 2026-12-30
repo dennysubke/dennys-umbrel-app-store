@@ -28,8 +28,7 @@ def verify(page, phase, fixture, version):
         key('Escape')
         key('Escape')
         page.mouse.move(640,350)
-        chord('Shift','Alt','KeyZ')
-        tap(1040,65)
+        page.mouse.wheel(0,-290)
         page.mouse.move(640,350)
         page.wait_for_timeout(2500)
         page.screenshot(path='shots/1.png')
@@ -38,7 +37,9 @@ def verify(page, phase, fixture, version):
         page.wait_for_timeout(2000)
         page.screenshot(path='shots/a.png')
         key('Tab')
-        for j in range(5):
+        chord('Shift','Alt','KeyZ')
+        page.screenshot(path='shots/clean.png')
+        for j in range(4):
             chord('Control','PageDown')
             page.wait_for_timeout(3000)
             page.screenshot(path=f'shots/{j+2}.png')
