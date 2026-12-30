@@ -28,8 +28,9 @@ def verify(page, phase, fixture, version):
         page.mouse.dblclick(52,511,delay=85)
         page.wait_for_timeout(2400)
     if phase == 'install':
-        page.mouse.click(336,658)
-        page.keyboard.press('F5')
+        page.mouse.click(110,88)
+        page.wait_for_timeout(650)
+        page.mouse.click(219,88)
         page.mouse.move(655,40)
         page.wait_for_timeout(4500)
         page.screenshot(path='shots/1.png')

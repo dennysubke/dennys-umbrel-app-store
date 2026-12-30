@@ -22,7 +22,6 @@ services:
       TZ: Etc/UTC
       HARDEN_DESKTOP: 'true'
       GTK_THEME: Adwaita:light
-      PIXELFLUX_WAYLAND: 'false'
       SELKIES_ENCODER: jpeg
       SELKIES_FRAMERATE: '20'
       SELKIES_COMMAND_ENABLED: 'false'
