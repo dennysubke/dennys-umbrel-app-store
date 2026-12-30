@@ -138,6 +138,19 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
+  if [[ $phase == install ]]; then
+    host docker exec -u 1000:1000 "$service" sh -ec '
+      for folder in /music /playlists /podcasts /config; do test -w "$folder"; done
+      n=0
+      for album in Meridian Estuary Afterglow Sundial Driftwood Northwind Solstice Horizon; do
+        n=$((n+1))
+        dir="/music/Aurora Field/$album"
+        mkdir -p "$dir"
+        ffmpeg -loglevel error -f lavfi -i "nullsrc=s=420x420,geq=lum=120+65*sin(X/100+Y/80+$n)+45*lt(hypot(X-210\,Y-180)\,95):cb=128+70*sin(Y/160+$n):cr=128+75*cos(X/210+$n)" -frames:v 1 -threads 1 "$dir/cover.jpg"
+        ffmpeg -loglevel error -f lavfi -i anullsrc -t 128 -metadata artist="Aurora Field" -metadata album="$album" -metadata title="$album at Dawn" -metadata genre=Ambient -metadata date="201$n" "$dir/01.mp3"
+      done'
+  fi
+
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
