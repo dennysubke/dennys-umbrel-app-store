@@ -21,6 +21,12 @@ def verify(page, phase, fixture, version):
         page.get_by_text('All Files', exact=True).first.click()
     personal.click(timeout=30000)
     page.wait_for_timeout(3000)
+    tour = page.get_by_text('Skip', exact=True).last
+    if tour.is_visible():
+        tour.click()
+        page.wait_for_timeout(1200)
+        page.keyboard.press('Escape')
+        page.mouse.click(634, 484)
     if phase == 'install':
         for name in ['Fieldwork', 'Project briefs', 'Research photos']:
             page.evaluate("window.pydio.getController().fireAction('mkdir')")
@@ -38,6 +44,6 @@ def verify(page, phase, fixture, version):
         page.screenshot(path='shots/2.png')
         page.keyboard.press('Enter')
         page.wait_for_timeout(1000)
-        page.get_by_role('button', name='New', exact=False).last.evaluate('el => el.click()')
+        page.get_by_role('button', name='New', exact=False).last.click()
         page.wait_for_timeout(1400)
         page.screenshot(path='shots/3.png')
