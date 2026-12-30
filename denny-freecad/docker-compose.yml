@@ -28,6 +28,15 @@ services:
       SELKIES_GAMEPAD_ENABLED: 'false'
       DISABLE_DRI: 'true'
       LIBGL_ALWAYS_SOFTWARE: '1'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # Docker creates a missing bind directory as root on first install.
+        if [ "$$(stat -c '%u:%g' /exchange)" = '0:0' ] && [ -z "$$(ls -A /exchange)" ]; then
+          chown 1000:1000 /exchange
+        fi
+        exec /init
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
       - ${UMBREL_ROOT}/data/storage/downloads/FreeCAD:/exchange:rw
