@@ -138,7 +138,16 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
-  host docker exec "$service" dpkg-query -W retroarch
+  for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
+    image=$(host docker inspect -f '{{.Image}}' "$instance")
+    test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
+    host docker inspect "$instance" | jq -e '.[0] | .State.Running and (.HostConfig.Privileged | not)' >/dev/null
+  done
+  image=$(host docker inspect -f '{{.Image}}' "$service")
+  test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
+  host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
+  printf '%s\n' "$password" | python3 -u .github/tests/retroarch/browser.py "$domain" "$phase" "$fixture" "$version"
+  host docker exec "$service" dpkg-query -W retroarch | grep -F "$version"
   host docker inspect "$service" | jq -e '.[0].Mounts | any(.[]; .Destination=="/exchange" and (.RW|not))' >/dev/null
   if [[ $phase == install ]]; then
     gcc -Wall -Werror -fPIC -shared .github/tests/retroarch/signal.c -o "$fixture/signal.so"
@@ -149,19 +158,10 @@ for phase in "${phases[@]}"; do
     expected=++
   fi
   host docker exec -u abc "$service" sh -ec '
-    printf "%s\n" "video_driver = \"null\"" "audio_driver = \"null\"" "input_driver = \"null\"" "config_save_on_exit = \"false\"" > /tmp/test.cfg
-    timeout 25 retroarch --config /tmp/test.cfg --max-frames=30 -L /config/signal_libretro.so
+    printf "%s\n" "video_driver = \"null\"" "audio_driver = \"null\"" "input_driver = \"null\"" "desktop_menu_enable = \"false\"" "config_save_on_exit = \"false\"" > /tmp/test.cfg
+    QT_QPA_PLATFORM=offscreen timeout 25 retroarch --config /tmp/test.cfg --max-frames=30 -L /config/signal_libretro.so
   '
   test "$(host docker exec -u abc "$service" cat /config/signal.frames)" = "$expected"
-  for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
-    image=$(host docker inspect -f '{{.Image}}' "$instance")
-    test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-    host docker inspect "$instance" | jq -e '.[0] | .State.Running and (.HostConfig.Privileged | not)' >/dev/null
-  done
-  image=$(host docker inspect -f '{{.Image}}' "$service")
-  test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-  host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  printf '%s\n' "$password" | python3 -u .github/tests/retroarch/browser.py "$domain" "$phase" "$fixture" "$version"
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null

@@ -60,7 +60,7 @@ jobs:
           path: diagnostics/panes.png
           retention-days: 1
           if-no-files-found: ignore
-      - if: matrix.runner == 'ubuntu-24.04'
+      - if: always() && matrix.runner == 'ubuntu-24.04'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: app-shots
