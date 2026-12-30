@@ -27,7 +27,7 @@ def verify(page, phase, fixture, version):
             page.wait_for_timeout(1000)
         tap(338,662)
         page.wait_for_timeout(4000)
-        chord('Control','KeyI')
+        page.mouse.dblclick(164,262,delay=90)
         page.wait_for_timeout(2000)
         page.screenshot(path='shots/a.png')
         page.keyboard.type('/exchange/studio.mp4', delay=135)
