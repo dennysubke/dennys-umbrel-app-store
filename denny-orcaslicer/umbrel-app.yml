@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-orcaslicer
 name: OrcaSlicer
 category: files
-version: "2.5.5"
+version: "2.5.5-patch.1"
 tagline: A desktop slicer for preparing filament prints
 port: 6834
 requiresHttps: true
@@ -13,7 +13,7 @@ description: |-
   Arrange models on a virtual build plate and tune layer height, supports and infill. Inspect the sliced toolpaths before exporting a file for your printer.
 
   Choose your printer and filament in the setup assistant. Import a trusted model and check the profile before exporting. This package does not connect USB printers. Large models can be slow without a GPU. Use /exchange inside the app to access Downloads/OrcaSlicer in Umbrel Files. Keep this shared desktop private.
-releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+releaseNotes: Allow desktop exports when Docker created the empty exchange folder as root. Existing files are left untouched.
 developer: OrcaSlicer contributors
 website: https://www.orcaslicer.com
 repo: https://github.com/OrcaSlicer/OrcaSlicer
