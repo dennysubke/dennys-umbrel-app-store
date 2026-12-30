@@ -83,6 +83,7 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    grep -Eio 'unauthorized|denied|forbidden|not found|manifest unknown|timed out|timeout|connection refused|connection reset|no space left|invalid compose|rate limit|too many requests|unhealthy|permission denied|HTTP [45][0-9]{2}|TLS handshake|bad gateway|service unavailable' "$fixture/install.log" | sort -u || true
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
