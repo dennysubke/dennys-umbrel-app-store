@@ -20,7 +20,7 @@ website: https://vivaldi.com/
 repo: https://github.com/linuxserver/docker-vivaldi
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-vivaldi
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/655
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vivaldi/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vivaldi/2.webp
