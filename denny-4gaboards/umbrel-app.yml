@@ -1,0 +1,46 @@
+manifestVersion: "2.0"
+id: denny-4gaboards
+name: 4ga Boards
+tagline: A Kanban board for organizing tasks and tracking deadlines together
+category: files
+version: "3.3.17"
+port: 8494
+requiresHttps: true
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-4gaboards/logo.png
+description: |-
+  Plan a trip, edit a field guide or organize a team project. Give each task a card, assign people and move the card between lists as work progresses. Everyone looking at the board sees changes in real time.
+
+  Keep notes, checklists, comments and attachments on each card. Switch to list view and sort by due date to see what needs attention first. You can also import an existing board from a Trello JSON export.
+
+  Open 4ga Boards from your Umbrel dashboard. Sign in as admin with the password shown by Umbrel, then change it in your profile. Registration starts closed. Add users in Settings → Users. Umbrel login protects the app by default.
+
+  Your boards, accounts and attachments stay on your Umbrel. This local setup skips registration with the publisher’s notification service. External sign-in and email delivery are not configured.
+releaseNotes: |-
+  First Community Store release of 4ga Boards for AMD64 and ARM64. Version 3.3.17 adds PDF and video thumbnails, inline video playback and a choice of how to edit card titles. It also improves Trello imports.
+
+  Full release notes at https://github.com/RARgames/4gaBoards/releases/tag/v3.3.17
+developer: RARgames
+website: https://4gaboards.com/
+repo: https://github.com/RARgames/4gaBoards
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/656
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-4gaboards/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-4gaboards/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-4gaboards/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
+storage:
+  dataRoot: data
+environment:
+  - name: BASE_URL
+    services: [web]
+    note: Optional full HTTPS address for a custom domain, including any port. Leave unset for the local Umbrel address.
+  - name: CLIENT_URLS
+    services: [web]
+    note: Additional trusted HTTPS origins for browser login and live updates, separated by commas. Include the port when needed.

@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-4gaboards_web_1
+      APP_PORT: 1337
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/rargames/4gaboards:3.3.17@sha256:b98ced7dd8a71da49a919854788f0f83b3e2fbc18c066c3330fa94dc8ef878ef
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 45s
+    networks: [frontend, database]
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      INSTANCE_NAME: 4ga Boards
+      BASE_URL: https://${APP_DENNY_4GABOARDS_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      TRUST_PROXY: "true"
+      SECRET_KEY: ${APP_DENNY_4GABOARDS_SESSION:?Missing session key}
+      DATABASE_URL: postgresql://boards:${APP_SEED:?Missing database password}@db:5432/boards
+      DEFAULT_ADMIN_USERNAME: admin
+      DEFAULT_ADMIN_NAME: Umbrel Admin
+      DEFAULT_ADMIN_EMAIL: admin@umbrel.local
+      DEFAULT_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+      DEFAULT_REGISTRATION_ENABLED: "false"
+      SYSTEM_NOTIFICATIONS_DISABLED: "true"
+      UPLOAD_RATE_LIMIT_STORE: memory
+    volumes:
+      - ${APP_DATA_DIR}/system-notifications.js:/app/config/system-notifications.js:ro
+      - ${APP_DATA_DIR}/data/avatars:/app/public/user-avatars
+      - ${APP_DATA_DIR}/data/backgrounds:/app/public/project-background-images
+      - ${APP_DATA_DIR}/data/attachments:/app/private/attachments
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:1337/api/core-settings-public"]
+      interval: 20s
+      timeout: 7s
+      retries: 5
+      start_period: 2m
+      start_interval: 4s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    environment:
+      POSTGRES_DB: boards
+      POSTGRES_USER: boards
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing database password}
+      POSTGRES_INITDB_ARGS: "-A scram-sha-256"
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "boards", "-d", "boards"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
