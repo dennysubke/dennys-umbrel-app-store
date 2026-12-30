@@ -72,6 +72,11 @@ password=$(openssl rand -hex 18)
 echo "::add-mask::$password"
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+# Resolve the exact pinned image in the disposable host before the installer.
+# Distinguish registry errors from application failures. Never retry startup.
+ref=$(awk '$1 == "image:" {print $2}' "$app/docker-compose.yml")
+[[ $ref =~ ^ghcr.io/linuxserver/mame:[a-zA-Z0-9._+-]+@sha256:[a-f0-9]{64}$ ]]
+host docker pull "$ref" >/dev/null
 # Umbrel rolls back a failed image pull. Retry only transient registry
 # failures, never a migration, startup failure or timed-out CLI operation.
 for attempt in 1 2 3; do
@@ -83,6 +88,7 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    grep -Ei 'error|fail|denied|invalid|missing|unable|cannot|must|not found|unsupported|unknown|expected|refused|forbidden|reserved' "$fixture/install.log" | grep -Eiv 'key|token|password|seed|auth|secret|cookie|credential|bearer|://.*@' | cut -c1-220 | tail -5 || true
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
