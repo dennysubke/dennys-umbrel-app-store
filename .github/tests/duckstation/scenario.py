@@ -8,6 +8,7 @@ import subprocess
 def state(data):
     im=Image.open(BytesIO(data)).convert('L')
     def bright(rect):return sum(im.crop(rect).histogram()[115:])
+    if bright((409,141,1030,167))>11000 and bright((410,548,720,584))>120:return 'chooser'
     if bright((20,40,120,165))>4400:return 'wizard'
     if bright((600,200,865,425))>3000:
         return 'tools' if bright((185,100,341,201))>550 else 'library'
@@ -52,7 +53,7 @@ def verify(page,phase,fixture,version):
         if phase=='install':
             stage='format card'
             page.mouse.click(590,54,delay=110)
-            wait(lambda:not screen('editor'))
+            wait(lambda:screen('chooser'))
             page.keyboard.type('/config/Harbor.mcd',delay=100)
             send('Enter')
         stage='verify card'
