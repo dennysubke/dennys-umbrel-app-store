@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-orcaslicer_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/orcaslicer:v2.5.5-ls62@sha256:85b8e12bc4ee89e4a6bf39dfb6f336586e9a9f06eb1bfddc22d907cc9ed47066
+    shm_size: 1gb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      HARDEN_DESKTOP: 'true'
+      SELKIES_ENCODER: jpeg
+      SELKIES_FRAMERATE: '20'
+      SELKIES_COMMAND_ENABLED: 'false'
+      SELKIES_WEBCAM_ENABLED: 'false'
+      SELKIES_GAMEPAD_ENABLED: 'false'
+      DISABLE_DRI: 'true'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads/OrcaSlicer:/exchange:rw
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/ >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
