@@ -19,7 +19,7 @@ website: https://www.mamedev.org
 repo: https://github.com/linuxserver/docker-mame
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/linuxserver/docker-mame
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/669
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
