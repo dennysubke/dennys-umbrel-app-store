@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-heimdall
+name: Heimdall
+category: files
+version: "2.8.9"
+tagline: A dashboard for launching apps and organizing links with tags
+port: 6848
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heimdall/logo.png
+description: |-
+  Heimdall turns your most-used links into a personal start page. Pin tiles for your library, calendar and other services, then group them with tags or find them with Ctrl+K. Supported integrations can show live service information.
+
+  Open Application list and add a name and a URL to create your first shortcut. The initial dashboard is shared behind Umbrel login. Set a password for the default user before sharing access. This community edition stores its own data separately from the official Umbrel package.
+releaseNotes: |-
+  Heimdall 2.8.9 fixes security issues in website lookup, the icon picker, remote user logins and session handling. Changing a password also ends other sessions for that user.
+
+  https://github.com/linuxserver/Heimdall/releases/tag/v2.8.9
+developer: LinuxServer.io
+website: https://heimdall.site
+repo: https://github.com/linuxserver/Heimdall
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/657
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heimdall/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heimdall/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heimdall/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
