@@ -9,11 +9,13 @@ def verify(page, phase, fixture, version):
     print('Stream', len(frames), sum(frames), page.locator('canvas').count(),page.locator('video').count())
     assert sum(frames) > 16000, "No desktop stream"
     if phase == 'install':
+        page.screenshot(path='shots/start.png')
         page.keyboard.press('Escape')
         page.wait_for_timeout(800)
         page.keyboard.type('cd /exchange', delay=100)
         page.keyboard.press('Enter')
         page.wait_for_timeout(1200)
+        page.screenshot(path='shots/cd.png')
         page.keyboard.press('F7')
         page.wait_for_timeout(1000)
         page.keyboard.type('proofs', delay=100)

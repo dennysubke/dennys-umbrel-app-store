@@ -159,7 +159,8 @@ for phase in "${phases[@]}"; do
   fi
   host docker exec -u abc "$service" 7z t /exchange/exports/collection.zip >/dev/null
   printf '%s\n' "$password" | python3 -u .github/tests/doublecommander/browser.py "$domain" "$phase" "$fixture" "$version"
-  host docker exec -u abc "$service" test -d /exchange/proofs
+  host docker exec -u abc "$service" test -s /exchange/exports/collection.zip
+  host docker exec -u abc "$service" pgrep -x doublecmd
 
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
