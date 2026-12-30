@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-znc
+name: ZNC
+category: social
+version: "1.10.3"
+tagline: An IRC bouncer that keeps your chat sessions connected
+port: 6830
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-znc/logo.png
+description: |-
+  Keep your IRC connection online while your own client is closed. Configure networks and channels in the web admin, then reconnect from an IRC client to catch up on buffered messages. ZNC is not a browser chat client.
+
+  Sign in as admin with the generated password from Umbrel and change it. Add a network under Your Settings. Point an IRC client at your Umbrel on TCP port 6831 with TLS enabled. This separate IRC-only port uses ZNC authentication and a self-signed certificate. Verify its fingerprint before trusting it and restrict access to trusted networks.
+releaseNotes: Initial package using stable ZNC 1.10.3 from LinuxServer.io ls191. Separate web administration and encrypted IRC listeners.
+developer: ZNC contributors
+website: https://znc.in
+repo: https://github.com/znc/znc
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/znc/znc
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-znc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-znc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-znc/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
