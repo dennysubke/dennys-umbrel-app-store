@@ -19,7 +19,7 @@ website: https://www.orcaslicer.com
 repo: https://github.com/OrcaSlicer/OrcaSlicer
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/OrcaSlicer/OrcaSlicer
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/636
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
