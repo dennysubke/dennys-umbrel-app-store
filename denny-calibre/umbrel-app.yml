@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-calibre
 name: Calibre Desktop
 category: files
-version: "9.21.0"
+version: "9.21.0-patch.1"
 tagline: A desktop library for organizing and converting ebooks
 port: 6832
 requiresHttps: true
@@ -13,7 +13,7 @@ description: |-
   Build an ebook collection in the full Calibre desktop from your browser. Correct author names, group books into series and convert a copy to the format your reader needs.
 
   Open over HTTPS and complete the welcome wizard with the default library location. Place trusted books in Downloads/CalibreDesktop in Umbrel Files, then select Add books and browse to /exchange. Only people you trust should have access to this shared desktop.
-releaseNotes: First Community Store release with a private library and a separate folder for importing and saving books.
+releaseNotes: Allow desktop exports when Docker created the empty exchange folder as root. Existing files are left untouched.
 developer: Kovid Goyal
 website: https://calibre-ebook.com
 repo: https://github.com/kovidgoyal/calibre

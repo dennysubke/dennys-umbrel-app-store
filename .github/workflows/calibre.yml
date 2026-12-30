@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
-        scenario: [fresh]
+        scenario: [fresh, upgrade]
     runs-on: ${{ matrix.runner }}
     env:
       SCENARIO: ${{ matrix.scenario }}
@@ -41,6 +41,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: matrix.scenario == 'upgrade'
+        with:
+          persist-credentials: false
+          path: previous
+          ref: 3a684129fff00ad9935db8120dff9a1bbf656dbc
+          sparse-checkout: denny-calibre
       - name: Boot a disposable umbrelOS 2.1.1 host
         run: |
           # Keep Umbrel's HTTP, HTTPS and app listeners separate from runner services.
