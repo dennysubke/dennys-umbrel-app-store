@@ -142,12 +142,11 @@ for phase in "${phases[@]}"; do
   host docker exec -u abc "$service" sh -ec 'pgrep -x filezilla; test -w /exchange; python3 --version'
   if [[ $phase == install ]]; then
     python3 -m pip install --target "$fixture/testftp" --no-deps pyftpdlib==2.1.0
-    docker cp "$fixture/testftp" filezilla-host:/tmp/testftp
-    host docker cp /tmp/testftp "$service":/tmp/testftp
+    tar -C "$fixture" -cf - testftp/pyftpdlib | docker exec -i filezilla-host docker exec -i -u abc "$service" tar -C /config -xf -
     host docker exec -u abc "$service" sh -ec 'mkdir -p /config/Transfer/Artwork /config/Transfer/Press /config/Transfer/Photography; echo "Cover proof" > /config/Transfer/Poster.txt; echo "Ready" > /exchange/proof.txt'
   fi
   host docker exec -u abc "$service" grep -qx Ready /exchange/proof.txt
-  host docker exec -d -u abc -e PYTHONPATH=/tmp/testftp "$service" python3 -m pyftpdlib -i 127.0.0.1 -p 2121 -d /config/Transfer
+  host docker exec -d -u abc -e PYTHONPATH=/config/testftp "$service" python3 -m pyftpdlib -i 127.0.0.1 -p 2121 -d /config/Transfer
 
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
