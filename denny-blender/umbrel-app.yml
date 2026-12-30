@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-blender
+name: Blender
+category: media
+version: "5.3.1"
+tagline: A 3D creation suite for modeling and animation
+port: 6842
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blender/logo.png
+description: |-
+  Blender combines mesh modeling, sculpting, materials and animation in one 3D workspace. Shape a model, position cameras and lights, and render still images or export geometry for other tools.
+
+  Save scenes under /exchange and pack linked textures. CPU graphics are best suited to small scenes. The version follows the LinuxServer image tag. This ARM64 image ships Ubuntu Blender 5.0.1 without NumPy, so glTF export fails there. Use STL for geometry. AMD64 ships Blender 5.3.1. Check file compatibility before moving projects. Use /exchange inside the app to access Downloads/Blender in Umbrel Files. Keep this shared desktop private.
+releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+developer: Blender Foundation
+website: https://www.blender.org
+repo: https://projects.blender.org/blender/blender
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/651
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blender/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blender/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-blender/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
