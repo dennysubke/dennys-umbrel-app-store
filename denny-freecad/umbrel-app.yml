@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-freecad
 name: FreeCAD
 category: files
-version: "26.3"
+version: "26.3-patch.1"
 tagline: A parametric CAD workspace for mechanical designs
 port: 6836
 requiresHttps: true
@@ -13,7 +13,7 @@ description: |-
   Sketch a profile, constrain its dimensions and turn it into a solid part. Revisit earlier features in the model tree or exchange a finished design with collaborators using STEP.
 
   Complete the first launch screen, then create a document and choose a workbench. Save editable projects in FCStd format. Software rendering works best with smaller parts. Never run untrusted macros. Use /exchange inside the app to access Downloads/FreeCAD in Umbrel Files. Keep this shared desktop private.
-releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+releaseNotes: Allow desktop exports when Docker created the empty exchange folder as root. Existing files are left untouched.
 developer: FreeCAD contributors
 website: https://www.freecad.org
 repo: https://github.com/FreeCAD/FreeCAD
