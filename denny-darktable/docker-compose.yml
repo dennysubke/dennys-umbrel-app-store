@@ -8,7 +8,7 @@ services:
       APP_PORT: 3000
       PROXY_AUTH_ADD: 'true'
   web:
-    image: ghcr.io/linuxserver/darktable:25.6.2-1-ls233@sha256:35535cd2b8787253981c0946bcde3d6126006ad2475c243982eacfdfecc19ec6
+    image: ghcr.io/linuxserver/darktable:25.6.1-1-ls229@sha256:9488c9f1fe75919fda13821891f888115504e7cbe8d8b413c6a8462d5daec9f8
     shm_size: 1gb
     restart: on-failure
     stop_grace_period: 1m

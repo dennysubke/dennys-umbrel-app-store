@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-darktable
 name: darktable
 category: media
-version: "5.6.2"
+version: "5.6.1"
 tagline: A photography workspace for non-destructive editing
 port: 6839
 requiresHttps: true
@@ -13,7 +13,7 @@ description: |-
   Review a photo shoot on the lighttable, then open a frame in the darkroom to adjust exposure and color. Your edits are stored separately from the original image, so you can return to an earlier look.
 
   Use Add to library to catalog working copies. Keep originals and XMP sidecars together when backing up. Large RAW files take longer to develop without graphics acceleration. Use /exchange inside the app to access Downloads/darktable in Umbrel Files. Keep this shared desktop private.
-releaseNotes: LinuxServer.io build ls233 includes darktable 5.6.2 on AMD64 and 5.6.1 on ARM64. Keep a backup before moving a library between versions.
+releaseNotes: LinuxServer.io build ls229 with a persistent photography workspace and a dedicated folder for imports and exports.
 developer: darktable contributors
 website: https://www.darktable.org
 repo: https://github.com/darktable-org/darktable

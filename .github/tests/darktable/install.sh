@@ -11,13 +11,13 @@ host() { docker exec darktable-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec darktable-host umbreld client "$@"; }
 
 
-target=5.6.2
+target=5.6.1
 version=$target
 phases=(install restart)
 cp umbrel-app-store.yml "$repo/"
 if [[ ${SCENARIO:-fresh} == upgrade ]]; then
   cp -r "previous/$app" "$repo/"
-  version=5.6.2
+  version=5.6.1
   phases=(install upgrade restart)
 else
   cp -r "$app" "$repo/"
@@ -156,10 +156,11 @@ for phase in "${phases[@]}"; do
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
     cd /exchange
     case $(uname -m) in
-      x86_64) expected=5.6.2 ;;
+      x86_64) expected=5.6.1 ;;
       aarch64) expected=5.6.1 ;;
       *) exit 1 ;;
     esac
+    pacman -Q darktable
     pacman -Q darktable | grep -F "$expected"
     mkdir -p /config/ci-profile
     darktable-cli coffee.png "/config/$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
