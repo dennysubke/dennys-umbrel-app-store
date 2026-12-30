@@ -7,7 +7,12 @@ def verify(page, phase, fixture, version):
     page.locator('#application-login').fill('admin', timeout=90000)
     page.locator('#application-password').fill(os.environ.pop('INITIAL_LOGIN'))
     page.locator('#application-password').press('Enter')
-    page.get_by_text('Personal Files', exact=True).first.click(timeout=90000)
+    personal = page.get_by_text('Personal Files', exact=True).first
+    expect(personal).to_be_visible(timeout=90000)
+    page.wait_for_timeout(3500)
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(900)
+    personal.evaluate('el => el.click()')
     page.wait_for_timeout(3000)
     if phase == 'install':
         for name in ['Fieldwork', 'Project briefs', 'Research photos']:
