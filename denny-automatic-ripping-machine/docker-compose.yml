@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-automatic-ripping-machine_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+  web:
+    image: automaticrippingmachine/automatic-ripping-machine:2.25.0@sha256:fa3889b845b91c43585ed5fd2fb4294d97c42aaaad6fedc665d41bb24f27f3ad
+    extends:
+      file: ${APP_DATA_DIR}/${APP_DARM_ACCESS:-none}.yml
+      service: access
+    user: "1000:1000"
+    init: true
+    working_dir: /home/arm
+    entrypoint: ["/bin/python3", "-I", "-B", "-u", "/opt/umbrel-arm.py"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
+    restart: "no"
+    stop_grace_period: 90s
+    cpus: 2.0
+    pids_limit: 384
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=256m
+    environment:
+      HOME: /home/arm
+      TZ: Etc/UTC
+      ARM_AUTO: "true"
+      ARM_PUBLIC_URL: "https://${APP_DOMAIN:-umbrel.local}:${APP_PROXY_PORT:-18999}"
+      ARM_BOOT_PASSWORD: "${APP_PASSWORD:?Missing Umbrel password}"
+      ARM_DRIVE: "${APP_DARM_SR:-none}"
+      ARM_SCSI_INODE: "${APP_DARM_INODE:-none}"
+    volumes:
+      - ${APP_DATA_DIR}/launcher.py:/opt/umbrel-arm.py:ro
+      - ${APP_DATA_DIR}/data/home:/home/arm
+      - ${APP_DATA_DIR}/data/config:/etc/arm/config
+      - ${UMBREL_ROOT}/home/Downloads/Automatic Ripping Machine/Video:/home/arm/media/completed
+      - ${UMBREL_ROOT}/home/Downloads/Automatic Ripping Machine/Music:/home/arm/music
+    healthcheck:
+      test: ["CMD", "/bin/python3", "-I", "-c", "import socket; socket.create_connection(('127.0.0.1',8080),4).close()"]
+      start_period: 2m
+      interval: 30s
+      timeout: 6s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+networks:
+  frontend: {}

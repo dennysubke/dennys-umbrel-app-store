@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+umask 077
+root="${UMBREL_ROOT:?}/home/Downloads/Automatic Ripping Machine"
+if [ "$(id -u)" = 0 ]; then
+    exec setpriv --reuid=1000 --regid=1000 --clear-groups mkdir -p -- "$root/Video" "$root/Music"
+fi
+[ "$(id -u)" = 1000 ] && mkdir -p -- "$root/Video" "$root/Music"

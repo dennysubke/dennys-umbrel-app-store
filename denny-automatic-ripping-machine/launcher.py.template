@@ -1,0 +1,308 @@
+"""Non-root adapter for the pinned ARM 2.25.0 image. No host commands."""
+import fcntl
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import shutil
+import stat
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = Path("/opt/arm")
+HOME = Path("/home/arm")
+CONF = Path("/etc/arm/config")
+SR = os.environ.get("ARM_DRIVE", "none")
+INODE = os.environ.get("ARM_SCSI_INODE", "none")
+NODE = "/dev/" + SR
+AUTO = os.environ.get("ARM_AUTO", "true") == "true"
+LOCK = threading.Lock()
+STOP = threading.Event()
+child = None
+
+
+def prepare():
+    import yaml
+    os.umask(0o077)
+    for d in [CONF, HOME, *(HOME / name for name in (
+            "db", "logs/progress", ".MakeMKV", "media/raw", "media/transcode",
+            "media/completed", "music", "media/movies"))]:
+        d.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not os.access(d, os.W_OK | os.X_OK) or d.is_symlink():
+            raise RuntimeError(f"Check UID 1000 access to {d}")
+    for source, name in ((".abcde.conf", "abcde.conf"), ("apprise.yaml", "apprise.yaml"),
+                         ("arm.yaml", "arm.yaml")):
+        dest = CONF / name
+        if dest.is_symlink():
+            raise RuntimeError("Configuration symlinks are unsupported")
+        if not dest.exists():
+            text = (ROOT / "setup" / source).read_text()
+            if name == "abcde.conf":
+                text = text.replace("MAXPROCS=4", "MAXPROCS=1")
+            if name == "arm.yaml":
+                defaults = yaml.safe_load(text)
+                defaults.update(ARM_NAME="Umbrel", UMASK="0o077", MAX_CONCURRENT_TRANSCODES=1,
+                                UI_BASE_URL=os.environ.get("ARM_PUBLIC_URL", "https://umbrel.local:18999"),
+                                MAX_CONCURRENT_MAKEMKVINFO=1, ARM_CHECK_UDF=False,
+                                RIP_POSTER=False, DISABLE_LOGIN=False, GET_VIDEO_TITLE=False,
+                                MAINFEATURE=True, MINLENGTH="60",
+                                SET_MEDIA_PERMISSIONS=False, SET_MEDIA_OWNER=False,
+                                USE_FFMPEG=False, SKIP_TRANSCODE=False)
+                text = yaml.safe_dump(defaults, sort_keys=False)
+            with dest.open("x") as f:
+                f.write(text)
+    cfg = yaml.safe_load((CONF / "arm.yaml").read_text())
+    if (cfg["DISABLE_LOGIN"] is not False or cfg["INSTALLPATH"] != str(ROOT) + "/"
+            or cfg["DBFILE"] != str(HOME / "db/arm.db")):
+        raise RuntimeError("Restore the standard paths and enable ARM login")
+    os.environ["ARM_CONFIG_FILE"] = str(CONF / "arm.yaml")
+
+
+def validate():
+    if SR == INODE == "none":
+        return False
+    if not re.fullmatch(r"sr([0-9]|1[0-9]|20)", SR) or not re.fullmatch(r"[1-9][0-9]*", INODE):
+        raise RuntimeError("Bad drive specification")
+    block = Path("/sys/class/block") / SR
+    target = (block / "device").resolve(strict=True)
+    b = os.lstat(NODE)
+    if not (stat.S_ISBLK(b.st_mode) and b.st_rdev == os.makedev(11, int(SR[2:]))
+            and str(target.stat().st_ino) == INODE
+            and (target / "type").read_text().strip() == "5"
+            and re.search(r"/usb[0-9]+/", str(target)) and os.access(NODE, os.R_OK)):
+        raise RuntimeError("USB optical drive changed or unreadable")
+    return True
+
+
+def classify(p):
+    if p.get("ID_CDROM") != "1" or p.get("ID_CDROM_MEDIA") != "1":
+        return None
+    if p.get("ID_CDROM_MEDIA_STATE") == "blank":
+        return None
+    if p.get("ID_CDROM_MEDIA_BD") == "1":
+        return None
+    if p.get("ID_CDROM_MEDIA_DVD") == "1":
+        return "dvd"
+    if re.fullmatch(r"[1-9][0-9]*", p.get("ID_CDROM_MEDIA_TRACK_COUNT_AUDIO", "")):
+        return "music"
+    return None
+
+
+def probe():
+    import pyudev
+    if not validate():
+        return None
+    fd = os.open(NODE, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    try:
+        tray = fcntl.ioctl(fd, 0x5326, 0x7fffffff)  # CDROM_DRIVE_STATUS, CDSL_CURRENT
+    finally:
+        os.close(fd)
+    if tray in (1, 2):
+        return "empty"
+    if tray != 4:
+        return None
+    dev = pyudev.Devices.from_device_file(pyudev.Context(), NODE)
+    return classify(dict(dev.properties))
+
+
+class Insertion:
+    """Require a stable empty tray first. Never auto-replay a disc on boot."""
+    def __init__(self):
+        self.last = None
+        self.armed = False
+
+    def feed(self, state):
+        same = self.last == state
+        self.last = state
+        if state == "empty" and same:
+            self.armed = True
+        if state in ("music", "dvd") and same and self.armed:
+            self.armed = False
+            return True
+        return False
+
+
+def space_available(kind):
+    # A preflight reserve, not a quota. Count both copies on the same filesystem.
+    gib = 1024 ** 3
+    work = HOME / "media/transcode"
+    dest = HOME / ("music" if kind == "music" else "media/completed")
+    amount = {"music": 1, "dvd": 10}[kind] * gib
+    if work.stat().st_dev == dest.stat().st_dev:
+        return shutil.disk_usage(work).free >= 2 * amount + gib
+    return all(shutil.disk_usage(d).free >= amount + gib for d in (work, dest))
+
+
+def start_job(drive_id=None):
+    global child
+    with LOCK:
+        if STOP.is_set() or (child is not None and child.poll() is None):
+            return False
+        kind = probe()
+        if kind not in ("music", "dvd"):
+            return False
+        if not space_available(kind):
+            print("Free more space on the working and output volumes before retrying.")
+            return False
+        from arm.models.system_drives import SystemDrives
+        drive = SystemDrives.query.filter_by(mount=NODE, stale=False).one_or_none()
+        if drive is None or (drive_id is not None and str(drive.drive_id) != drive_id):
+            return False
+        if drive_id is None and drive.drive_mode != "auto":
+            return False
+        child = subprocess.Popen([sys.executable, "-I", "-B", "-u", __file__, "job"],
+                                 start_new_session=True)
+        return True
+
+
+def watch(app):
+    edge = Insertion()
+    while not STOP.wait(2):
+        try:
+            validate()
+            if child is not None and child.poll() is None:
+                continue
+            if AUTO and edge.feed(probe()):
+                with app.app_context():
+                    start_job()
+        except (OSError, RuntimeError) as err:
+            print("Optical drive unavailable. Stop, reconnect and restart.", err)
+            os.kill(os.getpid(), signal.SIGTERM)
+            return
+        except Exception as err:
+            print("Auto-start disabled. Check ARM database and restart.", type(err).__name__)
+            return
+
+
+def set_video_title(job):
+    # A volume label is untrusted. Never turn it into a path as-is.
+    title = re.sub(r"[^a-zA-Z0-9 _-]", "_", job.label or "")[:72].strip(" _-")
+    job.title = job.title_auto = title or f"Disc {job.job_id}"
+    job.year = ""
+
+
+def worker():
+    expected = probe()
+    if expected not in ("music", "dvd"):
+        raise RuntimeError("No supported medium")
+    from arm.ripper import main
+    # The upstream audio helper passes the logfile to a shell. Generate
+    # a neutral basename independently of disc labels and online metadata.
+    original_log = main.logger.setup_job_log
+    def safe_log(job):
+        label = job.label
+        job.label = f"disc-{time.time_ns()}"
+        try:
+            return original_log(job)
+        finally:
+            job.label = label
+    main.logger.setup_job_log = safe_log
+    # ARM normally tries a kernel mount even for audio CDs. Use the same
+    # pyudev job type and direct device path, without filesystem identification.
+    def direct(job):
+        if job.devpath != NODE or job.disctype != expected or probe() != expected:
+            raise RuntimeError("Medium changed or udev classification disagrees")
+        if expected == "dvd":
+            set_video_title(job)
+            main.db.session.commit()
+        if expected == "dvd" and main.arm_ripper.rip_with_mkv(job):
+            raise RuntimeError("Optical-only profile requires direct HandBrake mode")
+    main.identify.identify = direct
+    sys.argv = ["main.py", "-d", SR, "--no-syslog"]
+    main.run()
+    if not main.job or main.job.status != main.JobState.SUCCESS.value:
+        raise SystemExit(1)
+
+
+def create_app():
+    import bcrypt
+    import pyudev
+    from flask import request, redirect, flash, abort
+    from flask_login import current_user
+    # pyudev can enumerate sysfs even without matching device permissions.
+    # Limit upstream block discovery before its first database scan.
+    original = pyudev.Context.list_devices
+    def scoped(context, *args, **kwargs):
+        found = original(context, *args, **kwargs)
+        if kwargs.get("subsystem") == "block":
+            return (dev for dev in found if SR != "none" and dev.device_node == NODE)
+        return found
+    pyudev.Context.list_devices = scoped
+    password = os.environ.pop("ARM_BOOT_PASSWORD")
+    if not 16 <= len(password.encode()) <= 72 or password != password.strip():
+        raise RuntimeError("Invalid Umbrel password length")
+    from arm import runui
+    from arm.ui import app, db
+    from arm.models.user import User
+    app.config.update(SECRET_KEY=secrets.token_hex(32), LOGIN_DISABLED=False,
+                      SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SECURE=True,
+                      SESSION_COOKIE_SAMESITE="Lax")
+    with app.app_context():
+        admin = User.query.one()
+        stored = admin.password
+        if isinstance(stored, str):
+            stored = stored.encode()
+        if bcrypt.checkpw(b"password", stored):
+            salt = bcrypt.gensalt(12)
+            admin.password = bcrypt.hashpw(password.encode(), salt)
+            admin.hash = salt
+            db.session.commit()
+        runui.startup()
+
+    @app.before_request
+    def guard():
+        if request.endpoint in ("static", "route_auth.login"):
+            return None
+        if not current_user.is_authenticated:
+            return redirect("/login")
+        if request.path == "/setup":
+            abort(403)
+        if request.endpoint == "route_settings.drive_manual":
+            if AUTO:
+                flash("Set ARM_AUTO to false in Umbrel before starting manually.", "warning")
+            elif start_job(request.view_args["manual_id"]):
+                flash("Started a job on the selected USB drive.", "success")
+            else:
+                flash("Check the drive, disc, free space and current job.", "warning")
+            return redirect("/settings")
+        return None
+    return app
+
+
+def stop(*_):
+    STOP.set()
+    with LOCK:
+        if child is not None and child.poll() is None:
+            os.killpg(child.pid, signal.SIGTERM)
+            try:
+                child.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                os.killpg(child.pid, signal.SIGKILL)
+                child.wait()
+    raise SystemExit(0)
+
+
+if __name__ == "__main__":
+    if os.getuid() != 1000 or os.getgid() != 1000:
+        raise SystemExit("Require user 1000:1000")
+    os.umask(0o077)
+    sys.path.insert(0, str(ROOT))
+    enabled = validate()
+    if (ROOT / "VERSION").read_text().strip() != "2.25.0":
+        raise SystemExit("Review the adapter before updating ARM")
+    if sys.argv[1:] == ["job"]:
+        worker()
+        sys.exit(0)
+    prepare()
+    application = create_app()
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    if enabled:
+        threading.Thread(target=watch, args=(application,), daemon=True).start()
+    else:
+        print("Web only. Attach exactly one supported USB optical drive and restart.")
+    from waitress import serve
+    serve(application, host="0.0.0.0", port=8080, threads=8)
