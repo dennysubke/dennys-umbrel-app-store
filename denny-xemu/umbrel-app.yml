@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-xemu
+name: xemu
+category: media
+version: 0.8.141-8-gaebf21894f
+tagline: An original Xbox emulator with a browser-based desktop
+port: 6859
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xemu/logo.png
+description: |-
+  Configure an original Xbox virtual machine, adjust its display and inspect input devices through your browser.
+
+  Before booting, supply a compatible MCPX boot ROM, flash ROM and writable hard disk image in Downloads/xemu. Select them from /exchange in System. No console files or games are included. Software graphics can be slow. Hardware passthrough and gamepad forwarding are disabled.
+releaseNotes: Initial community package. The pinned LinuxServer.io tag v0.8.134-ls101 contains xemu 0.8.141-8-gaebf21894f on both architectures. This package uses the actual application version.
+developer: xemu contributors
+website: https://xemu.app
+repo: https://github.com/linuxserver/docker-xemu
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/linuxserver/docker-xemu
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xemu/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xemu/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-xemu/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
