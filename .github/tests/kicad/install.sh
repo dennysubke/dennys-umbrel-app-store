@@ -149,6 +149,7 @@ for phase in "${phases[@]}"; do
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
     cd /exchange
     if [ "$1" = install ]; then
+      echo "{}" > sensor.kicad_pro
       cat > sensor.kicad_pcb <<EOF
 (kicad_pcb (version 20221018) (generator pcbnew)
 (general (thickness 1.6)) (paper "A4")
