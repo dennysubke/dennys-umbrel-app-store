@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-mame
+name: MAME
+category: media
+version: "0.289"
+tagline: A hardware emulator for exploring arcade machines and early computers
+port: 6860
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mame/logo.png
+description: |-
+  Explore decades of hardware history from your browser. Search the machine catalog, save favorites and examine the chips behind a system. Try the Manchester Small-Scale Experimental Machine without a separate ROM.
+
+  For other machines place your own compatible sets in Downloads/MAME/roms. No game collection is included. This shared desktop uses software rendering and keyboard controls.
+releaseNotes: Initial community package for MAME 0.289. Includes a persistent profile, read-only media directory and Umbrel authentication.
+developer: MAMEdev
+website: https://www.mamedev.org
+repo: https://github.com/linuxserver/docker-mame
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/linuxserver/docker-mame
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mame/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mame/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mame/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
