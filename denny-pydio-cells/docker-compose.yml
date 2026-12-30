@@ -1,0 +1,82 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-pydio-cells_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/pydio-cells:v5.1.2-ls224@sha256:d3763a9ef6af541d97b32e0b6206d901c1377ba580943ba70059ae601906c2a3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    hostname: pydio-cells
+    depends_on:
+      database: {condition: service_healthy}
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      EXTERNALURL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      INITIAL_ADMIN: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      CELLS_DB_PASSWORD: ${APP_SEED:?Missing APP_SEED}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cp /etc/cells-run /etc/s6-overlay/s6-rc.d/svc-pydio-cells/run
+        chmod 755 /etc/s6-overlay/s6-rc.d/svc-pydio-cells/run
+        exec /init
+    volumes:
+      - ${APP_DATA_DIR}/cells-run:/etc/cells-run:ro
+      - ${APP_DATA_DIR}/install.yml:/etc/cells-install.yml:ro
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:8080/a/frontend/bootconf >/dev/null
+      start_period: 5m
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  database:
+    image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    environment:
+      MARIADB_DATABASE: cells
+      MARIADB_USER: cells
+      MARIADB_PASSWORD: ${APP_SEED:?Missing APP_SEED}
+      MARIADB_ROOT_HOST: localhost
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        export MARIADB_ROOT_PASSWORD="$$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+        exec docker-entrypoint.sh mariadbd
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  frontend: {}
+  backend:
+    internal: true

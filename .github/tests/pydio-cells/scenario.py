@@ -1,0 +1,19 @@
+import os
+from playwright.sync_api import expect
+
+
+def verify(page, phase, fixture, version):
+    page.set_viewport_size({'width':1440,'height':704})
+    page.locator('#application-login').fill('admin', timeout=90000)
+    page.locator('#application-password').fill(os.environ.pop('INITIAL_LOGIN'))
+    page.locator('#application-password').press('Enter')
+    page.get_by_text('Personal Files', exact=True).first.click(timeout=90000)
+    page.wait_for_timeout(3000)
+    if phase == 'install':
+        for name in ['Fieldwork', 'Project briefs', 'Research photos']:
+            page.evaluate("window.pydio.getController().fireAction('mkdir')")
+            entry = page.locator('input[type=text]:visible').last
+            entry.fill(name)
+            entry.press('Enter')
+            expect(page.get_by_text(name, exact=True).first).to_be_visible(timeout=30000)
+    expect(page.get_by_text('Research photos', exact=True).first).to_be_visible(timeout=30000)
