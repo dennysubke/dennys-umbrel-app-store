@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-vlc
+name: VLC
+category: media
+version: "3.0.24"
+tagline: A media player for videos and custom playlists
+port: 6843
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vlc/logo.png
+description: |-
+  VLC media player opens local video and audio files, playlists and compatible network streams. Pick subtitle tracks, adjust playback speed and check codec information without converting the original file.
+
+  Choose Media then Open File and browse to /exchange. Video is decoded on the server and streamed to your browser. High resolution playback can be limited by CPU and network speed. Optical drives are not exposed. Use /exchange inside the app to access Downloads/VLC in Umbrel Files. Keep this shared desktop private.
+releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+developer: VideoLAN
+website: https://www.videolan.org/vlc/
+repo: https://code.videolan.org/videolan/vlc
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://code.videolan.org/videolan/vlc
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vlc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vlc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-vlc/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
