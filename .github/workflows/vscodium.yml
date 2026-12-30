@@ -1,0 +1,19 @@
+name: Isolated desktop compatibility
+on:
+  push:
+    branches: [diagnose-vscodium-sandbox]
+permissions:
+  contents: read
+jobs:
+  display:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash .github/tests/vscodium/install.sh
