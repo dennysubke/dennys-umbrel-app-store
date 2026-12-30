@@ -11,9 +11,6 @@ def verify(page, phase, fixture, version):
     if phase == 'install':
         page.keyboard.press('Escape')
         page.wait_for_timeout(800)
-        page.keyboard.type('cd /exchange', delay=100)
-        page.keyboard.press('Enter')
-        page.wait_for_timeout(1200)
         page.keyboard.press('F7')
         page.wait_for_timeout(1000)
         page.keyboard.type('proofs', delay=100)
