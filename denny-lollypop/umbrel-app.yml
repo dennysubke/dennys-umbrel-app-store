@@ -12,7 +12,7 @@ icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/mai
 description: |-
   Explore your music collection by album, genre or artist. Search for a track, create playlists and listen from a browser using a streamed GNOME desktop.
 
-  Place music in Downloads/Lollypop and update the library with Ctrl+U. The music folder is read-only. Everyone with access shares the same session, playback and library settings.
+  Before installation, place music in Downloads/Lollypop and update the library with Ctrl+U. The music folder is read-only. Everyone with access shares the same session, playback and library settings.
 releaseNotes: |-
   This first package brings Lollypop 1.4.49 to Umbrel with LinuxServer.io build ls94 and read-only access to a dedicated music folder.
 

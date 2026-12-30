@@ -72,6 +72,22 @@ password=$(openssl rand -hex 18)
 echo "::add-mask::$password"
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
+# Populate the disposable user's library before first launch. Lollypop
+# otherwise opens its migration assistant when the initial scan is empty.
+music=/home/umbrel/umbrel/home/Downloads/Lollypop
+host mkdir -p "$music"
+    mkdir -p "$fixture/records"
+    n=0
+    for album in Aurora Fern Quartz Dunes Cove Echo Summit Iris; do
+      n=$((n+1))
+      dir="$fixture/records/$album"
+      mkdir -p "$dir"
+      ffmpeg -loglevel error -f lavfi -i "nullsrc=s=420x420,geq=lum=126+63*sin(X/120+Y/80+$n)+44*lt(hypot(X-210\,Y-172)\,98):cb=128+69*sin(Y/160+$n):cr=128+77*cos(X/210+$n)" -frames:v 1 -threads 1 "$dir/cover.jpg"
+      ffmpeg -loglevel error -f lavfi -i anullsrc -t 122 -metadata artist="Valley Lights" -metadata album="$album" -metadata title="$album at Noon" -metadata genre=Ambient -metadata date="201$n" "$dir/01.flac"
+    done
+    chmod -R a+rX "$fixture/records"
+    tar -C "$fixture/records" -cf - . | docker exec -i lollypop-host tar -C "$music" -xf -
+host chown 1000:1000 "$music"
 # Umbrel rolls back a failed image pull. Retry only transient registry
 # failures, never a migration, startup failure or timed-out CLI operation.
 for attempt in 1 2 3; do
@@ -153,19 +169,6 @@ assert actual==[sys.argv[1]]' "$version-r0"
   music=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/config/Music"}}{{.Source}}{{end}}{{end}}' "$service")
   [[ $music == /home/umbrel/umbrel/home/Downloads/Lollypop ]]
   host docker exec -u abc "$service" test ! -w /config/Music
-  if [[ $phase == install ]]; then
-    mkdir -p "$fixture/records"
-    n=0
-    for album in Aurora Fern Quartz Dunes Cove Echo Summit Iris; do
-      n=$((n+1))
-      dir="$fixture/records/$album"
-      mkdir -p "$dir"
-      ffmpeg -loglevel error -f lavfi -i "nullsrc=s=420x420,geq=lum=126+63*sin(X/120+Y/80+$n)+44*lt(hypot(X-210\,Y-172)\,98):cb=128+69*sin(Y/160+$n):cr=128+77*cos(X/210+$n)" -frames:v 1 -threads 1 "$dir/cover.jpg"
-      ffmpeg -loglevel error -f lavfi -i anullsrc -t 122 -metadata artist="Valley Lights" -metadata album="$album" -metadata title="$album at Noon" -metadata genre=Ambient -metadata date="201$n" "$dir/01.flac"
-    done
-    chmod -R a+rX "$fixture/records"
-    tar -C "$fixture/records" -cf - . | docker exec -i lollypop-host tar -C "$music" -xf -
-  fi
   host docker exec -u abc "$service" test -r /config/Music/Aurora/01.flac
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
