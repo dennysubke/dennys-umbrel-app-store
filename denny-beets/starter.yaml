@@ -1,0 +1,13 @@
+plugins: web
+directory: /music
+library: /config/musiclibrary.blb
+import:
+  write: no
+  copy: no
+  move: no
+  autotag: no
+  incremental: yes
+web:
+  host: 0.0.0.0
+  port: 8337
+  readonly: yes
