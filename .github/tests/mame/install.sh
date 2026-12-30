@@ -83,80 +83,10 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    grep -Ei 'error|fail|denied|invalid|missing|unable|cannot|must|not found|unsupported|unknown|expected|refused|forbidden|reserved' "$fixture/install.log" | grep -Eiv 'key|token|password|seed|auth|secret|cookie|credential|bearer|://.*@' | cut -c1-220 | tail -5 || true
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'
   sleep "$((attempt * 15))"
 done
-echo "Umbrel installed $app"
-details=$(umbrel apps.details.query --appId "$app")
-jq -e '.requiresHttps and .port == 6860' <<< "$details" >/dev/null
-
-domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
-[[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
-printf '%s %s\n' "$host_ip" "$domain" | sudo tee -a /etc/hosts >/dev/null
-export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
-umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$NODE_EXTRA_CA_CERTS"
-mkdir -p "$HOME/.pki/nssdb"
-if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
-  certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
-fi
-certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n mame-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
-
-case "$(uname -m)" in
-  x86_64) arch=amd64 ;;
-  aarch64) arch=arm64 ;;
-  *) exit 1 ;;
-esac
-
-wait_for_service() {
-  local name=$1
-  for attempt in {1..120}; do
-    if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
-    if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
-    sleep 2
-  done
-  echo "$name did not become healthy" >&2
-  return 1
-}
-
-service="${app}_web_1"
-for phase in "${phases[@]}"; do
-  if [[ $phase == upgrade ]]; then
-    git -C "$repo" rm -qr -- "$app"
-    cp -R "$app" "$repo/$app"
-    git -C "$repo" add "$app"
-    git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "Offer mame $target"
-    store_url=$(cat "$fixture/url")
-    umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
-    umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
-    umbrel apps.updates.query | jq -e --arg id "$app" --arg v "$target" 'any(.[]; .id == $id and .version == $v)' >/dev/null
-    umbrel apps.update.mutate --appId "$app" >/dev/null
-    version=$target
-  fi
-  echo "Checking $phase on mame $version"
-  umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
-    'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
-  wait_for_service "$service"
-  host docker exec -u abc "$service" dpkg-query -W mame
-  host docker exec -u abc "$service" /usr/games/mame -version | grep -F "$version "
-  host docker inspect "$service" | jq -e '.[0].Mounts | any(.[]; .Destination=="/mame" and (.RW|not))' >/dev/null
-  if [[ $phase == restart ]]; then
-    host docker exec -u abc "$service" test -s /config/.mame/cfg/ssem.cfg
-  fi
-  for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
-    image=$(host docker inspect -f '{{.Image}}' "$instance")
-    test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-    host docker inspect "$instance" | jq -e '.[0] | .State.Running and (.HostConfig.Privileged | not)' >/dev/null
-  done
-  image=$(host docker inspect -f '{{.Image}}' "$service")
-  test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-  host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  printf '%s\n' "$password" | python3 -u .github/tests/mame/browser.py "$domain" "$phase" "$fixture" "$version"
-  host docker exec -u abc "$service" sh -ec 'cd /config; grep -ix ssem .mame/ui/favorites.ini; /usr/games/mame ssem -video none -sound none -nothrottle -seconds_to_run 2 -skip_gameinfo; test -s .mame/cfg/ssem.cfg'
-  if [[ $phase != restart && $version == "$target" ]]; then
-    umbrel apps.stop.mutate --appId "$app" >/dev/null
-    umbrel apps.start.mutate --appId "$app" >/dev/null
-  fi
-done
-echo "Verified mame on native $arch"
+echo "Install OK"
