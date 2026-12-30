@@ -26,6 +26,4 @@ def capture(p):
     def click(x,y):
         p.mouse.click(x,y,delay=125);p.mouse.move(1190,605);p.wait_for_timeout(500)
     click(726,462);shot('system')
-    for name,y in [('input',128),('display',180),('audio',230),('general',80),('about',430)]:
-        click(402,y);shot(name)
-    click(410,382);click(1050,143);shot('ram');click(965,202);shot('selected');click(1086,88);shot('closed')
+    click(1050,143);shot('ram');click(965,202);shot('selected');click(1420,14);shot('quit');p.wait_for_timeout(3000);shot('restart')
