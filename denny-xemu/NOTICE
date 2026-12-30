@@ -1,0 +1,4 @@
+xemu contributors: https://github.com/xemu-project/xemu/tree/aebf21894f (see LICENSE and COPYING).
+LinuxServer.io: https://github.com/linuxserver/docker-xemu/tree/v0.8.134-ls101
+Icon: https://github.com/linuxserver/docker-templates/blob/master/linuxserver.io/img/xemu-logo.png
+Independent package, not affiliated with Microsoft. No Xbox firmware or software included.

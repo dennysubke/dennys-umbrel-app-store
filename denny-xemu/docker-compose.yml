@@ -1,0 +1,60 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-xemu_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/xemu:v0.8.134-ls101@sha256:8c2d763a1c7bec79e1bf64518ea64c7661ba4920741f9a2c28e1064640a2b2e9
+    shm_size: 1gb
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        owner=$$(stat -c '%u:%g' /exchange) || exit 1
+        entries=$$(ls -A /exchange) || exit 1
+        if [ "$$owner" = '0:0' ] && [ -z "$$entries" ]; then
+          chown 1000:1000 /exchange || exit 1
+        fi
+        if [ "$$(uname -m)" = aarch64 ]; then
+          find /opt/xemu -xdev -type d -uid 0 -perm 0700 -exec chmod 0755 {} +
+        fi
+        exec /init
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Etc/UTC
+      HARDEN_DESKTOP: 'true'
+      SELKIES_ENCODER: jpeg
+      SELKIES_FRAMERATE: '20'
+      SELKIES_COMMAND_ENABLED: 'false'
+      SELKIES_WEBCAM_ENABLED: 'false'
+      SELKIES_GAMEPAD_ENABLED: 'false'
+      DISABLE_DRI: 'true'
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads/xemu:/exchange
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3000/ >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
