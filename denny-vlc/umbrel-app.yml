@@ -19,7 +19,7 @@ website: https://www.videolan.org/vlc/
 repo: https://code.videolan.org/videolan/vlc
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://code.videolan.org/videolan/vlc
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/652
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
