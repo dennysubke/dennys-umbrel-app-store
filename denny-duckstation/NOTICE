@@ -1,0 +1,4 @@
+DuckStation by its contributors. Source and terms: https://github.com/stenzek/duckstation
+LinuxServer.io image: https://github.com/linuxserver/docker-duckstation/tree/latest-ls94
+Icon: https://github.com/linuxserver/docker-templates/blob/master/linuxserver.io/img/duckstation-logo.png
+Unofficial community package. No games or console firmware distributed.
