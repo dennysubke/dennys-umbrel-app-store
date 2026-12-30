@@ -151,8 +151,8 @@ for phase in "${phases[@]}"; do
     if [ "$1" = install ]; then
       blender -b --factory-startup --python-exit-code 1 --python-expr "import bpy; bpy.ops.mesh.primitive_torus_add(location=(0,0,2)); bpy.ops.wm.save_as_mainfile(filepath=\"/exchange/Rings.blend\")"
     fi
-    blender -b /exchange/Rings.blend --python-exit-code 1 --python-expr "import bpy; assert len(bpy.data.meshes)>=2; bpy.ops.export_scene.gltf(filepath=\"/exchange/$1.glb\")"
-    test -s "$1.glb"
+    blender -b /exchange/Rings.blend --python-exit-code 1 --python-expr "import bpy; assert len(bpy.data.meshes)>=2; bpy.ops.wm.stl_export(filepath=\"/exchange/$1.stl\")"
+    test -s "$1.stl"
   ' app "$phase"
   printf '%s\n' "$password" | python3 -u .github/tests/blender/browser.py "$domain" "$phase" "$fixture" "$version"
 
