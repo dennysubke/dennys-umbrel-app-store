@@ -19,7 +19,7 @@ website: https://doublecmd.sourceforge.io
 repo: https://github.com/doublecmd/doublecmd
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/doublecmd/doublecmd
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/640
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
