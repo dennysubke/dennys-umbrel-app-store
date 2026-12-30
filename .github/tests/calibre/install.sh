@@ -154,8 +154,9 @@ for phase in "${phases[@]}"; do
       cd /config
       for title in "Atlas of Tides" "The Paper Coast" "Deep Water" "Northern Harbours"; do
         echo "Field guide to the Atlantic coast. Survey notes on tides and navigation." > "$title.txt"
+      ebook-convert "$title.txt" "$title.epub" --title "$title" --authors "Rowan Lee" --tags Navigation --comments "A field guide to the Atlantic coast, from harbour lights to tidal maps." >/dev/null
       done
-      timeout 25 calibre ./*.txt'
+      timeout 25 calibre ./*.epub'
     sleep 12
   fi
   host docker exec -u abc "$service" find /config -name metadata.db
