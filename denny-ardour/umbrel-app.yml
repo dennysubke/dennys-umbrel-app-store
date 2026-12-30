@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ardour
+name: Ardour
+category: media
+version: "2026.12.25"
+tagline: A multitrack audio workstation for editing and mixing
+port: 6844
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ardour/logo.png
+description: |-
+  Ardour is a digital audio workstation for arranging recordings and editing multitrack sessions. Split regions without altering the source, automate levels and use the mixer to balance a podcast or sound design project. The store version follows the LinuxServer build date.
+
+  Start a session in /exchange and choose PulseAudio for playback or Dummy for offline editing if available. Back up the entire session folder including its media. This browser desktop is not intended for low latency recording or direct access to hardware interfaces. Use /exchange inside the app to access Downloads/Ardour in Umbrel Files. Keep this shared desktop private.
+releaseNotes: Initial Community Store release with a persistent desktop profile and a dedicated file exchange folder.
+developer: Ardour
+website: https://ardour.org
+repo: https://github.com/Ardour/ardour
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Ardour/ardour
+dependencies: []
+permissions: [STORAGE_DOWNLOADS]
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ardour/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ardour/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ardour/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
