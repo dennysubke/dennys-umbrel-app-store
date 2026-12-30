@@ -6,11 +6,15 @@ from PIL import Image
 
 
 def screen(data):
+    # Ozone scales fonts with DPI. Detect the sidebar surface, not text width.
+    from PIL import ImageStat
     with Image.open(BytesIO(data)) as im:
-        def bright(box):return sum(im.crop(box).convert('L').histogram()[160:])
-        if bright((0,25,230,100))<600 or bright((25,140,250,465))<850:return None
-        return 'main' if bright((295,140,580,465))>1300 else 'submenu'
-
+        crop=im.crop((120,55,1320,595)) if im.size==(1440,704) else im
+        gray=crop.convert('L')
+        def median(x):return ImageStat.Stat(gray.crop((x,112,x+80,395))).median[0]
+        if sum(gray.crop((0,0,500,425)).histogram()[160:])<1600:return None
+        if not 37<=median(850)<=44:return None
+        return 'main' if median(30)-median(850)>=3 else 'submenu'
 
 
 def verify(page,phase,fixture,version):
@@ -26,11 +30,11 @@ def verify(page,phase,fixture,version):
         return False
     def loaded():
         return subprocess.run(['docker','exec','retroarch-host','docker','exec','-u','abc',
-            'denny-retroarch_web_1','pidof','retroarch'],timeout=8,capture_output=True).returncode==0
+            'denny-retroarch_web_1','pgrep','-x','retroarch'],timeout=8,capture_output=True).returncode==0
     stage='stream'
     try:
         assert until(lambda:sum(frames)>50000 and page.locator('canvas').count() and loaded(),60)
-        page.mouse.move(1410,690)
+        page.mouse.move(1425,20)
         def stable(target,timeout):
             hits=0
             def match():
@@ -40,12 +44,18 @@ def verify(page,phase,fixture,version):
             return until(match,timeout)
         stage='Ozone main menu'
         assert stable('main',55)
-        stage='Load Core'
-        page.keyboard.press('Enter',delay=160)
-        assert stable('submenu',15) and loaded()
+        stage='open selected submenu'
+        for key in ('Enter','x','Enter'):
+            if screen(page.screenshot())!='main':break
+            page.keyboard.press(key,delay=240)
+            if stable('submenu',5):break
+        assert stable('submenu',10) and loaded()
         stage='return to main menu'
-        page.keyboard.press('Backspace',delay=160)
-        assert stable('main',15) and loaded()
+        for key in ('Backspace','z','Backspace'):
+            if screen(page.screenshot())!='submenu':break
+            page.keyboard.press(key,delay=240)
+            if stable('main',5):break
+        assert stable('main',10) and loaded()
     except Exception:
         print(phase,stage,len(frames),sum(frames))
         if frames and page.locator('canvas').count() and not page.locator('input[type=password]').count():
