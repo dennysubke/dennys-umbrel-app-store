@@ -126,11 +126,20 @@ for phase in install restart; do
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
   test "$(host docker exec "${app}_web_1" id -u)" = 1000
-  host docker exec "${app}_web_1" sh -ec '
-    for dir in public/user-avatars public/project-background-images private/attachments; do
-      test -w "/app/$dir"
-    done
-    test ! -w /app/config/system-notifications.js
+  # BusyBox test -w checks mode bits even for a read-only bind mount.
+  # Check the Docker mount and exercise the filesystem as the app user.
+  host docker inspect "${app}_web_1" | jq -e '.[0].Mounts | any(
+    .Destination == "/app/config/system-notifications.js" and .RW == false
+  )' >/dev/null
+  host docker exec "${app}_web_1" node -e '
+    const fs = require("node:fs");
+    const assert = require("node:assert/strict");
+    assert.throws(() => fs.openSync("/app/config/system-notifications.js", "r+"),
+                  {code: "EROFS"});
+    for (const dir of ["public/user-avatars", "public/project-background-images", "private/attachments"]) {
+      const probe = fs.mkdtempSync("/app/" + dir + "/.test-");
+      fs.rmdirSync(probe);
+    }
   '
   printf '%s\n%s\n' "$password" "$initial" | python3 -u .github/tests/4gaboards/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
