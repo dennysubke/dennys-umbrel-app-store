@@ -11,7 +11,7 @@ host() { docker exec calibre-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec calibre-host umbreld client "$@"; }
 
 
-target=9.21.0
+target=9.21.0-patch.1
 version=$target
 phases=(install restart)
 cp umbrel-app-store.yml "$repo/"
@@ -145,6 +145,15 @@ for phase in "${phases[@]}"; do
   done
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
+  if [[ $version == "$target" ]]; then
+    host docker exec -u abc "$service" sh -ec '
+      cd /exchange
+      if [ "$1" = restart ]; then
+        test "$(cat .exchange-test)" = retained
+      else
+        echo retained > .exchange-test
+      fi' app "$phase"
+  fi
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
   host docker exec -u abc -e HOME=/config "$service" calibredb --version
   printf '%s\n' "$password" | python3 -u .github/tests/calibre/browser.py "$domain" "$phase" "$fixture" "$version"
