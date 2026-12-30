@@ -160,7 +160,7 @@ for phase in "${phases[@]}"; do
     if [ "$1" = install ]; then echo "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"460\" viewBox=\"0 0 800 460\"><rect width=\"800\" height=\"460\" fill=\"#142445\"/><circle cx=\"440\" cy=\"224\" r=\"181\" fill=\"#ffb765\"/><path fill=\"#ff765b\" d=\"M0 315 Q120 143 300 301 T800 241 V460 H0Z\"/><path fill=\"#89417e\" d=\"M0 380 Q340 311 589 260 T800 312 V460 H0Z\"/><path fill=\"#321f55\" d=\"M0 299 Q200 410 800 327 V460 H0Z\"/><path fill=\"#47d6c6\" d=\"M132 101 Q265 196 408 178 L330 52 Q413 88 483 165 L664 139 L531 190 Q470 285 316 283 L145 353 L243 238Z\"/><path fill=\"#1381a2\" d=\"M132 101 L408 178 L462 239 L243 238Z\"/><path fill=\"#a4fff2\" d=\"M132 101 Q262 159 408 178 L243 238Z\"/><path fill=\"#fff1c8\" d=\"M316 283 L531 190 Q475 290 316 283Z\"/><circle cx=\"477\" cy=\"182\" r=\"7\" fill=\"#062537\"/></svg>" > bird.svg; fi
     inkscape --version | grep -F "$2"
     inkscape bird.svg --export-filename="bird-$1.png"
-    test -s "bird-$1.png"' app "$phase" "$version"
+    test -s "bird-$1.png"' app "$phase" "${version%%-patch.*}"
   printf '%s\n' "$password" | python3 -u .github/tests/inkscape/browser.py "$domain" "$phase" "$fixture" "$version"
 
   if [[ $phase != restart && $version == "$target" ]]; then
