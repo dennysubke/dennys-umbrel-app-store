@@ -1,0 +1,115 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-1time_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Only the recipient pages, their assets and the calls made by those pages.
+      PROXY_AUTH_WHITELIST: "/v/,/f/,/r/,/_astro/*,/bricolage-grotesque-latin-wght-normal.woff2,/favicon.svg,/favicon.ico,/apple-touch-icon.png,/manifest.webmanifest,/web-app-manifest-192x192.png,/web-app-manifest-512x512.png,/api/get,/api/getFile,/api/secretStatus,/api/answer"
+
+  web:
+    image: ghcr.io/shingrus/1time-web:v1.5.2-fresh-gopher@sha256:1b135c792eee88c9020bf5d0604afaf0681dc1a9d81b5bcb6ce52b255f7e4e60
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, api]
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NGINX_PORT: "8080"
+      BACKEND_UPSTREAM: backend:8080
+      RATE_LIMIT: "on"
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /etc/nginx/conf.d:uid=1000,gid=1000,mode=0700,size=1m
+      - /etc/nginx/1time:uid=1000,gid=1000,mode=0700,size=1m
+      - /var/cache/nginx:uid=1000,gid=1000,mode=0700,size=128m
+      - /tmp:uid=1000,gid=1000,mode=0700,size=1m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  backend:
+    image: ghcr.io/shingrus/1time-backend:v1.5.2-fresh-gopher@sha256:88b9199acd1c2b732d0c5cb0af93012acf981258b952dc6ea0c05d82b3dabf74
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [api, database]
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      LISTEN_ADDR: "0.0.0.0:8080"
+      REDISHOST: redis:6379
+      REDISPASS: ${APP_DENNY_1TIME_REDIS_PASSWORD:?Missing Redis password}
+      FILE_STORAGE_DIR: /data/files
+    volumes:
+      - ${APP_DATA_DIR}/data/files:/data/files
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 7s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_1TIME_REDIS_PASSWORD:?Missing Redis password}
+    # Persist reads and deletions as well as writes. Keep the password out of argv.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec redis-server - <<EOF
+        dir /data
+        save ""
+        appendonly yes
+        appendfsync always
+        requirepass $$REDISCLI_AUTH
+        EOF
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --raw ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  frontend:
+    internal: true
+  api:
+    internal: true
+  database:
+    internal: true
