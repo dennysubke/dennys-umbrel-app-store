@@ -11,13 +11,13 @@ host() { docker exec darktable-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec darktable-host umbreld client "$@"; }
 
 
-target=25.6.2
+target=5.6.2
 version=$target
 phases=(install restart)
 cp umbrel-app-store.yml "$repo/"
 if [[ ${SCENARIO:-fresh} == upgrade ]]; then
   cp -r "previous/$app" "$repo/"
-  version=25.6.2
+  version=5.6.2
   phases=(install upgrade restart)
 else
   cp -r "$app" "$repo/"
@@ -150,16 +150,15 @@ for phase in "${phases[@]}"; do
     # CC0 sample photographs from scikit-image
     for name in chelsea coffee; do
       curl -fsSL --retry 3 "https://raw.githubusercontent.com/scikit-image/scikit-image/e8a42ba85aaf5fd9322ef9ca51bc21063b22fcae/skimage/data/$name.png" -o "$fixture/$name.png"
-      chmod 644 "$fixture/$name.png"
-      docker cp "$fixture/$name.png" "darktable-host:/tmp/$name.png"
-      host docker cp "/tmp/$name.png" "$service:/exchange/$name.png"
+      docker exec -i darktable-host docker exec -i -u abc "$service" sh -ec 'cat > "/exchange/$1.png"' app "$name" < "$fixture/$name.png"
     done
   fi
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
     cd /exchange
-    darktable --version
-    darktable-cli coffee.png "$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
-    test -s "$1.jpg"' app "$phase"
+    pacman -Q darktable | grep -F 5.6.2
+    mkdir -p /config/ci-profile
+    darktable-cli coffee.png "/config/$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
+    test -s "/config/$1.jpg"' app "$phase"
   printf '%s\n' "$password" | python3 -u .github/tests/darktable/browser.py "$domain" "$phase" "$fixture" "$version"
 
   if [[ $phase != restart && $version == "$target" ]]; then
