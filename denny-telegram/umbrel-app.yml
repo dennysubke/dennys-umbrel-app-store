@@ -19,7 +19,7 @@ website: https://desktop.telegram.org
 repo: https://github.com/telegramdesktop/tdesktop
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/telegramdesktop/tdesktop
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/654
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
