@@ -25,7 +25,8 @@ def verify(page,phase,fixture,version):
         view('charts','_charts','Top Standard Deviation',0)
         if phase=='install':
             view('median','_charts.median','Top Median Roundtrip Time',0)
-            view('zoom','Local.Graphs&displaymode=n&start=now-3m&end=now','Graph controls',1)
+            import time
+            view('zoom','Local.Graphs&displaymode=n&start='+str(int(time.time())-178)+'&end=now','Graph controls',1)
     except Exception:
         print(phase,stage,page.locator('img').count())
         if urlsplit(page.url).netloc==origin and not page.locator('input[type=password]').count():

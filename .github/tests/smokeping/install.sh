@@ -14,7 +14,7 @@ wait_for_service() {
   return 1
 }
 
-docker run -d --health-cmd="curl -fsS http://127.0.0.1/smokeping/smokeping.cgi >/dev/null" --health-interval=10s --health-start-period=60s --name "$service" --security-opt no-new-privileges:true -p 127.0.0.1:39101:80 -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC --entrypoint /bin/sh ghcr.io/linuxserver/smokeping:2.9.0-r0-ls197@sha256:c5f23a8d4ae609b02180a25d6b76f5667064f084ffdabb6aa98c06fd66d811a0 -ec '# Replace upstream public examples before init copies missing files.
+docker run -d --hostname relay --health-cmd="curl -fsS http://127.0.0.1/smokeping/smokeping.cgi >/dev/null" --health-interval=10s --health-start-period=60s --name "$service" --security-opt no-new-privileges:true -p 127.0.0.1:39101:80 -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC --entrypoint /bin/sh ghcr.io/linuxserver/smokeping:2.9.0-r0-ls197@sha256:c5f23a8d4ae609b02180a25d6b76f5667064f084ffdabb6aa98c06fd66d811a0 -ec '# Replace upstream public examples before init copies missing files.
 cd /defaults/smoke-conf
 cat > Targets <<'"'"'EOF'"'"'
 *** Targets ***
@@ -55,7 +55,7 @@ step = 15
 urlformat = http://%host%/
 EOF
 sed -i '"'"'s/^step .*/step = 15/;s/^pings .*/pings = 5/'"'"' Database
-sed -i '"'"'s/^range = 10h/range = 15m/; /"Last 3 Hours"/i "Last 15 Minutes" 15m'"'"' Presentation
+sed -i '"'"'s/^width = 600/width = 840/g;s/^range = 10h/range = 4m/; s/"Last 3 Hours"    3h/"Last 5 Minutes" 5m/; /"Last 5 Minutes"/i "Last 3 Minutes" 3m'"'"' Presentation
 cd /
 exec /init'
 trap 'docker rm -fv "$service"' EXIT
@@ -72,14 +72,14 @@ trap 'docker rm -fv "$service"' EXIT
   fi
   host docker exec -u abc "$service" perl -MRRDs -e '
     my $file="/data/Local/Gateway.rrd";
-    for (1..48){
+    for (1..100){
       if (-s $file){
         my ($start,$step,$names,$rows)=RRDs::fetch($file,"AVERAGE","-s","-10m");
         my $err=RRDs::error(); die $err if $err;
         my ($index)=grep {$names->[$_] eq "median"} 0..$#$names;
         die "No median series" unless defined $index;
         my @seen=grep {defined $_->[$index] && $_->[$index]>0} @$rows;
-        if (@seen >= 7){ print scalar(@seen)," real medians\n";exit 0; }
+        if (@seen >= 20){ print scalar(@seen)," real medians\n";exit 0; }
       }
       sleep 4;
     }
