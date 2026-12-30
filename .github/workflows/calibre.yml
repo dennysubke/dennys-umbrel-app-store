@@ -1,12 +1,7 @@
 name: Verify calibre on Umbrel
 on:
-  pull_request:
-    paths:
-      - denny-calibre/**
-      - .github/tests/calibre/**
-      - .github/tests/putzonaut/umbrel-git-server.cjs
-      - .github/workflows/calibre.yml
-  workflow_dispatch:
+  push:
+    branches: [capture-calibre-lsio-9.21.0]
 permissions:
   contents: read
 jobs:
@@ -27,11 +22,11 @@ jobs:
           if grep -hE '^port:[[:space:]]*6832([[:space:]]|$)' "$tools"/*/umbrel-app.yml; then exit 1; fi
           node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-calibre --check-images
   install:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store' && github.ref == 'refs/heads/capture-calibre-lsio-9.21.0'
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [ubuntu-24.04]
         scenario: [fresh]
     runs-on: ${{ matrix.runner }}
     env:
@@ -58,6 +53,12 @@ jobs:
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify login, core feature and persistence
         run: bash .github/tests/calibre/install.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app-shots
+          path: shots/*.png
+          if-no-files-found: error
+          retention-days: 1
       - name: Remove disposable test host
         if: always()
         run: |

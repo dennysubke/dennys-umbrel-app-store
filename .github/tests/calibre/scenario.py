@@ -13,3 +13,13 @@ def verify(page, phase, fixture, version):
             page.wait_for_timeout(2200)
         page.wait_for_timeout(8000)
     assert sum(frames) > 16000, "No desktop stream"
+    if phase == 'restart':
+        page.screenshot(path='shots/1.png')
+        page.keyboard.press('e')
+        page.wait_for_timeout(3000)
+        page.screenshot(path='shots/2.png')
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(1300)
+        page.keyboard.press('c')
+        page.wait_for_timeout(4000)
+        page.screenshot(path='shots/3.png')
