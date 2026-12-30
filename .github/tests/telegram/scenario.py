@@ -25,10 +25,27 @@ def verify(page, phase, fixture, version):
             for k in reversed(keys[:-1]):
                 page.keyboard.up(k)
             page.wait_for_timeout(1000)
-        page.screenshot(path='shots/1.png')
-        tap(1380,61)
-        page.screenshot(path='shots/2.png')
-        page.mouse.move(700,421)
-        page.mouse.wheel(0,540)
-        page.wait_for_timeout(1600)
-        page.screenshot(path='shots/3.png')
+        import base64
+        def safe(name):
+            img = page.screenshot()
+            changes = page.evaluate("""async data => {
+                const im = new Image(); im.src='data:image/png;base64,'+data;await im.decode();
+                const c=document.createElement('canvas');c.width=1440;c.height=704;
+                const ctx=c.getContext('2d');ctx.drawImage(im,0,0);
+                const p=ctx.getImageData(500,32,440,380).data;
+                let m=0;for(let i=4;i<p.length;i+=4) if(Math.abs(p[i]-p[i-4])>90)m++;
+                return m;
+            }""",base64.b64encode(img).decode())
+            print('Edge count', name,changes)
+            if changes<2600:
+                with open('shots/'+name+'.png','wb') as f: f.write(img)
+        safe('1')
+        tap(721,476)
+        page.wait_for_timeout(2100)
+        key('Enter')
+        page.wait_for_timeout(1200)
+        safe('2')
+        tap(1370,60)
+        safe('3')
+        tap(685,225)
+        safe('a')
