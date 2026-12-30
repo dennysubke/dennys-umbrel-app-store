@@ -36,6 +36,11 @@ services:
         if [ "$$(stat -c '%u:%g' /exchange)" = '0:0' ] && [ -z "$$(ls -A /exchange)" ]; then
           chown 1000:1000 /exchange
         fi
+        if [ -f /exchange/sensor.kicad_pcb ]; then
+          for file in /defaults/autostart_wayland /defaults/autostart; do
+            printf '%s\n' 'pcbnew /exchange/sensor.kicad_pcb' > "$$file"
+          done
+        fi
         exec /init
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
