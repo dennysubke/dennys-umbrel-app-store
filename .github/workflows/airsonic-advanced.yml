@@ -53,7 +53,8 @@ jobs:
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify login, core feature and persistence
         run: bash .github/tests/airsonic-advanced/install.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: app-shots
           path: shots/*.png

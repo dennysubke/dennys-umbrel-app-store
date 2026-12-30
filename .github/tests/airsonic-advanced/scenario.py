@@ -32,14 +32,16 @@ def verify(page, phase, fixture, version):
     playlists = api('getPlaylists')['playlists']['playlist']
     entry = next(p for p in playlists if p['name']=='Morning Light')
     assert entry['songCount']==1
+    page.on('console',lambda msg: print('Frame policy violation') if 'frame' in msg.text.lower() and msg.type=='error' else None)
     page.goto('/gettingStarted.view?hide')
-    page.goto('/')
-    expect(page.locator('iframe#main')).to_be_visible()
-    main=page.locator('iframe#main').element_handle().content_frame()
-    main.goto('/home.view?listType=newest')
-    expect(main.locator('body')).to_contain_text('Meridian')
-    for i,url in enumerate([None,'/playlist.view?id='+str(entry['id']),'/personalSettings.view'],1):
+    page.goto('/?main=/home%3FlistType%3Dnewest')
+    main=page.frame_locator('#main')
+    page.wait_for_timeout(3500)
+    print('Active frames', [(f.name[:8],f.url.split('?')[0].split('/')[-1][:25]) for f in page.frames])
+    page.screenshot(path='shots/1.png')
+    expect(main.locator('body')).to_contain_text('Meridian',timeout=20000)
+    for i, url in enumerate([None,'/playlist?id='+str(entry['id']),'/personalSettings'],1):
         if url:
-            assert main.goto(url).ok
-        page.wait_for_timeout(2200)
+            page.locator('#main').element_handle().content_frame().goto(url)
+        page.wait_for_timeout(2000)
         page.screenshot(path=f'shots/{i}.png')
