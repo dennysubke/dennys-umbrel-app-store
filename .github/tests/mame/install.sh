@@ -4,4 +4,4 @@ trap 'docker rm -fv desktop' EXIT
 curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:39101/ >/dev/null
 docker exec -u abc desktop sh -ec 'dpkg-query -W mame; /usr/games/mame -version; /usr/games/mame -listfull | grep -Ei "test pattern|generic terminal|electronic calculator|training board|logic trainer|test fixture|skeleton|hardware tester" | head -15'
 python .github/tests/mame/browser.py
-docker exec -u abc desktop sh -ec 'cd /config; /usr/games/mame ssem -video none -sound none -nothrottle -seconds_to_run 2 -skip_gameinfo;find /config -name "*avorite*" -o -name ssem.cfg'
+docker exec -u abc desktop sh -ec 'cd /config; /usr/games/mame ssem -video none -sound none -nothrottle -seconds_to_run 2 -skip_gameinfo;grep -i ssem .mame/ui/favorites.ini; test -s .mame/cfg/ssem.cfg'
