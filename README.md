@@ -825,7 +825,8 @@ This repository contains my custom Umbrel App Store. Unlike the official store, 
 | 788 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zitadel/logo.png" /> | [ZITADEL](https://github.com/zitadel/zitadel) | An identity provider for single sign-on, passkeys and access control | 8966 | Developer Tools |
 | 789 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-znc/logo.png" /> | [ZNC](https://github.com/znc/znc) | An IRC bouncer that keeps your chat sessions connected | 6830 | Social |
 | 790 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zoraxy/logo.png" /> | [Zoraxy Proxy Server](https://github.com/tobychui/zoraxy) | An efficient reverse proxy server with automated SSL management | 8400 | Networking |
-| 791 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/logo.png" /> | [Zulip](https://github.com/zulip/zulip) | A team chat app that organizes conversations by topic | 8958 | Social |
+| 791 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zotero/logo.png" /> | [Zotero](https://github.com/zotero/zotero) | A research library for references, notes and citations | 6833 | Files & Productivity |
+| 792 | <img height="30" src="https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-zulip/logo.png" /> | [Zulip](https://github.com/zulip/zulip) | A team chat app that organizes conversations by topic | 8958 | Social |
 
 🔄 All Apps are continually updated and new Apps are added over time.
 
