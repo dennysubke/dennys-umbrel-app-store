@@ -147,7 +147,7 @@ for phase in "${phases[@]}"; do
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
   downloads=$(host docker inspect "$service" | jq -er '.[0].Mounts[] | select(.Destination == "/data" and .RW == false) | .Source')
-  [[ $downloads == */storage/downloads ]]
+  [[ $downloads == /home/umbrel/umbrel/home/Downloads || $downloads == /home/umbrel/umbrel/data/storage/downloads ]]
   if [[ $phase == install ]]; then
     host bash -ec '
       cd "$1"
