@@ -19,7 +19,7 @@ website: https://calibre-ebook.com
 repo: https://github.com/kovidgoyal/calibre
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/kovidgoyal/calibre
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/634
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
