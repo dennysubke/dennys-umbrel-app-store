@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-1time
+name: 1time.io
+tagline: A private way to share passwords and files with expiring links
+category: files
+version: "1.5.2"
+port: 8495
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-1time/logo.png
+description: |-
+  Send a door code to a guest or share several documents without leaving a copy in a chat. Your browser encrypts the message or files before uploading them to your Umbrel. By default, the server allows one retrieval. You can set an expiry from one hour to 30 days, allow up to ten views or add a passphrase.
+
+  Need a password from someone else? Send a request link and open the reply in the browser you used to ask. My Secrets shows which links have been used and lets you revoke unused ones.
+
+  Open 1time.io over HTTPS from your Umbrel dashboard. Creating links requires Umbrel login by default. Recipients need the complete link, network access to this Umbrel and a trusted HTTPS connection. They do not need your Umbrel password. Local links only work where your Umbrel is reachable.
+
+  Keep links private. A recipient can save a copy. Some browsers also retain an encrypted copy for up to ten minutes after opening a link.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. The upstream 1.5.2 release updates Go and Alpine Linux. This package keeps link creation behind Umbrel login and stores encrypted uploads and Redis data on your Umbrel.
+
+  Full release notes at https://github.com/shingrus/1time.io/releases/tag/v1.5.2-fresh-gopher
+developer: shingrus
+website: https://1time.io/
+repo: https://github.com/shingrus/1time.io
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-1time/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-1time/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-1time/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
