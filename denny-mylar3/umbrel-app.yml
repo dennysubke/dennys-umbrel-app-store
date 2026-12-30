@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-mylar3
+name: Mylar3
+category: media
+version: "0.11.0"
+tagline: A comic library manager for tracking series and upcoming issues
+port: 6857
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mylar3/logo.png
+description: |-
+  Track upcoming issues, plan reading lists and organize a local comic collection. Mylar3 is a library manager, not a comic reader.
+
+  Use /comics for your library and /downloads for incoming files. Add your own Comic Vine API key in Settings before looking up series. Downloads need a separately configured provider and client. No subscription, content or credentials are included.
+releaseNotes: Initial community package for Mylar3 0.11.0 using the LinuxServer.io multiarch image. Includes persistent settings, a private library and an incoming folder behind Umbrel login.
+developer: MylarComics
+website: https://github.com/MylarComics/mylar3
+repo: https://github.com/linuxserver/docker-mylar3
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/666
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mylar3/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mylar3/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mylar3/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
