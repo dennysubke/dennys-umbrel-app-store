@@ -155,6 +155,7 @@ for phase in "${phases[@]}"; do
   fi
   host docker exec -u abc -e HOME=/config "$service" sh -ec '
     cd /exchange
+    pacman -Q darktable
     pacman -Q darktable | grep -F 5.6.2
     mkdir -p /config/ci-profile
     darktable-cli coffee.png "/config/$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
