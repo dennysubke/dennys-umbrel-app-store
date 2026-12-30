@@ -8,3 +8,12 @@ def verify(page, phase, fixture, version):
     page.wait_for_timeout(3000)
     print('Stream', len(frames), sum(frames), page.locator('canvas').count(),page.locator('video').count())
     assert sum(frames) > 16000, "No desktop stream"
+    if phase == 'restart':
+        page.wait_for_timeout(6500)
+        page.screenshot(path='shots/1.png')
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(3000)
+        page.screenshot(path='shots/2.png')
+        page.keyboard.press('Control+n')
+        page.wait_for_timeout(4500)
+        page.screenshot(path='shots/3.png')
