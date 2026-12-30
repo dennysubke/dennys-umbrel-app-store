@@ -19,7 +19,7 @@ website: https://www.freecad.org
 repo: https://github.com/FreeCAD/FreeCAD
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/FreeCAD/FreeCAD
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/638
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
