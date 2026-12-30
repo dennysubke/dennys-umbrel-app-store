@@ -157,8 +157,8 @@ for phase in "${phases[@]}"; do
     cd /exchange
     pacman -Q darktable | grep -F 5.6.2
     mkdir -p /config/ci-profile
-    darktable-cli coffee.png "$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
-    test -s "$1.jpg"' app "$phase"
+    darktable-cli coffee.png "/config/$1.jpg" --width 480 --core --disable-opencl --configdir /config/ci-profile
+    test -s "/config/$1.jpg"' app "$phase"
   printf '%s\n' "$password" | python3 -u .github/tests/darktable/browser.py "$domain" "$phase" "$fixture" "$version"
 
   if [[ $phase != restart && $version == "$target" ]]; then
