@@ -10,14 +10,21 @@ def verify(page, phase, fixture, version):
     assert sum(frames) > 16000, "No desktop stream"
     page.keyboard.press('Escape')
     page.wait_for_timeout(1000)
-    page.keyboard.press('Alt+q')
-    page.keyboard.press('Control+a')
-    page.keyboard.type('ftp://127.0.0.1:2121',delay=70)
+    def field(x,y,value):
+        page.mouse.click(x,y)
+        page.keyboard.press('Control+a')
+        page.keyboard.type(value,delay=125)
+        page.wait_for_timeout(300)
+    field(245,276,'/exchange')
     page.keyboard.press('Enter')
-    page.wait_for_timeout(1800)
-    page.keyboard.press('Enter')
+    page.wait_for_timeout(1000)
+    field(105,131,'127.0.0.1')
+    field(660,131,'2121')
+    page.mouse.click(767,130)
     page.wait_for_timeout(2400)
-    for i, key in enumerate([None,'Control+s','Control+o'],1):
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(4200)
+    for i, key in enumerate([None,'Control+s','F3'],1):
         if key:
             page.keyboard.press(key)
             page.wait_for_timeout(1400)
