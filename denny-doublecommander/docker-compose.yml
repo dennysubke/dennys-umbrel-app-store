@@ -35,6 +35,8 @@ services:
         if [ "$$(stat -c '%u:%g' /exchange)" = '0:0' ] && [ -z "$$(ls -A /exchange)" ]; then
           chown 1000:1000 /exchange
         fi
+        printf '%s\n' 'doublecmd /exchange /config' > /defaults/autostart_wayland
+        printf '%s\n' 'doublecmd /exchange /config' > /defaults/autostart
         exec /init
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
