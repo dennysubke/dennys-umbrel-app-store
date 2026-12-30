@@ -19,7 +19,7 @@ website: https://github.com/shundhammer/qdirstat
 repo: https://github.com/shundhammer/qdirstat
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/shundhammer/qdirstat
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/639
 dependencies: []
 permissions: [STORAGE_DOWNLOADS]
 gallery:
