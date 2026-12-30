@@ -43,3 +43,7 @@ def verify(page, phase, fixture, version):
             chord('Control','PageDown')
             page.wait_for_timeout(3000)
             page.screenshot(path=f'shots/{j+2}.png')
+            if j in [0,2,3]:
+                page.mouse.move(896,325)
+                chord('Shift','Alt','KeyZ')
+                page.screenshot(path=f'shots/v{j}.png')
