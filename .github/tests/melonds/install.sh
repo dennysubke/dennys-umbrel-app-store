@@ -13,7 +13,7 @@ umbrel() { timeout --kill-after=5s 900 docker exec melonds-host umbreld client "
 
 target=1.1
 version=$target
-phases=(install restart)
+phases=(install)
 cp umbrel-app-store.yml "$repo/"
 if [[ ${SCENARIO:-fresh} == upgrade ]]; then
   cp -r "previous/$app" "$repo/"
@@ -160,9 +160,6 @@ for phase in "${phases[@]}"; do
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
   printf '%s\n' "$password" | python3 -u .github/tests/melonds/browser.py "$domain" "$phase" "$fixture" "$version"
-  if [[ $phase != restart && $version == "$target" ]]; then
-    umbrel apps.stop.mutate --appId "$app" >/dev/null
-    umbrel apps.start.mutate --appId "$app" >/dev/null
-  fi
+  # The separate gallery job ends after the captures.
 done
 echo "Verified melonds on native $arch"

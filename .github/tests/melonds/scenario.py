@@ -109,7 +109,9 @@ def verify(page,phase,fixture,version):
         page.wait_for_timeout(3000)
         snap('chart')
         for name,offset in [('input',1),('video',2),('emulation',0)]:
-            for key in ['F10','ArrowRight','ArrowRight','ArrowRight','ArrowDown']+['ArrowDown']*offset+['Enter']:
+            page.mouse.click(168,42)
+            page.wait_for_timeout(500)
+            for key in ['Home']+['ArrowDown']*offset+['Enter']:
                 page.keyboard.press(key)
                 page.wait_for_timeout(200)
             snap(name)
