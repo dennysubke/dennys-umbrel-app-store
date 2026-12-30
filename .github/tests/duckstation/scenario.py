@@ -23,4 +23,11 @@ def capture(p):
         p.screenshot(path='shots/'+name+'.png')
     shot('start')
     for index,key in enumerate(['Alt+n','Alt+n','y','Alt+n','y','Alt+n','Alt+n','Alt+n','Alt+n','Alt+n','Alt+f','Alt+t']):
-        shot(str(index),key)
+        p.keyboard.press(key,delay=105)
+        p.wait_for_timeout(650)
+    shot('editor','c')
+    p.keyboard.press('Escape')
+    shot('settings','Alt+s')
+    p.keyboard.press('Escape')
+    p.keyboard.press('Alt+t')
+    shot('controller','t')
