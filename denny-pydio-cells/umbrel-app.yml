@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-pydio-cells
+name: Pydio Cells
+category: files
+version: "5.1.2"
+tagline: A private workspace for files and team collaboration
+port: 6829
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pydio-cells/logo.png
+description: |-
+  Organize documents in personal and shared workspaces. Browse files, create folders and manage access for other Cells users in the browser. Files and metadata stay in the app data on your Umbrel.
+
+  Give the first start several minutes, then sign in as admin with the initial password shown by Umbrel. Change it in your profile. Use the Umbrel hostname and HTTPS. Anyone following a shared link must also pass the Umbrel login.
+releaseNotes: Initial Pydio Cells 5.1.2 package with LinuxServer.io ls224 and an isolated MariaDB database.
+developer: Pydio
+website: https://pydio.com
+repo: https://github.com/pydio/cells
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/632
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pydio-cells/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pydio-cells/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pydio-cells/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true

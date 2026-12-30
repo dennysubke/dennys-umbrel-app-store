@@ -1,0 +1,10 @@
+#!/usr/bin/with-contenv bash
+set -eu
+args=(--site_bind 0.0.0.0:8080 --site_external "$EXTERNALURL" --site_no_tls)
+if s6-setuidgid abc /app/cells admin config check >/dev/null 2>&1; then
+    unset INITIAL_ADMIN CELLS_DB_PASSWORD
+    set -- start --log=production
+else
+    set -- configure --yaml /etc/cells-install.yml
+fi
+exec s6-notifyoncheck -d -n 300 -w 1000 -c 'nc -z localhost 8080' s6-setuidgid abc /app/cells "$@" "${args[@]}"

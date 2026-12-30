@@ -1,0 +1,8 @@
+frontendlogin: admin
+frontendpassword: {$INITIAL_ADMIN}
+dbconnectiontype: tcp
+dbtcphostname: database
+dbtcpport: 3306
+dbtcpname: cells
+dbtcpuser: cells
+dbtcppassword: {$CELLS_DB_PASSWORD}
