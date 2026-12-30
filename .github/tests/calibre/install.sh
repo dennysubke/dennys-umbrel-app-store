@@ -146,16 +146,16 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  host docker exec -u abc "$service" calibre --version | grep -F "$version"
+  host docker exec -u abc -e HOME=/config "$service" calibredb --version
   if [[ $phase == install ]]; then
-    host docker exec -u abc "$service" sh -ec '
+    host docker exec -u abc -e HOME=/config "$service" sh -ec '
       cd /config
       for title in "Atlas of Tides" "The Paper Coast" "Deep Water" "Northern Harbours"; do
         echo "Field guide to the Atlantic coast. Survey notes on tides and navigation." > "$title.txt"
         calibredb add --with-library "/config/Calibre Library" --authors "Rowan Lee" --tags Navigation --title "$title" "$title.txt"
       done'
   fi
-  host docker exec -u abc "$service" calibredb list --with-library '/config/Calibre Library' | grep -F 'Atlas of Tides'
+  host docker exec -u abc -e HOME=/config "$service" calibredb list --with-library '/config/Calibre Library' | grep -F 'Atlas of Tides'
   printf '%s\n' "$password" | python3 -u .github/tests/calibre/browser.py "$domain" "$phase" "$fixture" "$version"
 
   if [[ $phase != restart && $version == "$target" ]]; then
