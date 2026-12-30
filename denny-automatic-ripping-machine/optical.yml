@@ -1,0 +1,11 @@
+services:
+  access:
+    group_add: ["${APP_DARM_GROUP:?}"]
+    devices:
+      - "/dev/${APP_DARM_SR:?}:/dev/${APP_DARM_SR:?}:r"
+    volumes:
+      - type: bind
+        source: /run/udev/data
+        target: /run/udev/data
+        read_only: true
+        bind: {create_host_path: false}
