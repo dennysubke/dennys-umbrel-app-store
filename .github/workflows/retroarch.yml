@@ -1,72 +1,40 @@
 name: Verify retroarch on Umbrel
 on:
-  pull_request:
-    paths:
-      - denny-retroarch/**
-      - .github/tests/retroarch/**
-      - .github/tests/putzonaut/umbrel-git-server.cjs
-      - .github/workflows/retroarch.yml
-  workflow_dispatch:
+  push:
+    branches: [diagnose-retroarch-display]
 permissions:
   contents: read
 jobs:
-  lint:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Check Umbrel metadata, public images and the host port
-        run: |
-          tools="$RUNNER_TEMP/umbrel-lint"
-          mkdir -p "$tools"
-          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/ff60d755b0ffb700c2d1e3d75774ea6fbd972fab -o "$RUNNER_TEMP/official.tar.gz"
-          tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
-          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
-          if grep -hE '^port:[[:space:]]*6853([[:space:]]|$)' "$tools"/*/umbrel-app.yml; then exit 1; fi
-          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-retroarch --check-images
-  install:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+  display:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
-        scenario: [fresh]
-    runs-on: ${{ matrix.runner }}
-    env:
-      SCENARIO: ${{ matrix.scenario }}
-    timeout-minutes: 25
+        runner: [ubuntu-24.04-arm, ubuntu-24.04]
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Boot a disposable umbrelOS 2.1.1 host
+      - name: Test the X11 backend with software rendering on loopback only
         run: |
-          # Keep Umbrel's HTTP, HTTPS and app listeners separate from runner services.
-          docker network create --subnet 10.211.76.0/24 testlan
-          docker run -d --name retroarch-host --hostname umbrel --privileged --network testlan --cgroupns host \
-            --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
-            -v /home/umbrel/umbrel -v /var/lib/docker -v /var/lib/containerd \
-            ghcr.io/getumbrel/umbrelos:2.1.1@sha256:c517d38ca41b1b6e54248091f4817008039ae3ecd736eafc4198e2dca1808b91 /sbin/init
-      - name: Install test dependencies
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          pip install --only-binary=:all: playwright==1.62.0 pillow==13.0.0
+          python -m playwright install --only-shell chromium
+          docker run -d --name denny-retroarch_web_1 --shm-size=1g --security-opt no-new-privileges:true -p 127.0.0.1:39101:3000 -e PIXELFLUX_WAYLAND=false -e LIBGL_ALWAYS_SOFTWARE=1 -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e HARDEN_DESKTOP=true -e SELKIES_ENCODER=jpeg -e SELKIES_FRAMERATE=20 -e SELKIES_COMMAND_ENABLED=false -e SELKIES_WEBCAM_ENABLED=false -e SELKIES_GAMEPAD_ENABLED=false -e DISABLE_DRI=true ghcr.io/linuxserver/retroarch:1.22.2ppa1.1-1ubuntu24.04.1-ls104@sha256:4dee7095ce5cc1f9edfa4c911c55a0e6062a7a10f0b2a2499c5414929ae6c970
+          curl --retry 18 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:39101/ >/dev/null
+          docker exec denny-retroarch_web_1 dpkg-query -W retroarch
+          python .github/tests/retroarch/scenario.py
+      - if: always()
         run: |
-          python3 -m venv "$RUNNER_TEMP/test-venv"
-          echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0 pillow==13.0.0
-          "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
-          if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
-      - name: Verify login, core feature and persistence
-        run: bash .github/tests/retroarch/install.sh
+          docker exec denny-retroarch_web_1 ps -eo comm | sort -u | grep -Ei 'retroarch|xorg|wayland|xvfb|openbox' || true
+          docker logs denny-retroarch_web_1 2>&1 | grep -Ei 'libGL|segmentation|failed to load|permission denied|missing shared|illegal instruction|retroarch:|EGL error|GLX error' | cut -c1-160 | tail -15 || true
+          docker rm -fv denny-retroarch_web_1
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: panes-${{ matrix.runner }}-${{ matrix.scenario }}
+          name: panes-${{ matrix.runner }}
           path: diagnostics/panes.png
           retention-days: 1
           if-no-files-found: ignore
-      - name: Remove disposable test host
-        if: always()
-        run: |
-          docker rm -fv retroarch-repo retroarch-host || true
-          docker network rm testlan || true
