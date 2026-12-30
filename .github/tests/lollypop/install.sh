@@ -151,7 +151,7 @@ actual=list(versions(result))
 print("installed Lollypop",actual)
 assert actual==[sys.argv[1]]' "$version-r0"
   music=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/config/Music"}}{{.Source}}{{end}}{{end}}' "$service")
-  [[ $music == */data/storage/downloads/Lollypop ]]
+  [[ $music == /home/umbrel/umbrel/home/Downloads/Lollypop ]]
   host docker exec -u abc "$service" test ! -w /config/Music
   if [[ $phase == install ]]; then
     mkdir -p "$fixture/records"
