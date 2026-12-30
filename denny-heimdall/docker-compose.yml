@@ -1,0 +1,40 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-heimdall_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/linuxserver/heimdall:v2.8.9-ls379@sha256:0f00529a3cc34bcf5f05b0f2d6908e91af61d05239e49b9825c9bb74ae78c032
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: UTC
+      FORCE_HTTPS: 'true'
+      SESSION_COOKIE: denny_heimdall_session
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 7 http://127.0.0.1/ >/dev/null
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
