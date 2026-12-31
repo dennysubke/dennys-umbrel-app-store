@@ -1,0 +1,1 @@
+Requires a separate Klipper printer with authenticated Moonraker over trusted HTTPS and WSS. Allow the exact Fluidd origin in Moonraker. Plain HTTP endpoints are not supported. Printer settings and jobs stay on the printer.
