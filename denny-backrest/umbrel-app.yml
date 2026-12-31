@@ -19,7 +19,7 @@ website: https://garethgeorge.github.io/backrest/
 repo: https://github.com/garethgeorge/backrest
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/garethgeorge/backrest
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/673
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
