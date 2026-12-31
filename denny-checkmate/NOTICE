@@ -1,0 +1,1 @@
+Open the web container terminal and run printenv SETUP_TOKEN privately for first registration. Use the Umbrel HTTPS hostname. MongoDB 8 requires AVX on x86 or ARMv8.2-A or newer on ARM.

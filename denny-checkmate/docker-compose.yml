@@ -1,0 +1,122 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-checkmate_web_1
+      APP_PORT: 52345
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/bluewave-labs/checkmate:v4.4.0@sha256:de55a2836efb55879c3011e1d6e8a28f14c43615b8d0cf72f8a3bb1fa685e198
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      CLIENT_HOST: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      DB_CONNECTION_STRING: mongodb://db:27017/uptime_db
+      SETUP_TOKEN: ${APP_DENNY_CHECKMATE_SETUP_TOKEN:?Missing APP_DENNY_CHECKMATE_SETUP_TOKEN}
+      JWT_SECRET: ${APP_DENNY_CHECKMATE_JWT_SECRET:?Missing APP_DENNY_CHECKMATE_JWT_SECRET}
+      ENCRYPTION_KEY: ${APP_DENNY_CHECKMATE_ENCRYPTION_KEY:?Missing APP_DENNY_CHECKMATE_ENCRYPTION_KEY}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:52345/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+    - /bin/sh
+    - -ec
+    command:
+    - 'ENCRYPTION_KEY=$$(node -e ''process.stdout.write(require("node:crypto").createHash("sha256").update(process.env.ENCRYPTION_KEY).digest("base64"))'')
+
+      export ENCRYPTION_KEY
+
+      exec node dist/index.js
+
+      '
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      disable: true
+    volumes:
+    - ${APP_DATA_DIR}/data/mongo:/mongo
+    - ${APP_DATA_DIR}/data/configdb:/configdb
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - "for dir in /mongo /configdb; do\n  owner=999:999\n  case \"$$(stat -c '%u:%g' \"$$dir\")\" in\n    \"$$owner\") : ;;\n    0:0|1000:1000) chown \"$$owner\" \"$$dir\" ;;\n    *)\
+      \ exit 1 ;;\n  esac\ndone\n"
+    command: []
+  db:
+    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    command:
+    - mongod
+    - --bind_ip_all
+    user: 999:999
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    networks:
+    - backend
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/mongo:/data/db
+    - ${APP_DATA_DIR}/data/configdb:/data/configdb
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - 'quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      HOME: /tmp
+      MONGOSH_DISABLE_TELEMETRY: '1'
+networks:
+  frontend: {}
+  backend:
+    internal: true

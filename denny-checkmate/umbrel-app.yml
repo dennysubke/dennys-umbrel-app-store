@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-checkmate
+name: Checkmate
+category: networking
+version: "4.4.0"
+tagline: An uptime monitor for websites and services
+port: 6935
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-checkmate/logo.png
+description: |-
+  Checkmate checks whether a service responds and records how long it takes. Add an HTTP monitor for a website you manage, compare its response times with your other endpoints and open the individual check history to investigate downtime.
+
+  Use the setup token from the web container terminal to register the first administrator. The dashboard and status pages stay behind Umbrel login. Use HTTP checks, not Docker socket monitoring or privileged ping.
+releaseNotes: Monitor groups organize long lists into collapsible sections. A setup token protects the first administrator account. Login and registration now render independently of the initial server response.
+developer: BlueWave Labs
+website: https://checkmate.so
+repo: https://github.com/bluewave-labs/Checkmate
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/bluewave-labs/Checkmate
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-checkmate/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-checkmate/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-checkmate/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
