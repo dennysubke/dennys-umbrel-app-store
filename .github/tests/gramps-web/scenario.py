@@ -30,9 +30,9 @@ def check(p,phase):
     except Exception:
         raise RuntimeError('Owner setup or login failed') from None
     api=p.request
-    r=api.post('/api/token/',data={'username':owner,'password':secret})
-    assert r.ok,r.status
-    headers={'Authorization':'Bearer '+r.json()['access_token']}
+    # The UI just authenticated. Do not send a second login in the same rate-limit window.
+    p.wait_for_function("Boolean(localStorage.getItem('access_token'))",timeout=30000)
+    headers={'Authorization':'Bearer '+p.evaluate("localStorage.getItem('access_token')")}
     def send(path,data=None):
         assert path.startswith('/api/')
         res=api.get(path,headers=headers) if data is None else api.post(path,headers=headers,data=data)
