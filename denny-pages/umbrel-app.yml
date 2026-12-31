@@ -4,7 +4,7 @@ name: Pages
 tagline: A static website host with a browser-based editor
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-pages/logo.png
 category: developer
-version: "0.1.3"
+version: "0.1.4"
 port: 8377
 description: >-
   Pages turns your Umbrel into a private, beautifully designed platform for publishing static websites. Start with a professionally crafted template, import an existing project as a ZIP archive, or build a site from scratch by uploading and editing HTML, CSS, JavaScript, JSON, Markdown, and other text-based files directly in your browser. Every change can be reviewed instantly through the integrated live preview.
@@ -27,13 +27,13 @@ submission: https://github.com/getumbrel/umbrel-apps/pull/5930
 repo: https://github.com/dennysubke/pages
 support: https://github.com/dennysubke/pages/issues
 releaseNotes: >-
-  This privacy update isolates each independent Onion address so it serves only its own published website. Your existing websites, Onion keys and addresses are preserved.
+  Custom error pages now return HTTP 404 for both GET and HEAD requests. This helps search engines and link checkers recognize missing pages. Successful SPA fallbacks still return HTTP 200.
 
 
-  If you turned off automatic service restoration, select Enable in the site's Sharing tab after the update.
+  Your sites, settings, backups and Onion addresses are preserved.
 
 
-  Full release notes at https://github.com/dennysubke/pages/releases/tag/v0.1.3
+  Full release notes at https://github.com/dennysubke/pages/releases/tag/v0.1.4
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-pages/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-pages/2.webp
