@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-econumo
+name: Econumo
+category: finance
+version: "1.10.0"
+tagline: A household budget for planning expenses and savings together
+port: 6909
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-econumo/logo.png
+description: |-
+  Decide how much to set aside for a holiday, track spending from individual accounts and compare planned amounts with actual expenses. Use different currencies for different accounts and invite another Econumo user on the same instance into a shared budget.
+
+  Choose Sign up to create a local account with your own password. Each participant needs authenticated access to Umbrel. This package stores your ledger in SQLite and does not connect to a bank.
+releaseNotes: This release includes a built-in currency catalog for self-hosted servers and support for connected apps. The latter are disabled here to keep financial data local.
+developer: Dmitry Kuznetsov
+website: https://econumo.com
+repo: https://github.com/econumo/econumo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/econumo/econumo
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-econumo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-econumo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-econumo/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
