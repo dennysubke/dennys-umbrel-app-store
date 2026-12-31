@@ -1,0 +1,64 @@
+import re, secrets, time
+
+def observe(p):
+    p.add_init_script("""window.renderFrames=0;
+        const Native=window.WebSocket;
+        window.WebSocket=class extends Native {constructor(...a){super(...a);
+          if(this.url.includes('/_blazor'))this.addEventListener('message',()=>{window.renderFrames++})}}
+        """)
+    p.reload()
+
+def setup(p,password):
+    p.get_by_text('Welcome to Muxarr',exact=True).wait_for()
+    p.wait_for_function("()=>window.renderFrames>=3")
+    p.locator('input[type=text]').first.fill('studio')
+    for i in range(2):p.locator('input[type=password]').nth(i).fill(password)
+    p.locator('input[type=password]').last.blur()
+    p.get_by_role('button',name='Next',exact=True).click()
+    p.get_by_text('Connect Sonarr & Radarr',exact=True).wait_for(timeout=10000)
+    p.get_by_role('button',name='Skip',exact=True).click()
+    p.get_by_role('button',name='Create Profile',exact=True).click()
+    p.wait_for_url(re.compile('/(settings/profile|login)'),timeout=15000)
+    print('setup saved')
+
+def login(p,password):
+    p.goto('/settings/profile/0')
+    p.locator('#username').fill('studio')
+    p.locator('#password').fill(password)
+    p.get_by_role('button',name='Sign in').click()
+    p.wait_for_url(re.compile('/$'))
+    print('signed in')
+
+def profile(p):
+    p.goto('/settings/profile/0')
+    p.locator('#profile-name').wait_for()
+    p.wait_for_function("()=>window.renderFrames>=3")
+    p.locator('#profile-name').fill('Coastal edits')
+    p.locator('#profile-name').blur()
+    p.get_by_role('button',name='Add Directory',exact=True).click()
+    p.locator('.modal .btn-close').click(timeout=10000)
+    folder=p.locator('.input-group input[type=text]:visible').first
+    folder.fill('/media');folder.blur()
+    p.get_by_role('button',name='Save Settings & Scan',exact=True).click()
+    p.wait_for_url(re.compile('/settings$'),timeout=15000)
+    print('profile saved')
+
+def scan(p):
+    for _ in range(22):
+        p.goto('/library')
+        link=p.locator('a[href^="/library/"]').filter(has_text='Coast').first
+        try:link.wait_for(timeout=1700);break
+        except Exception:continue
+    else:raise AssertionError('missing media')
+    link.click()
+    p.get_by_text('Media Tracks',exact=True).wait_for()
+    print('tracks',p.locator('body').inner_text().lower().count('aac'))
+
+def capture(p,mode,shot):
+    password=secrets.token_urlsafe(24)
+    observe(p)
+    setup(p,password)
+    login(p,password)
+    profile(p)
+    scan(p)
+    shot('tracks')
