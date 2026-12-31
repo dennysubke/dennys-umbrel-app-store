@@ -1,0 +1,136 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-gramps-web_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/gramps-project/grampsweb:26.12.1@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      GRAMPSWEB_TREE: Family Archive
+      GRAMPSWEB_DISABLE_TELEMETRY: 'True'
+      GRAMPSWEB_CELERY_CONFIG__broker_url: redis://queue:6379/0
+      GRAMPSWEB_CELERY_CONFIG__result_backend: redis://queue:6379/0
+      GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://queue:6379/1
+      GUNICORN_NUM_WORKERS: '2'
+      GRAMPSWEB_BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      GRAMPSWEB_SECRET_KEY: ${APP_DENNY_GRAMPS_WEB_GRAMPSWEB_SECRET_KEY:?Missing APP_DENNY_GRAMPS_WEB_GRAMPSWEB_SECRET_KEY}
+    cap_drop:
+    - ALL
+    init: true
+    volumes:
+    - ${APP_DATA_DIR}/data/users:/app/users
+    - ${APP_DATA_DIR}/data/index:/app/indexdir
+    - ${APP_DATA_DIR}/data/thumbnails:/app/thumbnail_cache
+    - ${APP_DATA_DIR}/data/cache:/app/cache
+    - ${APP_DATA_DIR}/data/trees:/root/.gramps/grampsdb
+    - ${APP_DATA_DIR}/data/media:/app/media
+    - ${APP_DATA_DIR}/data/temporary:/tmp
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/',timeout=5).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      queue:
+        condition: service_healthy
+  queue:
+    image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    restart: on-failure
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/queue:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - valkey-cli
+      - ping
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  worker:
+    image: ghcr.io/gramps-project/grampsweb:26.12.1@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      GRAMPSWEB_TREE: Family Archive
+      GRAMPSWEB_DISABLE_TELEMETRY: 'True'
+      GRAMPSWEB_CELERY_CONFIG__broker_url: redis://queue:6379/0
+      GRAMPSWEB_CELERY_CONFIG__result_backend: redis://queue:6379/0
+      GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://queue:6379/1
+      GUNICORN_NUM_WORKERS: '2'
+      GRAMPSWEB_BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      GRAMPSWEB_SECRET_KEY: ${APP_DENNY_GRAMPS_WEB_GRAMPSWEB_SECRET_KEY:?Missing APP_DENNY_GRAMPS_WEB_GRAMPSWEB_SECRET_KEY}
+    cap_drop:
+    - ALL
+    init: true
+    volumes:
+    - ${APP_DATA_DIR}/data/users:/app/users
+    - ${APP_DATA_DIR}/data/index:/app/indexdir
+    - ${APP_DATA_DIR}/data/thumbnails:/app/thumbnail_cache
+    - ${APP_DATA_DIR}/data/cache:/app/cache
+    - ${APP_DATA_DIR}/data/trees:/root/.gramps/grampsdb
+    - ${APP_DATA_DIR}/data/media:/app/media
+    - ${APP_DATA_DIR}/data/temporary:/tmp
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - celery -A gramps_webapi.celery inspect ping -d celery@$$HOSTNAME --timeout 8 | grep -q pong
+      interval: 90s
+      timeout: 25s
+      start_period: 90s
+      retries: 4
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      queue:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    command:
+    - celery
+    - -A
+    - gramps_webapi.celery
+    - worker
+    - --loglevel=WARNING
+    - --concurrency=2
+networks:
+  frontend: {}
+  backend:
+    internal: true
