@@ -1,0 +1,210 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-retrom_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  db:
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    image: postgres:16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
+    network_mode: none
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_RETROM_POSTGRES_PASSWORD:?Missing APP_DENNY_RETROM_POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-local=peer
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command:
+    - postgres
+    - -c
+    - listen_addresses=
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/data/socket:/run/postgresql
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/retrom.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - test "$$(cat /proc/1/comm)" = postgres && pg_isready -U postgres -d retrom
+      interval: 5s
+      timeout: 4s
+      retries: 25
+  prepare:
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    image: crazymax/7zip:26.06@sha256:d42eef7462c70095f630d7dc2d3aa616be1db7ac3a735cd8eb5c56b847e84170
+    network_mode: none
+    user: 0:0
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    restart: 'no'
+    read_only: true
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/app/config
+    - ${APP_DATA_DIR}/data/server:/app/data
+    - ${UMBREL_ROOT}/data/storage/downloads/Retrom:/app/library
+    entrypoint:
+    - sh
+    - -ec
+    - "chown 33:33 /app/config /app/data\nif [ \"$$(stat -c '%u:%g' /app/library)\" = '0:0' ]; then\n  entries=$$(ls -A /app/library)\n  if [\
+      \ -z \"$$entries\" ]; then chown 1000:1000 /app/library; fi\nfi"
+  fetch:
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    cap_drop:
+    - ALL
+    user: '33:33'
+    read_only: true
+    image: ghcr.io/jmberesford/retrom-service:0.8.4@sha256:840c8f8da77f366a0b658661913352b860e5388d009ca4925f560ea6d200ffe5
+    restart: on-failure:2
+    networks:
+    - outbound
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    working_dir: /app/data
+    volumes:
+    - ${APP_DATA_DIR}/data/server:/app/data
+    - ${APP_DATA_DIR}/data/config:/app/config
+    - ${APP_DATA_DIR}/config.json:/seed.json:ro
+    - ${APP_DATA_DIR}/fetch.cjs:/fetch.cjs:ro
+    entrypoint:
+    - sh
+    - -ec
+    - if [ ! -e /app/config/config.json ]; then cp /seed.json /app/config/config.json; fi; exec node /fetch.cjs
+  unpack:
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    cap_drop:
+    - ALL
+    user: '33:33'
+    read_only: true
+    image: crazymax/7zip:26.06@sha256:d42eef7462c70095f630d7dc2d3aa616be1db7ac3a735cd8eb5c56b847e84170
+    network_mode: none
+    restart: 'no'
+    depends_on:
+      fetch:
+        condition: service_completed_successfully
+    working_dir: /app/data
+    volumes:
+    - ${APP_DATA_DIR}/data/server:/app/data
+    - ${APP_DATA_DIR}/extract.sh:/extract.sh:ro
+    entrypoint:
+    - sh
+    - /extract.sh
+  catalog:
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    cap_drop:
+    - ALL
+    user: '33:33'
+    read_only: true
+    image: ghcr.io/jmberesford/retrom-service:0.8.4@sha256:840c8f8da77f366a0b658661913352b860e5388d009ca4925f560ea6d200ffe5
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    group_add:
+    - '1000'
+    depends_on:
+      unpack:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    networks:
+    - backend
+    working_dir: /tmp
+    tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/app/config
+    - ${APP_DATA_DIR}/data/server:/app/data
+    - ${APP_DATA_DIR}/data/socket:/run/postgresql:ro
+    - ${UMBREL_ROOT}/data/storage/downloads/Retrom:/app/library:ro
+    entrypoint:
+    - /app/retrom-service
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:5101/web/').then(r=>process.exit(r.ok?0:1))
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    user: 101:101
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/web/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      catalog:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+    - /tmp:rw,noexec,nosuid,size=128m,mode=1777
+    volumes:
+    - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    entrypoint:
+    - nginx
+    - -g
+    - daemon off;
+networks:
+  frontend: {}
+  backend:
+    internal: true
+  outbound: {}
