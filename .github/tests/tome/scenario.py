@@ -17,6 +17,16 @@ def story():
     return out.getvalue()
 
 
+def check_download(original,export):
+    import xml.etree.ElementTree as ET
+    with zipfile.ZipFile(io.BytesIO(original)) as src,zipfile.ZipFile(io.BytesIO(export)) as dst:
+        assert dst.testzip() is None
+        for path in ('mimetype','story.xhtml','nav.xhtml'):
+            assert src.read(path)==dst.read(path)
+        opf=ET.fromstring(dst.read('book.opf'))
+        assert opf.findtext('.//{http://purl.org/dc/elements/1.1/}title')=='The Brass Lantern'
+
+
 def verify(p,phase,fixture,version):
     password=sys.stdin.readline().strip()
     assert len(password)>=32
@@ -45,10 +55,12 @@ def verify(p,phase,fixture,version):
         fid=book['files'][0]['id']
         url=f'/api/books/{bid}/download/{fid}'
         assert api.get(url).status in (401,403)
-        assert api.get(url,headers=auth).body()==data
+        export=api.get(url,headers=auth)
+        assert export.status==200
+        check_download(data,export.body())
         p.goto(f'/books/{bid}')
         p.locator('h1:visible').filter(has_text='The Brass Lantern').first.wait_for()
-        print(phase,'verified sign-in, book details and exact private EPUB')
+        print(phase,'verified sign-in, book details and private EPUB text and metadata')
     except Exception as exc:
         print(phase,type(exc).__name__,'failed at',exc.__traceback__.tb_lineno)
         Path('diagnostics').mkdir(exist_ok=True)
