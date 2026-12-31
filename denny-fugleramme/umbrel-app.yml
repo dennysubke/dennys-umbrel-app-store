@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-fugleramme
+name: Fugleramme
+category: media
+version: "1.3.0"
+tagline: An illustrated bird frame for recent acoustic detections
+port: 6889
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fugleramme/logo.png
+description: |-
+  Turn local bird detections into a changing natural history print. When a new species sings outside, a period illustration can join the flock on your screen. Show the most recent visitor or arrange a whole day of sightings on one page.
+
+  Open /admin on the app address to connect an existing BirdNET-Go detector or choose a public BirdWeather station. Set a time window, choose your labels and adjust the layout for a browser display. The frame does not record audio itself.
+releaseNotes: Fugleramme 1.3.0 includes a security fix and improves the outlines of white birds on small displays. It also lets you number birds without displaying a list of names.
+developer: Arne Giacomo Munthe-Kaas
+website: https://github.com/arnegiacomo/fugleramme
+repo: https://github.com/arnegiacomo/fugleramme
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/arnegiacomo/fugleramme
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fugleramme/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fugleramme/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fugleramme/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
