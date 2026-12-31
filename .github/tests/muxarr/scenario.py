@@ -8,18 +8,21 @@ def observe(p):
         """)
     p.reload()
 
+def interactive(p,selector):
+    p.wait_for_function("""s=>Array.from(document.querySelectorAll(s)).some(el=>
+        el.offsetWidth && Object.keys(el).some(key=>key.startsWith('_blazorEvents_')))""",arg=selector)
+
 def bind(p,field,value):
     field.wait_for()
     field.fill(value)
     start=p.evaluate('window.renderFrames')
-    field.dispatch_event('change')
     field.blur()
     p.wait_for_function('start=>window.renderFrames>start',arg=start,timeout=10000)
     assert field.input_value()==value
 
 def setup(p,password):
     p.get_by_text('Welcome to Muxarr',exact=True).wait_for()
-    p.wait_for_function("()=>window.renderFrames>=3")
+    interactive(p,'input[type=password]')
     p.locator('button.btn-primary:visible').filter(has_text='Next').click()
     p.get_by_text('Password is required.',exact=True).wait_for()
     assert p.locator('input[type=text]').first.input_value()=='admin'
@@ -45,7 +48,7 @@ def login(p,password):
 def profile(p):
     p.goto('/settings/profile/0')
     p.locator('#profile-name').wait_for()
-    p.wait_for_function("()=>window.renderFrames>=3")
+    interactive(p,'#profile-name')
     p.locator('button:visible').filter(has_text='Add Directory').click()
     p.locator('.modal .btn-close').click(timeout=10000)
     folder=p.locator('.input-group input[type=text]:visible').first
