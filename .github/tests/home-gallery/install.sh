@@ -140,7 +140,18 @@ for phase in "${phases[@]}"; do
   wait_for_service "$service"
   wait_for_service "${app}_api_1"
   host docker inspect "${app}_api_1" | jq -e '.[0] | .HostConfig.PortBindings | length == 0' >/dev/null
-  host docker exec "$service" sh -ec 'test ! -w /pictures; test -w /data; test ! -w /gallery.yml; test "$(id -u)" = 1000'
+  host docker exec "$service" node -e 'const fs=require("node:fs"),assert=require("node:assert/strict");
+    const mounts=fs.readFileSync("/proc/self/mountinfo","utf8").split("\n").map(line=>line.split(" "));
+    function check(path,mode){
+      const record=mounts.find(row=>row[4]===path);
+      assert(record,"missing mount "+path);
+      assert(record[5].split(",").includes(mode),"wrong mode for "+path);
+    }
+    assert.equal(process.getuid(),1000);
+    check("/pictures","ro");check("/gallery.yml","ro");check("/data","rw");
+    fs.accessSync("/pictures",fs.constants.R_OK|fs.constants.X_OK);
+    fs.accessSync("/gallery.yml",fs.constants.R_OK);
+    const probe=fs.mkdtempSync("/data/ci-");fs.rmdirSync(probe);'
   library=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/pictures"}}{{.Source}}{{end}}{{end}}' "$service")
   [[ $library == */data/storage/downloads/HomeGallery || $library == */home/Downloads/HomeGallery ]]
   if [[ $phase == install ]]; then
