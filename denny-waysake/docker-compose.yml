@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-waysake_web_1
+      APP_PORT: 8420
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/mariusfaitducode/waysake:0.2.0@sha256:bfdccb62ba6aa0f87b95e18dbbda9b15cc9199e44d05146b66c935ceabb72a14
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      WAYSAKE_PASSWORD: ${APP_PASSWORD}
+      WAYSAKE_PROFILES: Alex, Sam
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:8420/api/health'').then(r=>r.json()).then(j=>process.exit(j.ok && j.auth ? 0 : 1))'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

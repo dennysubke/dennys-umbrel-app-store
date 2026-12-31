@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-waysake
+name: Waysake
+category: media
+version: "0.2.0"
+tagline: A travel journal that groups photos into trips and stops
+port: 6883
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-waysake/logo.png
+description: |-
+  Follow a journey on a globe or browse the photos by date. Waysake reads dates and locations from your pictures, suggests stops and lets you review the import. Geocoding runs locally.
+
+  Enter the generated household password shown by Umbrel and choose a profile. Alex and Sam are shared labels, not separate private accounts. Anyone with access can see the same collection. Start with copies of a few geotagged photos and keep your originals elsewhere. Trip maps request external tiles from OpenFreeMap. The Umbrel login protects all routes, so direct mobile clients are not supported.
+releaseNotes: Initial community package for Waysake 0.2.0. Horizon introduces route colors drawn from your photos, a new viewer and the Where was it? game.
+developer: Mariusfaitducode
+website: https://waysake.com
+repo: https://github.com/Mariusfaitducode/waysake
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/690
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-waysake/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-waysake/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-waysake/3.webp
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
