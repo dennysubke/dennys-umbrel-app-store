@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
     def shot(name):
         p.evaluate('document.fonts.ready')
-        p.screenshot(path='shots/'+name+'.png',animations='disabled',mask=[p.locator('input,textarea')])
+        p.screenshot(path='shots/'+name+'.png',animations='disabled',mask=[p.locator('input,textarea' if name=='error' else 'input[type=password],input[name=setupToken]')])
     p.goto(url)
     try: capture(p,sys.argv[2],shot)
     except Exception:
