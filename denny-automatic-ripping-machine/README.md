@@ -2,20 +2,32 @@
 
 A disc ripper for audio CDs and home video DVDs
 
-**Experimental USB support · ARM 2.25.0 · Media · port 18999**
+**Experimental optical drive support · Umbrel 2.25.0-patch.1 · ARM 2.25.0 · Media · port 18999**
 
-Physical drive compatibility on umbrelOS is still unverified. Please report your drive model, Umbrel hardware, umbrelOS version and test result in [issue #207](https://github.com/dennysubke/dennys-umbrel-app-store/issues/207). Omit passwords, serial numbers and personal information.
+Please report the drive models, Umbrel hardware, umbrelOS version and test results in [issue #207](https://github.com/dennysubke/dennys-umbrel-app-store/issues/207). Physical compatibility depends on the drive and controller. Omit passwords, serial numbers and personal information.
 
-[Request #207](https://github.com/dennysubke/dennys-umbrel-app-store/issues/207) · [Upstream](https://github.com/automatic-ripping-machine/automatic-ripping-machine) · [User guide](https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki)
+[Upstream](https://github.com/automatic-ripping-machine/automatic-ripping-machine) · [User guide](https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki)
 
-## Start with one drive
+## Start with empty drives
 
-1. Attach one empty USB optical drive before starting the app. Avoid concurrent playback, USB passthrough to a VM and host automounts. Use an adequately powered drive.
-2. Keep Umbrel login enabled. Open the app over HTTPS and sign in as **admin** with the password displayed by Umbrel. Use a unique password if you change it. The displayed value is the initial one. Sessions expire on restart.
-3. In **Settings → General Info**, check the drive. Wait for the interface to be ready and leave the drive empty for at least six seconds. Insert a trusted audio CD or an unprotected home video DVD. Leave the default drive mode on Auto.
-4. Use **History** and **View Logs** to check the result. Wait for completion before the next disc. To trigger jobs manually, set ARM_AUTO to false in Umbrel and use **Settings → General Info → Manual**. Never unplug a running drive. Stop the app before changing hardware, then start it from Umbrel.
+1. Stop the app before changing hardware. Connect one or two optical drives before starting ARM. Internal SATA/ATAPI and external USB drives can stay connected together. Avoid concurrent playback, USB passthrough to a VM and host automounts. Use an adequately powered drive.
+2. Keep Umbrel login enabled. Open the app over HTTPS and sign in as **admin** with the password displayed by Umbrel. Sessions expire on restart. Updating preserves your existing password and data.
+3. In **Settings → General Info → Disk Drives**, check the drive list. Leave the trays empty for at least six seconds after startup. Leave each drive on Auto. Insert a trusted audio CD or an unprotected home video DVD in one drive. Use only material you are entitled to copy.
+4. Check **History** and **View Logs**. Wait for the job to finish and remove the disc before testing the other drive. To start jobs manually, set ARM_AUTO to false in Umbrel and click **Manual** on the desired drive in **Settings → General Info**.
 
-No compatible drive means web-only mode. This includes missing host metadata, a device outside the cdrom group, ambiguous drives or a SCSI peripheral other than type 5. If the drive is missing, stop the app in Umbrel, check the power and USB cable, disconnect other optical drives, then start the app with an empty drive. Do not fix missing permissions by granting host privileges. Use only material you are entitled to copy.
+## Missing drives
+
+Check the **ARM drive check** line in the Umbrel app logs. For example, `sr0=ata sr1=usb` means both devices passed the host checks. Only share that line for troubleshooting. A scan in ARM cannot add hardware to a running container.
+
+| Status | Meaning |
+| --- | --- |
+| `no-sr-devices` | Linux reported no supported optical device names at startup. Check power and connections with the app stopped. |
+| `no-block-device`, `not-optical`, `no-device-id` | The device node or its SCSI identity could not be verified. |
+| `unsupported-bus` | The device path does not identify a USB or ATA controller. |
+| `not-cdrom-group`, `no-udev-cdrom` | The expected cdrom group or host udev optical metadata is missing. |
+| `too-many-drives` | More than two eligible drives were found. Reduce the number before starting ARM. |
+
+With zero or more than two eligible drives, ARM opens in web-only mode. An ineligible device does not block a valid one. Keep the existing container restrictions in place. Stop and start ARM in Umbrel after any hardware changes.
 
 ## Storage
 
@@ -33,7 +45,7 @@ The launcher checks free space before starting a job. On the same filesystem it 
 
 ## Scope of this build
 
-The selected drive is mapped read-only. The launcher polls the Linux tray status and checks pyudev properties. Host udev records are readable when a drive is present, including unrelated device metadata. The application cannot modify the host udev database. A blank disc or an unsupported type should not start a job. Do not rely on detection of data DVDs, as the DVD flag alone does not establish a video filesystem.
+Each selected optical drive is mapped read-only. Independent tray checks feed a single running job. The launcher polls the Linux tray status and checks pyudev properties. Host udev records are readable when a drive is present, including unrelated device metadata. The application cannot modify the host udev database. A blank disc or an unsupported type should not start a job. Do not rely on detection of data DVDs, as the DVD flag alone does not establish a video filesystem.
 
 Video uses the direct HandBrake path with MAINFEATURE enabled, SKIP_TRANSCODE disabled and a 60-second minimum track duration. The upstream title scan can still select several tracks. Keep those settings. Disc labels supply fallback names, and manual editing is possible during the waiting period. No kernel mount, mounted-disc metadata lookup or poster extraction is required. Audio uses abcde and MusicBrainz. Metadata requests and optional notifications can leave the server. Treat settings and abcde configuration as trusted administrator input.
 
@@ -41,4 +53,4 @@ The app gets no generic SCSI devices. Blu-ray, encrypted media, data archives, h
 
 ## Maintenance
 
-Keep the OCI index pinned. Check both platform manifests and review the Python adapter against each upstream change. The adapter checks VERSION and is copied through the top-level template mechanism. Keep launcher.py.template free of dollar substitutions. If a static access YAML file changes, stage a new filename and update Compose in the same revision so old installations cannot retain obsolete permissions. Test authenticated web access, database upgrades and physical media again.
+Keep the OCI index pinned. Check both platform manifests and review the Python adapter against each upstream change. The adapter checks VERSION and is copied through the top-level template mechanism. Keep launcher.py.template free of dollar substitutions. Umbrel updates copy top-level templates. Keep the two-drive profile in pair.yml.template so an upgrade from 2.25.0 installs it. The original none.yml and optical.yml profiles are unchanged. Test authenticated web access, database upgrades and physical media again.

@@ -1,4 +1,5 @@
 """Non-root adapter for the pinned ARM 2.25.0 image. No host commands."""
+import errno
 import fcntl
 import os
 from pathlib import Path
@@ -15,9 +16,6 @@ import time
 ROOT = Path("/opt/arm")
 HOME = Path("/home/arm")
 CONF = Path("/etc/arm/config")
-SR = os.environ.get("ARM_DRIVE", "none")
-INODE = os.environ.get("ARM_SCSI_INODE", "none")
-NODE = "/dev/" + SR
 AUTO = os.environ.get("ARM_AUTO", "true") == "true"
 LOCK = threading.Lock()
 STOP = threading.Event()
@@ -61,20 +59,37 @@ def prepare():
     os.environ["ARM_CONFIG_FILE"] = str(CONF / "arm.yaml")
 
 
-def validate():
-    if SR == INODE == "none":
-        return False
-    if not re.fullmatch(r"sr([0-9]|1[0-9]|20)", SR) or not re.fullmatch(r"[1-9][0-9]*", INODE):
-        raise RuntimeError("Bad drive specification")
-    block = Path("/sys/class/block") / SR
+def configured_drives():
+    drives = {}
+    for suffix in ("", "2"):
+        sr = os.environ.get("ARM_DRIVE" + suffix, "none")
+        inode = os.environ.get("ARM_SCSI_INODE" + suffix, "none")
+        if sr == inode == "none":
+            continue
+        node = "/dev/" + sr
+        if (not re.fullmatch(r"sr([0-9]|1[0-9]|20)", sr)
+                or not re.fullmatch(r"[1-9][0-9]*", inode)
+                or node in drives or inode in drives.values() or (suffix and not drives)):
+            raise RuntimeError("Bad drive specification")
+        drives[node] = inode
+    return drives
+
+
+DRIVES = configured_drives()
+
+
+def validate(node):
+    if node not in DRIVES:
+        raise RuntimeError("Drive is not assigned to this app")
+    sr = Path(node).name
+    block = Path("/sys/class/block") / sr
     target = (block / "device").resolve(strict=True)
-    b = os.lstat(NODE)
-    if not (stat.S_ISBLK(b.st_mode) and b.st_rdev == os.makedev(11, int(SR[2:]))
-            and str(target.stat().st_ino) == INODE
+    b = os.lstat(node)
+    if not (stat.S_ISBLK(b.st_mode) and b.st_rdev == os.makedev(11, int(sr[2:]))
+            and str(target.stat().st_ino) == DRIVES[node]
             and (target / "type").read_text().strip() == "5"
-            and re.search(r"/usb[0-9]+/", str(target)) and os.access(NODE, os.R_OK)):
-        raise RuntimeError("USB optical drive changed or unreadable")
-    return True
+            and re.search(r"/(usb|ata)[0-9]+/", str(target)) and os.access(node, os.R_OK)):
+        raise RuntimeError(f"Optical drive {sr} changed or unreadable")
 
 
 def classify(p):
@@ -91,20 +106,26 @@ def classify(p):
     return None
 
 
-def probe():
+def probe(node):
     import pyudev
-    if not validate():
-        return None
-    fd = os.open(NODE, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    validate(node)
     try:
-        tray = fcntl.ioctl(fd, 0x5326, 0x7fffffff)  # CDROM_DRIVE_STATUS, CDSL_CURRENT
-    finally:
-        os.close(fd)
+        fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        try:
+            tray = fcntl.ioctl(fd, 0x5326, 0x7fffffff)  # CDROM_DRIVE_STATUS, CDSL_CURRENT
+        finally:
+            os.close(fd)
+    except OSError as err:
+        if err.errno == errno.ENOMEDIUM:
+            return "empty"
+        if err.errno in (errno.EAGAIN, errno.EBUSY, errno.EIO):
+            return None
+        raise
     if tray in (1, 2):
         return "empty"
     if tray != 4:
         return None
-    dev = pyudev.Devices.from_device_file(pyudev.Context(), NODE)
+    dev = pyudev.Devices.from_device_file(pyudev.Context(), node)
     return classify(dict(dev.properties))
 
 
@@ -136,38 +157,51 @@ def space_available(kind):
     return all(shutil.disk_usage(d).free >= amount + gib for d in (work, dest))
 
 
-def start_job(drive_id=None):
+def start_job(node=None, *, drive_id=None):
     global child
     with LOCK:
         if STOP.is_set() or (child is not None and child.poll() is None):
             return False
-        kind = probe()
+        from arm.models.system_drives import SystemDrives
+        active = SystemDrives.query.filter_by(stale=False)
+        if drive_id is not None:
+            # Resolve the UI row on the server. Never take a device path from a request.
+            if not re.fullmatch(r"[1-9][0-9]{0,17}", drive_id):
+                return False
+            drive = active.filter_by(drive_id=int(drive_id)).one_or_none()
+            if drive is None:
+                return False
+            node = drive.mount
+        else:
+            drive = active.filter_by(mount=node).one_or_none()
+            if drive is None or drive.drive_mode != "auto":
+                return False
+        if node not in DRIVES:
+            return False
+        kind = probe(node)
         if kind not in ("music", "dvd"):
             return False
         if not space_available(kind):
             print("Free more space on the working and output volumes before retrying.")
             return False
-        from arm.models.system_drives import SystemDrives
-        drive = SystemDrives.query.filter_by(mount=NODE, stale=False).one_or_none()
-        if drive is None or (drive_id is not None and str(drive.drive_id) != drive_id):
-            return False
-        if drive_id is None and drive.drive_mode != "auto":
-            return False
-        child = subprocess.Popen([sys.executable, "-I", "-B", "-u", __file__, "job"],
+        child = subprocess.Popen([sys.executable, "-I", "-B", "-u", __file__, "job", node, kind],
                                  start_new_session=True)
         return True
 
 
 def watch(app):
-    edge = Insertion()
+    edges = {node: Insertion() for node in DRIVES}
     while not STOP.wait(2):
         try:
-            validate()
-            if child is not None and child.poll() is None:
+            for node in DRIVES:
+                validate(node)
+            if not AUTO or (child is not None and child.poll() is None):
                 continue
-            if AUTO and edge.feed(probe()):
-                with app.app_context():
-                    start_job()
+            for node, edge in edges.items():
+                if edge.feed(probe(node)):
+                    with app.app_context():
+                        if start_job(node):
+                            break
         except (OSError, RuntimeError) as err:
             print("Optical drive unavailable. Stop, reconnect and restart.", err)
             os.kill(os.getpid(), signal.SIGTERM)
@@ -184,9 +218,8 @@ def set_video_title(job):
     job.year = ""
 
 
-def worker():
-    expected = probe()
-    if expected not in ("music", "dvd"):
+def worker(node, expected):
+    if expected not in ("music", "dvd") or probe(node) != expected:
         raise RuntimeError("No supported medium")
     from arm.ripper import main
     # The upstream audio helper passes the logfile to a shell. Generate
@@ -203,7 +236,7 @@ def worker():
     # ARM normally tries a kernel mount even for audio CDs. Use the same
     # pyudev job type and direct device path, without filesystem identification.
     def direct(job):
-        if job.devpath != NODE or job.disctype != expected or probe() != expected:
+        if job.devpath != node or job.disctype != expected or probe(node) != expected:
             raise RuntimeError("Medium changed or udev classification disagrees")
         if expected == "dvd":
             set_video_title(job)
@@ -211,7 +244,7 @@ def worker():
         if expected == "dvd" and main.arm_ripper.rip_with_mkv(job):
             raise RuntimeError("Optical-only profile requires direct HandBrake mode")
     main.identify.identify = direct
-    sys.argv = ["main.py", "-d", SR, "--no-syslog"]
+    sys.argv = ["main.py", "-d", Path(node).name, "--no-syslog"]
     main.run()
     if not main.job or main.job.status != main.JobState.SUCCESS.value:
         raise SystemExit(1)
@@ -226,10 +259,11 @@ def create_app():
     # Limit upstream block discovery before its first database scan.
     original = pyudev.Context.list_devices
     def scoped(context, *args, **kwargs):
-        found = original(context, *args, **kwargs)
         if kwargs.get("subsystem") == "block":
-            return (dev for dev in found if SR != "none" and dev.device_node == NODE)
-        return found
+            if not args and len(kwargs) == 1:
+                return (pyudev.Devices.from_device_file(context, node) for node in DRIVES)
+            return (dev for dev in original(context, *args, **kwargs) if dev.device_node in DRIVES)
+        return original(context, *args, **kwargs)
     pyudev.Context.list_devices = scoped
     password = os.environ.pop("ARM_BOOT_PASSWORD")
     if not 16 <= len(password.encode()) <= 72 or password != password.strip():
@@ -260,11 +294,14 @@ def create_app():
             return redirect("/login")
         if request.path == "/setup":
             abort(403)
+        if request.endpoint == "route_settings.settings" and not DRIVES:
+            flash("No optical drive was assigned at startup. Check the ARM drive check line "
+                  "in the Umbrel app logs, then stop and start the app with empty drives.", "warning")
         if request.endpoint == "route_settings.drive_manual":
             if AUTO:
                 flash("Set ARM_AUTO to false in Umbrel before starting manually.", "warning")
-            elif start_job(request.view_args["manual_id"]):
-                flash("Started a job on the selected USB drive.", "success")
+            elif start_job(drive_id=request.view_args["manual_id"]):
+                flash("Started a job on the selected optical drive.", "success")
             else:
                 flash("Check the drive, disc, free space and current job.", "warning")
             return redirect("/settings")
@@ -290,19 +327,21 @@ if __name__ == "__main__":
         raise SystemExit("Require user 1000:1000")
     os.umask(0o077)
     sys.path.insert(0, str(ROOT))
-    enabled = validate()
     if (ROOT / "VERSION").read_text().strip() != "2.25.0":
         raise SystemExit("Review the adapter before updating ARM")
-    if sys.argv[1:] == ["job"]:
-        worker()
+    if len(sys.argv) == 4 and sys.argv[1] == "job":
+        worker(sys.argv[2], sys.argv[3])
         sys.exit(0)
+    print("ARM drive check:", os.environ.get("ARM_DRIVE_STATUS", "unavailable"))
+    for node in DRIVES:
+        validate(node)
     prepare()
     application = create_app()
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    if enabled:
+    if DRIVES:
         threading.Thread(target=watch, args=(application,), daemon=True).start()
     else:
-        print("Web only. Attach exactly one supported USB optical drive and restart.")
+        print("Web only. Connect one or two supported optical drives and restart.")
     from waitress import serve
     serve(application, host="0.0.0.0", port=8080, threads=8)
