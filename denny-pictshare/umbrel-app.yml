@@ -10,7 +10,7 @@ storage:
   dataRoot: data
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pictshare/logo.png
 description: |-
-  Drop a photo into the browser and copy a link to the original or a smaller version. Select pictures in My Uploads to make a fixed album, or paste a Markdown note for later.
+  Drop a photo into the browser and copy a link to the original or a smaller version. Select pictures in My Uploads to make a fixed album, or paste a text note for later.
 
   Use the HTTPS device name and stay signed in to Umbrel. These links are private, not public shares. My Uploads and deletion controls belong to the browser that uploaded the files. Clearing site data can remove your ability to delete a file without removing the file from the server.
 releaseNotes: This package uses PictShare 3.10.3 for image uploads, text pastes and albums behind the Umbrel login.

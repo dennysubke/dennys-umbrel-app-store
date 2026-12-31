@@ -48,7 +48,10 @@ def verify(p,phase,fixture,version):
             with p.expect_response(lambda r:r.url.endswith('/api/upload') and r.request.method=='POST') as event:
                 p.locator('#submitPaste').click()
             note=event.value.json()['hash']
-            assert all(re.fullmatch(r'[a-zA-Z0-9_-]+[.](?:md|png|album)',item) for item in [*images,album,note])
+            assert all(re.fullmatch(r'[a-z0-9]+[.]png',item) for item in images)
+            assert re.fullmatch(r'[a-z0-9]+[.]album',album)
+            # The paste handler detects text/plain independently of the editor mode.
+            assert re.fullmatch(r'[a-z0-9]+[.](?:txt|md)',note)
             record.write_text(json.dumps([images,album,note]))
         images,album,note=json.loads(record.read_text())
         p.goto('/'+album)
@@ -57,8 +60,8 @@ def verify(p,phase,fixture,version):
         for i,item in enumerate(images):
             r=p.request.get('/'+item,headers={'Accept':'image/png'})
             assert r.ok and Image.open(BytesIO(r.body())).convert('RGB').tobytes()==Image.open(BytesIO(poster(i)['buffer'])).tobytes()
-        r=p.request.get('/'+note)
-        assert r.ok and b'Bring extra napkins' in r.body()
+        r=p.request.get('/raw/'+note)
+        assert r.ok and r.body()==b'# Picnic club\n\nBring extra napkins'
     except Exception:
         Path('diagnostics').mkdir(exist_ok=True)
         p.goto('/')
