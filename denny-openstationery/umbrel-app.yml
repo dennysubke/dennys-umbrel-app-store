@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-openstationery
+name: Open Stationery
+category: files
+version: "2026.12.31"
+tagline: An open-source library of printable calendars, planners and writing paper
+port: 20271
+requiresHttps: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/cache/*
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openstationery/logo.png
+description: |-
+  Make a wall calendar from a favorite photo, print a week on one page or slip a monthly planner into an A5 notebook. The 2027 collection has 133 designs, including lined paper and dot grids.
+
+  Choose your paper size, pick an ink color and set the first day of the week. Some designs offer ten print languages, including German. The controls are in English. Download a PDF to print at actual size or an SVG to edit. Selected planners also come as fillable PDFs.
+
+  Your Umbrel downloads the collection once from GitHub during installation. Allow about 1 GB of free space for setup. After that you can work offline on your local network. Your browser processes photos and creates the files locally. Saved designs stay in that browser and exclude the photos. Export your saved list before switching devices.
+releaseNotes: |-
+  This first community package brings the 2027 collection to AMD64 and ARM64. It includes the template library, photo filters and local PDF and SVG export behind Umbrel login. The package version identifies the December 31, 2026 source snapshot.
+developer: peetzweg and Open Stationery contributors
+website: https://openstationery.com/
+repo: https://github.com/peetzweg/openstationery
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/736
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openstationery/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openstationery/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-openstationery/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
