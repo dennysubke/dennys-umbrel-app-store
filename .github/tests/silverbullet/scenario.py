@@ -43,7 +43,8 @@ def verify(p,phase,fixture,version):
         p.goto('/notes/Trailbook')
         ed=p.locator('#sb-editor .cm-content')
         ed.wait_for()
-        p.wait_for_function('() => globalThis.sbRuntime?.ready === true')
+        expect(p.locator('#sb-current-page input.sb-input')).to_have_value('Trailbook')
+        expect(ed).to_be_editable()
         text='Meet at the old bridge before dawn.'
         if phase=='install':
             ed.click()
