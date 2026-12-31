@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-fugleramme_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/arnegiacomo/fugleramme:1.3.0@sha256:1c9d328a5e612d8c898f9772a1375ed28c192a45ebbee92080f283793d2b0499
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=96m
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

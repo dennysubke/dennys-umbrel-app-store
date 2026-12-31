@@ -1,0 +1,1 @@
+Open /admin to configure a source. Requires a reachable BirdNET-Go API or a BirdWeather station. This package is for browser displays, not attached panels.
