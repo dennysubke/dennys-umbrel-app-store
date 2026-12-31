@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-seatsurfing_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [NET_RAW]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      POSTGRES_DB: seatsurfing
+      POSTGRES_PASSWORD: ${APP_DENNY_SEATSURFING_ROOT_PASSWORD:?Missing APP_DENNY_SEATSURFING_ROOT_PASSWORD}
+      SEATSURFING_PASSWORD: ${APP_DENNY_SEATSURFING_POSTGRES_PASSWORD:?Missing APP_DENNY_SEATSURFING_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, seatsurfing, -d, seatsurfing]
+      interval: 5s
+      retries: 20
+      timeout: 4s
+      start_period: 20s
+  web:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: ghcr.io/seatsurfing/backend:1.152.0@sha256:f75a53818dcba74a1af8e686b73ac178cdcf508ec1d83dc29ea7a02fd4d9df0d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      INIT_ORG_PASS: ${APP_PASSWORD:?Missing app password}
+      INIT_ORG_NAME: Tidepool Studio
+      FEATURE_FLAGS: BLOCK_PRIVATE_OUTBOUND
+      HOSTAPI_LISTEN_ADDR: 127.0.0.1:50052
+      CRYPT_KEY: ${APP_DENNY_SEATSURFING_CRYPT_KEY:?Missing APP_DENNY_SEATSURFING_CRYPT_KEY}
+      POSTGRES_URL: postgres://seatsurfing:${APP_DENNY_SEATSURFING_POSTGRES_PASSWORD:?Missing database password}@db/seatsurfing?sslmode=disable
+    user: 65532:65532
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - /app/healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  database:
+    internal: true
+  frontend:
+    internal: true

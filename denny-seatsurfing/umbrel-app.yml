@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-seatsurfing
+name: Seatsurfing
+category: automation
+version: "1.152.0"
+tagline: A desk and room booking calendar with interactive floor plans
+port: 6942
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-seatsurfing/logo.png
+description: |-
+  Pick a date, check which desks are free and book a spot directly on the floor plan. Review upcoming reservations or cancel one when your plans change. Administrators can add rooms, upload maps and arrange workspaces.
+
+  This private installation includes a sample floor to explore. Only browsers signed into Umbrel can reach it. No email, public kiosks or external calendar connections are configured.
+releaseNotes: Seatsurfing 1.152.0 adds approval notification emails for recurring reservations. Mail delivery is not enabled in this private installation.
+developer: Seatsurfing
+website: https://seatsurfing.io
+repo: https://github.com/seatsurfing/seatsurfing
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/732
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-seatsurfing/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-seatsurfing/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-seatsurfing/3.webp
+path: ""
+defaultUsername: admin@seatsurfing.local
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
