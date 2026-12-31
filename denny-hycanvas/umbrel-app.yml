@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-hycanvas
+name: HyCanvas
+category: files
+version: "0.4.1"
+tagline: A design studio for posters, slides and collaborative whiteboards
+port: 6865
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hycanvas/logo.png
+description: |-
+  Start with a template or a blank canvas. Arrange shapes and type, edit presentations and share ideas on a whiteboard. HyCanvas keeps your workspace on your Umbrel.
+
+  Open the app and create a local account. Everyone who uses it must first pass Umbrel authentication. Email delivery and external AI services are not configured.
+releaseNotes: Initial community package with HyCanvas 0.4.1, built upstream with Go 1.26.12 security fixes. Includes a private PostgreSQL database and local file storage.
+developer: HyScaler
+website: https://hycanvas.com
+repo: https://github.com/hyscaler/HyCanvas
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/675
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hycanvas/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hycanvas/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hycanvas/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

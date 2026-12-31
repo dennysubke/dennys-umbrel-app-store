@@ -1,0 +1,97 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-hycanvas_web_1
+      APP_PORT: 8005
+      PROXY_AUTH_ADD: 'true'
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: hycanvas
+      POSTGRES_USER: hycanvas
+      POSTGRES_PASSWORD: ${APP_DENNY_HYCANVAS_POSTGRES_PASSWORD:?Missing APP_DENNY_HYCANVAS_POSTGRES_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hycanvas", "-d", "hycanvas"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  prepare:
+    image: hycanvas/hycanvas:0.4.1@sha256:c7866d7e4d557688c6a0b6a6dcac57287d20948bc2597d03971d3a9e0c0b87d8
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/state
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$(stat -c '%u:%g' /state)" = '0:0' ]; then chown 10001:0 /state; fi
+  web:
+    depends_on:
+      db:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    image: hycanvas/hycanvas:0.4.1@sha256:c7866d7e4d557688c6a0b6a6dcac57287d20948bc2597d03971d3a9e0c0b87d8
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      PORT: '8005'
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      COOKIE_SECURE: 'true'
+      STORAGE_DRIVER: local
+      LOCAL_STORAGE_PATH: /app/.data/storage
+      DB_AUTO_MIGRATE: 'true'
+      JWT_SECRET: ${APP_DENNY_HYCANVAS_JWT_SECRET:?Missing APP_DENNY_HYCANVAS_JWT_SECRET}
+      DATABASE_URL: postgresql://hycanvas:${APP_DENNY_HYCANVAS_POSTGRES_PASSWORD:?Missing APP_DENNY_HYCANVAS_POSTGRES_PASSWORD}@db:5432/hycanvas?schema=public
+    user: '10001:0'
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/app/.data/storage
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:8005/healthz
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true
