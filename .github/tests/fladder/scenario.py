@@ -34,10 +34,15 @@ def capture(p,mode,shot):
     for name,value in [('Username','studio'),('Password',password)]:
         field=p.get_by_role('textbox',name=name,exact=True)
         field.click(timeout=15000)
+        field.evaluate('(e)=>e.focus()')
+        p.wait_for_function("n=>document.activeElement?.shadowRoot?.activeElement?.getAttribute('aria-label')===n || document.activeElement?.getAttribute('aria-label')===n",arg=name,timeout=3500)
         p.keyboard.insert_text(value)
+        field.evaluate('(e,n)=>{if(e.value.length!==n)throw Error("incomplete field")}',len(value))
     with p.expect_response(lambda r:'/users/authenticatebyname' in r.url.lower(),timeout=20000) as response:
         p.get_by_role('button',name='Log in',exact=True).click()
-    assert response.value.ok,response.value.status
+    r=response.value
+    print('authentication status',r.status,'complete input',r.request.post_data_json.get('Pw')==password)
+    assert r.ok and r.request.post_data_json.get('Pw')==password
     print('signed in')
     p.get_by_role('textbox',name='Password',exact=True).wait_for(state='hidden')
     try:p.wait_for_load_state('networkidle',timeout=8000)
