@@ -14,9 +14,8 @@ def verify(page,phase,fixture,version):
     try:
         assert api.get(path+'?action=ping').json()['appVersion']==version
         assert api.get('/data/.htaccess').status in (403,404)
-        page.goto('/')
         if phase=='install':
-            page.wait_for_function("document.activeElement?.matches('.setup-card input')")
+            page.locator('.setup-card input:focus').wait_for()
             page.get_by_placeholder('Your name',exact=True).fill('Robin')
             pins=page.locator('input[type=password]')
             for i in range(2):
@@ -29,6 +28,7 @@ def verify(page,phase,fixture,version):
         else:
             page.locator('.member-card__name').filter(has_text='Robin').click()
             field=page.locator('.pin-input')
+            page.locator('.pin-input:focus').wait_for()
             field.fill(pin)
             with page.expect_response(lambda r: path+'?action=login' in r.url) as reply:
                 field.press('Enter')
