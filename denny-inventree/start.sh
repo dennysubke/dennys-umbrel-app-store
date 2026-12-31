@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$INVENTREE_HOME"
 invoke migrate
 invoke static
-invoke clean-settings
+invoke int.clean-settings
 
 # Never recreate a renamed administrator or change an existing password.
 python3 "$INVENTREE_BACKEND_DIR/InvenTree/manage.py" shell -v 0 -c '

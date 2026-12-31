@@ -75,6 +75,11 @@ for attempt in 1 2 3; do
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
     host docker ps -a --format '{{.Names}} {{.Status}}' || true
+    # Report the failing stage without disclosing any generated credentials.
+    host docker logs "${app}_server_1" --tail 100 2>&1 |
+      grep -Ei 'error|exception|denied|cannot|failed|not found|refused|invalid|traceback|no idea|no such|migrations|static files|cleaning old' |
+      grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' |
+      sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | tail -22 | cut -c1-220 || true
     grep -Ei 'error|cannot|failed|unsupported|invalid|unhealthy' "$fixture/install.log" | grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer' | sed -E 's/[a-zA-Z0-9_-]{24,}/[redacted]/g' | tail -10 | cut -c1-220 || true
     exit "$status"
   fi

@@ -8,6 +8,27 @@ port: 8497
 requiresHttps: true
 storage:
   dataRoot: data
+environment:
+  - name: INVENTREE_TIMEZONE
+    services: [server, worker]
+    default: UTC
+    note: Use an IANA time zone such as Europe/Berlin for dates and scheduled tasks.
+  - name: INVENTREE_EMAIL_HOST
+    services: [server, worker]
+    note: Optional SMTP server for notifications and password recovery. Leave blank to keep email off.
+  - name: INVENTREE_EMAIL_PORT
+    services: [server, worker]
+    default: "587"
+    note: Use the STARTTLS port supplied by your mail provider.
+  - name: INVENTREE_EMAIL_USERNAME
+    services: [server, worker]
+    note: Your SMTP account name, often an email address.
+  - name: INVENTREE_EMAIL_PASSWORD
+    services: [server, worker]
+    note: Use an app-specific SMTP password if available.
+  - name: INVENTREE_EMAIL_SENDER
+    services: [server, worker]
+    note: An address your provider allows this account to send from.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inventree/logo.png
 description: |-
   Find the drawer that holds a resistor, check how many are left and see which builds already need them. InvenTree keeps part numbers, photos, datasheets, suppliers and stock movements together.
@@ -16,7 +37,7 @@ description: |-
 
   Allow a few minutes for the first start. Open InvenTree from your Umbrel dashboard over HTTPS. Sign in as admin with the password shown by Umbrel, then change the password and replace the placeholder email. Start with a stock location and your first part.
 
-  Keep Require Umbrel login enabled. External clients need to pass Umbrel login before they can use the InvenTree API. Email delivery and third-party plugins are off by default.
+  Keep Require Umbrel login enabled. External clients need to pass Umbrel login before they can use the InvenTree API. Third-party plugins are off. For email notifications, configure SMTP in the app settings on Umbrel.
 releaseNotes: |-
   First Community Store release of InvenTree 1.8.0 for AMD64 and ARM64. This version adds an audit log, support for manufacturer part number barcodes and partial quantity allocations.
 

@@ -14,7 +14,13 @@ An inventory manager for parts, stock locations and build orders
 
 Keep **Require Umbrel login** on. Umbrel handles HTTPS on port 8497. Use the dashboard hostname consistently. InvenTree derives its allowed host and trusted origin from that address. An IP address, a separate domain or an InvenTree API token alone may be insufficient. The browser is the supported entry point for this package.
 
-Only the Umbrel proxy joins the shared Umbrel network. Caddy serves the interface assets and checks each media request with InvenTree before returning an attachment. The upload limit at Caddy is 100 MB. InvenTree can impose a smaller limit. PostgreSQL and Redis share a private network with the server and worker. The server and worker can reach the internet for features such as currency exchange rates. Third-party plugins are disabled and outgoing email is not configured. Do not rely on email password recovery.
+The app services use dedicated networks. Caddy serves the interface assets and checks each media request with InvenTree before returning an attachment. The upload limit at Caddy is 100 MB. InvenTree can impose a smaller limit. PostgreSQL and Redis share a private network with the server and worker. The server and worker can reach the internet for features such as currency exchange rates. Third-party plugins are disabled.
+
+## Optional settings
+
+The server and worker use UTC by default. You can set an IANA time zone such as `Europe/Berlin` in the app settings on Umbrel.
+
+Email is off until you provide an SMTP server and a sender address. This package uses STARTTLS on port 587 by default. Enter the port, username, app password and sender address supplied by your mail provider. Confirm delivery before relying on password reset emails. An email configuration warning is expected when you run without SMTP.
 
 ## Backups and upgrades
 
