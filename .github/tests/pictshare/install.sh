@@ -12,7 +12,7 @@ pull_checked(){
   done
 }
 pull_checked ghcr.io/hascheksolutions/pictshare:3.10.3@sha256:c2dbd4b2086ca126b52eddda930cf15f039505a8203c174c4caa421e58d17d1e
-docker run -d --network isolated --name lab --log-driver local --cap-drop ALL --cap-add NET_BIND_SERVICE --cap-add CHOWN --security-opt no-new-privileges -v "$PWD/data:/app/public/data" -v "$PWD/logs:/app/public/logs" -e REDIS_CACHING=false -e MAX_UPLOAD_SIZE=32 -e CONTENTCONTROLLERS=IMAGE,TEXT,MARKDOWN,ALBUM --entrypoint /bin/sh ghcr.io/hascheksolutions/pictshare:3.10.3@sha256:c2dbd4b2086ca126b52eddda930cf15f039505a8203c174c4caa421e58d17d1e -ec 'chown 0:0 data logs; exec /etc/start.sh'
+docker run -d --network isolated --name lab --log-driver local --cap-drop ALL --cap-add NET_BIND_SERVICE --cap-add CHOWN --security-opt no-new-privileges -v "$PWD/data:/app/public/data" -v "$PWD/logs:/app/public/logs" -e URL=http://umbrel.local/ -e REDIS_CACHING=false -e MAX_UPLOAD_SIZE=32 -e CONTENTCONTROLLERS=IMAGE,TEXT,MARKDOWN,ALBUM --entrypoint /bin/sh ghcr.io/hascheksolutions/pictshare:3.10.3@sha256:c2dbd4b2086ca126b52eddda930cf15f039505a8203c174c4caa421e58d17d1e -ec 'chown 0:0 data logs; exec /etc/start.sh'
 for n in {1..30}; do
   if [[ $(docker inspect -f '{{.State.Running}}' lab) != true ]];then
     docker logs lab 2>&1 | grep -Eio 'permission denied|not permitted|not found|read-only file system|failed to bind|cannot create' | sort -u || true

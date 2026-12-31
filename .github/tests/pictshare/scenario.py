@@ -32,6 +32,7 @@ def capture(p,mode,shot):
         with p.expect_response(lambda r:r.url.endswith('/api/upload') and r.request.method=='POST') as event:
             p.locator('input.dz-hidden-input').last.set_input_files(poster(i))
         assert event.value.json()['status']=='ok'
+    p.goto('/')
     p.locator('#my-uploads-tab').click()
     expect(p.locator('.uploads-select')).to_have_count(6)
     p.locator('#my-uploads-pane.show').wait_for()
