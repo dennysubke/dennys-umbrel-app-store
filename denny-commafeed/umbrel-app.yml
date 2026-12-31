@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-commafeed
+name: CommaFeed
+category: social
+version: "8.0.0"
+tagline: A personal RSS reader for news and blogs
+port: 6897
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-commafeed/logo.png
+description: |-
+  Follow websites in one chronological inbox. Subscribe to an RSS or Atom feed, group related publications and open a headline to read it inline. Star useful posts for later or show only articles you have not read yet.
+
+  Create your administrator account on first launch. Subscriptions, preferences and reading history stay in a private database on your Umbrel.
+releaseNotes: Version 8.0.0 unifies the database-specific distributions. This package uses the native executable with the embedded H2 database.
+developer: Athou
+website: https://www.commafeed.com
+repo: https://github.com/Athou/commafeed
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Athou/commafeed
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-commafeed/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-commafeed/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-commafeed/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
