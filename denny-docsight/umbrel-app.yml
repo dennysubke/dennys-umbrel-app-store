@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-docsight
+name: DOCSight
+category: networking
+version: 2026-12-16.1
+tagline: A signal history and incident log for cable internet
+port: 6870
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docsight/logo.png
+description: |-
+  Catch intermittent cable faults with a timeline of DOCSIS power levels, noise and errors. Compare affected channels, mark an outage in the incident journal and export a PDF to discuss with your provider.
+
+  Connect a supported cable modem over your local network or explore the built-in demo. This package focuses on modem readings and reports. Raw socket diagnostics are not enabled.
+releaseNotes: Initial community package for DOCSight 2026-12-16.1 with separate persistent storage for automatic backups and an app-specific secure session cookie.
+developer: Dennis Braun
+website: https://itsdnns.github.io/docsight/
+repo: https://github.com/itsDNNS/docsight
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/679
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docsight/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docsight/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-docsight/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
