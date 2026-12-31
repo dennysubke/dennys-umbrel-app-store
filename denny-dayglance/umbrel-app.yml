@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-dayglance
+name: dayGLANCE
+category: automation
+version: "5.24.0"
+tagline: A daily planner for time blocks, goals and routines
+port: 6901
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dayglance/logo.png
+description: |-
+  Collect ideas in the inbox and drag them onto a timeline when you know how long they need. Zoom out to a month of commitments, break down a project or start a focus session.
+
+  This edition serves the planner locally without a sync proxy. Your data lives in this browser, not in an Umbrel volume. Export a backup before switching devices or clearing site data.
+releaseNotes: dayGLANCE 5.24.0 includes the desktop day planner. This local package excludes the remote calendar and WebDAV proxy.
+developer: krelltunez
+website: https://dayglance.app
+repo: https://github.com/krelltunez/dayGLANCE
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/krelltunez/dayGLANCE
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dayglance/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dayglance/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dayglance/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
