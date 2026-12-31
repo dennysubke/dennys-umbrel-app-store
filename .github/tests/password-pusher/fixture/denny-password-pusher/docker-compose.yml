@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-password-pusher_web_1
+      APP_PORT: 5100
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: pglombardo/pwpush:2.21.0@sha256:e20b99e5682bb9937fb1a3211942c7ad73f467ae0ac16ac3e44f18e654ab3e62
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      PWP__ALLOW_ANONYMOUS: 'false'
+      PWP__DISABLE_SIGNUPS: 'true'
+      PWP__CHECK_FOR_UPDATES: 'false'
+      PWP__SECURE_COOKIES: 'true'
+      PWP__ENABLE_USER_ACCOUNT_EMAILS: 'false'
+      RAILS_LOG_TO_STDOUT: 'true'
+      PORT: '5100'
+      PWPUSH_MASTER_KEY: ${APP_DENNY_PASSWORD_PUSHER_PWPUSH_MASTER_KEY:?Missing APP_DENNY_PASSWORD_PUSHER_PWPUSH_MASTER_KEY}
+      SECRET_KEY_BASE: ${APP_DENNY_PASSWORD_PUSHER_SECRET_KEY_BASE:?Missing APP_DENNY_PASSWORD_PUSHER_SECRET_KEY_BASE}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/opt/PasswordPusher/storage
+    - ${APP_DATA_DIR}/start.sh:/usr/local/bin/start-private.sh:ro
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:5100/up
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/sh
+    - /usr/local/bin/start-private.sh
+    command: []
+networks:
+  frontend: {}
