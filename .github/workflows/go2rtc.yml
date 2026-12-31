@@ -53,7 +53,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/test-venv"
           echo "$RUNNER_TEMP/test-venv/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/test-venv/bin/pip" install --only-binary=:all: playwright==1.62.0 pillow==13.0.0
           "$RUNNER_TEMP/test-venv/bin/python" -m playwright install --only-shell chromium
           if ! command -v certutil >/dev/null; then sudo apt-get install -y libnss3-tools; fi
       - name: Verify login, core feature and persistence
