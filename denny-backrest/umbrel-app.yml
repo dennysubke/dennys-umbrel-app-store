@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-backrest
+name: Backrest
+category: files
+version: "1.15.1"
+tagline: A control panel for scheduled restic backups and file recovery
+port: 6863
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-backrest/logo.png
+description: |-
+  Schedule encrypted backups, check recent activity and browse individual snapshots before you restore a file. Backrest runs restic on your Umbrel.
+
+  Choose an instance ID, add a repository and create a plan for /exchange, the Backrest folder in Downloads. Only files you place there are included. Keep a separate copy of the repository password and choose an independent destination for disaster recovery.
+releaseNotes: Initial community release with Backrest 1.15.1. This version fixes a startup crash affecting cron schedules based on the last maintenance run.
+developer: Gareth George and contributors
+website: https://garethgeorge.github.io/backrest/
+repo: https://github.com/garethgeorge/backrest
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/673
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-backrest/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-backrest/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-backrest/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
