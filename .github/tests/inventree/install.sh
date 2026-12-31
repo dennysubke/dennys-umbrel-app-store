@@ -142,6 +142,14 @@ for phase in install restart; do
   if [[ $phase == install ]]; then
     host docker exec "${app}_server_1" sh -ec 'echo protected > "$INVENTREE_MEDIA_ROOT/umbrel-check.txt"'
   fi
+  # Verify that InvenTree's profile signal ran on the disposable host.
+  host docker exec "${app}_server_1" python3 /home/inventree/src/backend/InvenTree/manage.py shell -v 0 -c '
+import os
+from django.contrib.auth import get_user_model
+admin = get_user_model().objects.get(username="admin", is_superuser=True, is_active=True)
+assert admin.profile.pk and admin.check_password(os.environ["INITIAL_PASSWORD"])
+print("Verified InvenTree administrator and profile")
+'
   printf '%s\n%s\n' "$password" "$initial" | python3 -u .github/tests/inventree/browser.py "$domain" "$phase" "$fixture"
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null

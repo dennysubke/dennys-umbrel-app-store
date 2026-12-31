@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 
@@ -12,9 +13,17 @@ def verify(page, origin, password, state, first):
     page.get_by_label("login-username").fill("admin")
     assert api.get(media, max_redirects=0).status in (401, 403)
     page.get_by_label("login-password").fill(password)
-    page.get_by_role("button", name=re.compile(r"^Log in$", re.I)).click()
-    page.wait_for_url(re.compile(r"/web(/home)?/?(\?.*)?$"))
+    with page.expect_response(lambda r: r.request.method == "POST"
+                              and urlparse(r.url).path.rstrip("/") == "/api/auth/v1/auth/login") as login:
+        page.get_by_role("button", name=re.compile(r"^Log in$", re.I)).click()
+    print("Login response status", login.value.status)
+    assert login.value.ok and login.value.json()["meta"]["is_authenticated"]
+    # A new user's welcome tour can cover the navigation controls.
+    page.locator('[aria-label="navigation-menu"]').first.wait_for(state="attached")
     assert api.get("/auth/", max_redirects=0).status == 200
+    me = api.get("/api/user/me/")
+    assert me.ok and me.json()["username"] == "admin"
+    assert me.json()["is_superuser"] and me.json()["profile"] is not None
     print("Verified InvenTree sign-in and the Umbrel login gate")
     response = api.get(media, max_redirects=0)
     assert response.status == 200 and response.body() == b"protected\n", response.status
