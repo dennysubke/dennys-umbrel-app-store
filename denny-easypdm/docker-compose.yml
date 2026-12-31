@@ -28,6 +28,7 @@ services:
     - ALL
     volumes:
     - ${APP_DATA_DIR}/data/files:/data
+    - ${APP_DATA_DIR}/gateway.sh:/gateway.sh:ro
     healthcheck:
       test:
       - CMD
@@ -50,9 +51,7 @@ services:
     entrypoint:
     - /bin/bash
     - -ec
-    - "for n in {1..45}; do\n  addr=$$(getent ahostsv4 app_proxy | awk 'NR==1 {print\
-      \ $$1}')\n  if [[ -n \"$$addr\" ]]; then export TrustedProxies=\"$$addr\"; break;\
-      \ fi\n  sleep 1\ndone\ntest -n \"$${TrustedProxies:-}\"\nexec dotnet EasyPDM.Api.dll\n"
+    - exec /bin/bash -e /gateway.sh
     command: []
   prepare:
     image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e

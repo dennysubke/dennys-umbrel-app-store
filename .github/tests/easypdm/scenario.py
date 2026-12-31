@@ -24,6 +24,9 @@ def verify(p,phase,fixture,version):
         with p.expect_response(lambda r:r.url.endswith('/api/auth/login') and r.request.method=='POST') as logged:
             p.locator('form button[type=submit]').click()
         assert logged.value.ok
+        session,=[c for c in p.context.cookies() if c['name']=='pdm_session']
+        if not (session['secure'] and session['httpOnly']):
+            raise AssertionError('Expected secure HTTP-only session')
         expect(p.locator('#login-password')).to_be_hidden()
         me=api('GET','auth/me')
         assert me['role']=='admin' and me['defaultPassword'] is False
