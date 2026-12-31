@@ -2,6 +2,7 @@
 import os
 import re
 import sys
+import time
 from urllib.parse import urlparse
 from xml.etree import ElementTree
 
@@ -18,6 +19,9 @@ def verify(page, origin):
             external.append(url.hostname)
             route.abort()
         else:
+            # Let the first gallery paint before its URL helper is available.
+            if url.path == "/studio.js":
+                time.sleep(0.35)
             route.fallback()
 
     page.route("**/*", local_only)
@@ -26,6 +30,12 @@ def verify(page, origin):
     expect(page.locator("#activity")).to_be_hidden()
     catalog = page.request.get("/templates.json").json()["templates"]
     assert len(catalog) == len({row["id"] for row in catalog}) == 133
+    page.wait_for_function("""() => {
+        if (document.querySelectorAll('#grid article').length === 133) return true
+        window.scrollTo(0, document.documentElement.scrollHeight)
+        return false
+    }""", polling=125, timeout=18000)
+    print("Verified lazy loading of all 133 designs with delayed editor scripts")
     assert page.request.get("/LICENSE.txt").ok
     assert page.request.get("/CC-BY-4.0.txt").ok
     assert page.request.get("/calendars/blueprint-21/").ok

@@ -14,7 +14,7 @@ Open Stationery processes pictures in your browser. The Save button remembers de
 
 ## Package details
 
-The package version 2026.12.31 identifies the [source snapshot](https://github.com/peetzweg/openstationery/tree/c141c16fe294ad84e60594c5f8658826bb3784e0). Both services use the same pinned upstream Nginx Alpine image on AMD64 and ARM64. The one-time setup verifies the archive with SHA-256 before extraction and reuses the installed copy on restart. A failed download leaves the prior collection in place. The read-only web server runs as UID 1000 on an internal network behind the Umbrel app proxy. No host ports, extra permissions or API keys are required.
+The package version 2026.12.31 identifies the [source snapshot](https://github.com/peetzweg/openstationery/tree/c141c16fe294ad84e60594c5f8658826bb3784e0). Both services use the same pinned upstream Nginx Alpine image on AMD64 and ARM64. The one-time setup verifies the archive with SHA-256 before extraction and reuses the installed copy on restart. A failed download leaves the prior collection in place. The installer delays the first gallery scroll observer until the editor scripts are ready so the remaining templates also load on slower connections. The read-only web server runs as UID 1000 on an internal network behind the Umbrel app proxy. No host ports, extra permissions or API keys are required.
 
 Keep Require Umbrel login enabled. Access the app over HTTPS from your dashboard or at [umbrel.local](https://umbrel.local:20271/). Use [Copy credit](https://openstationery.com/about/#licensing) in the editor when redistributing a design. See [NOTICE](NOTICE) for the template, brand, font and library credits and [LICENSE](LICENSE) for the code license.
 

@@ -10,7 +10,8 @@ https://openstationery.com/brand/
 The original Open Helix white mark is rendered on the project’s cobalt
 background at 256 × 256 pixels. The gallery presents the application
 in a browser frame with added captions and a stationery backdrop.
-The installed web files and original template artwork are unchanged.
+The package defers the initial gallery observer in viewer.js until the
+editor scripts have loaded. Template artwork is unchanged.
 No affiliation with or endorsement by the upstream authors is implied.
 
 When sharing a design, retain its author, original link, license,

@@ -3,12 +3,13 @@ set -eu
 umask 022
 commit=c141c16fe294ad84e60594c5f8658826bb3784e0
 sha256=ce2caf45aa7a65aaada2ab36c6e67c448582bfb36dd484656bed76d5ab288011
+revision="$sha256-viewer1"
 cd /cache
 
 # Finish recovery if power was lost while promoting a checked download.
 if [ ! -e current ] && [ -d previous ]; then mv previous current; fi
 rm -rf work previous
-if [ -f current/revision ] && [ "$(cat current/revision)" = "$sha256" ] &&
+if [ -f current/revision ] && [ "$(cat current/revision)" = "$revision" ] &&
    [ -s current/docs/index.html ] && [ -s current/docs/templates.json ] &&
    [ -s current/docs/press.js ] && [ -s current/docs/studio.js ]; then
     echo "Using the installed Open Stationery collection."
@@ -31,7 +32,12 @@ for item in index.html templates.json press.js viewer.js studio.js studio.css fo
 done
 cp work/release/LICENSE work/release/docs/LICENSE.txt
 cp work/release/LICENSES/CC-BY-4.0.txt work/release/docs/
-echo "$sha256" > work/release/revision
+# The first gallery observation can otherwise fire before studio.js defines
+# designURL. Re-observation inside the pagination callback stays unchanged.
+viewer=work/release/docs/viewer.js
+test "$(grep -c '^loader[.]observe(' "$viewer")" = 1
+sed -i '/^loader[.]observe(/s/.*/document.addEventListener("DOMContentLoaded", () => { & }, {once: true});/' "$viewer"
+echo "$revision" > work/release/revision
 if [ -d current ]; then mv current previous; fi
 mv work/release current
 rm -rf previous
