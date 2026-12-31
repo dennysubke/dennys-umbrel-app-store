@@ -141,7 +141,7 @@ for phase in "${phases[@]}"; do
   library=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/share"}}{{.Source}}{{end}}{{end}}' "$service")
   [[ $library == */data/storage/downloads/Miniserve || $library == */home/Downloads/Miniserve ]]
   host docker inspect "$service" | jq -e '.[0] | .HostConfig.ReadonlyRootfs and any(.Mounts[]; .Destination=="/share" and (.RW|not))' >/dev/null
-  host docker exec "$service" sh -ec 'test "$(id -u)" = 1000; test ! -w /share; test "$(stat -c %u /share)" = 1000'
+  host docker exec "$service" sh -ec 'test "$(id -u)" = 1000; if mktemp /share/.write-check.XXXXXX >/dev/null 2>&1; then exit 1; fi; test "$(stat -c %u /share)" = 1000'
   if [[ $phase == install ]]; then
     host sh -ec 'cd "$1"; mkdir Notes; printf %s "Tide chart" > coast.txt; printf %s "boots" > packing.txt; printf %s A > Notes/tiny.txt; printf %s "Bigger text" > Notes/bigger.txt; ln -s packing.txt shortcut; chmod 755 Notes; chmod 644 *.txt Notes/*.txt' sh "$library"
   fi

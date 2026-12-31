@@ -32,6 +32,9 @@ services:
       ARM_BOOT_PASSWORD: "${APP_PASSWORD:?Missing Umbrel password}"
       ARM_DRIVE: "${APP_DARM_SR:-none}"
       ARM_SCSI_INODE: "${APP_DARM_INODE:-none}"
+      ARM_DRIVE2: "${APP_DARM_SR2:-none}"
+      ARM_SCSI_INODE2: "${APP_DARM_INODE2:-none}"
+      ARM_DRIVE_STATUS: "${APP_DARM_STATUS:-unavailable}"
     volumes:
       - ${APP_DATA_DIR}/launcher.py:/opt/umbrel-arm.py:ro
       - ${APP_DATA_DIR}/data/home:/home/arm

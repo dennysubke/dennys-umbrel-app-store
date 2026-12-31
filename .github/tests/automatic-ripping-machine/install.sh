@@ -11,11 +11,14 @@ host() { docker exec arm-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec arm-host umbreld client "$@"; }
 
 
-target=2.25.0
-version=$target
-phases=(install restart)
-cp umbrel-app-store.yml "$repo/"
-cp -r "$app" "$repo/"
+version=2.25.0
+target=$(awk -F'"' '/^version:/ {print $2}' "$app/umbrel-app.yml")
+[[ -n $target && $target != "$version" ]]
+phases=(install upgrade restart)
+# Test the upgrade from the exact published package with data already present.
+baseline=6161bd6a3e696717568b2ecec24a9b578776cc65
+git fetch -q --depth=1 origin "$baseline"
+git archive "$baseline" "$app" umbrel-app-store.yml | tar -xf - -C "$repo"
 git -C "$repo" init -q --initial-branch=main
 git -C "$repo" add .
 git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Install arm'
@@ -146,8 +149,29 @@ for phase in "${phases[@]}"; do
   echo "::add-mask::$app_pass"
   printf '%s\n%s\n' "$password" "$app_pass" | python3 -u .github/tests/automatic-ripping-machine/browser.py "$domain"
   if [[ $phase == install ]]; then
+    cp -R "$app/." "$repo/$app/"
+    git -C "$repo" add "$app"
+    git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "Offer ARM $target"
+    store_url=$(cat "$fixture/url")
+    umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
+    umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
+    umbrel apps.updates.query | jq -e --arg id "$app" --arg v "$target" \
+      'any(.[]; .id == $id and .version == $v)' >/dev/null
+    umbrel apps.update.mutate --appId "$app" >/dev/null
+    version=$target
+  elif [[ $phase == upgrade ]]; then
+    launcher=$(host docker inspect "$service" | jq -er '.[0].Mounts[] | select(.Destination=="/opt/umbrel-arm.py").Source')
+    [[ $launcher == */"$app"/launcher.py ]]
+    host test -s "${launcher%/*}/pair.yml"
+    host docker logs "$service" 2>&1 | grep -F 'ARM drive check: no-sr-devices'
+    # Separate container with no real drives or data, using the upgraded launcher and ARM image.
+    docker exec -i arm-host docker run --rm -i --network none --read-only --cap-drop ALL \
+      --security-opt=no-new-privileges --user 1000:1000 -w /home/arm -e HOME=/home/arm \
+      --tmpfs /home/arm:uid=1000,gid=1000 --tmpfs /etc/arm/config:uid=1000,gid=1000 --tmpfs /tmp \
+      --mount "type=bind,src=$launcher,dst=/opt/umbrel-arm.py,readonly" \
+      --entrypoint /bin/python3 "$image" -I -B -u - < .github/tests/automatic-ripping-machine/simulated_ui.py
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null
   fi
 done
-echo "Verified ARM web mode on native $arch"
+echo "Verified ARM 2.25.0 to $version and restart on native $arch"
