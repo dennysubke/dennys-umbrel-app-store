@@ -1,0 +1,3 @@
+Open the web container terminal privately and read /app/config/apikey.json. Paste only the Key value into RetroArr. The shared library is read-only. Online metadata requires separate accounts.
+
+RetroArr by RiDDiX and contributors, MIT. Original frontend/public/favicon.png and docs/screenshots from https://github.com/RiDDiX/RetroArr/tree/051000bc15aedcd219a457b5720f2c95fae566b6. Gallery adds illustration, browser frame and captions.

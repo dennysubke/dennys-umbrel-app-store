@@ -1,0 +1,70 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-retroarr_web_1
+      APP_PORT: 2727
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: ghcr.io/riddix/retroarr:1.0.252@sha256:48cb6ecac31f0553be3f2d88ec54debf8e11a1b638e597ac18441f2b85a92002
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/savestates:/app/savestates
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /app/config /app/savestates; do
+          if [ "$$(stat -c '%u:%g' "$$dir")" = '0:0' ]; then chown 1000:1000 "$$dir"; fi
+        done
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: ghcr.io/riddix/retroarr:1.0.252@sha256:48cb6ecac31f0553be3f2d88ec54debf8e11a1b638e597ac18441f2b85a92002
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      RetroArr_SAVESTATES_PATH: /app/savestates
+      HOME: /home/retroarr
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/savestates:/app/savestates
+      - ${UMBREL_ROOT}/data/storage/downloads/RetroArr:/media:ro
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:2727/api/v3/system/status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
