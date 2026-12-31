@@ -1,0 +1,84 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-leafen_web_1
+      APP_PORT: 8090
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/backups:/backups
+      - probe:/tools
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /data /backups; do
+          case "$$(stat -c '%u:%g' "$$dir")" in
+            0:0|1000:1000) chown 65532:65532 "$$dir" ;;
+            65532:65532) : ;;
+            *) exit 1 ;;
+          esac
+        done
+        cp /bin/busybox /tools/new
+        chmod 755 /tools/new
+        mv /tools/new /tools/busybox
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    mem_limit: 2g
+    memswap_limit: 2g
+    image: ghcr.io/leafen-org/leafen:1.0.1@sha256:b1f9a51f5364c6a8fe4efd10a866ec4bd0b1ca40877d4f265760f94696821be1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      LEAFEN_PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      LEAFEN_PUBLISHED_PORT: ${APP_PROXY_PORT}
+      LEAFEN_SERVICES: pages
+      LEAFEN_SETUP_CODE: ${APP_PASSWORD:?Missing APP_PASSWORD}
+    user: 65532:65532
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/backups:/backups
+      - probe:/tools:ro
+    healthcheck:
+      test:
+        - CMD
+        - /tools/busybox
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8090/api/leafen/v1/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: none
+networks:
+  frontend:
+    internal: true
+volumes:
+  probe: {}
