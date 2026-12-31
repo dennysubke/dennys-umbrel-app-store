@@ -50,12 +50,34 @@ def verify(page, origin, password, state, phase):
     assert any(item["id"] == library_id and item["paths"] == ["/mnt/media"] for item in libraries)
     for _ in range(60):
         items = api.get("/api/v2/admin/catalog/items", headers=auth).json()["items"]
-        if any(movie["title"] == "Harbour" and library_id in movie["library_ids"]
-               and any(v.get("codec_video") == "h264" for v in movie["versions"]) for movie in items):
+        for movie in items:
+            if movie["title"] != "Harbour" or library_id not in movie["library_ids"]:
+                continue
+            if not any(v.get("codec_video") == "h264" for v in movie["versions"]):
+                continue
             print("Verified scanned H.264 file in the catalog")
+            if phase == "restart":
+                check_player(page, password, movie["content_id"])
             return
         time.sleep(2)
     raise AssertionError("The sample movie was not indexed")
+
+
+def check_player(page, password, content_id):
+    page.locator("input[autocomplete=username]").fill("Alex")
+    field = page.locator("input[autocomplete=current-password]")
+    field.fill(password)
+    field.press("Enter")
+    page.get_by_role("link", name="Movies", exact=True).first.wait_for(state="attached")
+    skip = page.get_by_text("Skip tour", exact=True)
+    page.add_locator_handler(skip, lambda: skip.click())
+    page.goto("/item/" + content_id, wait_until="domcontentloaded")
+    with page.expect_response(lambda r: urlparse(r.url).path == "/api/v2/playback/start") as start:
+        page.get_by_role("button", name="Play", exact=True).first.click()
+    assert start.value.ok, start.value.status
+    page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
+        v => v.readyState >= 2 && v.videoWidth > 0 && v.currentTime > 0.3 && !v.error)""")
+    print("Verified playback through the Umbrel HTTPS proxy after restart")
 
 
 def main():

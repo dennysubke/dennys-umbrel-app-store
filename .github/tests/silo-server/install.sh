@@ -149,6 +149,7 @@ for phase in install select restart; do
   if [[ $phase == install ]]; then
     host test -d "/home/umbrel/umbrel/home/Downloads/Silo"
   else
+    test "$(host docker exec "$web" printenv TZ)" = Europe/Berlin
     host docker exec -u 1000:1000 "$web" test -s "/mnt/media/Harbour (2026).mp4"
   fi
   printf '%s\n%s\n' "$password" "$silo_password" | python3 -u .github/tests/silo-server/browser.py "$domain" "$phase" "$fixture"
@@ -158,12 +159,24 @@ for phase in install select restart; do
       umbrel files.createDirectory.mutate --path /Home/FilmArchive >/dev/null
       sample="/home/umbrel/umbrel/home/FilmArchive/Harbour (2026).mp4"
       host docker exec -u 1000:1000 "$web" ffmpeg -nostdin -loglevel error -f lavfi \
-        -i color=c=teal:s=320x180:r=12 -t 3 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/sample.mp4
+        -i color=c=teal:s=320x180:r=12 -t 18 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/sample.mp4
       host docker cp "$web:/tmp/sample.mp4" "$sample"
       host chown 1000:1000 "$sample"
       original=$(host sha256sum "$sample")
-      umbrel apps.setSettings.mutate --appId "$app" --environment '[]' \
+      # The mutation schedules a restart. The previous instance can still be healthy.
+      previous=$(host docker inspect -f '{{.Id}}' "$web")
+      umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"TZ","value":"Europe/Berlin"}]' \
         --folderAccess '[{"id":"library","sourcePath":"/Home/FilmArchive"}]' >/dev/null
+      for attempt in {1..100}; do
+        if host docker inspect "$web" 2>/dev/null | jq -e --arg old "$previous" '
+            .[0] | .Id != $old and .State.Running and
+            any(.Mounts[]; .Source == "/home/umbrel/umbrel/home/FilmArchive" and
+                .Destination == "/mnt/media" and (.RW | not))' >/dev/null; then
+          break
+        fi
+        sleep 2
+      done
+      test "$(host docker inspect -f '{{.Id}}' "$web")" != "$previous"
       ;;
     select)
       umbrel apps.stop.mutate --appId "$app" >/dev/null
