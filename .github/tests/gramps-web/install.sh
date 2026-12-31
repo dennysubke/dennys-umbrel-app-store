@@ -83,6 +83,11 @@ for attempt in 1 2 3; do
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    echo 'Install failed: sanitized service state and known error classes only'
+    for component in prepare queue web worker; do
+      host docker inspect -f '{{.Name}} {{.State.Status}} {{.State.ExitCode}}' "${app}_${component}_1" 2>/dev/null || true
+      host docker logs --tail 40 "${app}_${component}_1" 2>&1 | grep -Eio 'permission denied|unable to open database file|operationalerror|read-only|cannot open|filenotfounderror|modulenotfounderror|EACCES' | sort -u || true
+    done
     exit "$status"
   fi
   echo 'Registry download interrupted. Retrying after a short delay.'

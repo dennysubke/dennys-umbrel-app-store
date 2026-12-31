@@ -54,6 +54,8 @@ services:
     depends_on:
       queue:
         condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
   queue:
     image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
     restart: on-failure
@@ -130,6 +132,30 @@ services:
     - worker
     - --loglevel=WARNING
     - --concurrency=2
+  prepare:
+    image: ghcr.io/gramps-project/grampsweb:26.12.1@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
+    user: 0:0
+    network_mode: none
+    restart: 'no'
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    volumes:
+    - ${APP_DATA_DIR}/data/users:/app/users
+    - ${APP_DATA_DIR}/data/index:/app/indexdir
+    - ${APP_DATA_DIR}/data/thumbnails:/app/thumbnail_cache
+    - ${APP_DATA_DIR}/data/cache:/app/cache
+    - ${APP_DATA_DIR}/data/trees:/root/.gramps/grampsdb
+    - ${APP_DATA_DIR}/data/media:/app/media
+    - ${APP_DATA_DIR}/data/temporary:/tmp
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - chown 0:0 /app/users /app/indexdir /app/thumbnail_cache /app/cache /root/.gramps/grampsdb /app/media /tmp
 networks:
   frontend: {}
   backend:
