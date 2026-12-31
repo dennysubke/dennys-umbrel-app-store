@@ -1,4 +1,4 @@
-import sys, traceback
+import re, sys, traceback
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import expect
@@ -28,7 +28,7 @@ def verify(p,phase,fixture,version):
         p.keyboard.press('Control+k')
         field=p.get_by_placeholder('Search apps and commands...',exact=True)
         field.fill('Alpine')
-        expect(p.get_by_role('dialog').get_by_text(title,exact=True).first).to_be_visible()
+        expect(p.get_by_role('dialog').get_by_text(re.compile(r'^Alpine notebook\s*↗$')).first).to_be_visible()
         p.context.route('https://alpine.invalid/**',lambda route:route.fulfill(status=200,content_type='text/plain',body='Local link fixture'))
         with p.expect_popup() as popup:
             field.press('Enter')
