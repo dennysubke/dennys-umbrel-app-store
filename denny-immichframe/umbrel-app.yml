@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-immichframe
+name: ImmichFrame
+category: media
+version: "1.0.41.0"
+tagline: A digital photo frame for your Immich library
+port: 6885
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immichframe/logo.png
+description: |-
+  Turn a spare screen into a rotating photo display. Pick an album from your Immich library, set the pace and decide whether the clock, date and location belong on screen.
+
+  You need an existing Immich server running version 4.0.0 or later. Open /admin on this app using the password shown by Umbrel. Add a reachable Immich URL and a dedicated read-only key, save, then open the app root in the same authenticated browser. Only display photos appropriate for everyone who can see that screen.
+releaseNotes: ImmichFrame supports the new search responses in Immich 4 and now requires Immich 4.0.0 or later.
+developer: ImmichFrame
+website: https://immichframe.dev
+repo: https://github.com/immichFrame/ImmichFrame
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/692
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immichframe/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immichframe/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immichframe/3.webp
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
