@@ -6,7 +6,7 @@ def send(p,token,title):
     print('submission',r.status)
     for i in range(35):
         r=p.request.get(os.environ['RECEIVER'])
-        if title in r.text():return True
+        if any(item.get('listen_type')=='single' and any(track['track_metadata']['track_name']==title for track in item['payload']) for item in r.json()):return True
         time.sleep(1)
     return False
 
@@ -23,19 +23,12 @@ def capture(p,mode,shot):
     print('received',send(p,token,'Midnight Platform'))
     p.goto('/')
     p.get_by_text('Midnight Platform',exact=True).first.wait_for()
-    shot('live')
-    for link in p.locator('a[href*="components/"]').all():
-        href=link.get_attribute('href')
-        if 'blackbox' in href.lower():
-            p.goto(href)
-            p.get_by_text('Listening Journal',exact=True).first.wait_for()
-            try:p.wait_for_load_state('networkidle',timeout=4000)
-            except Exception:pass
-            shot('delivery');break
-    p.goto('/jobs/new')
-    p.get_by_text('Upload a file',exact=True).first.wait_for()
-    fields=p.locator('input:not([type]):visible,input[type=text]:visible')
-    if fields.count()>=2:
-        fields.first.fill('Summer listening archive')
-        fields.last.fill('Summer radio')
-    shot('archive')
+    p.get_by_text('Listening Journal',exact=True).first.wait_for()
+    shot('dashboard')
+    links=p.locator('a[href*="components/"]').evaluate_all('nodes=>nodes.map(n=>n.href)')
+    print('details',len(links))
+    for i,link in enumerate(links):
+        p.goto(link)
+        try:p.wait_for_load_state('networkidle',timeout=5000)
+        except Exception:pass
+        if p.get_by_text('Listening Journal',exact=True).count():shot('activity'+str(i))
