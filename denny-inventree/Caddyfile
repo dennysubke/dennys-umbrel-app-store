@@ -1,0 +1,37 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle_path /media/* {
+		forward_auth server:8000 {
+			uri /auth/
+			header_up X-Forwarded-Proto https
+		}
+		header {
+			Content-Disposition attachment
+			X-Content-Type-Options nosniff
+			Cache-Control "private, no-store"
+		}
+		root * /srv/media
+		file_server
+	}
+
+	handle {
+		reverse_proxy server:8000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

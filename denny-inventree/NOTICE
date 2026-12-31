@@ -1,0 +1,9 @@
+InvenTree 1.8.0
+Copyright (c) 2017 - InvenTree Developers
+https://github.com/inventree/InvenTree/tree/1.8.0
+
+This independent community package uses the original InvenTree logo and
+application views. The accompanying LICENSE contains the upstream MIT terms.
+The Caddy configuration follows the upstream Docker deployment example.
+InvenTree, PostgreSQL, Redis and Caddy are fetched separately from their
+respective container registries. Each image retains its own licenses.
