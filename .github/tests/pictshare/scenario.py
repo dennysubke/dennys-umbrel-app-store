@@ -61,7 +61,11 @@ def verify(p,phase,fixture,version):
             r=p.request.get('/'+item,headers={'Accept':'image/png'})
             assert r.ok and Image.open(BytesIO(r.body())).convert('RGB').tobytes()==Image.open(BytesIO(poster(i)['buffer'])).tobytes()
         r=p.request.get('/raw/'+note)
-        assert r.ok and r.body()==b'# Picnic club\n\nBring extra napkins'
+        expected=b'# Picnic club\n\nBring extra napkins'
+        # The front controller adds PHP_EOL after the raw handler echoes the file.
+        assert r.ok and r.body()==expected+b'\n'
+        download=p.request.get('/download/'+note)
+        assert download.ok and download.body()==expected
     except Exception:
         Path('diagnostics').mkdir(exist_ok=True)
         p.goto('/')

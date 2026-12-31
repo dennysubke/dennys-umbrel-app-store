@@ -6,7 +6,7 @@ A private image and text host with album links
 
 Open PictShare from the Umbrel dashboard using your trusted HTTPS device name. Drop a PNG, open My Uploads and copy its link. To make a thumbnail, insert `200x200/forcesize/` just before the filename. Select two or more images to create an album. The exact collection is fixed at creation. Links point to the device name and require an authenticated Umbrel browser. They are not public URLs; external upload clients cannot bypass the login.
 
-This setup enables images, plain text, Markdown and albums. In this version the paste form can store Markdown source as plain text even when Markdown is selected. Use Raw to retrieve its exact contents. HTML hosting, SVG, URL shortening, video, audio and Redis caching are disabled. Keep uploads below 32 MB; proxy and image processing limits also apply. Use only trusted content. Photos may include private metadata. The My Uploads index and deletion codes are kept by the browser. Do not share deletion URLs. Clearing that list or switching browsers will not erase server files.
+This setup enables images, plain text, Markdown and albums. In this version the paste form can store Markdown source as plain text even when Markdown is selected. Raw appends a newline. Use Download for a byte-for-byte copy. HTML hosting, SVG, URL shortening, video, audio and Redis caching are disabled. Keep uploads below 32 MB; proxy and image processing limits also apply. Use only trusted content. Photos may include private metadata. The My Uploads index and deletion codes are kept by the browser. Do not share deletion URLs. Clearing that list or switching browsers will not erase server files.
 
 ## Recovery
 
