@@ -26,11 +26,15 @@ if __name__=='__main__':catalog()
 
 
 def capture(p,mode,shot):
-    p.wait_for_function("""async ()=>{const r=await fetch('/api/database.json');return r.ok && (await r.json()).data.length>=12}""",timeout=260000,polling=2000)
-    rows=p.request.get('/api/database.json').json()['data']
+    rows=p.wait_for_function("""async ()=>{
+        const r=await fetch('/api/database.json?limit=100&probe='+Date.now(),{cache:'no-store'});
+        if(!r.ok)return false;
+        const body=await r.json();return body.data?.length>=12 ? body.data : false;
+    }""",timeout=260000,polling=2000).json_value()
     print(len(rows),sorted(rows[0].keys()),p.request.get('/api/version').json().get('version'))
     def show(path,name):
         p.goto(path)
+        if name=='all': p.locator('img.object-cover').first.wait_for(timeout=30000)
         p.wait_for_load_state('networkidle',timeout=20000)
         p.evaluate('Promise.allSettled([...document.images].filter(i=>i.complete).map(i=>i.decode()))')
         shot(name)
