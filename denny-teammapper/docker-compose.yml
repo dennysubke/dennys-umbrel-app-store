@@ -1,0 +1,96 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-teammapper_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  db:
+    cap_drop:
+    - NET_RAW
+    environment:
+      TEAMMAPPER_PASSWORD: ${APP_DENNY_TEAMMAPPER_POSTGRES_PASSWORD:?Missing APP_DENNY_TEAMMAPPER_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+      POSTGRES_DB: teammapper
+      POSTGRES_PASSWORD: ${APP_DENNY_TEAMMAPPER_ROOT_PASSWORD:?Missing APP_DENNY_TEAMMAPPER_ROOT_PASSWORD}
+    healthcheck:
+      interval: 5s
+      retries: 20
+      start_period: 20s
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - teammapper
+      - -d
+      - teammapper
+      timeout: 4s
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    logging:
+      driver: json-file
+      options:
+        max-file: '3'
+        max-size: 10m
+    networks:
+    - database
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    stop_grace_period: 1m
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  web:
+    image: ghcr.io/b310-digital/teammapper:v0.4.4-8@sha256:a6140761fc648f2acbb87daea83ab2bf5eb1b098c8f97aae77602242aaaca06b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      MODE: PROD
+      POSTGRES_DATABASE: teammapper
+      POSTGRES_HOST: db
+      POSTGRES_PORT: '5432'
+      POSTGRES_USER: teammapper
+      POSTGRES_SSL: 'false'
+      DELETE_AFTER_DAYS: '3650'
+      FEATURE_PICTOGRAMS: 'false'
+      FEATURE_ARROWS: 'true'
+      AI_ENABLED: 'false'
+      POSTGRES_PASSWORD: ${APP_DENNY_TEAMMAPPER_POSTGRES_PASSWORD:?Missing APP_DENNY_TEAMMAPPER_POSTGRES_PASSWORD}
+      POSTGRES_QUERY_TIMEOUT: '100000'
+      POSTGRES_STATEMENT_TIMEOUT: '100000'
+      POSTGRES_SSL_REJECT_UNAUTHORIZED: 'true'
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
