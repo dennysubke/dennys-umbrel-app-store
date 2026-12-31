@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-teammapper
+name: TeamMapper
+category: social
+version: 0.4.4-8
+tagline: A shared canvas for branching ideas into mind maps
+port: 6907
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teammapper/logo.png
+description: |-
+  Start with a single idea, grow branches as the conversation unfolds and draw arrows between related topics. Adjust colors, collapse sections and export a copy for later. Other browsers with access to your Umbrel can join the same map and see edits live.
+
+  TeamMapper has no separate user accounts. The Umbrel login protects this instance, and the full editing link grants write access within it. Remote pictograms and AI generation are off.
+releaseNotes: This release hardens WebSocket connection handling and updates WebSocket and YAML dependencies with security fixes.
+developer: B310 Digital
+website: https://teammapper.org
+repo: https://github.com/b310-digital/teammapper
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/b310-digital/teammapper
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teammapper/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teammapper/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-teammapper/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
