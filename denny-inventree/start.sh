@@ -8,11 +8,16 @@ invoke migrate
 invoke static
 invoke int.clean-settings
 
-# InvenTree treats "shell" as read-only and skips the user profile hooks.
-# Query there, then use Django's dedicated command only on an empty install.
+# Use the same missing-default initializer as InvenTree's settings API.
+# Lazily saving LOGIN_ENFORCE_MFA on first profile access ends all sessions.
+# Create the account via createsuperuser so the profile hooks also run.
 manage="$INVENTREE_BACKEND_DIR/InvenTree/manage.py"
 state=$(python3 "$manage" shell -v 0 -c '
 from django.contrib.auth import get_user_model
+from common.models import InvenTreeSetting
+InvenTreeSetting.build_default_values()
+if not InvenTreeSetting.objects.filter(key="LOGIN_ENFORCE_MFA").exists():
+    raise RuntimeError("InvenTree could not initialize login settings")
 print("existing" if get_user_model().objects.exists() else "empty")
 ' | tail -n 1)
 case "$state" in

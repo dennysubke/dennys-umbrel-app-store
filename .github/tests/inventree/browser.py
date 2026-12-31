@@ -19,6 +19,9 @@ def verify(page, origin, password, state, first):
     page.on("response", observe)
     page.on("requestfailed", lambda r: print("Request failed", urlparse(r.url).path[:70]))
     page.on("pageerror", lambda e: print("Browser exception", e.name))
+    # The login form can render while InvenTree is still setting its cookies.
+    page.wait_for_function("""() => performance.getEntriesByType('resource').some(
+        entry => new URL(entry.name).pathname === '/api/auth/v1/config' && entry.responseEnd > 0)""")
     page.get_by_label("login-username").fill("admin")
     assert api.get(media, max_redirects=0).status in (401, 403)
     page.get_by_label("login-password").fill(password)
@@ -27,6 +30,7 @@ def verify(page, origin, password, state, first):
         page.get_by_role("button", name=re.compile(r"^Log in$", re.I)).click()
     print("Login response status", login.value.status)
     assert login.value.ok and login.value.json()["meta"]["is_authenticated"]
+    page.locator('[aria-label="navigation-menu"]').wait_for(state="visible")
     auth = api.get("/auth/", max_redirects=0)
     print("Session check", auth.status)
     assert auth.status == 200

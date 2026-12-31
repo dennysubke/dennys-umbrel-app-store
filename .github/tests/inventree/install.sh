@@ -146,6 +146,8 @@ for phase in install restart; do
   host docker exec "${app}_server_1" python3 /home/inventree/src/backend/InvenTree/manage.py shell -v 0 -c '
 import os
 from django.contrib.auth import get_user_model
+from common.models import InvenTreeSetting
+assert InvenTreeSetting.objects.filter(key="LOGIN_ENFORCE_MFA").exists()
 admin = get_user_model().objects.get(username="admin", is_superuser=True, is_active=True)
 assert admin.profile.pk and admin.check_password(os.environ["INITIAL_PASSWORD"])
 print("Verified InvenTree administrator and profile")
