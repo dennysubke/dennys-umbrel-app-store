@@ -19,7 +19,7 @@ website: https://home-gallery.org
 repo: https://github.com/xemle/home-gallery
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/xemle/home-gallery
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/691
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
