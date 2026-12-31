@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-gramps-web
+name: Gramps Web
+category: files
+version: "26.12.1"
+tagline: A family history workspace for tracing generations together
+port: 6866
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gramps-web/logo.png
+description: |-
+  Trace a family line through a fan chart, compare dates on a timeline and link people to records, photographs and places. A shared family tree keeps the evidence alongside your research.
+
+  Create the first owner account after opening the app. Umbrel login protects all routes, including the API. External clients that cannot complete that login are not supported.
+releaseNotes: Initial community package for Gramps Web 26.12.1 with improved tab layout on narrow screens. Includes a dedicated background worker and a private Valkey queue.
+developer: The Gramps Project
+website: https://www.grampsweb.org
+repo: https://github.com/gramps-project/gramps-web
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/676
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gramps-web/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gramps-web/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gramps-web/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
