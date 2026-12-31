@@ -17,8 +17,18 @@ queries = {
 }
 
 
-def client(p):
-    device = 'dev_studio_' + secrets.token_hex(5)
+def owner(p):
+    p.wait_for_function("() => !!localStorage.getItem('HEYFORM_DEVICE_ID')")
+    device = p.evaluate("""() => {
+        const value = localStorage.getItem('HEYFORM_DEVICE_ID');
+        try { return JSON.parse(value) } catch { return value }
+    }""")
+    assert isinstance(device, str) and len(device) == 12
+    return client(p, device)
+
+
+def client(p, device=None):
+    device = device or 'dev_studio_' + secrets.token_hex(5)
     headers = {'Origin': p.evaluate('location.origin'), 'X-Device-Id': device, 'x-anonymous-id': device}
     def call(op, **fields):
         payload = dict(query=queries[op], operationName=op, variables={'input':fields} if fields else {})
@@ -48,7 +58,7 @@ def seed(call, pw):
 
 
 def capture(p, mode, shot):
-    call = client(p)
+    call = owner(p)
     team, project, form = seed(call, secrets.token_hex(16)+'Xb5!')
     for answer in ['Pine Ridge', 'Horseshoe Lake', 'Fern Hollow']:
         respondent = client(p)
@@ -63,4 +73,7 @@ def capture(p, mode, shot):
             print(label,'check screen')
         p.evaluate('document.fonts.ready')
         p.evaluate('Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{})))')
-        shot(label)
+        if p.locator('body').inner_text().strip():
+            shot(label)
+        else:
+            print('empty',label)
