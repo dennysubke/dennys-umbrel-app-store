@@ -19,17 +19,20 @@ def connect(p,shot):
     p.locator('input[type=password]').first.fill(password)
     p.locator('button[type=submit]:visible').first.click()
     p.locator('input[type=password]').first.wait_for(state='hidden',timeout=25000)
+    dismiss=p.get_by_role('button',name='Dismiss',exact=True)
+    dismiss.click(timeout=30000)
+    dismiss.wait_for(state='hidden')
+    p.get_by_text('Server added successfully',exact=True).first.wait_for(state='hidden')
+    return next(v['id'] for v in r.json() if v['name']=='After Rain')
 
 def capture(p,mode,shot):
-    connect(p,shot)
-    for tab in ['albums','songs']:
-        p.evaluate('(x)=>location.hash="/library/"+x',tab)
+    key=connect(p,shot)
+    for tab,name in [('albums','albums'),('albums/'+key,'record'),('songs','songs')]:
+        p.goto('/#/library/'+tab)
+        p.reload(wait_until='domcontentloaded')
         p.get_by_text('After Rain',exact=True).first.wait_for(timeout=25000)
-        if tab=='albums':p.wait_for_function('Array.from(document.images).filter(i=>i.naturalWidth>80).length>=4')
-        shot(tab)
-        if tab=='albums':
-            p.get_by_text('After Rain',exact=True).first.click()
-            try:
-                p.wait_for_url('**/albums/*',timeout=8000)
-                p.get_by_text('Paper Coast',exact=True).first.wait_for();shot('record')
-            except Exception:shot('album-selection')
+        if name=='albums':p.wait_for_function('Array.from(document.images).filter(i=>i.naturalWidth>80).length>=8')
+        if name=='record':p.wait_for_function('Array.from(document.images).some(i=>i.naturalWidth>80)')
+        if name=='songs':p.get_by_text('Cedar House',exact=True).first.wait_for()
+        p.evaluate('Promise.all(Array.from(document.images).map(i=>i.decode().catch(()=>null)))')
+        shot(name)
