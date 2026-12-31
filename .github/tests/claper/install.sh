@@ -19,11 +19,14 @@ for i in {1..60};do docker exec db pg_isready -q -h 127.0.0.1 -U claper -d clape
 export INITIAL_PASSWORD=$(openssl rand -hex 18)
 export SECRET_KEY_BASE=$(openssl rand -hex 48)
 export CLAPER_PASSWORD="$POSTGRES_PASSWORD"
-docker run -d --name lab --network studio --cap-drop ALL --user 1000:1000 --security-opt no-new-privileges -e HOME=/tmp -e ENABLE_ACCOUNT_CREATION=false -e INITIAL_PASSWORD -e CLAPER_PASSWORD -e SECRET_KEY_BASE -e BASE_URL=http://lab:4000 -v "$PWD/.github/tests/claper/start.sh:/start.sh:ro" ghcr.io/claperco/claper:3.3.0@sha256:cbf4cecc407754a43c6473eeabd9042a0115f9fc5f2acf3b1b0a873040ec2421 sh /start.sh
+docker run -d --hostname lab --name lab --network studio --cap-drop ALL --user 1000:1000 --security-opt no-new-privileges -e PORT=4000 -e HOME=/tmp -e ENABLE_ACCOUNT_CREATION=false -e INITIAL_PASSWORD -e CLAPER_PASSWORD -e SECRET_KEY_BASE -e BASE_URL=http://lab:4000 -v "$PWD/.github/tests/claper/start.sh:/start.sh:ro" ghcr.io/claperco/claper:3.3.0@sha256:cbf4cecc407754a43c6473eeabd9042a0115f9fc5f2acf3b1b0a873040ec2421 sh /start.sh
 ip=$(docker inspect -f '{{.NetworkSettings.Networks.studio.IPAddress}}' lab)
-for i in {1..90};do curl -fs "http://$ip:4000/users/log_in" -o /dev/null && break;sleep 1;done
-if ! curl -fs "http://$ip:4000/users/log_in" -o /dev/null;then
- docker logs lab 2>&1 | grep -oE 'Claper database setup failed|permission denied|ERROR|not found|eacces|failed to start' | sort -u || true
+for i in {1..90};do curl -H "Host: lab:4000" -fs "http://$ip:4000/users/log_in" -o /dev/null && break;sleep 1;done
+if ! curl -H "Host: lab:4000" -fs "http://$ip:4000/users/log_in" -o /dev/null;then
+ docker inspect -f '{{.State.Status}} {{.State.ExitCode}} oom={{.State.OOMKilled}}' lab
+ curl -s -w '%{http_code}\n' -o /dev/null "http://$ip:4000/" || true
+ docker exec db psql -U postgres -d claper -Atc 'SELECT count(*) FROM users' || true
+ docker logs lab 2>&1 | grep -oiE 'Claper database setup failed|permission denied|ERROR|not found|eacces|failed to start|[A-Za-z.]+(Exception|Error)|[a-z_]+\.exs?:[0-9]+|:e[a-z]{3,15}|running ClaperWeb.Endpoint|inet_tcp|nodedown|cannot|epmd|invalid|crash|timeout|fatal|denied|distribution|failed|not writable|killed|refused|missing|errno [0-9]+' | sort -u || true
  exit 1
 fi
 python3 .github/tests/claper/browser.py http://lab:4000 "$ip"
