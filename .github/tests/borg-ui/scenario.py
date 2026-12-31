@@ -53,9 +53,14 @@ from playwright.sync_api import TimeoutError
 def capture(p,mode,shot):
     import os,secrets
     begin(p,os.environ['INITIAL_ADMIN_PASSWORD'],'Tb9!'+secrets.token_hex(18))
-    for route in ('dashboard','repositories','backup','archives','activity'):
+    for route in ('dashboard','repositories','activity'):
         p.goto('/'+route)
         p.locator('main').wait_for(timeout=15000)
         p.wait_for_function("document.querySelector('main').innerText.length>70")
         p.wait_for_load_state('networkidle',timeout=15000)
+        for label in ('Got it','No thanks','Not now','Got it'):
+            b=p.get_by_role('button',name=label,exact=True)
+            if b.is_visible():
+                b.click();b.wait_for(state='hidden')
+        p.get_by_text('Announcement',exact=True).first.wait_for(state='hidden',timeout=4000)
         shot(route)
