@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-koffan
+name: Koffan
+category: files
+version: "2.21.0"
+tagline: A shared grocery list sorted by aisle
+port: 6872
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koffan/logo.png
+description: |-
+  Plan Sunday brunch with the people who will eat it. Give each shopping trip a list, group groceries by aisle and jot down quantities or a note about which apples to buy.
+
+  Tick off products as they land in the cart. Changes sync across connected browsers, and a short undo window puts accidental checkmarks right. Keep separate workspaces for different households or projects.
+releaseNotes: Initial community package for Koffan 2.21.0 with a five-second undo action for individual products and entire sections.
+developer: Artur Witoś
+website: https://github.com/PanSalut/Koffan
+repo: https://github.com/PanSalut/Koffan
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/PanSalut/Koffan
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koffan/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koffan/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koffan/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
