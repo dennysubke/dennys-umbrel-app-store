@@ -19,7 +19,7 @@ website: https://github.com/svenstaro/miniserve
 repo: https://github.com/svenstaro/miniserve
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/svenstaro/miniserve
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/724
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
