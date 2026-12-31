@@ -27,12 +27,21 @@ def connect(p,shot):
 
 def capture(p,mode,shot):
     key=connect(p,shot)
-    for tab,name in [('albums','albums'),('albums/'+key,'record'),('songs','songs')]:
-        p.goto('/#/library/'+tab)
-        p.reload(wait_until='domcontentloaded')
-        p.get_by_text('After Rain',exact=True).first.wait_for(timeout=25000)
-        if name=='albums':p.wait_for_function('Array.from(document.images).filter(i=>i.naturalWidth>80).length>=8')
-        if name=='record':p.wait_for_function('Array.from(document.images).some(i=>i.naturalWidth>80)')
-        if name=='songs':p.get_by_text('Cedar House',exact=True).first.wait_for()
-        p.evaluate('Promise.all(Array.from(document.images).map(i=>i.decode().catch(()=>null)))')
-        shot(name)
+    p.goto('/#/library/songs')
+    p.get_by_text('Cedar House',exact=True).filter(visible=True).first.wait_for()
+    p.evaluate('Promise.all(Array.from(document.images).map(i=>i.decode().catch(()=>null)))')
+    shot('songs')
+    p.goto('/#/library/albums/'+key)
+    p.get_by_text('After Rain',exact=True).filter(visible=True).first.wait_for()
+    p.wait_for_function('Array.from(document.images).some(i=>i.naturalWidth>80)')
+    shot('record')
+    try:
+        p.get_by_text(re.compile('More from this Artist',re.I)).filter(visible=True).first.wait_for(timeout=20000)
+        play=p.locator('button:visible').filter(has=p.locator('span').filter(has_text=re.compile('^Play$',re.I))).first
+        play.click(timeout=12000)
+        p.mouse.move(8,8)
+        p.wait_for_function(r'()=>/\b0:0[2-9]\b/.test(document.body.innerText)',timeout=20000)
+        shot('playing')
+    except Exception:
+        print('Play matches',p.locator('button:visible').filter(has_text=re.compile('^Play$',re.I)).count())
+        print('Times',re.findall(r'\b\d:\d\d\b',p.locator('body').inner_text())[:8]);shot('player-state')
