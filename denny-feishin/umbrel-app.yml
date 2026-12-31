@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-feishin
+name: Feishin
+category: media
+version: "1.17.0"
+tagline: A browser music player for your own streaming server
+port: 6890
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-feishin/logo.png
+description: |-
+  Browse an album shelf, open a record and queue tracks from your own library. Feishin connects to an existing Navidrome, Jellyfin or compatible Subsonic server. Audio plays in the browser, so there is no need to connect speakers to your Umbrel.
+
+  Choose your server type, enter its browser-accessible address and sign in with a music account. This is the web player only. It does not scan folders or host a music library.
+releaseNotes: Feishin 1.17.0 fixes regressions from 1.16.0 and aligns editing controls between smart and regular playlists.
+developer: jeffvli
+website: https://github.com/jeffvli/feishin
+repo: https://github.com/jeffvli/feishin
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/jeffvli/feishin
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-feishin/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-feishin/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-feishin/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

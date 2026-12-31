@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-feishin_web_1
+      APP_PORT: 9180
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/jeffvli/feishin:1.17.0@sha256:6c75a4d3b99065ac245e2eb2b693fde3e5f2a6fe41c9e255da4fcb8948071965
+    read_only: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ANALYTICS_DISABLED: 'true'
+      SERVER_TYPE: navidrome
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /etc/nginx/conf.d:rw,noexec,nosuid,nodev,uid=101,gid=101,size=1m
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:9180/settings.js
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
