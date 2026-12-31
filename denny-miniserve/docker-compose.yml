@@ -1,0 +1,72 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-miniserve_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: svenstaro/miniserve:0.35.0-alpine@sha256:00e0919f6e09679541872d68e2172542a73181a95c2d180690d00589c497a59b
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${UMBREL_ROOT}/data/storage/downloads/Miniserve:/data
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /data; do
+          if [ "$$(stat -c '%u:%g' "$$dir")" = '0:0' ]; then
+            entries=$$(ls -A /data)
+            if [ -z "$$entries" ]; then chown 1000:1000 "$$dir"; fi
+          fi
+        done
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    read_only: true
+    volumes:
+      - ${UMBREL_ROOT}/data/storage/downloads/Miniserve:/share:ro
+    command: ["--port", "8080", "--no-symlinks", "--title", "Miniserve", "--header", "Content-Security-Policy:sandbox allow-same-origin allow-forms allow-downloads; default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'", "--header", "X-Content-Type-Options:nosniff", "--header", "Cache-Control:no-store", "--hide-theme-selector", "/share"]
+    image: svenstaro/miniserve:0.35.0-alpine@sha256:00e0919f6e09679541872d68e2172542a73181a95c2d180690d00589c497a59b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Etc/UTC
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/__miniserve_internal/healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
