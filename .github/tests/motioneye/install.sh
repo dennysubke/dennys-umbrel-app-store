@@ -150,7 +150,17 @@ for phase in "${phases[@]}"; do
     camera_ip=$(docker inspect -f '{{.NetworkSettings.Networks.testlan.IPAddress}}' motioneye-feed)
     [[ $camera_ip =~ ^10\.211\.76\.[0-9]+$ ]]
   fi
-  host docker exec "$service" python3 -c 'import urllib.request,sys; f=urllib.request.urlopen("http://"+sys.argv[1]+":17982/stream",timeout=5);assert f.readline().strip()==b"--picture"' "$camera_ip"
+  test "$(docker inspect -f '{{.State.Running}}' motioneye-feed)" = true
+  if [[ $phase == restart ]]; then host docker exec "$service" test -s /etc/motioneye/camera-1.conf; fi
+  host docker exec "$service" python3 -c 'import urllib.request,sys,time
+for attempt in range(20):
+    try:
+        with urllib.request.urlopen("http://"+sys.argv[1]+":17982/stream",timeout=2) as f:
+            assert f.readline().strip()==b"--picture"
+            break
+    except OSError:
+        if attempt==19: raise
+        time.sleep(.5)' "$camera_ip"
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
