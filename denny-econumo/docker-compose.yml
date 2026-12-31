@@ -1,0 +1,92 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-econumo_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - nginx
+    command:
+    - -g
+    - daemon off;
+    depends_on:
+      ledger:
+        condition: service_healthy
+    volumes:
+    - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+  ledger:
+    image: ghcr.io/econumo/econumo:v1.10.0@sha256:93f9912a63b137567141c1e13ed036d35d9127156e4085126eb4988450a8560f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - /app/econumo
+      - healthcheck
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PORT: '8181'
+      DATABASE_URL: sqlite:///app/var/db/db.sqlite
+      ECONUMO_ALLOW_REGISTRATION: 'true'
+      ECONUMO_CURRENCY_UPDATE_INTERVAL: '0'
+      ECONUMO_ALLOW_CUSTOM_API: 'false'
+      ECONUMO_IMPORT_SIMPLEFIN: 'false'
+    volumes:
+    - ${APP_DATA_DIR}/data/ledger:/app/var/db
+networks:
+  frontend: {}
+  backend:
+    internal: true
