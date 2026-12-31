@@ -1,0 +1,47 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-silo-server_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/silo-server/silo-server:0.24.2@sha256:7b45bff83edfee9b031a27f68947638006f8f93eac42cb4c4eb508cd7a622e25
+    restart: on-failure
+    stop_grace_period: 2m
+    networks: [frontend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PORT: "8080"
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      SECRET_KEY: ${APP_SEED:?Missing Umbrel app seed}
+      ENABLE_REDIS: "true"
+      SILO_SIGNUP_ENABLED: "false"
+      SILO_LAN_DISCOVERY: "false"
+      SILO_JELLYFIN_ENABLED: "false"
+      SILO_AUDIOBOOKSHELF_ENABLED: "false"
+      SILO_SYNC_ENABLED: "false"
+      SILO_NET_TCP_CONGESTION: "off"
+      SILO_NET_TCP_SEND_BUFFER: "off"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/transcode:/tmp/silo-transcode
+      - ${APP_DATA_DIR}/data/downloads:/tmp/silo-download-artifacts
+      - ${UMBREL_ROOT}/home/Downloads/Silo:/mnt/media:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1:8080/api/v1/ready"]
+      start_period: 20m
+      start_interval: 5s
+      interval: 30s
+      timeout: 8s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  # Only the Umbrel proxy and the upstream service share this bridge.
+  frontend: {}

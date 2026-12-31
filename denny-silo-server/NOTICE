@@ -1,0 +1,17 @@
+Silo Server 0.24.2 by Silo Media L.L.C. and contributors
+https://github.com/Silo-Server/silo-server/tree/e97518e28569d93fbb247225f911c201af2228ba
+The upstream source is licensed under AGPL-3.0-or-later. See LICENSE.
+Third-party software retains its own terms. See THIRD_PARTY_NOTICES.md
+in the linked source tree.
+
+This community-maintained integration downloads the unmodified official
+container directly from the upstream registry. Silo and the Silo logo
+are trademarks of Silo Media L.L.C. The icon is the official full-bleed
+app artwork rendered at 256 x 256. Silo brand assets remain copyright
+2026 Silo Media L.L.C. and are outside the source code license.
+https://siloserver.org/brand
+https://github.com/Silo-Server/siloserver.org/blob/main/TRADEMARK.md
+
+The gallery shows the released web interface on a temporary server.
+Illustrative movies, artwork, accounts and sample metadata are for
+demonstration only and are not installed with this package.

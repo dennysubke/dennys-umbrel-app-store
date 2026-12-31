@@ -1,0 +1,53 @@
+manifestVersion: "2.0"
+id: denny-silo-server
+name: Silo Server
+category: media
+version: "0.24.2"
+tagline: A media server for streaming your own movies and TV shows
+port: 8498
+requiresHttps: true
+storage:
+  dataRoot: data
+folderAccess:
+  - id: library
+    name: Media library
+    note: Choose the folder that holds your films and shows. It appears at /mnt/media with read-only access. The default is Downloads/Silo.
+    mounts:
+      - service: web
+        targetPath: /mnt/media
+        readOnly: true
+environment:
+  - name: TZ
+    services: [web]
+    default: Etc/UTC
+    note: Use an IANA time zone such as Europe/Berlin for scheduled library tasks.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silo-server/logo.png
+description: |-
+  Pick a film from a wall of posters, start it in your browser and come back to the same scene tomorrow. Give everyone a profile with their own watchlist, favorites and viewing history.
+
+  This independent community package runs the original Silo Server image and reads your media without changing it. Silo can read local posters and NFO files, play compatible videos directly and convert others with FFmpeg. Hardware acceleration depends on your device and the video format.
+
+  Keep Require Umbrel login enabled. Open the app over HTTPS and create your first administrator account. In Umbrel, put films in Downloads/Silo/Movies and shows in Downloads/Silo/Shows, or select an existing Media library folder in the app settings. In Silo, add /mnt/media/Movies and /mnt/media/Shows as separate libraries.
+
+  This package supports browser playback through Umbrel. Separate Jellyfin and Audiobookshelf ports are closed. Silo is still in development. Back up your app data and Umbrel recovery material before updating.
+releaseNotes: |-
+  First Community Store release for AMD64 and ARM64. Silo 0.24.2 speeds up browsing and watch progress updates in large collections, improves playback after pausing and lets you search settings by asking a question.
+
+  Full release notes at https://github.com/Silo-Server/silo-server/releases/tag/v0.24.2
+developer: Silo Media L.L.C. and contributors
+website: https://siloserver.org/
+repo: https://github.com/Silo-Server/silo-server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/735
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silo-server/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silo-server/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silo-server/3.webp
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+  - GPU
+path: ""
+defaultUsername: ""
+defaultPassword: ""
