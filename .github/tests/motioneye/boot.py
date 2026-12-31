@@ -11,7 +11,7 @@ if not settings.exists():
         for line in src:
             if line.startswith(('log_path ','run_path ','log_level ')):continue
             out.write(line)
-        out.write('\nrun_path /tmp/run\nlog_path /tmp/log\nlog_level warning\n')
+        out.write('\nrun_path /tmp/run\nlog_path /tmp/log\nserver_name Alpine Lodge\nlog_level warning\n')
 for folder in ('/tmp/run','/tmp/log'):
     Path(folder).mkdir(exist_ok=True)
 if not main.exists():

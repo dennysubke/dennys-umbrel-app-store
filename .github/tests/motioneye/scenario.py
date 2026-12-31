@@ -24,18 +24,22 @@ def camera(p,pw,phase):
 
 def capture(p,mode,shot):
     camera(p,sys.stdin.readline().strip(),'install')
+    assert p.request.post('/prefs/',data={'layout_columns':1,'fit_frames_vertically':True,'layout_rows':1,'resolution_factor':1,'framerate_factor':1}).ok
     p.goto('/')
     p.wait_for_function('document.querySelector("img.camera")?.naturalWidth>300')
+    p.wait_for_function('document.querySelector("img.camera").getBoundingClientRect().width>600 && !window.jQuery(":animated").length')
     shot('live')
     if not p.locator('div.settings.open').count():p.locator('div.settings-button').first.click()
     p.locator('div.settings.open').wait_for()
-    for ident,name in [('deviceSectionDiv','device'),('motionDetectionSectionDiv','movement'),('stillImagesSectionDiv','still')]:
+    for ident,name,field in [('deviceSectionDiv','device','deviceNameEntry'),('motionDetectionSectionDiv','movement','frameChangeThresholdSlider'),('storageSectionDiv','storage','storageDeviceSelect')]:
         section=p.locator('#'+ident)
         if not section.is_visible():continue
-        table=section.locator('xpath=following-sibling::table[1]')
-        if not table.is_visible():section.locator('a.settings-section-title').click()
-        table.wait_for(timeout=5000)
-        section.evaluate('s=>s.scrollIntoView({block:"start"})')
+        row=p.locator('#'+field).locator('xpath=ancestor::tr[1]')
+        if not row.count():continue
+        if not row.is_visible():section.locator('a.settings-section-title').click()
         p.wait_for_function('!window.jQuery(":animated").length')
+        if not row.is_visible():continue
+        section.evaluate('s=>s.scrollIntoView({block:"start"})')
         shot(name)
         section.locator('a.settings-section-title').click()
+        p.wait_for_function('!window.jQuery(":animated").length')

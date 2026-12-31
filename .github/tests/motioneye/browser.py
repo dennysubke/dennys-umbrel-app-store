@@ -4,7 +4,7 @@ from scenario import capture
 url=sys.argv[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    p=browser.new_page(base_url=url,viewport={'width':1360,'height':820},device_scale_factor=1.5,locale='en-US')
+    p=browser.new_page(base_url=url,viewport={'width':1470,'height':705},device_scale_factor=1.5,locale='en-US')
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
     def shot(name):
         p.evaluate('document.fonts.ready')
