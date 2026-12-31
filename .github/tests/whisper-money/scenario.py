@@ -30,14 +30,22 @@ def ledger(p, fresh, password):
     return details
 
 def capture(p,mode,shot):
-    details=ledger(p,True,'Az!9'+secrets.token_hex(16))
+    password='Az!9'+secrets.token_hex(16)
+    ledger(p,True,password)
+    p.context.clear_cookies()
+    details=ledger(p,False,password)
     def snap(name):
+        p.mouse.move(10,310)
         p.wait_for_load_state('networkidle',timeout=12000)
         shot(name)
     snap('accounts')
     details.click()
-    p.locator('#balance-amount').wait_for()
+    update=p.locator('[data-slot="page-header"]').get_by_role('button',name='Update balance',exact=True)
+    update.wait_for()
     snap('balance')
+    update.click()
+    expect(p.locator('#balance-amount')).to_have_value('8100.00')
+    snap('entry')
     p.goto('/dashboard')
-    p.locator('main').first.wait_for()
+    p.get_by_text('Dashboard',exact=True).first.wait_for()
     snap('dashboard')
