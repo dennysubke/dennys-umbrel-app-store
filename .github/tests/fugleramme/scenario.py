@@ -1,9 +1,26 @@
 from pathlib import Path
 from playwright.sync_api import expect
 
+import time
+
+def require_species(fetch,delay,attempts=18):
+    for i in range(attempts):
+        if 'data-species="Parus major"' in fetch():
+            return i
+        if i+1<attempts:delay(min(i+1,5))
+    raise AssertionError('No great tit in detector-backed admin page')
+
 def verify(page,phase,fixture,version):
     try:
         page.emulate_media(reduced_motion='reduce')
+        if phase=='restart':
+            # The first render can cache a failed detector probe before the fixture starts.
+            # The admin page does not refresh its initial species list on its own.
+            def snapshot():
+                result=page.request.get('/admin',headers={'Cache-Control':'no-cache'})
+                assert result.ok
+                return result.text()
+            print('Detector readiness retries:',require_species(snapshot,time.sleep))
         page.goto('/admin')
         expect(page.locator('footer')).to_contain_text('v'+version)
         page.locator('#detector-tab').click()
