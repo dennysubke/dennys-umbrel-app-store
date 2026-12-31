@@ -19,9 +19,13 @@ def setup(p,password):
     call(p,'user/update-analytics',{'enabled':False},token)
     currencies=call(p,'currency/get-currency-list',token=token)['data']['items']
     usd=next(c['id'] for c in currencies if c['code']=='USD')
+    folders=call(p,'account/get-folder-list',token=token)['data']['items']
+    folder=folders[0]['id'] if folders else ''
     ids=[]
     for name,value in [('Household','1350.40'),('Holiday savings','840'),('Bike repairs','123.50'),('Cash','45')]:
-        acc=call(p,'account/create-account',dict(id=str(uuid.uuid4()),currencyId=usd,name=name,icon='wallet',balance=value),token)['data']['item']
+        acc=call(p,'account/create-account',dict(id=str(uuid.uuid4()),currencyId=usd,folderId=folder,name=name,icon='wallet',balance=value),token)['data']['item']
+        folder=acc['folderId']
+        assert folder
         ids.append(acc['id'])
     call(p,'user/complete-onboarding',{},token)
     return ids
