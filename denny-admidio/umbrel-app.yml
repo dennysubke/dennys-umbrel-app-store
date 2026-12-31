@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-admidio
+name: Admidio
+category: social
+version: "5.0.20"
+tagline: A membership directory and event planner for clubs and associations
+port: 6881
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-admidio/logo.png
+description: |-
+  Keep a searchable contact list for your club, give board members the right permissions and plan the next group outing. Roles let you manage a whole team at once instead of maintaining separate address books.
+
+  Publish announcements for members, organize documents and schedule events with participation lists. Use the calendar to see what’s coming up or download dates for another calendar.
+releaseNotes: Initial community package for Admidio 5.0.20. The release fixes access controls for files, roles and change history, and restores event participant lists.
+developer: Admidio Team
+website: https://www.admidio.org
+repo: https://github.com/Admidio/admidio
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Admidio/admidio
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-admidio/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-admidio/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-admidio/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
