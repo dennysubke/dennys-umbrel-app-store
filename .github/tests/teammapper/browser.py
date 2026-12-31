@@ -11,7 +11,8 @@ with sync_playwright() as pw:
         p.screenshot(path='shots/'+name+'.png',animations='disabled',mask=[p.locator('input[type=password]')])
     p.goto(url)
     try: capture(p,sys.argv[2],shot)
-    except Exception:
+    except Exception as exc:
+        print(type(exc).__name__,exc.__traceback__.tb_next.tb_lineno)
         print('visible buttons:',p.locator('button:visible').count())
         shot('error')
         raise AssertionError("capture failed") from None
