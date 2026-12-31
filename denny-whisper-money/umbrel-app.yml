@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-whisper-money
+name: Whisper Money
+category: finance
+version: "1.0.2"
+tagline: A personal ledger for account balances, cash flow and budgets
+port: 6910
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-whisper-money/logo.png
+description: |-
+  Follow the balance of a savings account over time, record purchases and compare your spending with a monthly budget. Keep checking and savings accounts separate while reviewing their combined value on the dashboard.
+
+  Register with an email address and a unique password behind the Umbrel login. Use manual entries or import your own records. The app stores your financial history in a private MySQL database.
+releaseNotes: Upgrades the backend to Laravel Rust 0.7 and fixes how closing balances are recorded when a bank lists transactions out of order.
+developer: Whisper Money contributors
+website: https://whisper.money
+repo: https://github.com/whisper-money/whisper-money
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/whisper-money/whisper-money
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-whisper-money/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-whisper-money/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-whisper-money/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

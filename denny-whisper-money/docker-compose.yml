@@ -1,0 +1,101 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-whisper-money_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/whisper-money/whisper-money:1.0.2@sha256:2932d5705358963058e6c04236acf9c4d00e78b83bd7faee8fee2fdf411b692e
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      TELEMETRY_ENABLED: 'false'
+      EMAIL_VERIFICATION_ENABLED: 'false'
+      LOG_LEVEL: error
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SERVER_PORT: '8080'
+      DB_CONNECTION: mysql
+      DB_HOST: ledger
+      DB_PORT: '3306'
+      DB_USERNAME: whisper
+      DB_DATABASE: whisper
+      REGISTRATION_ENABLED: 'true'
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      APP_KEY: ${APP_DENNY_WHISPER_MONEY_APP_KEY:?Missing APP_DENNY_WHISPER_MONEY_APP_KEY}
+      DB_PASSWORD: ${APP_DENNY_WHISPER_MONEY_DB_PASSWORD:?Missing APP_DENNY_WHISPER_MONEY_DB_PASSWORD}
+    cap_drop:
+    - NET_RAW
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/up
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      ledger:
+        condition: service_healthy
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/app/storage
+  ledger:
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - NET_RAW
+    environment:
+      MYSQL_USER: whisper
+      MYSQL_DATABASE: whisper
+      MYSQL_PASSWORD: ${APP_DENNY_WHISPER_MONEY_DB_PASSWORD:?Missing APP_DENNY_WHISPER_MONEY_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_WHISPER_MONEY_MYSQL_ROOT_PASSWORD:?Missing
+        APP_DENNY_WHISPER_MONEY_MYSQL_ROOT_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h127.0.0.1
+      - --silent
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 8
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
+  backend:
+    internal: true
