@@ -1,0 +1,58 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-picpeak_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: ghcr.io/picpeak/picpeak/aio:3.212.8@sha256:942a151bf7d99b8ce3b610670637aed2dad3a344be7764deeecd2869f953cee5
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    entrypoint: ["/bin/sh", "-ec", "chown 1001:1001 /data"]
+    command: []
+    healthcheck:
+      disable: true
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: ghcr.io/picpeak/picpeak/aio:3.212.8@sha256:942a151bf7d99b8ce3b610670637aed2dad3a344be7764deeecd2869f953cee5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TRUST_PROXY: '1'
+      FRONTEND_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+    user: 1001:1001
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:3000/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: "none"
+networks:
+  frontend: {}

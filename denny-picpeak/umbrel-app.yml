@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-picpeak
+name: PicPeak
+category: media
+version: "3.212.8"
+tagline: A private photo gallery manager for events and client proofing
+port: 6882
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picpeak/logo.png
+description: |-
+  Organize a shoot into a password-protected gallery, set an expiry date and decide which photos clients can download. Change the branding to match your studio.
+
+  Open /admin through Umbrel. For first setup you need terminal access to read the one-time token from /data/db/SETUP_TOKEN inside the web container. Create a separate administrator account and keep its password private. The Umbrel login protects all routes, including shared links. This package is for private use, not public client delivery. Never share your Umbrel credentials.
+releaseNotes: Initial community package for PicPeak 3.212.8 with SQLite and local media storage. This release fixes logo padding for tiled watermarks.
+developer: PicPeak
+website: https://www.picpeak.app
+repo: https://github.com/PicPeak/picpeak
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/689
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picpeak/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picpeak/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picpeak/3.webp
+path: /admin
+defaultUsername: ""
+defaultPassword: ""
