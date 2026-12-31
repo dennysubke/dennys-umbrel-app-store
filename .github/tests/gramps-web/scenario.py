@@ -11,7 +11,9 @@ def records():
 def check(p,phase):
     secret=os.environ['TREE_TEST']
     owner='archivist'
-    def field(name):return p.locator('#'+name+' input:visible').first
+    def field(name):
+        selector='#'+name+' input:visible' if phase=='install' else 'input#'+name+':visible'
+        return p.locator(selector)
     field('username').fill(owner)
     try:
         field('password').fill(secret)
