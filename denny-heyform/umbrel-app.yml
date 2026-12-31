@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-heyform
+name: HeyForm
+category: social
+version: "3.0.8"
+tagline: A conversational form builder for private surveys
+port: 6906
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heyform/logo.png
+description: |-
+  Collect ideas for your next club outing, take workshop registrations or ask for feedback one question at a time. Design a form in the browser, publish it inside your Umbrel and review replies in the submissions inbox. Download responses as a spreadsheet-friendly CSV.
+
+  This edition is for private use. Everyone answering a form must already have authenticated access to your Umbrel. Public forms, outbound integrations and email delivery are not supported.
+releaseNotes: The REST API is now available. This release fixes midnight validation and clears empty number fields correctly.
+developer: HeyForm
+website: https://heyform.net
+repo: https://github.com/heyform/heyform
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/heyform/heyform
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heyform/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heyform/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-heyform/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

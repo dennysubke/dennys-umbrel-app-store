@@ -1,0 +1,156 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-heyform_web_1
+      APP_PORT: 9157
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      disable: true
+    volumes:
+    - ${APP_DATA_DIR}/data/uploads:/uploads
+    - ${APP_DATA_DIR}/data/mongo:/mongo
+    - ${APP_DATA_DIR}/data/configdb:/configdb
+    - ${APP_DATA_DIR}/data/cache:/cache
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - "for dir in /mongo /configdb /cache /uploads; do\n  case \"$$dir\" in /uploads) owner=1000:1000 ;; *) owner=999:999 ;; esac\n  case \"$$(stat -c '%u:%g' \"$$dir\")\" in\n    \"\
+      $$owner\") : ;;\n    0:0|1000:1000) chown \"$$owner\" \"$$dir\" ;;\n    *) exit 1 ;;\n  esac\ndone\n"
+    command: []
+  db:
+    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    command:
+    - mongod
+    - --bind_ip_all
+    user: 999:999
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    networks:
+    - backend
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/mongo:/data/db
+    - ${APP_DATA_DIR}/data/configdb:/data/configdb
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - 'quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      HOME: /tmp
+      MONGOSH_DISABLE_TELEMETRY: '1'
+  cache:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command:
+    - valkey-server
+    - --appendonly
+    - 'yes'
+    user: 999:999
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    networks:
+    - backend
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/cache:/data
+    healthcheck:
+      test:
+      - CMD
+      - valkey-cli
+      - ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  web:
+    image: heyform/community-edition:v3.0.8@sha256:695ad2a1dbe756a2592c674a61c9b06cecedee8b04bf0b9c9f7594aaca22818f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      APP_HOMEPAGE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      ENABLE_GOOGLE_FONTS: 'false'
+      VERIFY_USER_EMAIL: 'false'
+      MONGO_URI: mongodb://db:27017/heyform
+      REDIS_HOST: cache
+      SESSION_KEY: ${APP_DENNY_HEYFORM_SESSION_KEY:?Missing APP_DENNY_HEYFORM_SESSION_KEY}
+      FORM_ENCRYPTION_KEY: ${APP_DENNY_HEYFORM_FORM_ENCRYPTION_KEY:?Missing APP_DENNY_HEYFORM_FORM_ENCRYPTION_KEY}
+      INTEGRATION_ENCRYPTION_KEY: ${APP_DENNY_HEYFORM_INTEGRATION_ENCRYPTION_KEY:?Missing APP_DENNY_HEYFORM_INTEGRATION_ENCRYPTION_KEY}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/uploads:/app/packages/server/static/upload
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:9157/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+networks:
+  frontend:
+    internal: true
+  backend:
+    internal: true
