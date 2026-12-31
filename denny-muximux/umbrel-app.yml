@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-muximux
+name: Muximux
+category: networking
+version: "3.7.7"
+tagline: A searchable dashboard for your homelab
+port: 6939
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muximux/logo.png
+description: |-
+  Group the services you use every day into a single dashboard. Press Ctrl+K to jump to a saved shortcut, give each group a colour and switch between light and dark themes.
+
+  This private edition is for browser links. Open apps in new tabs to keep their original sign-in and security controls. Server-side proxying, Docker discovery, gateway sites and remote health checks are not part of this setup.
+releaseNotes: This release fixes how the optional proxy handles escaped text. This package keeps the dashboard on an internal network for browser-side shortcuts.
+developer: mescon
+website: https://github.com/mescon/Muximux
+repo: https://github.com/mescon/Muximux
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/mescon/Muximux
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muximux/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muximux/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muximux/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
