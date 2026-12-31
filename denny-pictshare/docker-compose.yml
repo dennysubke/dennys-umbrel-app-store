@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-pictshare_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/hascheksolutions/pictshare:3.10.3@sha256:c2dbd4b2086ca126b52eddda930cf15f039505a8203c174c4caa421e58d17d1e
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/
+      REDIS_CACHING: 'false'
+      MAX_UPLOAD_SIZE: '32'
+      CONTENTCONTROLLERS: IMAGE,TEXT,MARKDOWN,ALBUM
+      HTML_HOSTING_ENABLED: 'false'
+    cap_drop:
+      - ALL
+    cap_add: [CHOWN, NET_BIND_SERVICE]
+    entrypoint: ["/bin/sh", "-ec", "chown 0:0 data logs; exec /etc/start.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/data/files:/app/public/data
+      - ${APP_DATA_DIR}/data/logs:/app/public/logs
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO
+        - /dev/null
+        - http://127.0.0.1/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: "none"  # Deletion links include private codes in the request path.
+networks:
+  frontend: {}
