@@ -20,6 +20,9 @@ def poster(n):
         d.ellipse((65+22*(n-5),80,324,315),fg);d.polygon([(40,385),(95+n*19,150),(445,385)],'#f2e7cb');d.polygon([(10,410),(95+n*19,245),(265,410)],'#30354a')
     b=io.BytesIO();im.save(b,format='PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
 
+def upload(n):
+    return dict(name='print.png',mimeType='image/png',buffer=base64.b64decode(poster(n).split(',')[1],validate=True))
+
 def capture(p,mode,shot):
     p.set_default_timeout(12000)
     secret=secrets.token_urlsafe(24)+'4k!'
@@ -35,12 +38,18 @@ def capture(p,mode,shot):
         p.goto(url)
         field=p.locator('[name="'+kind+'['+key+']"]')
         field.fill(title)
-        p.locator('[name="'+kind+'[file]"]').evaluate('(el,data)=>{el.value=data}',poster(n))
-        p.locator('form:has([name="'+kind+'['+key+']"]) button[type=submit]:visible').first.click()
+        if kind=='item':
+            p.locator('input[type=file][name="item[file]"]').set_input_files(upload(n))
+            p.locator('[name="item[quantity]"]').fill('1')
+        else:
+            p.locator('[name="'+kind+'[file]"]').evaluate('(el,data)=>{el.value=data}',poster(n))
+        p.locator('form:has([name="'+kind+'['+key+']"]) button[type=submit]:not([name=save_and_add_another]):visible').first.click()
         p.wait_for_url(re.compile('/collections/[^/?]+$'))
     for n,title in enumerate(['Travel prints','Vinyl records','Film cameras','Playing cards','Medallions']):
         add('collection','title',title,'/collections/add',n)
         if n==0: target=p.url
+    snap_home=p.goto("/collections")
+    shot("catalog")
     for n,name in enumerate(['North shore','Amber dawn','Blue fjord','Birch valley','Red ridge']):
         add('item','name',name,'/items/add?collection='+target.split('/')[-1],n+5)
     def snap(url,name):
