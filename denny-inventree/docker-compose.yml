@@ -1,0 +1,148 @@
+x-inventree: &inventree
+  INVENTREE_SITE_URL: https://${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+  INVENTREE_USE_X_FORWARDED_PROTO: "True"
+  INVENTREE_SESSION_COOKIE_SECURE: "True"
+  INVENTREE_COOKIE_SAMESITE: Lax
+  INVENTREE_DB_ENGINE: postgresql
+  INVENTREE_DB_NAME: inventree
+  INVENTREE_DB_USER: inventree
+  INVENTREE_DB_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+  INVENTREE_DB_HOST: db
+  INVENTREE_DB_PORT: "5432"
+  INVENTREE_CACHE_ENABLED: "True"
+  INVENTREE_CACHE_HOST: cache
+  INVENTREE_CACHE_PORT: "6379"
+  INVENTREE_LOG_LEVEL: WARNING
+  INVENTREE_GUNICORN_ACCESS_LOG: "False"
+  INVENTREE_GUNICORN_WORKERS: "2"
+  INVENTREE_BACKGROUND_WORKERS: "2"
+  INVENTREE_AUTO_UPDATE: "False"
+  INVENTREE_PLUGINS_ENABLED: "False"
+  INVENTREE_PLUGIN_NOINSTALL: "True"
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "2"}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-inventree_web_1
+      APP_PORT: 8080
+
+  web:
+    image: caddy:alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "1000:1000"
+    restart: on-failure
+    networks: [frontend, api]
+    depends_on:
+      server: {condition: service_healthy}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      XDG_DATA_HOME: /tmp/data
+      XDG_CONFIG_HOME: /tmp/config
+      PUBLIC_HOST: ${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+    volumes:
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${APP_DATA_DIR}/data/app/static:/srv/static:ro
+      - ${APP_DATA_DIR}/data/app/media:/srv/media:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'wget -q -O /dev/null --header="Host: $$PUBLIC_HOST" http://127.0.0.1:8080/api/system/health/']
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+    logging: *logging
+
+  server:
+    image: inventree/inventree:1.8.0@sha256:cc736902100f476939f2698da435e4b17be56a9daf2474dc4cc144d08d4a0068
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    networks: [api, backend]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    command: ["/bin/bash", "/opt/umbrel-start.sh"]
+    environment:
+      <<: *inventree
+      INITIAL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/home/inventree/data
+      - ${APP_DATA_DIR}/start.sh:/opt/umbrel-start.sh:ro
+    healthcheck:
+      test: ["CMD", "invoke", "server-health"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 8m
+    logging: *logging
+
+  worker:
+    image: inventree/inventree:1.8.0@sha256:cc736902100f476939f2698da435e4b17be56a9daf2474dc4cc144d08d4a0068
+    restart: on-failure
+    init: true
+    stop_grace_period: 1m
+    networks: [jobs, backend]
+    depends_on:
+      server: {condition: service_healthy}
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    command: ["invoke", "worker"]
+    environment: *inventree
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/home/inventree/data
+    healthcheck:
+      test: ["CMD", "invoke", "worker-health"]
+      interval: 30s
+      timeout: 10s
+      retries: 8
+      start_period: 3m
+    logging: *logging
+
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: inventree
+      POSTGRES_USER: inventree
+      POSTGRES_PASSWORD: ${APP_SEED:?Missing Umbrel app seed}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "inventree", "-d", "inventree"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  cache:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: on-failure
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    command: ["redis-server", "--save", "", "--appendonly", "yes"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+networks:
+  frontend: {internal: true}
+  api: {}
+  backend: {internal: true}
+  jobs: {}

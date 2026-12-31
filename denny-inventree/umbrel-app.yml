@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-inventree
+name: InvenTree
+category: files
+tagline: An inventory manager for parts, stock locations and build orders
+version: "1.8.0"
+port: 8497
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inventree/logo.png
+description: |-
+  Find the drawer that holds a resistor, check how many are left and see which builds already need them. InvenTree keeps part numbers, photos, datasheets, suppliers and stock movements together.
+
+  Create a bill of materials for an assembly and check what you can build with the stock on hand. Order missing parts, record deliveries and track finished assemblies by serial number.
+
+  Allow a few minutes for the first start. Open InvenTree from your Umbrel dashboard over HTTPS. Sign in as admin with the password shown by Umbrel, then change the password and replace the placeholder email. Start with a stock location and your first part.
+
+  Keep Require Umbrel login enabled. External clients need to pass Umbrel login before they can use the InvenTree API. Email delivery and third-party plugins are off by default.
+releaseNotes: |-
+  First Community Store release of InvenTree 1.8.0 for AMD64 and ARM64. This version adds an audit log, support for manufacturer part number barcodes and partial quantity allocations.
+
+  Full release notes at https://github.com/inventree/InvenTree/releases/tag/1.8.0
+developer: InvenTree Developers
+website: https://inventree.org/
+repo: https://github.com/inventree/InvenTree
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/734
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inventree/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inventree/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inventree/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
