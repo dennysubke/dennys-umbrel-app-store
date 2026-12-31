@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-fladder_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/donutware/fladder-rootless:v0.12.1@sha256:19d7165b7531fdc808ace7bdbf7a2656a01007544bf2801439b005f113b1cb49
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cd /usr/share/nginx/html
+        grep -Fq 'canvasKitBaseUrl:"/canvaskit/"' flutter_bootstrap.js || sed -i 's|_flutter.loader.load({|_flutter.loader.load({config:{canvasKitBaseUrl:"/canvaskit/"},|' flutter_bootstrap.js
+        grep -Fq 'canvasKitBaseUrl:"/canvaskit/"' flutter_bootstrap.js
+        exec /docker-entrypoint.sh
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      FLADDER_WEBPATH: /
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/version.json
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
