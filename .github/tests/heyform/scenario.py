@@ -53,7 +53,7 @@ def capture(p, mode, shot):
     for answer in ['Pine Ridge', 'Horseshoe Lake', 'Fern Hollow']:
         respondent = client(p)
         token = respondent('openForm', formId=form)
-        respondent('completeSubmission', formId=form, answers={'f_riverside1':{'value':answer}}, hiddenFields=[], openToken=token)
+        respondent('completeSubmission', formId=form, answers={'f_riverside1':answer}, hiddenFields=[], openToken=token)
     path = f'/workspace/{team}/project/{project}/form/{form}'
     for url, text, label in [('/form/'+form,question,'survey'),(path+'/create',question,'builder'),(path+'/submissions','Fern Hollow','inbox'),(path+'/analytics','Trail nominations','analysis')]:
         p.goto(url,wait_until='domcontentloaded')
