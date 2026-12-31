@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-certimate
+name: Certimate
+category: networking
+version: "0.4.43"
+tagline: A visual workflow editor for TLS certificates
+port: 6938
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-certimate/logo.png
+description: |-
+  Plan how a certificate should be issued, deployed and renewed. Start from a template and connect monitoring steps to notifications so an approaching expiry date prompts a different response from a failed check.
+
+  Review certificate totals, manage drafts and follow run history from a private dashboard. Live issuance requires a domain you control and a supported validation method. This installation does not publish an ACME challenge port.
+releaseNotes: This release fixes remote Windows path handling for FTP and SSH validation uploads from Linux and preserves backend settings during certain certificate updates.
+developer: Certimate
+website: https://docs.certimate.me
+repo: https://github.com/certimate-go/certimate
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/729
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-certimate/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-certimate/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-certimate/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
