@@ -27,9 +27,18 @@ def capture(p,mode,shot):
         p.locator('#usr_password').fill(code)
         p.locator('#adm_button_login').click()
         p.wait_for_url(lambda u:'/modules/' in u)
-        for path,name in [('overview','overview'),('groups-roles/groups_roles','groups'),('contacts/contacts','directory'),('events/events','events')]:
+        for path,name in [('groups-roles/groups_roles','groups'),('contacts/contacts','directory'),('events/events_new','events')]:
             p.goto('/modules/'+path+'.php')
             p.wait_for_load_state('networkidle')
+            if p.locator('.cc-dismiss:visible').count():
+                p.locator('.cc-dismiss:visible').first.click()
+                p.locator('.cc-window:not(.cc-invisible)').first.wait_for(state='hidden')
+            if name=='events':
+                p.locator('#dat_headline').fill('Riverside ride and picnic')
+                if p.locator('#dat_location:visible').count():
+                    p.locator('#dat_location').fill('East Gate')
+                p.locator('h1,h2').first.click()
+            p.mouse.move(2,2)
             shot(name)
     except Exception as e:
         print('Capture',e.__traceback__.tb_lineno,type(e).__name__,trace[-8:])
