@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-silverbullet_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: zefhemel/silverbullet:3.0.1@sha256:c6604f0daef79a842bbee366abb843f88723c4b0504549078da56778a9d854b4
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /data; do
+          if [ "$$(stat -c '%u:%g' "$$dir")" = '0:0' ]; then chown 1000:1000 "$$dir"; fi
+        done
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: zefhemel/silverbullet:3.0.1@sha256:c6604f0daef79a842bbee366abb843f88723c4b0504549078da56778a9d854b4
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SB_FOLDER: /data
+      HOME: /tmp
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:3000/.instance
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
