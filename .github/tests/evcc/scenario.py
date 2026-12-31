@@ -1,0 +1,32 @@
+from playwright.sync_api import expect
+
+def capture(p,mode,shot):
+    p.set_default_timeout(25000)
+    if mode=='fresh':
+        wizard=p.get_by_test_id('onboarding-modal')
+        button=wizard.get_by_role('button',name='Get started')
+        button.wait_for()
+        p.mouse.move(1,1)
+        shot('welcome')
+        button.click()
+        wizard.get_by_label('New password').wait_for()
+        shot('password')
+        return
+    points=p.get_by_test_id('loadpoint')
+    expect(points).to_have_count(3,timeout=20000)
+    expect(points.first).to_contain_text('Carport')
+    p.mouse.move(1,1)
+    p.wait_for_function('document.querySelectorAll("svg").length > 3')
+    shot('dashboard')
+    points.first.evaluate('el=>el.scrollIntoView({block:"start",behavior:"instant"})')
+    shot('charger')
+    p.get_by_test_id('energyflow').click()
+    p.get_by_test_id('energyflow-entry-production').click()
+    expect(p.get_by_test_id('energyflow-entry-production-0')).to_contain_text('South roof')
+    p.mouse.move(1,1)
+    p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+    shot('production')
+    p.get_by_test_id('energyflow-entry-home').click()
+    expect(p.get_by_test_id('energyflow-entry-consumer').first).to_be_visible()
+    p.mouse.move(1,1)
+    shot('consumers')
