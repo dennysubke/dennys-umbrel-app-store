@@ -1,0 +1,72 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-motioneye_web_1
+      APP_PORT: 8765
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/motioneye-project/motioneye:0.44.0@sha256:7da31d62e6c46ee8b61280f872801e429ec6f3db81bb23aca11c83863939cade
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      FRAME_OWNER: ${APP_PASSWORD}
+      LANGUAGE: en
+      HOME: /tmp
+    entrypoint:
+      - python3
+      - -c
+      - |
+        import os,secrets
+        from pathlib import Path
+        from argon2 import PasswordHasher
+        os.umask(0o077)
+        root=Path('/etc/motioneye')
+        settings=root/'motioneye.conf'
+        main=root/'motion.conf'
+        pw=os.environ.pop('FRAME_OWNER')
+        if not settings.exists():
+            with open('/etc/motioneye.conf.sample') as src,settings.open('x') as out:
+                for line in src:
+                    if line.startswith(('log_path ','run_path ','log_level ')):continue
+                    out.write(line)
+                out.write('\nrun_path /tmp/run\nlog_path /tmp/log\nserver_name motionEye\nlog_level warning\n')
+        for folder in ('/tmp/run','/tmp/log'):
+            Path(folder).mkdir(exist_ok=True)
+        if not main.exists():
+            hasher=PasswordHasher()
+            text='# @admin_username admin\n# @admin_password '+hasher.hash(pw)+'\n# @normal_username user\n# @normal_password '+hasher.hash(secrets.token_hex(32))+'\n'
+            tmp=root/'.init-motion'
+            tmp.write_text(text)
+            tmp.replace(main)
+        if not main.stat().st_size:raise SystemExit('Empty camera configuration')
+        os.execv('/usr/local/bin/meyectl',['meyectl','startserver','-c',str(settings)])
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/etc/motioneye
+      - ${APP_DATA_DIR}/data/media:/var/lib/motioneye
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request;urllib.request.urlopen('http://127.0.0.1:8765/',timeout=4).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

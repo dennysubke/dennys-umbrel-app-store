@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-motioneye
+name: motionEye
+category: automation
+version: "0.44.0"
+tagline: A motion detection dashboard for network cameras
+port: 6887
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-motioneye/logo.png
+description: |-
+  Watch a network camera from the browser and adjust how much of the picture must change before motion is detected. For example, aim a camera at a workshop entrance and exclude the trees outside from motion detection.
+
+  Sign in as admin with the password supplied by Umbrel. Add a Network Camera using a trusted feed reachable from the container. Store snapshots locally and set a retention limit before recording. This package does not expose a separate camera stream or access USB cameras.
+releaseNotes: motionEye 0.44.0 includes upstream security fixes. This package initializes both local accounts with passwords and keeps recordings in private app storage.
+developer: motionEye Project
+website: https://github.com/motioneye-project/motioneye
+repo: https://github.com/motioneye-project/motioneye
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/motioneye-project/motioneye
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-motioneye/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-motioneye/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-motioneye/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
