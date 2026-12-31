@@ -30,6 +30,7 @@ services:
     - ALL
     volumes:
     - ${APP_DATA_DIR}/data/storage:/opt/PasswordPusher/storage
+    - ${APP_DATA_DIR}/start.sh:/usr/local/bin/start-private.sh:ro
     healthcheck:
       test:
       - CMD
@@ -47,16 +48,7 @@ services:
         max-file: '3'
     entrypoint:
     - /bin/sh
-    - -ec
-    - 'exec >/dev/null 2>&1
-
-      key=$$(printf ''%s'' "$${PWPUSH_MASTER_KEY:?}" | sha256sum)
-
-      export PWPUSH_MASTER_KEY="$${key%% *}"
-
-      test "$${#PWPUSH_MASTER_KEY}" -eq 64
-
-      exec /usr/local/bin/docker-entrypoint'
+    - /usr/local/bin/start-private.sh
     command: []
 networks:
   frontend: {}

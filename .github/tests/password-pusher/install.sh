@@ -138,7 +138,11 @@ for phase in "${phases[@]}"; do
   echo "Checking $phase on password-pusher $version"
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
-  wait_for_service "$service"
+  if ! wait_for_service "$service"; then
+    host docker inspect -f '{{.State.Status}}:{{.RestartCount}}:{{.State.ExitCode}}' "$service"
+    host docker exec "$service" sh -ec 'id -u;stat -c "%a %u" storage storage/db;test -s storage/db/production.sqlite3' || true
+    exit 1
+  fi
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
