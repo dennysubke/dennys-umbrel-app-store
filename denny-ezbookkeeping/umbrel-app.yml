@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-ezbookkeeping
+name: ezBookkeeping
+category: finance
+version: "2.2.0"
+tagline: A personal ledger for tracking expenses and account balances
+port: 6908
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ezbookkeeping/logo.png
+description: |-
+  Record purchases, income and transfers across accounts. Attach a receipt to a transaction, check your daily activity on the calendar and compare spending categories in a chart. Desktop and mobile layouts use the same local ledger.
+
+  Choose Create an account and set your default currency, then add a cash account with its opening balance. Registration is available behind the Umbrel login. Each person needs their own ezBookkeeping account.
+releaseNotes: Version 2.2.0 introduces a new token format, revokes sessions by default when disabling a user and removes automatic login after email verification.
+developer: MaysWind
+website: https://ezbookkeeping.mayswind.net
+repo: https://github.com/mayswind/ezbookkeeping
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/mayswind/ezbookkeeping
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ezbookkeeping/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ezbookkeeping/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-ezbookkeeping/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
