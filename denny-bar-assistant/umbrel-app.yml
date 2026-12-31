@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-bar-assistant
+name: Bar Assistant
+category: files
+version: "6.17.1"
+tagline: A home bar inventory that matches ingredients to cocktail recipes
+port: 6880
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bar-assistant/logo.png
+description: |-
+  Tell Bar Assistant which bottles are on your shelf to see what you can mix tonight. Browse recipes, compare proportions and add missing ingredients to a shopping list.
+
+  Start with a collection of classic drinks or keep a notebook of your own recipes. Save your changes, rate a drink and put together a menu for guests.
+releaseNotes: Initial community package for Bar Assistant 6.17.1 with the Salt Rim 5.15.1 web client. This server update refreshes dependencies and PHP.
+developer: Karlo Mikuš
+website: https://barassistant.app
+repo: https://github.com/karlomikus/bar-assistant
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/karlomikus/bar-assistant
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bar-assistant/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bar-assistant/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bar-assistant/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

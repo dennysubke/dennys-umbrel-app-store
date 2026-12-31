@@ -1,0 +1,149 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-bar-assistant_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: barassistant/salt-rim:5.15.1@sha256:ec316d168789fbd16a36c40a390e594c516df9a40ebbb56cc2948b556e1ecd2e
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - storage
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      API_URL: /bar
+      MEILISEARCH_URL: /search
+      DEFAULT_LOCALE: en-US
+      ALLOW_REGISTRATION: 'true'
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/config.js
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+  prepare:
+    image: getmeili/meilisearch:v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/bar:/state
+    - ${APP_DATA_DIR}/data/search:/meili_data
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - "case \"$$(stat -c '%u:%g' /state)\" in\n  0:0|1000:1000) chown 33:33 /state;;\n\
+      \  33:33) :;;\n  *) exit 1;;\nesac\ncase \"$$(stat -c '%u:%g' /meili_data)\"\
+      \ in\n  0:0) chown 1000:1000 /meili_data;;\n  1000:1000) :;;\n  *) exit 1;;\n\
+      esac"
+  search:
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    image: getmeili/meilisearch:v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
+    networks:
+    - storage
+    user: 1000:1000
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    environment:
+      MEILI_MASTER_KEY: ${APP_DENNY_BAR_ASSISTANT_MEILISEARCH_KEY:?Missing APP_DENNY_BAR_ASSISTANT_MEILISEARCH_KEY}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: 'true'
+    volumes:
+    - ${APP_DATA_DIR}/data/search:/meili_data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:7700/health
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 8
+  api:
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    image: barassistant/server:6.17.1@sha256:352b5d4ad44591093166a936bb81a5847bd77bb5c38b28952733738634941f9b
+    networks:
+    - storage
+    depends_on:
+      search:
+        condition: service_healthy
+    environment:
+      APP_KEY: ${APP_DENNY_BAR_ASSISTANT_APP_KEY:?Missing APP_DENNY_BAR_ASSISTANT_APP_KEY}
+      MEILISEARCH_KEY: ${APP_DENNY_BAR_ASSISTANT_MEILISEARCH_KEY:?Missing APP_DENNY_BAR_ASSISTANT_MEILISEARCH_KEY}
+      MEILISEARCH_HOST: http://search:7700
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}/bar
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      ALLOW_REGISTRATION: 'true'
+      PHP_MAX_EXECUTION_TIME: '240'
+      PHP_MEMORY_LIMIT: 512M
+    volumes:
+    - ${APP_DATA_DIR}/data/bar:/var/www/cocktails/storage/bar-assistant
+    healthcheck:
+      test:
+      - CMD
+      - php-fpm-healthcheck
+      start_period: 150s
+      interval: 15s
+      timeout: 10s
+      retries: 8
+networks:
+  frontend: {}
+  storage:
+    internal: true
