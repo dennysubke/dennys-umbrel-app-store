@@ -19,7 +19,7 @@ website: https://github.com/JMBeresford/retrom
 repo: https://github.com/JMBeresford/retrom
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/JMBeresford/retrom
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/677
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
