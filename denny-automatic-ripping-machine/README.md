@@ -2,7 +2,7 @@
 
 A disc ripper for audio CDs and home video DVDs
 
-**Experimental optical drive support · Umbrel 2.25.0-patch.1 · ARM 2.25.0 · Media · port 18999**
+**Experimental optical drive support · Store package 2.25.0-patch.1 · ARM 2.25.0 · Media · port 18999**
 
 Please report the drive models, Umbrel hardware, umbrelOS version and test results in [issue #207](https://github.com/dennysubke/dennys-umbrel-app-store/issues/207). Physical compatibility depends on the drive and controller. Omit passwords, serial numbers and personal information.
 
@@ -49,7 +49,7 @@ Each selected optical drive is mapped read-only. Independent tray checks feed a 
 
 Video uses the direct HandBrake path with MAINFEATURE enabled, SKIP_TRANSCODE disabled and a 60-second minimum track duration. The upstream title scan can still select several tracks. Keep those settings. Disc labels supply fallback names, and manual editing is possible during the waiting period. No kernel mount, mounted-disc metadata lookup or poster extraction is required. Audio uses abcde and MusicBrainz. Metadata requests and optional notifications can leave the server. Treat settings and abcde configuration as trusted administrator input.
 
-The app gets no generic SCSI devices. Blu-ray, encrypted media, data archives, hot-plugging, multiple optical drives and GPU offload are outside this build's supported test target. Do not assume compatibility with a specific USB bridge. A Docker read permission cannot guarantee that every optical control operation succeeds or is harmless.
+The app gets no generic SCSI devices. Blu-ray, encrypted media, data archives, hot-plugging, concurrent jobs, more than two optical drives and GPU offload are outside this build's supported test target. Do not assume compatibility with a specific USB bridge. A Docker read permission cannot guarantee that every optical control operation succeeds or is harmless.
 
 ## Maintenance
 

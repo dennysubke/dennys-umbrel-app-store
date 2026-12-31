@@ -19,11 +19,14 @@ adapter.prepare()
 
 def device(context, node):
     bus = {"/dev/sr0": "ata", "/dev/sr2": "usb"}[node]
-    return SimpleNamespace(device_node=node, properties={
+    props = {
         "DEVNAME": node, "ID_BUS": bus, "ID_CDROM": "1", "ID_CDROM_CD": "1",
         "ID_VENDOR_ENC": "Fixture", "ID_MODEL_ENC": bus, "ID_SERIAL": "test-" + bus,
         "ID_SERIAL_SHORT": "TEST-" + bus,
-    })
+    }
+    if bus == "usb":
+        props.update(ID_CDROM_MEDIA="1", ID_CDROM_MEDIA_TRACK_COUNT_AUDIO="9")
+    return SimpleNamespace(device_node=node, properties=props, items=props.items)
 
 
 with patch.object(pyudev.Devices, "from_device_file", side_effect=device):
@@ -53,4 +56,21 @@ with patch.object(pyudev.Devices, "from_device_file", side_effect=device):
             assert start.call_args.args[0][-3:] == ["job", "/dev/sr0", "music"]
             assert start.call_count == 2
 
-print("Verified both simulated drives in ARM settings, rescan, job selection and single-job limit.")
+    # Exercise ARM's actual command-line entry, job creation and history. Only the
+    # device, metadata service, notifications and physical extraction are simulated.
+    from arm.ripper import main
+    with (patch.object(adapter, "probe", return_value="music"),
+          patch("arm.models.system_drives._tray_status", return_value=4),
+          patch.dict(main.cfg.arm_config, AUTO_EJECT=False, MANUAL_WAIT=False),
+          patch.object(main.music_brainz, "main"),
+          patch.object(main.utils, "notify"),
+          patch.object(main.utils, "scan_emby"),
+          patch.object(main.utils, "rip_music", return_value=True) as rip):
+        adapter.worker("/dev/sr2", "music")
+        rip.assert_called_once()
+    with app.app_context():
+        job = main.Job.query.one()
+        assert job.devpath == "/dev/sr2" and job.disctype == "music"
+        assert job.status == main.JobState.SUCCESS.value
+
+print("Verified simulated ARM settings, rescan, job selection, single-job limit and audio job history.")

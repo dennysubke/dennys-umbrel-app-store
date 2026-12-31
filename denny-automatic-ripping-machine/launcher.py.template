@@ -245,9 +245,10 @@ def worker(node, expected):
             raise RuntimeError("Optical-only profile requires direct HandBrake mode")
     main.identify.identify = direct
     sys.argv = ["main.py", "-d", Path(node).name, "--no-syslog"]
-    main.run()
-    if not main.job or main.job.status != main.JobState.SUCCESS.value:
-        raise SystemExit(1)
+    with main.app.app_context():
+        main.run()
+        if not main.job or main.job.status != main.JobState.SUCCESS.value:
+            raise SystemExit(1)
 
 
 def create_app():
