@@ -19,7 +19,7 @@ website: https://github.com/karanhudia/borg-ui
 repo: https://github.com/karanhudia/borg-ui
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/karanhudia/borg-ui
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/728
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
