@@ -18,6 +18,7 @@ def prepare(p):
     headers={'Authorization':'MediaBrowser Client="Fixture", Device="Test", DeviceId="studio34", Version="1.0"'}
     def call(path,body=None):
         r=p.request.fetch(server+path,method='GET' if body is None else 'POST',data=body,headers=headers)
+        if not r.ok:print(path.split("?")[0],r.status)
         assert r.ok,(path.split('?')[0],r.status)
         return r
     call('/Startup/Configuration',dict(UICulture='en-US',MetadataCountryCode='US',PreferredMetadataLanguage='en'))
@@ -26,9 +27,12 @@ def prepare(p):
     call('/Startup/Complete',{})
     auth=call('/Users/AuthenticateByName',dict(Username='studio',Pw=password)).json()
     headers['Authorization']+=', Token="'+auth['AccessToken']+'"'
-    call('/Library/VirtualFolders?name=Shorts&collectionType=movies&paths=/media&refreshLibrary=true',{})
-    for _ in range(85):
+    call('/Library/VirtualFolders?name=Shorts&collectionType=movies&paths=/media&refreshLibrary=false',{'LibraryOptions':{'TypeOptions':[dict(Type='Movie',MetadataFetchers=[],ImageFetchers=[])], 'EnableRealtimeMonitor':False}})
+    call('/Library/Refresh',{})
+    for attempt in range(135):
         movies=call('/Items?Recursive=true&IncludeItemTypes=Movie').json()['Items']
+        if attempt in (0,15,45,90,134):print("index",attempt,len(movies),sum(bool(m.get("ImageTags",{}).get("Primary")) for m in movies))
+        if attempt==45 and not movies:call("/Library/Refresh",{})
         if len(movies)==8 and all(m.get('ImageTags',{}).get('Primary') for m in movies):break
         time.sleep(1)
     else:raise AssertionError(('movie scan',len(movies)))

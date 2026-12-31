@@ -37,7 +37,7 @@ if [[ $stable -lt 3 ]];then
   exit 1
 fi
 docker run -d --name lab --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:18888:8080 --entrypoint /bin/sh ghcr.io/donutware/fladder-rootless:v0.12.1@sha256:19d7165b7531fdc808ace7bdbf7a2656a01007544bf2801439b005f113b1cb49 -ec 'cd /usr/share/nginx/html
-sed -i '"'"'s|_flutter.loader.load({|_flutter.loader.load({config:{canvasKitBaseUrl:"/canvaskit/"},|'"'"' flutter_bootstrap.js
+grep -Fq '"'"'canvasKitBaseUrl:"/canvaskit/"'"'"' flutter_bootstrap.js || sed -i '"'"'s|_flutter.loader.load({|_flutter.loader.load({config:{canvasKitBaseUrl:"/canvaskit/"},|'"'"' flutter_bootstrap.js
 grep -Fq '"'"'canvasKitBaseUrl:"/canvaskit/"'"'"' flutter_bootstrap.js
 exec /docker-entrypoint.sh'
 url=http://127.0.0.1:18888
