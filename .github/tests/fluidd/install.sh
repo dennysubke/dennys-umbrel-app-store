@@ -120,7 +120,7 @@ certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n fluidd-printer-ci -i "$fixture
 docker network create --internal --subnet 172.30.198.0/28 fluidd-sim
 printf '%s\n' '[server]' 'host: 0.0.0.0' 'port: 7125' 'ssl_port: 7130' 'klippy_uds_address: {data_path}/comms/klippy.sock' '[machine]' 'provider: systemd_cli' 'validate_service: false' '[authorization]' 'trusted_clients:' '  172.30.198.1' 'cors_domains:' "  https://$domain:6914" '[history]' '[octoprint_compat]' > "$fixture/moonraker.conf"
 sudo chown 1000:1000 "$fixture/moonraker.conf" "$fixture/certs" "$fixture/certs/"*
-docker run -d --name fluidd-printer --network fluidd-sim --security-opt=no-new-privileges --cap-drop=ALL \
+docker run -d --name fluidd-printer --hostname printer-ci --network fluidd-sim --security-opt=no-new-privileges --cap-drop=ALL \
   -v "$fixture/certs:/printer/printer_data/certs:ro" \
   -v "$fixture/moonraker.conf:/printer/printer_data/config/moonraker.conf:ro" \
   ei99070/docker-klipper-simulavr:sha-b80ffad5a3730675a368761622d300c0300ecd2e@sha256:db5e7fb2b360c808b619271f8d5685578801b1a82deb367860c22b1688093919
@@ -132,6 +132,13 @@ for try in {1..100}; do
   if curl --noproxy '*' -fsS --cacert "$fixture/issuer.crt" --max-time 3 https://printer-ci.local:7130/server/info 2>/dev/null | jq -e '.result.klippy_state=="ready"' >/dev/null; then
     echo 'Klipper ready over TLS'
     break
+  fi
+  if [[ $try == 5 || $try == 20 ]]; then
+    code=$(curl --noproxy '*' -s --cacert "$fixture/issuer.crt" --max-time 3 https://printer-ci.local:7130/server/info | jq -r '.error.code' || true)
+    if [[ $code == 401 || $code == 403 ]]; then
+      echo "Simulator refused the test client ($code)"
+      exit 1
+    fi
   fi
   if [[ $try == 100 ]]; then
     docker inspect -f '{{.State.Status}}:{{.State.ExitCode}}' fluidd-printer
