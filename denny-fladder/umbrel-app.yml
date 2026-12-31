@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-fladder
+name: Fladder
+category: media
+version: "0.12.1"
+tagline: A Flutter web player for your Jellyfin library
+port: 6893
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fladder/logo.png
+description: |-
+  Browse your Jellyfin shelves and pick a film in the browser. Fladder shows details and artwork from your own server. Playback depends on your browser and the formats your Jellyfin server can deliver.
+
+  Enter your Jellyfin HTTPS address and sign in with a dedicated account. Your browser connects to Jellyfin directly. No media server or account is bundled.
+releaseNotes: Fladder 0.12.1 retains the web features of 0.12.0, including memory-aware performance settings. The hotfix itself targets Linux desktop rendering.
+developer: DonutWare
+website: https://github.com/DonutWare/Fladder
+repo: https://github.com/DonutWare/Fladder
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/DonutWare/Fladder
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fladder/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fladder/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fladder/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
