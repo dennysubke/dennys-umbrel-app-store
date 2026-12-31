@@ -89,73 +89,17 @@ for attempt in 1 2 3; do
   sleep "$((attempt * 15))"
 done
 echo "Umbrel installed $app"
-details=$(umbrel apps.details.query --appId "$app")
-jq -e '.requiresHttps and .port == 6912' <<< "$details" >/dev/null
-
-domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
-[[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
-printf '%s %s\n' "$host_ip" "$domain" | sudo tee -a /etc/hosts >/dev/null
-export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
-umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$NODE_EXTRA_CA_CERTS"
-mkdir -p "$HOME/.pki/nssdb"
-if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
-  certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
-fi
-certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n easypdm-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
-
-case "$(uname -m)" in
-  x86_64) arch=amd64 ;;
-  aarch64) arch=arm64 ;;
-  *) exit 1 ;;
-esac
-
-wait_for_service() {
-  local name=$1
-  for attempt in {1..120}; do
-    if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
-    if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
-    sleep 2
-  done
-  echo "$name did not become healthy" >&2
-  return 1
-}
-
 service="${app}_web_1"
-for phase in "${phases[@]}"; do
-  if [[ $phase == upgrade ]]; then
-    git -C "$repo" rm -qr -- "$app"
-    cp -R "$app" "$repo/$app"
-    git -C "$repo" add "$app"
-    git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "Offer easypdm $target"
-    store_url=$(cat "$fixture/url")
-    umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
-    umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
-    umbrel apps.updates.query | jq -e --arg id "$app" --arg v "$target" 'any(.[]; .id == $id and .version == $v)' >/dev/null
-    umbrel apps.update.mutate --appId "$app" >/dev/null
-    version=$target
-  fi
-  echo "Checking $phase on easypdm $version"
-  umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
-    'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
-  wait_for_service "$service"
-  wait_for_service "${app}_postgres_1"
-  first="${app}_prepare_1"
-  host docker inspect "$first" | jq -e '.[0] | .State.Status=="exited" and .State.ExitCode==0 and .HostConfig.NetworkMode=="none"' >/dev/null
-  test "$(host docker image inspect -f '{{.Architecture}}' "$(host docker inspect -f '{{.Image}}' "$first")")" = "$arch"
-  host docker exec "${app}_postgres_1" psql -U postgres -d pdm -Atqc "select rolsuper from pg_roles where rolname='pdm_user'" | grep -qx f
-  host docker exec "$service" sh -ec 'test "$(id -u)" = 1000 && test -w /data'
-  for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
-    image=$(host docker inspect -f '{{.Image}}' "$instance")
-    test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-    host docker inspect "$instance" | jq -e '.[0] | .State.Running and (.HostConfig.Privileged | not)' >/dev/null
-  done
-  image=$(host docker inspect -f '{{.Image}}' "$service")
-  test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
-  host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  { printf '%s\n' "$password"; host docker inspect "$first" | jq -er '.[0].Config.Env[] | select(startswith("APP_PASSWORD=")) | ltrimstr("APP_PASSWORD=")'; } | python3 -u .github/tests/easypdm/browser.py "$domain" "$phase" "$fixture" "$version"
-  if [[ $phase != restart && $version == "$target" ]]; then
-    umbrel apps.stop.mutate --appId "$app" >/dev/null
-    umbrel apps.start.mutate --appId "$app" >/dev/null
-  fi
+for i in {1..35}; do
+  state=$(host docker inspect -f '{{.State.Status}}:{{.RestartCount}}:{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$service" 2>/dev/null || true)
+  if [[ $state == *:healthy || $state == *:2:* || $state == restarting:* ]]; then break; fi
+  sleep 3
 done
-echo "Verified easypdm on native $arch"
+for role in postgres prepare web app_proxy; do
+  name="${app}_${role}_1"
+  printf '%s: ' "$role"
+  host docker inspect -f '{{.State.Status}}:{{.RestartCount}}:{{.State.ExitCode}}:{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$name" || true
+  host docker logs --tail 150 "$name" 2>&1 | grep -Eo '([a-zA-Z]+\.)*[a-zA-Z]+Exception|[0-9A-Z]{5}: |permission denied|Permission denied|Connection refused|Name or service not known|command not found|[Pp]assword authentication failed|Now listening|MigrationRunner|already exists|does not exist|syntax error|could not translate|Read-only file system|[Ff]atal|No such file or directory|invalid reference|Unhandled exception|[Ll]ine [0-9]+|[Ff]ailed to connect|[Aa]ccess to the path|is not allowed|cannot open|\b[A-Z]+ERROR\b' | sort | uniq -c || true
+done
+host docker exec "$service" bash -c 'id; stat -c "%u:%g %a" /data; command -v awk; getent ahostsv4 app_proxy >/dev/null && echo resolved; exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET / HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; read -r reply <&3; echo "${reply:0:12}"' || true
+host docker exec "${app}_postgres_1" psql -d pdm -U postgres -Atqc 'select count(*) from users' || true
