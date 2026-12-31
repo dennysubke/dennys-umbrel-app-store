@@ -12,7 +12,7 @@ def verify(page, origin, password, state, first):
     page.get_by_label("login-username").fill("admin")
     assert api.get(media, max_redirects=0).status in (401, 403)
     page.get_by_label("login-password").fill(password)
-    page.get_by_role("button", name="Log in", exact=True).click()
+    page.get_by_role("button", name=re.compile(r"^Log in$", re.I)).click()
     page.wait_for_url(re.compile(r"/web(/home)?/?(\?.*)?$"))
     assert api.get("/auth/", max_redirects=0).status == 200
     print("Verified InvenTree sign-in and the Umbrel login gate")
