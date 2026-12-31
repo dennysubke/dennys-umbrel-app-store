@@ -1,0 +1,68 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-certimate_web_1
+      APP_PORT: 8090
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: certimate/certimate:v0.4.43@sha256:aa4566396c6323b9fda18235b5cccc73c48428baa2e3b343a04a8d16093f150b
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/data
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /data; do
+          if [ "$$(stat -c '%u:%g' "$$dir")" = '0:0' ]; then chown 1000:1000 "$$dir"; fi
+        done
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: certimate/certimate:v0.4.43@sha256:aa4566396c6323b9fda18235b5cccc73c48428baa2e3b343a04a8d16093f150b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CERTIMATE_ADMIN_USERNAME: owner@example.org
+      CERTIMATE_ADMIN_PASSWORD: ${APP_DENNY_CERTIMATE_CERTIMATE_ADMIN_PASSWORD:?Missing APP_DENNY_CERTIMATE_CERTIMATE_ADMIN_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/storage:/app/pb_data
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8090/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

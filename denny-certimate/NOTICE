@@ -1,0 +1,1 @@
+Sign in as owner@example.org using printenv CERTIMATE_ADMIN_PASSWORD in the web container terminal. Change the email and password immediately. Only add credentials for systems you control.
