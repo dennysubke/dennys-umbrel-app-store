@@ -14,10 +14,10 @@ def setup(p,password):
     p.locator('input[type=text]').first.fill('studio')
     for i in range(2):p.locator('input[type=password]').nth(i).fill(password)
     p.locator('input[type=password]').last.blur()
-    p.get_by_role('button',name='Next',exact=True).click()
+    p.locator('button.btn-primary:visible').filter(has_text='Next').click()
     p.get_by_text('Connect Sonarr & Radarr',exact=True).wait_for(timeout=10000)
-    p.get_by_role('button',name='Skip',exact=True).click()
-    p.get_by_role('button',name='Create Profile',exact=True).click()
+    p.locator('button:visible').filter(has_text='Skip').click()
+    p.locator('button:visible').filter(has_text='Create Profile').click()
     p.wait_for_url(re.compile('/(settings/profile|login)'),timeout=15000)
     print('setup saved')
 
@@ -25,7 +25,7 @@ def login(p,password):
     p.goto('/settings/profile/0')
     p.locator('#username').fill('studio')
     p.locator('#password').fill(password)
-    p.get_by_role('button',name='Sign in').click()
+    p.locator('button:visible').filter(has_text='Sign in').click()
     p.wait_for_url(re.compile('/$'))
     print('signed in')
 
@@ -35,11 +35,11 @@ def profile(p):
     p.wait_for_function("()=>window.renderFrames>=3")
     p.locator('#profile-name').fill('Coastal edits')
     p.locator('#profile-name').blur()
-    p.get_by_role('button',name='Add Directory',exact=True).click()
+    p.locator('button:visible').filter(has_text='Add Directory').click()
     p.locator('.modal .btn-close').click(timeout=10000)
     folder=p.locator('.input-group input[type=text]:visible').first
     folder.fill('/media');folder.blur()
-    p.get_by_role('button',name='Save Settings & Scan',exact=True).click()
+    p.locator('button:visible').filter(has_text='Save Settings & Scan').click()
     p.wait_for_url(re.compile('/settings$'),timeout=15000)
     print('profile saved')
 
