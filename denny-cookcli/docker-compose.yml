@@ -1,0 +1,73 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cookcli_web_1
+      APP_PORT: 9080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: ghcr.io/cooklang/cookcli:0.45.0@sha256:27797c145a81700ec2978994caf9e122669a70b6eac4e0b31e3c925ca10a839e
+    network_mode: none
+    restart: "no"
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/library
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        test ! -L /library/book
+        if [ ! -e /library/book ]; then
+          work=$$(mktemp -d /library/.seed-XXXXXXXX)
+          cp -R /recipes/. "$$work/"
+          test -s "$$work/Breakfast/Easy Pancakes.cook"
+          mv -T "$$work" /library/book
+        fi
+        test -d /library/book && test -w /library/book
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    command: ["cook", "server", "/recipes/book", "--host"]
+    image: ghcr.io/cooklang/cookcli:0.45.0@sha256:27797c145a81700ec2978994caf9e122669a70b6eac4e0b31e3c925ca10a839e
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      COOK_CORS_ORIGIN: https://${DEVICE_DOMAIN_NAME}:6873
+      COOK_CONFIG_DIR: /config
+      HOME: /config
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/library:/recipes
+      - ${APP_DATA_DIR}/data/config:/config
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - 'exec 3<>/dev/tcp/127.0.0.1/9080; printf ''GET / HTTP/1.1\r\nHost: localhost:9080\r\nConnection: close\r\n\r\n'' >&3; read -r line <&3; [[ "$$line" == *'' 200 ''* ]]'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

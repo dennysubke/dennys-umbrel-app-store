@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-cookcli
+name: CookCLI Web
+category: files
+version: "0.45.0"
+tagline: A recipe book with serving sizes and shopping lists
+port: 6873
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cookcli/logo.png
+description: |-
+  Open a recipe, adjust the servings and send the ingredients to a shopping list grouped by aisle. Compare that list with the pantry before heading out.
+
+  CookCLI stores recipes as plain text in Cooklang format. Use the built-in editor to write steps with ingredients, cookware and timers. A starter collection includes pancakes, pizza dough and a two-day meal plan.
+releaseNotes: Initial community package for CookCLI 0.45.0 with Turkish interface translations and limits on idle connections.
+developer: Cooklang
+website: https://cooklang.org/cli/
+repo: https://github.com/cooklang/cookcli
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/cooklang/cookcli
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cookcli/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cookcli/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cookcli/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
