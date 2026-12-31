@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-easypdm
+name: EasyPDM
+category: developer
+version: "27.1.1"
+tagline: A revision tracker for CAD parts and assemblies
+port: 6912
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-easypdm/logo.png
+description: |-
+  Organize mechanical designs into projects and assemblies. Give parts consistent numbers, follow the history of a revision and review a bill of materials before releasing drawings. Milestones show which work is still in progress.
+
+  Sign in as admin with the password shown by Umbrel. This edition is intended for browser access. External CAD add-ons cannot sign in through the Umbrel gateway.
+releaseNotes: Large bills of materials open faster, reloading returns to the selected item, and documentation exports identify parts that have not been released.
+developer: Paweł Celmer
+website: https://easypdm.celmer.info
+repo: https://github.com/pawelcel/EasyPDM
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/pawelcel/EasyPDM
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-easypdm/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-easypdm/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-easypdm/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"

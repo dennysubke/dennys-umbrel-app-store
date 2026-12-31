@@ -1,0 +1,120 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-easypdm_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/pawelcel/easypdm-api:v27.1.1@sha256:4efcba042b7f54fd2a0da7c59f988c4b9694802b5c3b3a83774205a0a4fd3435
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      TZ: Etc/UTC
+      HOME: /tmp
+      DOTNET_CLI_HOME: /tmp
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionString: Host=postgres;Port=5432;Database=pdm;Username=pdm_user;Password=${APP_DENNY_EASYPDM_DB_PASSWORD:?Missing
+        APP_DENNY_EASYPDM_DB_PASSWORD}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/files:/data
+    healthcheck:
+      test:
+      - CMD
+      - /bin/bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/8080; printf ''GET / HTTP/1.0\r\nHost: localhost\r\n\r\n''
+        >&3; read -r reply <&3; [[ "$$reply" == *" 200 "* ]]'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint:
+    - /bin/bash
+    - -ec
+    - "for n in {1..45}; do\n  addr=$$(getent ahostsv4 app_proxy | awk 'NR==1 {print\
+      \ $$1}')\n  if [[ -n \"$$addr\" ]]; then export TrustedProxies=\"$$addr\"; break;\
+      \ fi\n  sleep 1\ndone\ntest -n \"$${TrustedProxies:-}\"\nexec dotnet EasyPDM.Api.dll\n"
+    command: []
+  prepare:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    network_mode: none
+    restart: 'no'
+    read_only: true
+    user: 0:0
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Missing installation password}
+    volumes:
+    - ${APP_DATA_DIR}/bootstrap.py:/bootstrap.py:ro
+    - ${APP_DATA_DIR}/data/seed:/seed
+    entrypoint:
+    - python3
+    - -IB
+    - /bootstrap.py
+    command: []
+  postgres:
+    image: ghcr.io/pawelcel/easypdm-postgres:v27.1.1@sha256:b2ecd1c9d86bbcf8f6c7bdf99c0571b44651a799f2b3f1fc8a239935bea3f4ec
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - NET_RAW
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      POSTGRES_DB: pdm
+      POSTGRES_PASSWORD: ${APP_DENNY_EASYPDM_ROOT_PASSWORD:?Missing APP_DENNY_EASYPDM_ROOT_PASSWORD}
+      PDM_PASSWORD: ${APP_DENNY_EASYPDM_DB_PASSWORD:?Missing APP_DENNY_EASYPDM_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    - ${APP_DATA_DIR}/data/seed:/seed:ro
+    - ${APP_DATA_DIR}/00-role.sql:/docker-entrypoint-initdb.d/00-role.sql:ro
+    - ${APP_DATA_DIR}/02-account.sql:/docker-entrypoint-initdb.d/02-account.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U pdm_user -d pdm && psql -U postgres -d pdm -Atqc
+        "SELECT EXISTS(SELECT FROM users)" | grep -qx t
+      interval: 5s
+      retries: 20
+      timeout: 4s
+      start_period: 20s
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
