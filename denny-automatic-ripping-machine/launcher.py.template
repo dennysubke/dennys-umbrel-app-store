@@ -57,6 +57,10 @@ def prepare():
             or cfg["DBFILE"] != str(HOME / "db/arm.db")):
         raise RuntimeError("Restore the standard paths and enable ARM login")
     os.environ["ARM_CONFIG_FILE"] = str(CONF / "arm.yaml")
+    # ARM reads its build revision for Settings and each job. The image configures
+    # this for root only. Limit the non-root process to the same immutable directory.
+    os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="safe.directory",
+                      GIT_CONFIG_VALUE_0=str(ROOT))
 
 
 def configured_drives():
