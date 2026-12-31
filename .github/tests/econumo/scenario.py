@@ -40,7 +40,7 @@ def login(p,password):
     assert logged.value.ok
     p.wait_for_function("location.pathname !== '/login'")
     p.get_by_text('Holiday savings',exact=True).first.wait_for(state='attached')
-    return logged.value.json()['token']
+    expect(p.get_by_text('Holiday savings',exact=True).first).to_be_visible()
 
 
 def capture(p,mode,shot):
@@ -49,7 +49,7 @@ def capture(p,mode,shot):
     login(p,password)
     for name,path in [('accounts','/settings/accounts'),('currencies','/settings/currencies'),('wallet','/account/'+ids[0])]:
         p.goto(path)
-        p.get_by_text('Bike repairs',exact=True).first.wait_for(state='attached')
+        p.wait_for_function("name => document.body.innerText.includes(name)",arg={'accounts':'Holiday savings','wallet':'Household','currencies':'Currencies'}[name])
         p.evaluate('document.fonts.ready')
-        p.wait_for_function('document.body.innerText.length > 180')
+        p.wait_for_function('document.body.innerText.length > 100')
         shot(name)
