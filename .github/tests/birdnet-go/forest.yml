@@ -1,0 +1,28 @@
+birdnet:
+  latitude: 51.75
+  longitude: -1.25
+  overlap: 2.0
+  threshold: 0.35
+main:
+  name: Woodland
+realtime:
+  audio:
+    sources: []
+  dashboard:
+    thumbnails:
+      recent: false
+      summary: false
+  daylightfilter:
+    enabled: false
+  interval: 8
+  rtsp:
+    streams:
+    - name: Forest edge
+      type: http
+      url: http://forest:8000/owl.wav
+  telemetry:
+    enabled: false
+  weather:
+    provider: none
+sentry:
+  enabled: false
