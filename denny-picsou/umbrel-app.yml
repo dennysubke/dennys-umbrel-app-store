@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-picsou
+name: Picsou
+category: finance
+version: "1.3.18"
+tagline: A household dashboard for budgets, investments and net worth
+port: 6911
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picsou/logo.png
+description: |-
+  Follow the value of your accounts, investments and property in one timeline. Compare monthly expenses against budget envelopes, review recurring payments and see where your portfolio is concentrated by industry or region.
+
+  Create your local administrator during setup. Enter balances by hand or import statements you have already downloaded. This package runs the single-container SQLite edition behind your Umbrel login.
+releaseNotes: This release fixes session revocation for devices and improves the handling of transfers between your own accounts. Use Re-categorize in Budget to update older transfers.
+developer: Cloeille
+website: https://github.com/Picsou-Finance/picsou-finance
+repo: https://github.com/Picsou-Finance/picsou-finance
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/716
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picsou/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picsou/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-picsou/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
