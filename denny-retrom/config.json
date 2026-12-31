@@ -1,0 +1,1 @@
+{"connection": {"port": 5101, "db_url": "postgresql://www-data@%2Frun%2Fpostgresql/retrom?sslmode=disable"}, "content_directories": [{"path": "/app/library", "storage_type": 1}], "telemetry": {"enabled": false}}
