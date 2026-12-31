@@ -1,0 +1,1 @@
+Sign in as admin with the initial password from the web container terminal (printenv INITIAL_ADMIN_PASSWORD). Change it immediately. Archives are deleted on uninstall. Keep independent copies.

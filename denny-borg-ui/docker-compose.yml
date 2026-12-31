@@ -1,0 +1,89 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-borg-ui_web_1
+      APP_PORT: 8081
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ainullcode/borg-ui:2.4.15@sha256:199d7e8b7ea351cc5d3b430010175529194fcf434b2f7c55901d0956066b77f0
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      HOME: /data/home
+      BORG_CACHE_DIR: /data/cache
+      BORG_CONFIG_DIR: /data/config
+      BORG_SECURITY_DIR: /data/security
+      BORG_KEYS_DIR: /data/borg_keys
+      SSH_HOME_DIR: /data/ssh_keys
+      ENABLE_STARTUP_LICENSE_SYNC: 'false'
+      INITIAL_ADMIN_PASSWORD: ${APP_DENNY_BORG_UI_INITIAL_ADMIN_PASSWORD:?Missing APP_DENNY_BORG_UI_INITIAL_ADMIN_PASSWORD}
+    user: 1001:1001
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/state:/data
+    - ${APP_DATA_DIR}/data/archives:/backups
+    - ${UMBREL_ROOT}/data/storage/downloads/BorgUI:/local:ro
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request;urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=4)
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - 'umask 077
+
+      mkdir -p /data/home /data/cache /data/config /data/security /data/borg_keys /data/ssh_keys
+
+      python3 -m app.database.db_upgrade
+
+      exec gunicorn app.main:app --bind 0.0.0.0:8081 --workers 1 --worker-class app.gunicorn_worker.BorgUIWorker --timeout 0 --graceful-timeout
+      30 --worker-tmp-dir /dev/shm --access-logfile /dev/null --error-logfile -'
+    command: []
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      disable: true
+    volumes:
+    - ${APP_DATA_DIR}/data/state:/data
+    - ${APP_DATA_DIR}/data/archives:/backups
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - "for dir in /data /backups; do\n  owner=1001:1001\n  case \"$$(stat -c '%u:%g' \"$$dir\")\" in\n    \"$$owner\") : ;;\n    0:0|1000:1000)\
+      \ chown \"$$owner\" \"$$dir\" ;;\n    *) exit 1 ;;\n  esac\ndone\n"
+    command: []
+networks:
+  frontend:
+    internal: true
