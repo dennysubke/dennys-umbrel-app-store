@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-cat-o-fit
+name: Cat-O-Fit
+category: files
+version: "4.5.0"
+tagline: A family training log for runs, lifts and team practice
+port: 6877
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cat-o-fit/logo.png
+description: |-
+  Pick a race and build a training week around the days you already spend at the club. Check the next run from your dashboard or start a timed strength session with illustrated movements.
+
+  Give each family member a separate profile. You can compare schedules, keep a food diary and try the built-in sample family before entering your own records.
+releaseNotes: Initial community package for Cat-O-Fit 4.5.0. Training plans can account for club practice when scheduling tempo runs and strength sessions.
+developer: Bingerminger
+website: https://github.com/Bingerminger/cat-o-fit
+repo: https://github.com/Bingerminger/cat-o-fit
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/685
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cat-o-fit/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cat-o-fit/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cat-o-fit/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

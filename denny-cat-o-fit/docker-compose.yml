@@ -1,0 +1,39 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cat-o-fit_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/bingerminger/cat-o-fit:4.5.0@sha256:4e145d008810c72dc1bcddbb3e756babf2590055adf9a3602d61c82cb7bc7b70
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: UTC
+    cap_drop:
+      - NET_RAW
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/var/www/html/data
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - /usr/local/bin/cat-o-fit-healthcheck.php
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
