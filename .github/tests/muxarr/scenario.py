@@ -20,7 +20,9 @@ def bind(p,field,value):
 def setup(p,password):
     p.get_by_text('Welcome to Muxarr',exact=True).wait_for()
     p.wait_for_function("()=>window.renderFrames>=3")
-    bind(p,p.locator('input[type=text]').first,'studio')
+    p.locator('button.btn-primary:visible').filter(has_text='Next').click()
+    p.get_by_text('Password is required.',exact=True).wait_for()
+    assert p.locator('input[type=text]').first.input_value()=='admin'
     for i in range(2):bind(p,p.locator('input[type=password]').nth(i),password)
     p.locator('button.btn-primary:visible').filter(has_text='Next').click()
     p.get_by_text('Connect Sonarr & Radarr',exact=True).wait_for(timeout=10000)
@@ -31,9 +33,12 @@ def setup(p,password):
 
 def login(p,password):
     p.goto('/settings/profile/0')
-    p.locator('#username').fill('studio')
+    p.locator('#username').fill('admin')
     p.locator('#password').fill(password)
-    p.locator('button:visible').filter(has_text='Sign in').click()
+    assert p.locator('#username').input_value()=='admin' and p.locator('#password').input_value()==password
+    with p.expect_response(lambda r:r.url.endswith('/api/auth/login')) as result:
+        p.locator('button:visible').filter(has_text='Sign in').click()
+    assert result.value.headers.get('location')=='/'
     p.wait_for_url(re.compile('/$'))
     print('signed in')
 
@@ -41,10 +46,10 @@ def profile(p):
     p.goto('/settings/profile/0')
     p.locator('#profile-name').wait_for()
     p.wait_for_function("()=>window.renderFrames>=3")
-    bind(p,p.locator('#profile-name'),'Coastal edits')
     p.locator('button:visible').filter(has_text='Add Directory').click()
     p.locator('.modal .btn-close').click(timeout=10000)
     folder=p.locator('.input-group input[type=text]:visible').first
+    bind(p,p.locator('#profile-name'),'Coastal edits')
     bind(p,folder,'/media')
     p.locator('button:visible').filter(has_text='Save Settings & Scan').click()
     p.wait_for_url(re.compile('/settings$'),timeout=15000)
