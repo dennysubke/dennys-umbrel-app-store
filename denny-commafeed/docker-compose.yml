@@ -1,0 +1,69 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-commafeed_web_1
+      APP_PORT: 8082
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: athou/commafeed:8.0.0@sha256:90080b0b032ff2b7c2dc7f0008cb2eeb56ed5eb9b56a28e2704365390c830018
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/commafeed/data
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /commafeed/data; do
+          if [ "$$(stat -c '%u:%g' "$$dir")" = '0:0' ]; then chown 1000:1000 "$$dir"; fi
+        done
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: athou/commafeed:8.0.0@sha256:90080b0b032ff2b7c2dc7f0008cb2eeb56ed5eb9b56a28e2704365390c830018
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      COMMAFEED_HTTP_CLIENT_BLOCK_LOCAL_ADDRESSES: 'true'
+      COMMAFEED_USERS_ALLOW_REGISTRATIONS: 'false'
+      COMMAFEED_USERS_CREATE_DEMO_ACCOUNT: 'false'
+      COMMAFEED_USERS_MINIMUM_PASSWORD_LENGTH: '12'
+      QUARKUS_HTTP_AUTH_FORM_COOKIE_NAME: denny_commafeed_session
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/commafeed/data
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - 'exec 3<>/dev/tcp/127.0.0.1/8082 && printf ''GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n'' >&3 && read -r proto status rest <&3 && test "$$status" = 200'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
