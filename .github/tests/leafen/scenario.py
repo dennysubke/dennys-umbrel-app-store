@@ -58,8 +58,9 @@ def verify(p, phase, fixture, version):
             post('/pages/' + pid + '/content-graph/mutations', dict(mutationId=str(uuid4()),
                  operations=[dict(kind='upsertBlock', block=block)]))
         step = 'read private page'
-        path = base + '/pages/' + marker.read_text() + '/content-graph?limit=30'
+        path = base + '/pages/' + marker.read_text() + '/content-graph?text=blocks'
         content = api.get(path, headers=headers)
+        print('graph status', content.status)
         assert content.ok and text in content.text()
         denied = api.get(path, headers={'Authorization':'Bearer invalid'})
         assert denied.status in (401, 403, 404) and text not in denied.text()
