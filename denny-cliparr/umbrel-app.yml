@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-cliparr
+name: Cliparr
+category: media
+version: "3.1.4"
+tagline: A browser video editor for local files and media servers
+port: 6871
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cliparr/logo.png
+description: |-
+  Choose a video on your device, set the in and out points and crop the frame to suit a new screen. Add subtitles and export a short video or an animated GIF. Local files stay in the browser.
+
+  You can also connect Plex or Jellyfin to pick up a playing session. The browser does the encoding, so available formats and performance depend on your device.
+releaseNotes: Initial community package for Cliparr 3.1.4 with improved Jellyfin reconnections behind HTTPS proxies and updated timeline controls.
+developer: TechSquidTV
+website: https://cliparr.dev/
+repo: https://github.com/TechSquidTV/Cliparr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/TechSquidTV/Cliparr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cliparr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cliparr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cliparr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
