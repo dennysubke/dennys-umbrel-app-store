@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-plik
+name: Plik
+category: files
+version: "1.5.2"
+tagline: A temporary drop for files and pasted notes
+port: 6916
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plik/logo.png
+description: |-
+  Bundle several files into a single transfer or turn pasted text into a named document. Set an expiration date and open the transfer on another device signed in to the same Umbrel.
+
+  Uploads expire after seven days by default. Choose a shorter window or allow up to thirty days. Keep a separate copy of anything you need to keep.
+releaseNotes: Fixes a login security issue and tightens checks on the address used for external sign-in.
+developer: root-gg
+website: https://plik.bodji.net
+repo: https://github.com/root-gg/plik
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/721
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plik/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plik/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-plik/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
