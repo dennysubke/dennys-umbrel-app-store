@@ -1,0 +1,2 @@
+/command/if { /etc/s6-overlay/scripts/init-postgres-db }
+/command/with-contenv /command/s6-setuidgid silo /bin/sh /etc/umbrel-silo-defaults.sh
