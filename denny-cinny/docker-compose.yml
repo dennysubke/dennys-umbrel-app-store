@@ -1,0 +1,43 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cinny_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ajbura/cinny:v5.0.3@sha256:f9f45253b6b1d2a8fcd3c03d851fbc0f257d3220d7f790c46af4998b502ba350
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;"]
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 101:101
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,size=16m,uid=101,gid=101
+      - /var/run:rw,noexec,nosuid,nodev,size=1m,uid=101,gid=101
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/config.json
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: "none"
+networks:
+  frontend: {}
