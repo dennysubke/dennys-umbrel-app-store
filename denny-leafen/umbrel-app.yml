@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-leafen
+name: Leafen Pages
+category: files
+version: "1.0.1"
+tagline: A notebook where project plans become interactive boards
+port: 6904
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leafen/logo.png
+description: |-
+  Turn a page of meeting notes into a project wiki. Write in blocks, leave comments beside decisions and give each task a place on a board. Switch to a timeline to see where deadlines collide.
+
+  This installation runs Pages on your local network behind Umbrel login. Your workspace and its local backups stay on this device. Remote integrations and outbound mail are not available.
+releaseNotes: Tab now moves focus correctly in empty text properties.
+developer: Leafen
+website: https://leafen.org
+repo: https://github.com/leafen-org/leafen
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/709
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leafen/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leafen/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leafen/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
