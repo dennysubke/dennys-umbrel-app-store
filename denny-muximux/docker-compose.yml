@@ -1,0 +1,74 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-muximux_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/mescon/muximux:3.7.7@sha256:5d9ab60e847594bd00b97b857f366e47d52f9840ffe0432885e28703d68f2d96
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      MUXIMUX_AUTH_METHOD: builtin
+      HOME: /app/data
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/app/data
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - umask 077; exec /app/muximux --data /app/data >/dev/null 2>&1
+    command: []
+  prepare:
+    image: ghcr.io/mescon/muximux:3.7.7@sha256:5d9ab60e847594bd00b97b857f366e47d52f9840ffe0432885e28703d68f2d96
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      disable: true
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/data
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - "for dir in /data; do\n  if [ \"$$(stat -c '%u:%g' \"$$dir\")\" = '0:0' ]; then chown 1000:1000 \"$$dir\"; fi\ndone\n"
+    command: []
+networks:
+  frontend:
+    internal: true
