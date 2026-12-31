@@ -7,5 +7,10 @@ trap 'docker rm -fv lab >/dev/null || true' EXIT
 export APP_KEY="$(openssl rand -hex 32)"
 docker run -d --name lab --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges -e APP_KEY -p 127.0.0.1:7171:7171 -v "$PWD/data:/data" ghcr.io/techsquidtv/cliparr:3.1.4@sha256:378f8503966fd0b56aca69136a78b73d6724cd02dcceac0591363df70cc20c2a
 url=http://127.0.0.1:7171
-curl --retry 7 --retry-connrefused --retry-max-time 75 -fsS "$url/api/health" -o /dev/null
+for attempt in {1..75};do
+  if curl --max-time 3 -fs "$url/api/health" -o /dev/null;then break;fi
+  if [[ $(docker inspect -f '{{.State.Running}}' lab) != true ]];then docker logs lab 2>&1 | grep -Eo 'SQLITE_[A-Z]+|[A-Z]+Error|EACCES|EPERM|permission denied' || true;exit 1;fi
+  sleep 1
+done
+curl -fsS "$url/api/health" -o /dev/null
 python .github/tests/cliparr/browser.py "$url" fresh
