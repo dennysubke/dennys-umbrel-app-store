@@ -37,7 +37,9 @@ def verify(page,phase,fixture,version):
         page.goto('/')
         frame=page.locator('#collage')
         frame.wait_for(state='visible',timeout=60000)
-        frame.evaluate('e=>e.decode()')
+        # The kiosk replaces the initial src on its first state tick. Decode a stable snapshot.
+        page.wait_for_function('()=>{const e=document.querySelector("#collage");return e.complete && e.currentSrc.includes("collage.png?v=") && e.naturalWidth>500 && e.naturalHeight>300}',timeout=60000)
+        assert frame.evaluate('async e=>{const snap=new Image();snap.src=e.currentSrc;await snap.decode();return snap.naturalWidth>500 && snap.naturalHeight>300}')
         assert frame.evaluate('e=>e.naturalWidth>500 && e.naturalHeight>300')
         data=page.request.get('/collage.png')
         assert data.ok and data.body().startswith(b'\x89PNG') and len(data.body())>50000
