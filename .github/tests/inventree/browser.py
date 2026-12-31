@@ -10,6 +10,15 @@ from playwright.sync_api import sync_playwright
 def verify(page, origin, password, state, first):
     api = page.context.request
     media = "/media/umbrel-check.txt"
+    # Log only status codes and endpoint names from this disposable instance.
+    def observe(response):
+        path = urlparse(response.url).path
+        if path.startswith("/api/") and (response.status >= 400 or path == "/api/user/me/"):
+            print("API", path[:70], response.status)
+
+    page.on("response", observe)
+    page.on("requestfailed", lambda r: print("Request failed", urlparse(r.url).path[:70]))
+    page.on("pageerror", lambda e: print("Browser exception", e.name))
     page.get_by_label("login-username").fill("admin")
     assert api.get(media, max_redirects=0).status in (401, 403)
     page.get_by_label("login-password").fill(password)
@@ -18,10 +27,11 @@ def verify(page, origin, password, state, first):
         page.get_by_role("button", name=re.compile(r"^Log in$", re.I)).click()
     print("Login response status", login.value.status)
     assert login.value.ok and login.value.json()["meta"]["is_authenticated"]
-    # A new user's welcome tour can cover the navigation controls.
-    page.locator('[aria-label="navigation-menu"]').first.wait_for(state="attached")
-    assert api.get("/auth/", max_redirects=0).status == 200
+    auth = api.get("/auth/", max_redirects=0)
+    print("Session check", auth.status)
+    assert auth.status == 200
     me = api.get("/api/user/me/")
+    print("Profile status", me.status)
     assert me.ok and me.json()["username"] == "admin"
     assert me.json()["is_superuser"] and me.json()["profile"] is not None
     print("Verified InvenTree sign-in and the Umbrel login gate")
@@ -45,6 +55,10 @@ def verify(page, origin, password, state, first):
     part = api.get(f"/api/part/{state.read_text()}/")
     assert part.status == 200 and part.json()["description"] == "Green LED"
     print("Verified persisted inventory record")
+    # Exercise the actual inventory view, including session reuse on full navigation.
+    page.goto(f"/web/part/{state.read_text()}/details", wait_until="domcontentloaded")
+    page.get_by_text("Green LED", exact=False).first.wait_for(state="visible")
+    print("Verified the part in the InvenTree browser interface")
 
 
 def main():
