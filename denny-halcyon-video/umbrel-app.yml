@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-halcyon-video
+name: Halcyon Video
+category: media
+version: "0.34.1"
+tagline: A virtual video rental store for your Jellyfin or Plex library
+port: 6861
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-halcyon-video/logo.png
+description: |-
+  Step into a video store, wander between the shelves and flip a case over to read the back. Your Jellyfin or Plex collection supplies the titles.
+
+  Open /?demo=1 on the app address to try the built-in sample library. The 3D store needs WebGL 2 and runs on the viewing device. For personal media, use a server your browser can reach over HTTPS. Remote Play and host controls are disabled.
+releaseNotes: Initial community release with the December store decorations from Halcyon Video 0.34.1. Includes the browser experience behind Umbrel login without host networking.
+developer: Halcyon Video contributors
+website: https://halcyon-video.github.io/halcyon-video/
+repo: https://github.com/halcyon-video/halcyon-video
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/halcyon-video/halcyon-video
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-halcyon-video/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-halcyon-video/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-halcyon-video/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

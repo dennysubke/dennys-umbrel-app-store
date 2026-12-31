@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-halcyon-video_web_1
+      APP_PORT: 1420
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/halcyon-video/halcyon-video:0.34.1@sha256:8e343bc100ca82d776308fb69b04b289a85d2ec4d77d2953fc45bc3723fa7b7b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HALCYON_ALLOWED_HOSTS: ${DEVICE_DOMAIN_NAME}
+      HALCYON_TRUSTED_NETWORK_CONTROLS: '0'
+      REMOTE_PLAY_TURN: '0'
+      PUPPETEER_EXECUTABLE_PATH: /nonexistent
+      HOME: /tmp
+    user: 1000:1000
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/node_modules/.vite-temp:rw,noexec,nosuid,size=16m,uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO
+        - /dev/null
+        - http://127.0.0.1:1420/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
