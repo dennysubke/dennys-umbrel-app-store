@@ -19,7 +19,7 @@ website: https://github.com/RiDDiX/RetroArr
 repo: https://github.com/RiDDiX/RetroArr
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/RiDDiX/RetroArr
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/705
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
