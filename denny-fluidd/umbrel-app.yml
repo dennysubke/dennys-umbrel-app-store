@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-fluidd
+name: Fluidd
+category: automation
+version: "1.39.0"
+tagline: A browser dashboard for Klipper 3D printers
+port: 6914
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fluidd/logo.png
+description: |-
+  Follow a print, inspect the bed mesh and watch temperatures change as your printer works. Use the console to review Klipper messages and manage jobs on a printer you already own.
+
+  Fluidd is a web interface, not a printer controller. Add the secure Moonraker URL in your browser. The browser connects directly to the printer, not through your Umbrel server.
+releaseNotes: Adds support for raw H.264 camera streams via jMuxer and line comments in the editor.
+developer: Fluidd
+website: https://docs.fluidd.xyz
+repo: https://github.com/fluidd-core/fluidd
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/fluidd-core/fluidd
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fluidd/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fluidd/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-fluidd/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
