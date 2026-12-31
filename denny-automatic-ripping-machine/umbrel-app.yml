@@ -2,7 +2,7 @@ manifestVersion: "2.0"
 id: denny-automatic-ripping-machine
 name: Automatic Ripping Machine
 category: media
-version: "2.25.0"
+version: "2.25.0-patch.1"
 tagline: A disc ripper for audio CDs and home video DVDs
 port: 18999
 requiresHttps: true
@@ -35,17 +35,19 @@ environment:
     note: Time zone for the job log, for example Europe/Berlin.
 icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-automatic-ripping-machine/logo.png
 description: |-
-  Experimental USB drive support. Physical drive compatibility on umbrelOS still needs testing.
+  Archive your own audio CDs and unprotected home video DVDs with internal SATA/ATAPI or external USB drives. Follow jobs in the browser and review previous discs in History. The app uses abcde for music and HandBrake for CPU video encoding.
 
-  Archive your own audio CDs and unprotected home video DVDs with one USB optical drive. Follow jobs in the browser and review previous discs in History. The app uses abcde for music and HandBrake for CPU video encoding.
+  Drive support is experimental. Connect up to two empty optical drives before starting the app. Keep Require Umbrel login enabled. Sign in as admin with the password shown by Umbrel. Open Settings → General Info and check the drive list. Leave the trays empty for six seconds, then insert one disc. Wait for the job to finish before using either drive again.
 
-  Connect one empty USB optical drive before starting the app. Keep Require Umbrel login enabled. Sign in as admin with the password shown by Umbrel. In Settings → General Info, check that the drive is visible. Leave the tray empty for six seconds before inserting each disc. If no compatible drive is detected, the interface opens without hardware access.
+  If no eligible drive is found or more than two qualify, the interface opens without hardware access. Look for “ARM drive check” in the Umbrel app logs. Stop the app before connecting or disconnecting hardware.
 
   Find finished files in Downloads → Automatic Ripping Machine → Music or Video. Choose separate empty output folders in Umbrel and keep enough space for a temporary and a finished copy. Disc information can be sent to MusicBrainz. Use trusted discs only.
 
-  Stop the app before unplugging a drive. This build reads the host udev database for device information. It does not support hot-plugging, Blu-ray, encrypted media, data discs, multiple drives or GPU encoding.
+  This build reads the host udev database for device information when drives are assigned. It does not support hot-plugging, Blu-ray, encrypted media, data discs or GPU encoding.
 releaseNotes: |-
-  Initial Community Store release. Test a single USB optical drive with an audio CD or an unprotected home video DVD. Please report your drive model and results in issue #207.
+  Internal SATA/ATAPI drives now work alongside USB drives. The app checks each drive separately and can list two drives in Settings → General Info. Automatic and manual jobs use the selected drive, one disc at a time.
+
+  Leave both drives empty during the update. If a drive is missing, check the “ARM drive check” line in the Umbrel app logs and share the result in issue #207. Physical drive support is still experimental.
 developer: Automatic Ripping Machine contributors
 website: https://github.com/automatic-ripping-machine/automatic-ripping-machine
 repo: https://github.com/automatic-ripping-machine/automatic-ripping-machine
