@@ -1,3 +1,14 @@
+def posters(p,min_pixels,timeout=22):
+    from io import BytesIO
+    from PIL import Image
+    end=time.monotonic()+timeout
+    while True:
+        image=Image.open(BytesIO(p.screenshot())).convert('RGB').resize((136,82))
+        n=sum(max(c)-min(c)>45 for c in image.crop((10,12,135,80)).getdata())
+        if n>min_pixels:return True
+        if time.monotonic()>end:return False
+        p.wait_for_timeout(350)
+
 import time,secrets,sys
 from pathlib import Path
 server='http://127.0.0.1:18096'
@@ -45,17 +56,22 @@ def capture(p,mode,shot):
     assert r.ok and r.request.post_data_json.get('Pw')==password
     print('signed in')
     p.get_by_role('textbox',name='Password',exact=True).wait_for(state='hidden')
-    try:p.wait_for_load_state('networkidle',timeout=8000)
-    except Exception:pass
+    import re
     def view(name):
-        print(name,p.get_by_role('button').count(),p.get_by_role('textbox').count())
+        print(name,'poster pixels',posters(p,90))
+        print('controls',[(k,p.get_by_text(k,exact=False).count(),p.get_by_role('button',name=re.compile(k)).count()) for k in ['Tidal Light','Shorts','Moon Ferry','Signal Peak','Search','Play']])
         shot(name)
-    view('home')
-    for key in ['Shorts','Libraries','Search','Settings']:
-        control=p.get_by_text(key,exact=True).or_(p.get_by_role('button',name=key,exact=True)).first
-        if control.count() and control.is_visible():
-            try:
-                control.click(timeout=3500)
-                p.wait_for_load_state('networkidle',timeout=4000)
-                view(key.lower())
-            except Exception:pass
+    view('shelf')
+    search=p.get_by_role('button',name='Search',exact=True).or_(p.get_by_text('Search',exact=True)).first
+    search.click(timeout=5500)
+    field=p.get_by_role('textbox').first
+    field.click(timeout=7500)
+    p.keyboard.insert_text('Tidal')
+    p.keyboard.press('Enter')
+    view('results')
+    card=p.get_by_text('Tidal Light',exact=False).or_(p.get_by_role('button',name=re.compile('Tidal Light'))).first
+    if card.count():
+        card.click(timeout=7000)
+        try:p.get_by_role('button',name=re.compile('Play')).first.wait_for(timeout=9000)
+        except Exception:pass
+        view('detail')
