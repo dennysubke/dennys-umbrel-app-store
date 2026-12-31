@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-multi-scrobbler
+name: Multi-Scrobbler
+category: media
+version: "0.21.7"
+tagline: A listening history hub for multiple music services
+port: 6892
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-multi-scrobbler/logo.png
+description: |-
+  Collect play counts from different players and forward them to the listening journals you choose. Multi-Scrobbler shows incoming plays, delivery queues and failed submissions for each connection.
+
+  Sign in as admin with the initial password shown by Umbrel. Configure a source and a client in the private config directory. Start with one service and check the dashboard for the first play before adding more.
+releaseNotes: Version 0.21.7 adds listening history imports from Koito and ListenBrainz via exports or existing API connections.
+developer: FoxxMD
+website: https://github.com/FoxxMD/multi-scrobbler
+repo: https://github.com/FoxxMD/multi-scrobbler
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/699
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-multi-scrobbler/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-multi-scrobbler/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-multi-scrobbler/3.webp
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
