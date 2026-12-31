@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    networks: [default, studio]
+    environment:
+      APP_HOST: denny-openstationery_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  # Only this short-lived installer needs a writable cache and internet access.
+  setup:
+    image: &nginx nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: ["/bin/sh", "/install.sh"]
+    user: "1000:1000"
+    restart: "no"
+    networks: [download]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/install.sh:/install.sh:ro
+      - ${APP_DATA_DIR}/data/cache:/cache
+    logging: &logs
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+  web:
+    image: *nginx
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    networks: [studio]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${APP_DATA_DIR}/data/cache:/cache:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,nosuid,nodev,noexec,size=16m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      start_period: 15s
+      start_interval: 2s
+      interval: 30s
+      timeout: 7s
+      retries: 4
+    logging: *logs
+
+networks:
+  download: {}
+  studio:
+    internal: true

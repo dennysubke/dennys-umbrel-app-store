@@ -1,0 +1,23 @@
+Open Stationery by peetzweg and the Open Stationery contributors
+https://github.com/peetzweg/openstationery/tree/c141c16fe294ad84e60594c5f8658826bb3784e0
+https://openstationery.com/
+
+Copyright (c) 2026 peetzweg and Open Stationery contributors.
+Code and renderer under the MIT License. See LICENSE.
+Original designs, rendered templates and brand assets under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://openstationery.com/brand/
+The original Open Helix white mark is rendered on the project’s cobalt
+background at 256 × 256 pixels. The gallery presents the application
+in a browser frame with added captions and a stationery backdrop.
+The package defers the initial gallery observer in viewer.js until the
+editor scripts have loaded. Template artwork is unchanged.
+No affiliation with or endorsement by the upstream authors is implied.
+
+When sharing a design, retain its author, original link, license,
+existing credits and any modification history. Use the editor's
+Copy credit button and describe your own changes.
+
+The installed site includes /LICENSE.txt and /CC-BY-4.0.txt.
+Fonts and bundled libraries retain their own licenses in /fonts.txt
+and /credits.txt. Personal photos and notes retain their own rights.
