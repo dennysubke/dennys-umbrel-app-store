@@ -1,0 +1,36 @@
+import os,re
+from playwright.sync_api import expect
+
+def capture(p,mode,shot):
+    p.goto('/users/log_in')
+    p.locator('input[name="user[email]"]').fill('owner@example.invalid')
+    p.locator('input[name="user[password]"]').fill(os.environ['INITIAL_PASSWORD'])
+    p.locator('form:has(input[type=password]) button[type=submit]').click()
+    p.wait_for_url('**/events')
+    def live(path):
+        p.goto(path)
+        p.locator('[data-phx-main].phx-connected').wait_for()
+    title='Night Watch: A Tour of Saturn'
+    live('/events/new')
+    p.locator('#event-form input[name$="[name]"]').fill(title)
+    save=p.locator('button[form="event-form"]')
+    expect(save).to_be_enabled(timeout=12000)
+    save.hover()
+    shot('plan')
+    save.click()
+    p.wait_for_url('**/events')
+    p.get_by_text(title,exact=True).first.wait_for(state='attached')
+    shot('events')
+    path=p.locator('a[href$="/manage"]').first.get_attribute('href')
+    assert re.fullmatch('/e/[A-Za-z0-9]+/manage',path)
+    live(path)
+    shot('room')
+    live(path+'/add/poll')
+    p.locator('#poll-form input[name$="[title]"]').fill('Which moon should we visit next?')
+    opts=p.locator('#poll-form input[name$="[content]"]')
+    expect(opts).to_have_count(2)
+    opts.nth(0).fill('Titan')
+    opts.nth(1).fill('Enceladus')
+    p.keyboard.press('Tab')
+    expect(opts.nth(1)).to_have_value('Enceladus')
+    shot('poll')
