@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-songmirror
+name: SongMirror
+category: media
+version: "0.8.3"
+tagline: A playlist transfer and sync tool for music libraries
+port: 6891
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-songmirror/logo.png
+description: |-
+  Turn a list of artist and track names into a playlist. SongMirror looks for matches in a connected library and lets you review the result before creating the playlist. Keep the import history for later or export an ordered track list.
+
+  Use the Umbrel HTTPS .local address. Sign in as owner with the password supplied by Umbrel. Connect a supported service such as Navidrome under Accounts. Start with a new private playlist and check the matches before configuring any recurring sync.
+releaseNotes: SongMirror 0.8.3 omits the country code when reading Favorite Tracks. The package pins the official image built from the release commit.
+developer: ahnafnafee
+website: https://github.com/ahnafnafee/songmirror
+repo: https://github.com/ahnafnafee/songmirror
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/698
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-songmirror/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-songmirror/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-songmirror/3.webp
+path: ""
+defaultUsername: "owner"
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"

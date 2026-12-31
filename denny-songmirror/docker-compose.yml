@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-songmirror_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/ahnafnafee/songmirror:sha-9b4a95a@sha256:d65cc8eb95c4c8165b974b66c06ad46b5bb74659d52ab471c539103613a929e5
+    read_only: true
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SONGMIRROR_PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      SONGMIRROR_AUTH_USERNAME: owner
+      SONGMIRROR_AUTH_PASSWORD: ${APP_PASSWORD}
+      SONGMIRROR_DOWNLOAD_DIR: /music
+    user: 1000:1000
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/media:/music
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
