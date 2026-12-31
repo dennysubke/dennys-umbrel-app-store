@@ -1,0 +1,98 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-home-gallery_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: xemle/home-gallery:1.22.0@sha256:fbfd4b804ea2677cb154fb79fbfa37586cc0242e0d71661504ee423250ff756a
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/gallery:/data
+      - ${UMBREL_ROOT}/data/storage/downloads/HomeGallery:/pictures
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$(stat -c '%u:%g' /data)" = '0:0' ]; then chown 1000:1000 /data; fi
+        if [ "$$(stat -c '%u:%g' /pictures)" = '0:0' ]; then
+          entries=$$(ls -A /pictures)
+          if [ -z "$$entries" ]; then chown 1000:1000 /pictures; fi
+        fi
+    command: []
+  api:
+    image: xemle/home-gallery-api-server:c05926f5@sha256:40150de7a85292538fd0edcf9e101d4716ea7c2dae7293caa344d124429d6f76
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [analysis]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BACKEND: wasm
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>r.json()).then(j=>process.exit(j.health==='OK'?0:1))"]
+      interval: 20s
+      retries: 5
+      timeout: 10s
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    command: ["run", "server"]
+    image: xemle/home-gallery:1.22.0@sha256:fbfd4b804ea2677cb154fb79fbfa37586cc0242e0d71661504ee423250ff756a
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - analysis
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      GALLERY_CONFIG: /gallery.yml
+      GALLERY_API_SERVER: http://api:3000
+      GALLERY_WATCH_POLL_INTERVAL: '15'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/gallery:/data
+      - ${APP_DATA_DIR}/gallery.yml:/gallery.yml:ro
+      - ${UMBREL_ROOT}/data/storage/downloads/HomeGallery:/pictures:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/version').then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
+  analysis:
+    internal: true

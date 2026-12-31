@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-home-gallery
+name: HomeGallery
+category: media
+version: "1.22.0"
+tagline: A local photo gallery with visual search and a timeline
+port: 6884
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-home-gallery/logo.png
+description: |-
+  Browse photos by year, inspect camera details and find images that look alike. HomeGallery indexes a folder rather than moving your originals. Its companion service analyzes pictures locally.
+
+  Put a few photos in Downloads/HomeGallery using Umbrel Files. Allow time for the first scan and refresh the page. The folder is mounted read-only in the gallery. Everyone who can open the app through Umbrel sees the same collection. Thumbnails, tags and metadata need additional storage and can reveal private information. Map pages are disabled in this package.
+releaseNotes: Initial community package for HomeGallery 1.22.0. This release adds a version endpoint and improves preview fallback for files with missing dimensions.
+developer: Sebastian Felis
+website: https://home-gallery.org
+repo: https://github.com/xemle/home-gallery
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/691
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-home-gallery/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-home-gallery/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-home-gallery/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
