@@ -146,16 +146,20 @@ for phase in "${phases[@]}"; do
     curl -fsS https://raw.githubusercontent.com/tphakala/birdnet-go/a0144167aeb771881b176a97b0c49fa8644e32f6/soundscape.wav -o "$fixture/stream/forest.wav"
     printf '%s  %s\n' b3f272d2f4cf5e71f48b4696a82d05eec5995c779ac53345d29b1d74de2c390a "$fixture/stream/owl.wav" df312b45bc82ce4c638c3e9e09d748702ea14a91ec29e4e8e0676d3e3e015fd7 "$fixture/stream/forest.wav" | sha256sum -c -
     cp .github/tests/birdnet-go/stream.py "$fixture/stream/"
-    docker cp "$fixture/stream" birdnet-go-host:/tmp/forest-input
-    docker cp .github/tests/birdnet-go/forest.yml birdnet-go-host:/tmp/forest.yml
+    host mkdir -m 755 /var/lib/forest-input
+    chmod 644 "$fixture/stream/"*
+    tar -C "$fixture/stream" -cf - owl.wav forest.wav stream.py | docker exec -i birdnet-go-host tar -C /var/lib/forest-input -xf -
+    host test -s /var/lib/forest-input/forest.wav
     network=$(host docker inspect -f '{{.HostConfig.NetworkMode}}' "$service")
     [[ $network == *frontend ]]
-    host docker run -d --name forest --network "$network" --cap-drop ALL --user 1000:1000 --read-only -v /tmp/forest-input:/stream:ro python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e python /stream/stream.py
+    host docker run -d --name forest --network "$network" --cap-drop ALL --user 1000:1000 --read-only -v /var/lib/forest-input:/stream:ro python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e python /stream/stream.py
     test "$(host docker image inspect -f '{{.Architecture}}' python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e)" = "$arch"
     host docker stop -t 60 "$service" >/dev/null
     target_dir=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/config"}}{{.Source}}{{end}}{{end}}' "$service")
     [[ $target_dir == */denny-birdnet-go/data/config ]]
-    host install -m 600 -o 1000 -g 1000 /tmp/forest.yml "$target_dir/config.yaml"
+    docker exec -i birdnet-go-host sh -ec 'umask 077; cat > "$1"; chown 1000:1000 "$1"; test -s "$1"' sh "$target_dir/config.yaml" < .github/tests/birdnet-go/forest.yml
+    test "$(host sha256sum "$target_dir/config.yaml" | cut -d' ' -f1)" = "$(sha256sum .github/tests/birdnet-go/forest.yml | cut -d' ' -f1)"
+    test "$(host docker inspect -f '{{.State.Running}}' forest)" = true
     host docker start "$service" >/dev/null
     wait_for_service "$service"
   fi
