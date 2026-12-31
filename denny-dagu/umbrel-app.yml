@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-dagu
+name: Dagu
+category: automation
+version: "2.32.1"
+tagline: A local workflow scheduler with a visual run history
+port: 6940
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dagu/logo.png
+description: |-
+  Write a workflow in YAML and follow each step from the first command to the finished report. Compare run times, inspect logs and find the exact step that interrupted a job.
+
+  This edition runs local jobs in a private container. Workflows run with the same permissions as Dagu and can change all its data. Run only trusted jobs. Docker control, remote workers, external APIs and network downloads are not available.
+releaseNotes: Dagu now warns about retry and repeat settings that would have no effect. This patch also includes fixes for workflow execution.
+developer: The Dagu Authors
+website: https://dagu.sh
+repo: https://github.com/dagucloud/dagu
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/731
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dagu/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dagu/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dagu/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
