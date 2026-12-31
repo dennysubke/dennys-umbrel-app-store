@@ -7,8 +7,10 @@ def camera(p,pw,phase):
     result=api.post('/login/',data={'username':'admin','password':pw})
     assert result.ok and result.json().get('user')=='admin'
     if phase=='install':
-        response=api.post('/config/add/',data={'proto':'netcam','scheme':'mjpeg','host':'127.0.0.1','port':'17982','path':'/stream','username':'','password':''})
+        response=api.post('/config/add/',data={'proto':'netcam','scheme':'mjpeg','host':sys.stdin.readline().strip(),'port':'17982','path':'/stream','username':'','password':''})
         assert response.ok and not response.json().get('error')
+    config=api.get('/config/1/get/').json()
+    assert config['name']=='Camera1'
     frames=set()
     for _ in range(60):
         r=api.get('/picture/1/current/?_='+str(time.time_ns()),timeout=20000)

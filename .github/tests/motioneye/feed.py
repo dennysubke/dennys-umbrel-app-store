@@ -14,4 +14,4 @@ class Feed(BaseHTTPRequestHandler):
                     self.wfile.write(b'--picture\r\nContent-Type: image/jpeg\r\nContent-Length: '+str(len(data)).encode()+b'\r\n\r\n'+data+b'\r\n')
                     self.wfile.flush();time.sleep(.25)
         except OSError:return
-ThreadingHTTPServer(('127.0.0.1',17982),Feed).serve_forever()
+ThreadingHTTPServer(('0.0.0.0',17982),Feed).serve_forever()

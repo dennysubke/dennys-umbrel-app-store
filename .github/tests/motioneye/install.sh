@@ -143,10 +143,14 @@ for phase in "${phases[@]}"; do
     mkdir "$fixture/lab"
     python3 .github/tests/motioneye/draw.py "$fixture/lab"
     cp .github/tests/motioneye/feed.py "$fixture/lab/"
+    chmod 755 "$fixture/lab"
+    chmod 644 "$fixture/lab/"*
+    docker run -d --name motioneye-feed --network testlan --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 --read-only -v "$fixture/lab:/tmp/lab:ro" python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e python /tmp/lab/feed.py
+    test "$(docker image inspect -f '{{.Architecture}}' python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e)" = "$arch"
+    camera_ip=$(docker inspect -f '{{.NetworkSettings.Networks.testlan.IPAddress}}' motioneye-feed)
+    [[ $camera_ip =~ ^10\.211\.76\.[0-9]+$ ]]
   fi
-  host docker exec "$service" mkdir -p /tmp/lab
-  tar -C "$fixture/lab" -cf - . | docker exec -i motioneye-host docker exec -i "$service" tar --no-same-owner -C /tmp/lab -xf -
-  host docker exec -d "$service" python3 /tmp/lab/feed.py
+  host docker exec "$service" python3 -c 'import urllib.request,sys; f=urllib.request.urlopen("http://"+sys.argv[1]+":17982/stream",timeout=5);assert f.readline().strip()==b"--picture"' "$camera_ip"
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
@@ -155,7 +159,7 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  { printf '%s\n' "$password"; host docker exec "$service" printenv FRAME_OWNER; } | python3 -u .github/tests/motioneye/browser.py "$domain" "$phase" "$fixture" "$version"
+  { printf '%s\n' "$password"; host docker exec "$service" printenv FRAME_OWNER; printf '%s\n' "$camera_ip"; } | python3 -u .github/tests/motioneye/browser.py "$domain" "$phase" "$fixture" "$version"
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null

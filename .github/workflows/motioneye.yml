@@ -68,5 +68,5 @@ jobs:
       - name: Remove disposable test host
         if: always()
         run: |
-          docker rm -fv motioneye-repo motioneye-host || true
+          docker rm -fv motioneye-feed motioneye-repo motioneye-host || true
           docker network rm testlan || true
