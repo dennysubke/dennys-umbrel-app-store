@@ -1,0 +1,85 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-kaneo_web_1
+      APP_PORT: 5173
+      PROXY_AUTH_ADD: 'true'
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [NET_RAW]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      POSTGRES_DB: kaneo
+      POSTGRES_PASSWORD: ${APP_DENNY_KANEO_ROOT_PASSWORD:?Missing APP_DENNY_KANEO_ROOT_PASSWORD}
+      KANEO_PASSWORD: ${APP_DENNY_KANEO_POSTGRES_PASSWORD:?Missing APP_DENNY_KANEO_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, kaneo, -d, kaneo]
+      interval: 5s
+      retries: 20
+      timeout: 4s
+      start_period: 20s
+  web:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: ghcr.io/usekaneo/kaneo:2.53.0@sha256:eb007eff4e3f699556adf9763782bda876f912844e3defa8e65a1dda1ce5622e
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: kaneo
+      POSTGRES_HOST: db
+      POSTGRES_USER: kaneo
+      KANEO_CLIENT_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      DISABLE_GUEST_ACCESS: 'true'
+      DISABLE_REGISTRATION: 'true'
+      DISABLE_WORKSPACE_CREATION: 'false'
+      DISABLE_EMAIL_OTP_SIGN_IN: 'true'
+      AUTH_SECRET: ${APP_DENNY_KANEO_AUTH_SECRET:?Missing APP_DENNY_KANEO_AUTH_SECRET}
+      POSTGRES_PASSWORD: ${APP_DENNY_KANEO_POSTGRES_PASSWORD:?Missing APP_DENNY_KANEO_POSTGRES_PASSWORD}
+    user: '1001:0'
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -Y
+        - 'off'
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://127.0.0.1:5173/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true

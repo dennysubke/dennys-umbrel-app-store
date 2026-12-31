@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-kaneo
+name: Kaneo
+category: automation
+version: "2.53.0"
+tagline: A project board for tasks, timelines and deadlines
+port: 6900
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kaneo/logo.png
+description: |-
+  Plan a release, assign work and follow a task from the first draft to the finish line. Switch between a board and a compact list, or open a task to discuss details and break it into smaller steps.
+
+  Create the first administrator through the local Umbrel HTTPS address. Guest access and open registration are disabled. This package focuses on local project management without external integrations or attachment storage.
+releaseNotes: Kaneo 2.53.0 preserves queued project updates during shutdown and refreshes related boards after archiving a selection.
+developer: Kaneo
+website: https://kaneo.app
+repo: https://github.com/usekaneo/kaneo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/707
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kaneo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kaneo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kaneo/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
