@@ -8,12 +8,20 @@ def observe(p):
         """)
     p.reload()
 
+def bind(p,field,value):
+    field.wait_for()
+    field.fill(value)
+    start=p.evaluate('window.renderFrames')
+    field.dispatch_event('change')
+    field.blur()
+    p.wait_for_function('start=>window.renderFrames>start',arg=start,timeout=10000)
+    assert field.input_value()==value
+
 def setup(p,password):
     p.get_by_text('Welcome to Muxarr',exact=True).wait_for()
     p.wait_for_function("()=>window.renderFrames>=3")
-    p.locator('input[type=text]').first.fill('studio')
-    for i in range(2):p.locator('input[type=password]').nth(i).fill(password)
-    p.locator('input[type=password]').last.blur()
+    bind(p,p.locator('input[type=text]').first,'studio')
+    for i in range(2):bind(p,p.locator('input[type=password]').nth(i),password)
     p.locator('button.btn-primary:visible').filter(has_text='Next').click()
     p.get_by_text('Connect Sonarr & Radarr',exact=True).wait_for(timeout=10000)
     p.locator('button:visible').filter(has_text='Skip').click()
@@ -33,12 +41,11 @@ def profile(p):
     p.goto('/settings/profile/0')
     p.locator('#profile-name').wait_for()
     p.wait_for_function("()=>window.renderFrames>=3")
-    p.locator('#profile-name').fill('Coastal edits')
-    p.locator('#profile-name').blur()
+    bind(p,p.locator('#profile-name'),'Coastal edits')
     p.locator('button:visible').filter(has_text='Add Directory').click()
     p.locator('.modal .btn-close').click(timeout=10000)
     folder=p.locator('.input-group input[type=text]:visible').first
-    folder.fill('/media');folder.blur()
+    bind(p,folder,'/media')
     p.locator('button:visible').filter(has_text='Save Settings & Scan').click()
     p.wait_for_url(re.compile('/settings$'),timeout=15000)
     print('profile saved')
