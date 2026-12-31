@@ -10,6 +10,7 @@ def first(p,code,pw):
 
 def capture(p,mode,shot):
     p.locator('#user_boot_code').wait_for()
+    assert any(c['name']=='_PasswordPusher_session' and c['secure'] for c in p.context.cookies())
     code=subprocess.check_output(['docker','exec','lab','cat','/opt/PasswordPusher/storage/first_run_boot_code.txt']).decode().strip()
     assert re.fullmatch('[a-f0-9]{32}',code)
     first(p,code,'Pe!8'+secrets.token_hex(18))

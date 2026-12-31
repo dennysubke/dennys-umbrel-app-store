@@ -21,4 +21,15 @@ for n in {1..150}; do
   sleep 1
 done
 curl -fs "http://$ip:5100/up" -o /dev/null || { docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' lab;exit 1; }
-python3 .github/tests/password-pusher/browser.py http://127.0.0.1:8080 fresh "$ip"
+umask 077
+if ! command -v certutil >/dev/null;then sudo apt-get install -y libnss3-tools;fi
+mkdir -p "$HOME/.pki/nssdb"
+if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]];then certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password;fi
+mkdir -p "$fixture/certs"
+openssl req -x509 -nodes -newkey rsa:2048 -keyout "$fixture/issuer.key" -out "$fixture/issuer.crt" -days 1 -subj '/CN=Disposable Studio Test CA' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null
+openssl req -nodes -newkey rsa:2048 -keyout "$fixture/certs/studio.key" -out "$fixture/leaf.csr" -subj '/CN=localhost' 2>/dev/null
+printf 'subjectAltName=DNS:localhost\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' > "$fixture/leaf.ext"
+openssl x509 -req -in "$fixture/leaf.csr" -CA "$fixture/issuer.crt" -CAkey "$fixture/issuer.key" -CAcreateserial -out "$fixture/certs/studio.cert" -days 1 -extfile "$fixture/leaf.ext"
+openssl verify -verify_hostname localhost -CAfile "$fixture/issuer.crt" "$fixture/certs/studio.cert"
+certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n studio-ci -i "$fixture/issuer.crt"
+python3 .github/tests/password-pusher/browser.py https://localhost:8080 fresh "$ip"

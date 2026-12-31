@@ -2,20 +2,29 @@ import sys
 from playwright.sync_api import sync_playwright,expect
 from scenario import capture
 url=sys.argv[1]
-import socketserver, socket, threading, select
-class Loopback(socketserver.BaseRequestHandler):
-    def handle(self):
-        with socket.create_connection((sys.argv[3],5100)) as app:
-            sockets = [self.request, app]
-            while True:
-                ready = select.select(sockets,[],[],60)[0]
-                if not ready: return
-                for src in ready:
-                    data = src.recv(65536)
-                    if not data: return
-                    (app if src is self.request else self.request).sendall(data)
-server = socketserver.ThreadingTCPServer(('127.0.0.1',8080), Loopback)
-server.daemon_threads = True
+import http.server,http.client,ssl,threading
+class Gateway(http.server.BaseHTTPRequestHandler):
+    def log_message(self,*a): pass
+    def do_GET(self):
+        c=http.client.HTTPConnection(sys.argv[3],5100,timeout=45)
+        headers={k:v for k,v in self.headers.items() if not k.lower().startswith(('x-forwarded','forwarded','connection','accept-encoding'))}
+        headers['X-Forwarded-Proto']='https'
+        size=int(self.headers.get('Content-Length',0))
+        c.request(self.command,self.path,self.rfile.read(size) if size else None,headers)
+        r=c.getresponse();data=r.read()
+        self.send_response(r.status)
+        for k,v in r.getheaders():
+            if k.lower() not in ('content-length','transfer-encoding','connection'): self.send_header(k,v)
+        self.send_header('Content-Length',str(len(data)))
+        self.end_headers();self.wfile.write(data);c.close()
+    do_POST=do_GET
+    do_PATCH=do_GET
+    do_PUT=do_GET
+    do_DELETE=do_GET
+server=http.server.ThreadingHTTPServer(('127.0.0.1',8080),Gateway)
+tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+tls.load_cert_chain('certs/studio.cert','certs/studio.key')
+server.socket=tls.wrap_socket(server.socket,server_side=True)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
