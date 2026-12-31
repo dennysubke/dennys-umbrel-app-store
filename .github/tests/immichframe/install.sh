@@ -3,6 +3,18 @@ mkdir shots data
 sudo chown 1000:1000 data
 docker network create --internal isolated
 trap 'docker rm -fv lab immich pg cache >/dev/null || true; docker network rm isolated >/dev/null' EXIT
+pull_checked(){
+  local message delay
+  for delay in 5 15 35 0;do
+    if message=$(docker pull -q "$1" 2>&1);then return 0;fi
+    if ! grep -Eiq 'toomanyrequests|429|timeout|connection reset|unexpected EOF' <<<"$message" || [[ $delay == 0 ]];then echo "Pull failed: $1";return 1;fi
+    sleep "$delay"
+  done
+}
+pull_checked ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
+pull_checked valkey/valkey:8-bookworm@sha256:fea8b3e67b15729d4bb70589eb03367bab9ad1ee89c876f54327fc7c6e618571
+pull_checked ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+pull_checked ghcr.io/immichframe/immichframe:v1.0.41.0@sha256:207b342bdc762358308fa73d0491e9b1c3fcf256d70701c01525f1db04975848
 export POSTGRES_PASSWORD=$(openssl rand -hex 24)
 export DB_PASSWORD=$POSTGRES_PASSWORD
 lab=(run -d --network isolated --log-driver none)
