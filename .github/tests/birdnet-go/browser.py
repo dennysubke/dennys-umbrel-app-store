@@ -4,11 +4,15 @@ from scenario import capture
 url=sys.argv[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    p=browser.new_page(viewport={'width':1360,'height':820},device_scale_factor=1.5,locale='en-US')
+    p=browser.new_page(base_url=url,viewport={'width':1360,'height':820},device_scale_factor=1.5,locale='en-US')
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
     def shot(name):
         p.evaluate('document.fonts.ready')
-        p.screenshot(path='shots/'+name+'.png',animations='disabled',mask=[p.locator('input[type=password]')])
+        p.screenshot(path='shots/'+name+'.png',animations='disabled',mask=[p.locator('input,textarea,pre,code')])
     p.goto(url)
-    capture(p,sys.argv[2],shot)
+    try: capture(p,sys.argv[2],shot)
+    except Exception:
+        print('visible buttons:',p.locator('button:visible').count())
+        shot('error')
+        raise
     browser.close()
