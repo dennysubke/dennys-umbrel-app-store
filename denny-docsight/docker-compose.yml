@@ -1,0 +1,42 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-docsight_web_1
+      APP_PORT: 8765
+      PROXY_AUTH_ADD: 'true'
+  web:
+    command: ["python", "-c", "from flask import Flask; Flask.default_config=dict(Flask.default_config,SESSION_COOKIE_NAME=\"denny_docsight_session\",SESSION_COOKIE_SECURE=True); import runpy; runpy.run_module(\"app.main\",run_name=\"__main__\",alter_sys=True)"]
+    image: ghcr.io/itsdnns/docsight:v2026-12-16.1@sha256:0e22b8d471806452a46717048b192b5b873417479d544534896f48c6a3d6a9ea
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      UPDATE_CHECK_ENABLED: 'false'
+    cap_drop:
+      - NET_RAW
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/backups:/backup
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -m
+        - app.healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
