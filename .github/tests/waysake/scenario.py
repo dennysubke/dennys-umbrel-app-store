@@ -41,9 +41,10 @@ def capture(p,mode,shot):
     batch=p.request.post('/api/imports').json()['id']
     for i in range(24):
         x,y=[(52.37,4.90),(38.72,-9.14),(64.14,-21.94),(41.90,12.49),(35.68,139.69),(48.86,2.35)][i//4]
-        res=p.request.post('/api/media?import='+str(batch),multipart={'file':{'name':f'print-{i}.jpg','mimeType':'image/jpeg','buffer':postcard(i,x,y)}})
+        res=p.request.post('/api/media?import='+str(batch),multipart={'lat':str(x),'lon':str(y),'takenAtLocal':f'2025-{i//4+1:02d}-{1+i%4:02d}T11:15:00','file':{'name':f'print-{i}.jpg','mimeType':'image/jpeg','buffer':postcard(i,x,y)}})
         assert res.status==201,res.status
     assert p.request.post(f'/api/imports/{batch}/confirm').ok
+    print('trips',len(p.request.get('/api/trips').json()))
     for name in ['photos','voyages','stats','pays','jeu','carnet','']:
         p.goto('/'+name)
         p.locator('nav').first.wait_for(state='attached',timeout=9000)
