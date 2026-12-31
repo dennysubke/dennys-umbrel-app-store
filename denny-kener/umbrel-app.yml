@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-kener
+name: Kener
+category: networking
+version: "4.4.1"
+tagline: A private status page for services and incidents
+port: 6936
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kener/logo.png
+description: |-
+  Kener puts service health, maintenance windows and incident updates on one status page. Start with the local check, add an HTTP monitor for a service you run and choose which checks belong on your home page.
+
+  Open /account/signin on your app URL to create the first administrator. Both the status page and the management interface require Umbrel login. This setup uses SQLite and a private Redis queue.
+releaseNotes: Plain-text alerts no longer contain template styles or encoded punctuation. Documentation links and Markdown buttons now respect a configured base path.
+developer: Raj Nandan Sharma
+website: https://kener.ing
+repo: https://github.com/rajnandan1/kener
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/rajnandan1/kener
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kener/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kener/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-kener/3.webp
+path: /account/signin
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,107 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-kener_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: rajnandan1/kener:4.4.1@sha256:4d8ed10dc93422d7836c89440b5223992dd0d2dcafd2dbabb054ea7a7b852259
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      REDIS_URL: redis://cache:6379
+      KENER_SECRET_KEY: ${APP_DENNY_KENER_KENER_SECRET_KEY:?Missing APP_DENNY_KENER_KENER_SECRET_KEY}
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/app/database
+    - ${APP_DATA_DIR}/seed.ts:/app/src/lib/server/db/seedMonitorData.ts:ro
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      cache:
+        condition: service_healthy
+  cache:
+    image: redis:7.4.7-alpine@sha256:02f2cc4882f8bf87c79a220ac958f58c700bdec0dfb9b9ea61b62fb0e8f1bfcf
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    user: 999:999
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    networks:
+    - backend
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/cache:/data
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      disable: true
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/database
+    - ${APP_DATA_DIR}/data/cache:/cache
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - "for dir in /cache /database; do\n  case \"$$dir\" in /database) owner=1000:1000 ;; *) owner=999:999 ;; esac\n  case \"$$(stat -c '%u:%g' \"$$dir\")\" in\n    \"$$owner\") : ;;\n\
+      \    0:0|1000:1000) chown \"$$owner\" \"$$dir\" ;;\n    *) exit 1 ;;\n  esac\ndone\n"
+    command: []
+networks:
+  frontend: {}
+  backend:
+    internal: true
