@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-birdnet-go
+name: BirdNET-Go
+category: ai
+version: '20261122'
+tagline: A local bird call identifier for network microphones
+port: 6869
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-birdnet-go/logo.png
+description: |-
+  Turn a network microphone into a listening post for wildlife. BirdNET-Go analyzes the incoming sound locally and shows the species it recognizes throughout the day.
+
+  Review a suspected match with its recording and spectrogram, then compare activity across species and hours. You need a reachable audio stream such as an RTSP camera with sound. Direct USB microphones and automatic device discovery are not included.
+releaseNotes: Initial community package for the 20261122 release with a redesigned detection view, clip denoising and the BirdNET+ model gallery.
+developer: Tomi P. Hakala and contributors
+website: https://github.com/tphakala/birdnet-go
+repo: https://github.com/tphakala/birdnet-go
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/tphakala/birdnet-go
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-birdnet-go/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-birdnet-go/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-birdnet-go/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
