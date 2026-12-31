@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-cinny
+name: Cinny
+category: social
+version: "5.0.3"
+tagline: A Matrix chat client for rooms and direct messages
+port: 6921
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinny/logo.png
+description: |-
+  Catch up on a conversation, find the message that mentioned coffee or start a private room for a new project. Cinny brings Matrix rooms, spaces and people together in a browser tab.
+
+  Choose your homeserver and sign in with your Matrix account. Your conversations stay on Matrix, while this app serves the web client from Umbrel.
+releaseNotes: Fixes media upload content types, message display when the body is empty and device event encryption for the call widget.
+developer: Ajay Bura and contributors
+website: https://cinny.in
+repo: https://github.com/cinnyapp/cinny
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/cinnyapp/cinny
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinny/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinny/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cinny/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
