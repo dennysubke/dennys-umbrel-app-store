@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-farmos
+name: farmOS
+category: automation
+version: "4.1.1"
+tagline: A farm journal for equipment, maintenance and observations
+port: 6950
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-farmos/logo.png
+description: |-
+  Keep track of equipment from the day it arrives to the last repair. Give each machine a record, add maintenance logs and note what you observe around the farm. Enable more record types from Setup as you need them.
+
+  This single-site installation uses SQLite and private file storage. Sign in as manager with the password supplied by Umbrel. Open the app over HTTPS and change the initial password. External API clients and email delivery are not configured.
+releaseNotes: farmOS 4.1.1 updates the Log module to fix errors on log pages and includes PHP security updates.
+developer: farmOS
+website: https://farmOS.org
+repo: https://github.com/farmOS/farmOS
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/farmOS/farmOS
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-farmos/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-farmos/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-farmos/3.webp
+path: ""
+defaultUsername: manager
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"
