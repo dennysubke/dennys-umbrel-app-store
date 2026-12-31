@@ -1,0 +1,27 @@
+name: Inspect koillection on loopback
+on:
+  push:
+    branches: [capture-koillection-191]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          pip install --only-binary=:all: playwright==1.62.0 pillow==13.0.0
+          python -m playwright install --only-shell chromium
+          bash .github/tests/koillection/install.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app-shots
+          path: shots/*.png
+          retention-days: 1
+          if-no-files-found: error
