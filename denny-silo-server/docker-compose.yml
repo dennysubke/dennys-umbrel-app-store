@@ -27,6 +27,8 @@ services:
       SILO_NET_TCP_CONGESTION: "off"
       SILO_NET_TCP_SEND_BUFFER: "off"
     volumes:
+      - ${APP_DATA_DIR}/db-up:/etc/s6-overlay/s6-rc.d/init-postgres-db/up:ro
+      - ${APP_DATA_DIR}/defaults.sh:/etc/umbrel-silo-defaults.sh:ro
       - ${APP_DATA_DIR}/data/config:/config
       - ${APP_DATA_DIR}/data/transcode:/tmp/silo-transcode
       - ${APP_DATA_DIR}/data/downloads:/tmp/silo-download-artifacts

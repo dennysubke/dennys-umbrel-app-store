@@ -146,6 +146,10 @@ for phase in install select restart; do
     test -d /config/redis
     if touch /mnt/media/forbidden 2>/dev/null; then exit 1; fi
   '
+  # Check the on-disk defaults before setup and after each restart.
+  direct_flags=$(host docker exec -u silo "$web" psql -X -Atq -h /run/postgresql -U silo -d silo -c \
+    "SELECT count(*) FROM server_settings WHERE key IN ('direct_connections.enabled','direct_connections.port_mapping') AND value='false'")
+  test "$direct_flags" = 2
   if [[ $phase == install ]]; then
     host test -d "/home/umbrel/umbrel/home/Downloads/Silo"
   else
@@ -162,7 +166,14 @@ for phase in install select restart; do
         -i color=c=teal:s=320x180:r=12 -t 18 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/sample.mp4
       host docker cp "$web:/tmp/sample.mp4" "$sample"
       host chown 1000:1000 "$sample"
-      original=$(host sha256sum "$sample")
+      # Some Chromium builds do not ship an H.264 decoder. Include an open
+      # format for those clients and check that Silo indexes both formats.
+      second="/home/umbrel/umbrel/home/FilmArchive/Lighthouse (2026).webm"
+      host docker exec -u 1000:1000 "$web" ffmpeg -nostdin -loglevel error -i /tmp/sample.mp4 \
+        -c:v libvpx-vp9 -deadline realtime -cpu-used 6 -pix_fmt yuv420p /tmp/sample.webm
+      host docker cp "$web:/tmp/sample.webm" "$second"
+      host chown 1000:1000 "$second"
+      original=$(host sha256sum "$sample" "$second")
       # The mutation schedules a restart. The previous instance can still be healthy.
       previous=$(host docker inspect -f '{{.Id}}' "$web")
       umbrel apps.setSettings.mutate --appId "$app" --environment '[{"name":"TZ","value":"Europe/Berlin"}]' \
@@ -183,7 +194,7 @@ for phase in install select restart; do
       umbrel apps.start.mutate --appId "$app" >/dev/null
       ;;
     restart)
-      test "$original" = "$(host sha256sum "$sample")"
+      test "$original" = "$(host sha256sum "$sample" "$second")"
       ;;
   esac
 done

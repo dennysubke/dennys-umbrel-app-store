@@ -50,17 +50,20 @@ def verify(page, origin, password, state, phase):
     assert any(item["id"] == library_id and item["paths"] == ["/mnt/media"] for item in libraries)
     for _ in range(60):
         items = api.get("/api/v2/admin/catalog/items", headers=auth).json()["items"]
-        for movie in items:
-            if movie["title"] != "Harbour" or library_id not in movie["library_ids"]:
-                continue
-            if not any(v.get("codec_video") == "h264" for v in movie["versions"]):
-                continue
-            print("Verified scanned H.264 file in the catalog")
+        found = {(m["title"], v.get("codec_video")): m["content_id"]
+                 for m in items if library_id in m["library_ids"] for v in m["versions"]}
+        avc = found.get(("Harbour", "h264"))
+        vp9 = found.get(("Lighthouse", "vp9"))
+        if avc and vp9:
+            print("Verified both H.264 and VP9 files in the catalog")
             if phase == "restart":
-                check_player(page, password, movie["content_id"])
+                supports_avc = page.evaluate("""() => Boolean(document.createElement('video')
+                    .canPlayType('video/mp4; codecs="avc1.42E01E"'))""")
+                print("Browser reports native H.264 playback:", supports_avc)
+                check_player(page, password, avc if supports_avc else vp9)
             return
         time.sleep(2)
-    raise AssertionError("The sample movie was not indexed")
+    raise AssertionError("Check movie scanning: " + str(sorted(found.keys())))
 
 
 def check_player(page, password, content_id):
@@ -75,6 +78,8 @@ def check_player(page, password, content_id):
     with page.expect_response(lambda r: urlparse(r.url).path == "/api/v2/playback/start") as start:
         page.get_by_role("button", name="Play", exact=True).first.click()
     assert start.value.ok, start.value.status
+    assert start.value.json()["outcome"] == "playable"
+    print("Silo returned a playable plan")
     page.wait_for_function("""() => [...document.querySelectorAll('video')].some(
         v => v.readyState >= 2 && v.videoWidth > 0 && v.currentTime > 0.3 && !v.error)""")
     print("Verified playback through the Umbrel HTTPS proxy after restart")

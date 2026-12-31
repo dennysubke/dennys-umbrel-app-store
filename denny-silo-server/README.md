@@ -18,6 +18,8 @@ The media folder is read-only. Changing the folder in Umbrel changes what Silo s
 
 The supported entry point is the web player through the Umbrel HTTPS proxy. Its dedicated Docker network isolates the upstream service from the shared app network while allowing outbound metadata requests. The package publishes no direct service, client, discovery or database ports. Native clients that cannot pass Umbrel login cannot use this endpoint. Jellyfin and Audiobookshelf compatibility listeners, Silo Sync and LAN discovery are disabled by default.
 
+Direct Connections and automatic router port mapping are off on a new installation. A read-only startup hook runs the image’s database initializer and uses Silo’s own migrations before the first account is created. It supplies these two defaults so the server can start without external STUN checks. Existing administrator choices are preserved. These network options are independent of direct playback in your browser.
+
 Compatible media plays directly. FFmpeg can remux or transcode other files. The GPU permission lets umbrelOS provide supported devices where available, without requiring a GPU at install time. Check the playback settings on your hardware. Software conversion of high-resolution video can be CPU intensive.
 
 ## Data and recovery
