@@ -1,0 +1,65 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-evcc_web_1
+      APP_PORT: 7070
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: evcc/evcc:0.321.1@sha256:4ab9d053d1628fa7df7f4be1b564554596482e6069b613f9b0205a07b30958f6
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/state
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$(stat -c '%u:%g' /state)" = '0:0' ]; then chown 1000:1000 /state; fi
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: evcc/evcc:0.321.1@sha256:4ab9d053d1628fa7df7f4be1b564554596482e6069b613f9b0205a07b30958f6
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /state
+      EVCC_DATABASE_DSN: /state/evcc.db
+      EVCC_NETWORK_PORT: '7070'
+      EVCC_DISCOVERY_HOSTS: '[]'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/state
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO
+        - /dev/null
+        - http://127.0.0.1:7070/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
