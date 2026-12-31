@@ -19,7 +19,7 @@ website: https://printbench.app
 repo: https://github.com/PrintBench/printbench
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/PrintBench/printbench
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/718
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
