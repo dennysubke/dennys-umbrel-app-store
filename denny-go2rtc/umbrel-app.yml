@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-go2rtc
+name: go2rtc
+category: media
+version: "1.11.0"
+tagline: A camera gateway for watching network streams in your browser
+port: 6888
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-go2rtc/logo.png
+description: |-
+  Give a camera feed a short name and watch it in the browser. The stream list shows which cameras are in use. Open a feed to see the picture, or inspect its tracks when a camera goes quiet.
+
+  Use a trusted HTTP MJPEG or compatible RTSP source on your own network. This browser-focused installation keeps the management interface behind Umbrel login. It does not publish RTSP or WebRTC ports and does not transcode video.
+releaseNotes: The first Umbrel package for go2rtc 1.11.0 limits active modules to network inputs, browser playback and the management API. Camera definitions persist in private app storage.
+developer: AlexxIT
+website: https://go2rtc.org
+repo: https://github.com/AlexxIT/go2rtc
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/695
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-go2rtc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-go2rtc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-go2rtc/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
