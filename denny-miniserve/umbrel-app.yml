@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-miniserve
+name: miniserve
+category: files
+version: "0.35.0"
+tagline: A read-only window into one Downloads folder
+port: 6918
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniserve/logo.png
+description: |-
+  Browse a folder from another browser signed into your Umbrel. Open a directory, narrow the list by part of a filename or sort the results by size and date.
+
+  Put documents in Downloads/Miniserve using Umbrel Files. Refresh the listing to see changes. Open a file in the browser or save it from its link.
+releaseNotes: Adds a worker limit and uses four workers by default.
+developer: Sven-Hendrik Haase
+website: https://github.com/svenstaro/miniserve
+repo: https://github.com/svenstaro/miniserve
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/svenstaro/miniserve
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniserve/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniserve/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-miniserve/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
