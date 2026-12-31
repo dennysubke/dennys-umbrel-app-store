@@ -1,0 +1,53 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-ezbookkeeping_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: mayswind/ezbookkeeping:2.2.0@sha256:3ffc7b62ac20ccafa6c09c4cd69ba197e257c0dc0adaa0655a0532264c41f982
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      EBK_LOG_MODE: console
+      EBK_SERVER_LOG_REQUEST: 'false'
+      EBK_EXCHANGE_RATES_DATA_SOURCE: user_custom
+      EBK_SERVER_ROOT_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/
+      EBK_SECURITY_SECRET_KEY: ${APP_DENNY_EZBOOKKEEPING_EBK_SECURITY_SECRET_KEY:?Missing APP_DENNY_EZBOOKKEEPING_EBK_SECURITY_SECRET_KEY}
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    command: ["sh", "/start.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/start.sh:ro
+      - ${APP_DATA_DIR}/data/ledger:/ezbookkeeping/data
+      - ${APP_DATA_DIR}/data/files:/ezbookkeeping/storage
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/healthz.json
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
