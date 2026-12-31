@@ -3,7 +3,7 @@ id: denny-retroarch
 name: RetroArch
 category: media
 version: "1.22.2"
-tagline: A shared desktop for loading and configuring libretro cores
+tagline: A browser-based arcade for your classic games
 port: 6853
 requiresHttps: true
 storage:
