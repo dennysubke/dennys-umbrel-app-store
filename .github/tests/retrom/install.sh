@@ -151,7 +151,7 @@ for phase in "${phases[@]}"; do
   done
   if [[ $phase == install ]]; then
     library=$(host docker inspect -f '{{range .Mounts}}{{if eq .Destination "/app/library"}}{{.Source}}{{end}}{{end}}' "$catalog")
-    [[ $library == */data/storage/downloads/Retrom ]]
+    [[ $library == */data/storage/downloads/Retrom || $library == */home/Downloads/Retrom ]]
     for title in 'Polar Drift' 'Signal Hill'; do
       host mkdir -p "$library/Arcade/$title"
       host sh -ec 'printf "catalog fixture" > "$1/sample.rom"' sh "$library/Arcade/$title"
