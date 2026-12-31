@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-nexpaper
+name: nexpaper
+category: files
+version: "1.18.3"
+tagline: A searchable filing cabinet for household paperwork
+port: 6905
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexpaper/logo.png
+description: |-
+  File a utility bill, scan a receipt with your phone or look up the renewal date on an insurance policy. Local text recognition makes scanned documents searchable. Keep personal paperwork in your own vault and sort shared documents into a household vault.
+
+  The archive stores originals on your Umbrel. This local configuration does not expose upload links to the public or connect to external sign-in or mail services.
+releaseNotes: The account security page now requests the account password when adopting an address from a sign-in provider.
+developer: DerKezorm
+website: https://github.com/DerKezorm/nexpaper
+repo: https://github.com/DerKezorm/nexpaper
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/DerKezorm/nexpaper
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexpaper/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexpaper/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexpaper/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
