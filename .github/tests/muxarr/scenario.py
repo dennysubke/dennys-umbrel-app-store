@@ -66,7 +66,9 @@ def scan(p):
         try:link.wait_for(timeout=1700);break
         except Exception:continue
     else:raise AssertionError('missing media')
-    link.click()
+    detail=link.get_attribute('href') or ''
+    assert re.fullmatch('/library/[0-9]+',detail)
+    assert p.goto(detail).ok
     p.get_by_text('Media Tracks',exact=True).wait_for()
     print('tracks',p.locator('body').inner_text().lower().count('aac'))
 
