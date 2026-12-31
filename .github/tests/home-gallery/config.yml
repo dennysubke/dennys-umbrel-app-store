@@ -1,0 +1,20 @@
+sources:
+  - dir: /pictures
+    downloadable: false
+extractor:
+  apiServer:
+    url: http://api:3000
+    concurrent: 1
+    timeout: 60
+  geoReverse:
+    url: http://127.0.0.1:9
+server:
+  openBrowser: false
+  importSources: true
+  watchSources: true
+webapp:
+  pages:
+    disabled: [map]
+logger:
+  - type: console
+    level: warn
