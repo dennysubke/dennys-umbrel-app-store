@@ -1,0 +1,93 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-admidio_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: admidio/admidio:5.0.20@sha256:d93f84dc29a8fb82073783cf969f3e6855e68053f3915ce7a05da005c64ce9e2
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      ADMIDIO_ROOT_PATH: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      ADMIDIO_DB_HOST: db:3306
+      ADMIDIO_DB_USER: admidio
+      ADMIDIO_DB_NAME: admidio
+      TZ: UTC
+      ADMIDIO_DB_PASSWORD: ${APP_DENNY_ADMIDIO_ADMIDIO_DB_PASSWORD:?Missing APP_DENNY_ADMIDIO_ADMIDIO_DB_PASSWORD}
+    cap_drop:
+    - NET_RAW
+    volumes:
+    - ${APP_DATA_DIR}/data/adm_my_files:/opt/app-root/src/adm_my_files
+    - ${APP_DATA_DIR}/data/adm_plugins:/opt/app-root/src/adm_plugins
+    - ${APP_DATA_DIR}/data/themes:/opt/app-root/src/themes
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/dockerscripts/healthcheck.sh
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+    - /bin/bash
+    - -ec
+    - "cd /opt/app-root/src\nfor dir in adm_my_files adm_plugins themes; do\n  if\
+      \ [ -f \"$$dir/.gitkeep\" ] && [ ! -s \"$$dir/.gitkeep\" ] && [ ! -L \"$$dir/.gitkeep\"\
+      \ ]; then\n    rm -- \"$$dir/.gitkeep\"\n  fi\ndone\nexec /opt/app-root/src/dockerscripts/startup.sh"
+  db:
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    networks:
+    - database
+    environment:
+      MARIADB_USER: admidio
+      MARIADB_DATABASE: admidio
+      MARIADB_PASSWORD: ${APP_DENNY_ADMIDIO_ADMIDIO_DB_PASSWORD:?Missing APP_DENNY_ADMIDIO_ADMIDIO_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_ADMIDIO_MARIADB_ROOT_PASSWORD:?Missing APP_DENNY_ADMIDIO_MARIADB_ROOT_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck.sh
+      - --connect
+      - --innodb_initialized
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 8
+    cap_drop:
+    - NET_RAW
+    security_opt:
+    - no-new-privileges:true
+    restart: on-failure
+    stop_grace_period: 1m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  database:
+    internal: true
