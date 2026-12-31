@@ -24,13 +24,21 @@ def catalog():
 
 if __name__=='__main__':catalog()
 
+def indexed(p,count,timeout=240):
+    import time
+    deadline=time.monotonic()+timeout
+    while True:
+        response=p.request.get('/api/database.json?limit=100&probe='+str(time.monotonic_ns()),timeout=12000)
+        status=response.status
+        rows=response.json().get('data',[]) if status==200 else []
+        response.dispose()
+        if len(rows)>=count:return rows
+        if time.monotonic()>=deadline:raise AssertionError((status,len(rows)))
+        time.sleep(2)
+
 
 def capture(p,mode,shot):
-    rows=p.wait_for_function("""async ()=>{
-        const r=await fetch('/api/database.json?limit=100&probe='+Date.now(),{cache:'no-store'});
-        if(!r.ok)return false;
-        const body=await r.json();return body.data?.length>=12 ? body.data : false;
-    }""",timeout=260000,polling=2000).json_value()
+    rows=indexed(p,12)
     print(len(rows),sorted(rows[0].keys()),p.request.get('/api/version').json().get('version'))
     def show(path,name):
         p.goto(path)
