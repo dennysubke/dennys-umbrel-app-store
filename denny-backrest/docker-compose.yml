@@ -1,0 +1,72 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-backrest_web_1
+      APP_PORT: 9898
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/work:/work
+      - ${UMBREL_ROOT}/data/storage/downloads/Backrest:/exchange
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$(stat -c '%u:%g' /work)" = '0:0' ]; then chown 1000:1000 /work; fi
+        if [ "$$(stat -c '%u:%g' /exchange)" = '0:0' ]; then
+          entries=$$(ls -A /exchange)
+          if [ -z "$$entries" ]; then chown 1000:1000 /exchange; fi
+        fi
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    entrypoint: ["/backrest"]
+    image: garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /work
+      BACKREST_PORT: 0.0.0.0:9898
+      BACKREST_CONFIG: /work/config.json
+      BACKREST_DATA: /work/data
+      BACKREST_RESTIC_COMMAND: /bin/restic
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    init: true
+    volumes:
+      - ${APP_DATA_DIR}/data/work:/work
+      - ${UMBREL_ROOT}/data/storage/downloads/Backrest:/exchange
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:9898/readyz
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
