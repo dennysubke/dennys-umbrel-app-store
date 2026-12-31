@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-nexdiary
+name: nexdiary
+category: files
+version: "0.23.0"
+tagline: A family journal with a private diary for each person
+port: 6876
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexdiary/logo.png
+description: |-
+  Jot down a few words during the day, then turn them into a journal entry when the house goes quiet. Add a photo, revisit old pages by tag or look back at writing patterns over the past six months.
+
+  Each person keeps a separate encrypted diary and can share individual days. You can write without an AI service. Optional integrations are configured separately.
+releaseNotes: Initial community package for nexdiary 0.23.0. Notes from earlier days can now be moved or deleted.
+developer: DerKezorm
+website: https://github.com/DerKezorm/nexdiary
+repo: https://github.com/DerKezorm/nexdiary
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/DerKezorm/nexdiary
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexdiary/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexdiary/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nexdiary/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true

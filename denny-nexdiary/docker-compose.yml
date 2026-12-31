@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nexdiary_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/derkezorm/nexdiary:0.23.0@sha256:cc34683b0d319aeed7ff33f9f1a06c2180f7613f235743862ef4edca042ac6c7
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NEXDIARY_SETUP_TOKEN: ${APP_PASSWORD:?Missing setup code}
+      NEXDIARY_COOKIE_SECURE: 'on'
+      NEXDIARY_COOKIE_SUFFIX: _denny_nexdiary
+      NEXDIARY_PUBLIC_URL: https://${APP_DENNY_NEXDIARY_HOST:?Missing LAN host}:${APP_PROXY_PORT:?Missing app port}
+      PUID: '1000'
+      PGID: '1000'
+      TZ: UTC
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8000/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
