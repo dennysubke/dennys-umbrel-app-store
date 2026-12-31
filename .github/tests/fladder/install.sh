@@ -21,8 +21,21 @@ docker run --rm --network none --user 1000:1000 --cap-drop ALL --entrypoint /bin
 for d in /media/*/;do name=${d%/}; cp /media/video.mp4 "$d${name##*/}.mp4";done
 rm /media/video.mp4'
 docker run -d --name cinema --dns 127.0.0.1 -p 127.0.0.1:18096:8096 --cap-drop ALL --user 1000:1000 --security-opt no-new-privileges -v "$fixture/media:/media:ro" -v "$fixture/jelly:/config" -v "$fixture/cache:/cache" jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
-for n in {1..100};do curl -fs http://127.0.0.1:18096/System/Info/Public -o /dev/null && break;sleep 1;done
-curl -fs http://127.0.0.1:18096/System/Info/Public -o /dev/null
+stable=0
+for n in {1..100}; do
+  if curl --max-time 4 -fs http://127.0.0.1:18096/System/Info/Public | jq -e '.StartupWizardCompleted == false and (.Version|length>0)' >/dev/null && curl --max-time 4 -fs http://127.0.0.1:18096/Startup/Configuration | jq -e 'type=="object"' >/dev/null; then
+    stable=$((stable+1)); if [[ $stable -ge 3 ]];then break;fi
+  else
+    stable=0
+    [[ $(docker inspect -f '{{.State.Running}}' cinema) == true ]] || break
+  fi
+  sleep 1
+done
+if [[ $stable -lt 3 ]];then
+  docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' cinema
+  docker logs cinema 2>&1 | grep -Ei 'error|exception|denied|fatal' | grep -Eiv 'key|auth|token|password|http|cookie|secret' | tail -6 | cut -c1-160 || true
+  exit 1
+fi
 docker run -d --name lab --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:18888:8080 --entrypoint /bin/sh ghcr.io/donutware/fladder-rootless:v0.12.1@sha256:19d7165b7531fdc808ace7bdbf7a2656a01007544bf2801439b005f113b1cb49 -ec 'cd /usr/share/nginx/html
 sed -i '"'"'s|_flutter.loader.load({|_flutter.loader.load({config:{canvasKitBaseUrl:"/canvaskit/"},|'"'"' flutter_bootstrap.js
 grep -Fq '"'"'canvasKitBaseUrl:"/canvaskit/"'"'"' flutter_bootstrap.js
