@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-tome
+name: Tome
+category: media
+version: "3.5.1"
+tagline: A personal ebook library with a browser reader
+port: 6895
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tome/logo.png
+description: |-
+  Give your ebooks a shelf, open a chapter in the browser and see how your reading habits change over time. Tome sorts uploads using their embedded metadata and groups volumes into series.
+
+  Create your local administrator account, then use Upload to add your first EPUB. This offline configuration is designed for reading in the browser behind the Umbrel login.
+releaseNotes: Version 3.5.1 combines duplicate listings during reading history imports and corrects volume counts for series wishes.
+developer: bndct-devops
+website: https://github.com/bndct-devops/tome
+repo: https://github.com/bndct-devops/tome
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/bndct-devops/tome
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tome/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tome/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-tome/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

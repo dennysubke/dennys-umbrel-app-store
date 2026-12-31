@@ -1,0 +1,71 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-tome_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: ghcr.io/bndct-devops/tome:3.5.1@sha256:ed080069037c005764a1fed5be7da45301934d9fbf0014b5879d15e5087775a1
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/books:/books
+      - ${APP_DATA_DIR}/data/bindery:/bindery
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /data /books /bindery; do
+          if [ "$$(stat -c '%u:%g' "$$dir")" = '0:0' ]; then chown 1000:1000 "$$dir"; fi
+        done
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: ghcr.io/bndct-devops/tome:3.5.1@sha256:ed080069037c005764a1fed5be7da45301934d9fbf0014b5879d15e5087775a1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TOME_TELEMETRY: 'false'
+      TOME_UPDATE_CHECK: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+      - ${APP_DATA_DIR}/data/books:/books
+      - ${APP_DATA_DIR}/data/bindery:/bindery
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health',timeout=5).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend:
+    internal: true
