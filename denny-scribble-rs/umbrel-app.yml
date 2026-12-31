@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-scribble-rs
+name: Scribble.rs
+category: media
+version: "0.9.15"
+tagline: A drawing party where friends guess the word against the clock
+port: 6879
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scribble-rs/logo.png
+description: |-
+  Invite friends to a private room, choose a language and pass the virtual pencil around. One player sketches while the others type guesses in the chat. The sooner you spot the answer, the more time you have to admire the artwork.
+
+  Set the pace with a drawing timer, choose the number of rounds and add your own words for a themed evening.
+releaseNotes: Initial community package for Scribble.rs 0.9.15, including private rooms and live drawing over WebSockets.
+developer: scribble-rs
+website: https://github.com/scribble-rs/scribble.rs
+repo: https://github.com/scribble-rs/scribble.rs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/scribble-rs/scribble.rs
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scribble-rs/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scribble-rs/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-scribble-rs/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
