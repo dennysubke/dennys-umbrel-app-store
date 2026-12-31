@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-muxarr
+name: Muxarr
+category: media
+version: "0.9.24"
+tagline: A track editor for multilingual video libraries
+port: 6894
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muxarr/logo.png
+description: |-
+  Review the soundtracks and subtitles inside a video before removing unwanted dubs or commentary. Muxarr scans files against a profile, previews proposed changes and keeps a record of processing jobs.
+
+  Set an app password at first launch. Copy a sample to Downloads/Muxarr and select /media in your profile. Check the preview and keep a separate backup before allowing any changes.
+releaseNotes: Version 0.9.24 improves multi-episode detection, corrects default audio behavior for forced tracks and adds an option to make only forced subtitles the default.
+developer: KirovAir
+website: https://github.com/KirovAir/muxarr
+repo: https://github.com/KirovAir/muxarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/KirovAir/muxarr
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muxarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muxarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-muxarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

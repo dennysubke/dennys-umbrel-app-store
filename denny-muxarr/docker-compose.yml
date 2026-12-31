@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-muxarr_web_1
+      APP_PORT: 8183
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: ghcr.io/kirovair/muxarr:0.9.24@sha256:17d5986bd5ae324b2d4be52acc51fd1368b916ca39dada2d43f7bc41323b20f2
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads/Muxarr:/media
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$(stat -c '%u:%g' /config)" = '0:0' ]; then chown 1000:1000 /config; fi
+        if [ "$$(stat -c '%u:%g' /media)" = '0:0' ]; then
+          entries=$$(ls -A /media)
+          if [ -z "$$entries" ]; then chown 1000:1000 /media; fi
+        fi
+    command: []
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: ghcr.io/kirovair/muxarr:0.9.24@sha256:17d5986bd5ae324b2d4be52acc51fd1368b916ca39dada2d43f7bc41323b20f2
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      UMASK: '077'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads/Muxarr:/media
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:8183/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
