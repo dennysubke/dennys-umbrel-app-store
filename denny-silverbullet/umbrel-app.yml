@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-silverbullet
+name: SilverBullet
+category: files
+version: "3.0.1"
+tagline: A Markdown notebook with links and live queries
+port: 6899
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silverbullet/logo.png
+description: |-
+  Turn a page of Markdown into a notebook you can explore. Follow links between pages, pick up unfinished tasks across notes or build a query in the Workbench. Each space stores its pages as files alongside your private server data.
+
+  Create your SilverBullet administrator on first launch. Keep the current server address and start with a personal space. This local package does not provide external repository sync.
+releaseNotes: SilverBullet 3.0.1 limits plug loading to the Library folder, improves linked tasks and fixes schema editing in the Workbench.
+developer: Zef Hemel and contributors
+website: https://silverbullet.md
+repo: https://github.com/silverbulletmd/silverbullet
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/silverbulletmd/silverbullet
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silverbullet/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silverbullet/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-silverbullet/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
