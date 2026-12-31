@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-evcc
+name: evcc
+category: automation
+version: "0.321.1"
+tagline: A solar-aware charging controller for electric vehicles
+port: 6864
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-evcc/logo.png
+description: |-
+  Put surplus solar power to work in your driveway. evcc reads compatible meters and adjusts charging to match production and household demand.
+
+  Set an administrator password and add your equipment by address. This package supports connections initiated by evcc, not host networking, USB or inbound charger protocols. Some integrations require sponsorship or a manufacturer account.
+releaseNotes: Initial community package for evcc 0.321.1, including fixes for circuit readings, Subaru and Zaptec integrations.
+developer: evcc.io
+website: https://evcc.io
+repo: https://github.com/evcc-io/evcc
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/evcc-io/evcc
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-evcc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-evcc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-evcc/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
