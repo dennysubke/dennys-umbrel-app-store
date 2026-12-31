@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-koillection
+name: Koillection
+category: files
+version: "1.9.1"
+tagline: A catalog for collections of all shapes and sizes
+port: 6874
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koillection/logo.png
+description: |-
+  Build a shelf for each collection, from art prints to old cameras. Photograph individual pieces and keep details such as the maker, purchase date or condition alongside each image.
+
+  Use tags to find items across collections and templates to record the same details consistently. Browse the catalog in a grid or a list and check the statistics as it grows.
+releaseNotes: Initial community package for Koillection 1.9.1, including fixes for HTTP/2 scraping and container startup on older kernels.
+developer: Benjamin Jonard
+website: https://github.com/koillection/koillection/wiki
+repo: https://github.com/benjaminjonard/koillection
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/benjaminjonard/koillection
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koillection/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koillection/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-koillection/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

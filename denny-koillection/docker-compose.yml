@@ -1,0 +1,88 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-koillection_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [NET_RAW]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      POSTGRES_DB: koillection
+      POSTGRES_PASSWORD: ${APP_DENNY_KOILLECTION_ROOT_PASSWORD:?Missing APP_DENNY_KOILLECTION_ROOT_PASSWORD}
+      KOILLECTION_PASSWORD: ${APP_DENNY_KOILLECTION_DB_PASSWORD:?Missing APP_DENNY_KOILLECTION_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, koillection, -d, koillection]
+      interval: 5s
+      retries: 20
+      timeout: 4s
+      start_period: 20s
+  web:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: koillection/koillection:1.9.1@sha256:91e1a091deb973a9a4ec573fea420de6828792183754b99313e3d6e0da0f634f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DB_DRIVER: pdo_pgsql
+      DB_NAME: koillection
+      DB_USER: koillection
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_VERSION: '18'
+      PUID: '1001'
+      PGID: '1001'
+      FRANKENPHP_SERVER_NAME: :8080
+      HTTPS_ENABLED: '1'
+      PHP_TZ: UTC
+      APP_SECRET: ${APP_DENNY_KOILLECTION_APP_SECRET:?Missing APP_DENNY_KOILLECTION_APP_SECRET}
+      DB_PASSWORD: ${APP_DENNY_KOILLECTION_DB_PASSWORD:?Missing APP_DENNY_KOILLECTION_DB_PASSWORD}
+      JWT_PASSPHRASE: ${APP_DENNY_KOILLECTION_JWT_PASSPHRASE:?Missing APP_DENNY_KOILLECTION_JWT_PASSPHRASE}
+    cap_drop:
+      - NET_RAW
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+      - ${APP_DATA_DIR}/data/jwt:/app/public/config/jwt
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8080/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  database:
+    internal: true
