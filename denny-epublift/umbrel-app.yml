@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-epublift
+name: ePubLift
+category: files
+version: "1.49.1"
+tagline: An EPUB workshop for repairing and updating ebooks
+port: 6896
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-epublift/logo.png
+description: |-
+  Check an EPUB for structural problems without uploading it. Repair supported issues, correct a title or author and download the edited book. You can also import Markdown, try PDF conversion or upgrade older ebooks to EPUB 3.3.
+
+  Validation and repair use WebAssembly in your browser. Server operations use temporary storage on your Umbrel. Download results promptly and keep the original file.
+releaseNotes: Web version 1.49.1 uses the 7.7.1 engine and updates PDF import to reject more files with excessive memory requirements. It also refreshes OCR and image decoding.
+developer: ePubLift
+website: https://github.com/ePubLift/epublift
+repo: https://github.com/ePubLift/epublift
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/ePubLift/epublift
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-epublift/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-epublift/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-epublift/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
