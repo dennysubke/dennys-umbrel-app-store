@@ -19,7 +19,7 @@ website: https://github.com/KirovAir/muxarr
 repo: https://github.com/KirovAir/muxarr
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/KirovAir/muxarr
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/701
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
