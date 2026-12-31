@@ -33,7 +33,7 @@ def run(p,phase,fixture):
         r=api.post(assets,data={'filename':'ochre.png','dataBase64':data},headers={'Origin':p.evaluate('location.origin')})
         assert r.ok,r.status
         asset=r.json()['id']
-        p.get_by_text('Poster',exact=True).first.click()
+        p.get_by_role('button',name='Poster',exact=True).click()
         p.wait_for_url(re.compile(r'/editor/?[?].*id='))
         editor=p.evaluate('location.pathname+location.search')
         record.write_text(json.dumps([editor,asset]))
