@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-mixarr
+name: Mixarr
+category: media
+version: "3.0.3"
+tagline: A music discovery companion for Lidarr
+port: 6924
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixarr/logo.png
+description: |-
+  Turn a chart or playlist into a recurring source of artist suggestions. Review the matches before sending artists to Lidarr, or search for a particular album across several music catalogues.
+
+  Library management needs a separate Lidarr server. Some discovery sources also require an account or API key. Mixarr does not supply music.
+releaseNotes: Mixarr retries transient MusicBrainz failures and reduces repetitive Redis log messages.
+developer: aquantumofdonuts
+website: https://github.com/aquantumofdonuts/mixarr
+repo: https://github.com/aquantumofdonuts/mixarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/aquantumofdonuts/mixarr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mixarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
