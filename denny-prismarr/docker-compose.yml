@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-prismarr_web_1
+      APP_PORT: 7070
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: shoshuo/prismarr:1.4.0@sha256:25762724759c83cf65f54efa8b68467f81ab59c4d906232d9888fd1c7aeddc61
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: prod
+      PRISMARR_MERCURE_CORS_ORIGINS: https://${DEVICE_DOMAIN_NAME}:6923
+      DEFAULT_URI: https://${DEVICE_DOMAIN_NAME}:6923
+      MERCURE_PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:6923/.well-known/mercure
+      TRUSTED_PROXIES: 127.0.0.1,REMOTE_ADDR
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/var/www/html/var/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:7070/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
