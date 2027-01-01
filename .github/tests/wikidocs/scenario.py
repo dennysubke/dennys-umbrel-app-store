@@ -18,10 +18,15 @@ def verify(page,phase,fixture,version):
         url=origin+'/api/document'
         if fresh:assert api.post(url,params={'path':path},headers=auth,data={'raw':'---yaml\ntitle: '+title+'\n---\n'+note}).status==204
         assert api.get(url,params={'path':path},headers=auth).json()['metadata']['title']==title
+    login=page.context.new_page()
+    login.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    page=login
     page.goto(origin+'/#/authenticate')
     page.locator('#account').fill(account)
     page.locator('#password').fill(password)
-    page.locator('#password').press('Enter')
+    with page.expect_response(lambda r:r.url==origin+'/api/authenticate' and r.request.method=='POST') as result:
+        page.locator('form.login-form button[type=submit]').click()
+    assert result.value.ok
     page.wait_for_function("!!localStorage.getItem('JWT')")
     tab=page.context.new_page()
     tab.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
