@@ -22,8 +22,8 @@ def add(api,auth,calendar,name,color,items):
     assert result.ok, result.status
     category=result.json()['id']
     for day,label,amount in items:
-        when=datetime.date.today().replace(day=day).isoformat()+' 12:00:00'
-        r=api.post('/api/expense',headers=auth,data=dict(label=label,calendar=calendar,category=category,createdAt=when,amount=amount))
+        when=(datetime.date.today().replace(day=1)-datetime.timedelta(days=1)).replace(day=day).isoformat()+' 12:00:00'
+        r=api.post('/api/expense',headers=auth,data=dict(label=label,calendar=calendar,category=category,createdAt=when,amount=amount,confirmed=True))
         assert r.ok,r.status
 
 
@@ -57,11 +57,15 @@ if __name__=='__main__':
             page.evaluate('document.fonts.ready')
             page.screenshot(path='screens/'+label+'.png',animations='disabled')
         login(page,password)
+        page.locator('app-header-nav-buttons button:visible').first.click()
+        page.locator('.expense-label').filter(has_text='Groceries').first.wait_for()
         snap('calendar')
         page.locator('#sidebar-toggler').click()
         page.locator('nb-sidebar.expanded').wait_for()
         page.locator('nb-action[icon="pricetags-outline"]').first.click()
         page.locator('nb-dialog-container').wait_for()
+        page.locator('nb-dialog-container nb-list-item').first.wait_for()
+        page.evaluate('Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))')
         snap('categories')
         page.reload()
         page.locator('#sidebar-toggler').click()
@@ -69,5 +73,9 @@ if __name__=='__main__':
         page.locator('nb-action[icon="bar-chart-outline"]').first.click()
         page.locator('app-reports-daily-expenses').wait_for()
         page.locator('canvas').first.wait_for()
+        area=page.locator('app-reports-daily-expenses')
+        area.get_by_text('Last month',exact=True).click()
+        page.wait_for_function("[...document.querySelectorAll('app-reports-daily-expenses strong')].some(item=>/[1-9]/.test(item.textContent))")
+        page.wait_for_function("() => [...document.querySelectorAll('canvas')].some(c=>c.width>100)")
         snap('reports')
         browser.close()
