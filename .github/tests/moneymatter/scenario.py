@@ -11,8 +11,8 @@ def seed(request, site):
     credentials = dict(email='reader@example.com', password='W8!t'+secrets.token_hex(18))
     post('auth/sign-up/email', dict(name='River', **credentials))
     post('auth/sign-in/email', credentials)
-    post('user/currencies/base', dict(currencyCode='USD'))
     post('user/settings/onboarding/setup', dict(answers=dict(goals=[], holdings=[], tagSets=[])))
+    post('user/currencies/base', dict(currencyCode='USD'))
     for name, kind, value in [('Trail fund','saving',1450),('Everyday','current-account',2350),('Pocket money','cash',75),('Rainy days','saving',3800)]:
         post('accounts', dict(name=name, accountCategory=kind, initialBalance=value, currencyCode='USD', type='system'))
 
