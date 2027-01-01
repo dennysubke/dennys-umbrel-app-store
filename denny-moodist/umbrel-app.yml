@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-moodist
+name: Moodist
+category: media
+version: "3.1.1"
+tagline: An ambient sound mixer for focus and rest
+port: 6729
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moodist/logo.png
+description: |-
+  Layer waves, wind, birds or a crackling fire. Adjust each sound separately and let the volume rise and fall gently. Save a favorite combination, start a countdown or use the built-in focus timer.
+
+  Your mixes and notes stay in this browser on this device. Clearing site data removes them. The included sound library runs locally. Optional external players and sharing links can take you outside Umbrel.
+releaseNotes: Moodist 3.1.1 includes ambient sound mixing, saved presets and focus timers.
+developer: Maze
+website: https://github.com/remvze/moodist
+repo: https://github.com/remvze/moodist
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/remvze/moodist
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moodist/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moodist/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moodist/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
