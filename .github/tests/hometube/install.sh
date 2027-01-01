@@ -73,6 +73,7 @@ echo "::add-mask::$password"
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 host test ! -e /home/umbrel/umbrel/data/storage/downloads/HomeTube
+host test ! -e /home/umbrel/umbrel/home/Downloads/HomeTube
 # Umbrel rolls back a failed image pull. Retry only transient registry
 # failures, never a migration, startup failure or timed-out CLI operation.
 for attempt in 1 2 3; do
@@ -147,7 +148,7 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  host docker inspect "$service" | jq -e '.[0] | .Config.User=="1000:1000" and any(.Mounts[]; .Destination=="/data/videos" and (.Source|endswith("/data/storage/downloads/HomeTube")))' >/dev/null
+  host docker inspect "$service" | jq -e '.[0] | .Config.User=="1000:1000" and any(.Mounts[]; .Destination=="/data/videos" and (.Source|(endswith("/data/storage/downloads/HomeTube") or endswith("/home/Downloads/HomeTube"))))' >/dev/null
   if [[ $phase == install ]]; then
     init="${app}_prepare_1"
     host docker inspect "$init" | jq -e '.[0] | .State.ExitCode==0 and .HostConfig.NetworkMode=="none" and (.HostConfig.Privileged|not)' >/dev/null
