@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-smartflowsocial
+name: SmartFlowSocial
+category: social
+version: "1.1.0"
+tagline: A Nostr workspace for drafts, polls and scheduled posts
+port: 6962
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smartflowsocial/logo.png
+description: |-
+  Plan a week of Nostr posts, draft a thread, or ask your followers a question. Save recurring formats as templates and return to unfinished articles from your drafts.
+
+  Sign in through Umbrel, then connect a Nostr browser signer (NIP-07). Publishing requires reachable relays. No hosted subscription is needed.
+releaseNotes: |-
+  Initial community package for SmartFlowSocial 1.1.0. Self-hosted mode runs without a hosted subscription.
+
+  https://github.com/smartflowsocial/smartflowsocial/releases/tag/v1.1.0
+developer: SmartFlowSocial
+website: https://smartflow.social
+repo: https://github.com/smartflowsocial/smartflowsocial
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/782
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smartflowsocial/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smartflowsocial/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smartflowsocial/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smartflowsocial/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-smartflowsocial/5.webp
+path: /login
+defaultUsername: ""
+defaultPassword: ""
