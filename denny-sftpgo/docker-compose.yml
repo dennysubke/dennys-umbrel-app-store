@@ -1,0 +1,73 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-sftpgo_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/state
+      - ${APP_DATA_DIR}/data/storage:/storage
+    command: [chown, '1000:1000', /state, /storage]
+    logging:
+      driver: json-file
+      options: {max-size: 1m, max-file: '2'}
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    ports:
+      - "6919:2022/tcp"
+    image: drakkan/sftpgo:v2.8.0@sha256:0696fa76dce518256ab2defbe64be3a2cc8ec3c64e419069ba35a877cc3f236a
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SFTPGO_DATA_PROVIDER__CREATE_DEFAULT_ADMIN: 'true'
+      SFTPGO_DEFAULT_ADMIN_USERNAME: manager
+      SFTPGO_HTTPD__BINDINGS__0__BRANDING__WEB_CLIENT__DISCLAIMER_NAME: SFTPGo source by Nicola Murino and contributors
+      SFTPGO_HTTPD__BINDINGS__0__BRANDING__WEB_CLIENT__DISCLAIMER_PATH: https://github.com/drakkan/sftpgo/tree/v2.8.0
+      SFTPGO_HTTPD__BINDINGS__0__BRANDING__WEB_ADMIN__DISCLAIMER_NAME: SFTPGo source by Nicola Murino and contributors
+      SFTPGO_HTTPD__BINDINGS__0__BRANDING__WEB_ADMIN__DISCLAIMER_PATH: https://github.com/drakkan/sftpgo/tree/v2.8.0
+      SFTPGO_DEFAULT_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial admin password}
+      SFTPGO_SFTPD__LOGIN_BANNER_FILE: /etc/sftpgo/source.txt
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/source.txt.template:/etc/sftpgo/source.txt:ro
+      - ${APP_DATA_DIR}/data/state:/var/lib/sftpgo
+      - ${APP_DATA_DIR}/data/storage:/srv/sftpgo
+    healthcheck:
+      test:
+        - CMD
+        - sftpgo
+        - ping
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
