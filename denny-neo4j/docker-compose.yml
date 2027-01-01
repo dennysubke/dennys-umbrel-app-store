@@ -1,0 +1,109 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-neo4j_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    user: 101:101
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/gateway.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/browser/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: &id001
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      graph:
+        condition: service_healthy
+    entrypoint:
+    - nginx
+    - -g
+    - daemon off;
+    read_only: true
+    tmpfs:
+    - /tmp:uid=101,gid=101,mode=0700
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 7474:7474 /mnt/graph
+    volumes:
+    - ${APP_DATA_DIR}/data/graph:/mnt/graph
+  graph:
+    image: neo4j:2026.11.0-community@sha256:cc4a557fe6ca37e102b27f2955cacc761d5eb7429d1c7d44da85f3cf28f80fea
+    user: 7474:7474
+    restart: on-failure
+    stop_grace_period: 2m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/graph:/data
+    tmpfs:
+    - /logs:uid=7474,gid=7474,mode=0700
+    environment:
+      NEO4J_AUTH: neo4j/${APP_PASSWORD:?Missing Umbrel app password}
+      NEO4J_server_bolt_advertised__address: ${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -o
+      - /dev/null
+      - http://127.0.0.1:7474/browser/
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 6
+    logging: *id001
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
