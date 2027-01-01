@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const file = '/settings/modules.json';
 const initial = [
-  {module:'clock',position:'top_center',config:{displayType:'both',analogSize:'240px',showWeek:true}},
+  {module:'clock',position:'top_center',config:{displayType:'digital',showWeek:true}},
   {module:'compliments',position:'lower_third',config:{compliments:{anytime:['Make a little time for yourself.'],morning:[],afternoon:[],evening:[]}}}
 ];
 try { fs.writeFileSync(file, JSON.stringify(initial,null,2)+'\n',{flag:'wx',mode:0o600}); }

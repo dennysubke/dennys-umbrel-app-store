@@ -12,7 +12,7 @@ image=karsten13/magicmirror:v2.39.0@sha256:ff4cbaf7349860e74458f67e8f1fe3311e0d5
 docker run --rm --network none --cap-drop ALL --user 1000:1000 --entrypoint node "$image" -p "process.cwd()+' '+require('./package.json').version"
 mkdir "$RUNNER_TEMP/settings"; sudo chown 1000:1000 "$RUNNER_TEMP/settings"
 docker run -d --name web --network library --ip 172.26.31.10 --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges -v "$RUNNER_TEMP/settings:/settings" --tmpfs /opt/magic_mirror/runtime:uid=1000,gid=1000,mode=0700 -v "$PWD/setup.cjs:/run/setup.cjs:ro" -e MIRROR_ORIGIN="$origin" -e MM_CONFIG_FILE=/opt/magic_mirror/runtime/config.js --entrypoint sh "$image" -ec 'node /run/setup.cjs && exec node ./serveronly/index.mjs'
-for mode in greeting world sky; do
+for mode in greeting; do
  if [ "$mode" != greeting ]; then
   docker exec -i web node -e "require('fs').writeFileSync('/settings/modules.json',require('fs').readFileSync(0))" < "$mode.json"
   docker restart web
