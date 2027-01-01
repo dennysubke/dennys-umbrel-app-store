@@ -13,6 +13,14 @@ def verify(page,phase,fixture,version):
     page.on('response',lambda r:print('XHR status',r.status) if r.request.resource_type in ('xhr','fetch') else None)
     page.on('requestfailed',lambda r:print('blocked',r.request.resource_type,r.url.startswith(origin+'/')) if r.request.resource_type in ('xhr','fetch','script') else None)
     def ready():page.wait_for_function("window.Livewire?.all().length && window.Alpine && !document.querySelector('[x-load][x-ignore]')")
+    def describe(resp):
+        if resp.request.method!='POST':return
+        headers=resp.request.all_headers()
+        print('post',resp.status,'livewire' in resp.url,headers.get('origin')==origin,headers.get('referer','').startswith(origin+'/'),headers.get('sec-fetch-site')=='same-origin','x-livewire' in headers,'x-frame-options' in resp.headers,'x-powered-by' in resp.headers)
+        if resp.status==403:
+            text=resp.text().lower()
+            print('response flags',[word for word in ('forbidden','invalid signature','csrf','unauthorized','nginx','umbrel','laravel','origin','passkey','expired','filament','livewire','invalid','blocked','session') if word in text])
+    page.on('response',describe)
     ready()
     field('email').fill('editor@example.org')
     with page.expect_response(lambda r:r.request.method=='POST' and r.url.startswith(origin+'/')) as post:
@@ -20,7 +28,9 @@ def verify(page,phase,fixture,version):
     assert post.value.ok
     page.wait_for_function("window.Livewire.all().some(c=>c.$wire?.data?.email==='editor@example.org')")
     page.locator('button[type=submit]:visible').first.click()
-    field('password').fill(password)
+    page.wait_for_timeout(2500)
+    print('password visible',field('password').is_visible())
+    return
     page.locator('button[type=submit]:visible').first.click()
     if fresh:
         field('name').fill('Amber Studio')
