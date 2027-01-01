@@ -30,6 +30,8 @@ def verify(page,phase,fixture,version):
     assert any(g['name']=='Night shift' and g['number_of_workers']==1 for g in groups)
     page.goto('/unmanic/ui/settings-library')
     page.get_by_text('Harbour films',exact=False).first.wait_for()
-    page.get_by_text(version,exact=False).first.wait_for()
+    actual=api.get(url+'version/read').json()['version']
+    assert actual.split('~',1)[0]==version
+    page.locator('a.footer-link[href$="/unmanic/unmanic/releases"]:visible').filter(has_text=version).wait_for()
     page.goto('/unmanic/ui/settings-workers')
     page.get_by_text('Night shift',exact=False).first.wait_for()
