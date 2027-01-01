@@ -19,7 +19,7 @@ website: https://github.com/EgalitarianMonkey/hometube
 repo: https://github.com/EgalitarianMonkey/hometube
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/EgalitarianMonkey/hometube
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/754
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
