@@ -31,6 +31,16 @@ def samples():
     return out
 
 
+def indexed(fetch,timeout=140,pause=2):
+    import time
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        data=fetch()
+        if data['total_items']==len(subjects) and {i['subject'] for i in data['items']}==set(subjects):return data
+        time.sleep(pause)
+    raise TimeoutError('Mail index not ready')
+
+
 def exercise(page,phase,password,shot):
     base=page.evaluate('location.origin')
     page.locator('input[autocomplete=username]').fill('admin')
@@ -55,9 +65,11 @@ def exercise(page,phase,password,shot):
         assert result['success']==len(subjects)
     acct=next(a for a in api('accounts?desc=true')['items'] if a['email']=='coast@example.test')
     fid=next(m['id'] for m in api('list-mailboxes/'+str(acct['id'])+'?remote=false')['mailboxes'] if m['name']=='Expeditions')
+    query=dict(filter=dict(account_ids=[acct['id']],mailbox_ids=[fid]),page=1,page_size=50,sort_by='DATE',desc=True)
+    indexed(lambda:api('search-messages',query))
     page.goto(base+'/mailbox?account='+str(acct['id'])+'&mailbox='+str(fid))
     page.get_by_title(subjects[0],exact=True).first.click()
-    page.get_by_text('twelve seals on the sandbar',exact=False).last.wait_for()
+    page.locator('pre').filter(has_text='twelve seals on the sandbar').first.wait_for()
     shot('reader')
     page.goto(base+'/import')
     page.get_by_text('Import History',exact=False).first.click()
