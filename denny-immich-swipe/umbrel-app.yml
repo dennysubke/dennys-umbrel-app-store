@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-immich-swipe
+name: Immich Swipe
+category: media
+version: "1.0"
+tagline: A swipe-based photo review tool for Immich
+port: 6862
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-swipe/logo.png
+description: |-
+  Sort your Immich library one photo at a time. Swipe right to keep a shot, mark a favorite with F, or use an album shortcut to file it. Swiping left sends a photo to Immich trash if your key allows deletion.
+
+  Install Immich on this Umbrel first. Enter its local URL and a dedicated API key in Immich Swipe. Requests use the local Immich service, not an external server. Review history and the key are stored in this browser.
+releaseNotes: Immich Swipe 1.0 supports random or chronological review, album filters, keyboard controls and undo.
+developer: dev-nick421 & Hochgesand
+website: https://github.com/dev-nick421/immich-swipe
+repo: https://github.com/dev-nick421/immich-swipe
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/749
+dependencies:
+  - immich
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-swipe/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-swipe/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-immich-swipe/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
