@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-instatic
+name: Instatic
+category: developer
+version: "1.1.1"
+tagline: A visual CMS for building pages and designing newsletters
+port: 6945
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-instatic/logo.png
+description: |-
+  Design a site on a visual canvas, organize pages and posts in tables, and preview newsletter layouts on desktop and mobile. Instatic stores your content locally in SQLite.
+
+  Open the app through your Umbrel HTTPS hostname and create the first administrator right away. The editor and published pages stay behind Umbrel login. This private workspace has no outbound network access, so external integrations and email delivery are unavailable.
+releaseNotes: Instatic 1.1.1 gives pending requests time to finish during shutdown and corrects the publish button after a reload.
+developer: CoreBunch
+website: https://instatic.com
+repo: https://github.com/CoreBunch/Instatic
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/770
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-instatic/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-instatic/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-instatic/3.webp
+path: /admin
+defaultUsername: ""
+defaultPassword: ""
