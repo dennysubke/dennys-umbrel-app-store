@@ -14,3 +14,10 @@ jobs:
         with:
           persist-credentials: false
       - run: bash .github/tests/librenms/install.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: librenms-views
+          path: .github/tests/librenms/screens/*.png
+          if-no-files-found: error
+          retention-days: 1
