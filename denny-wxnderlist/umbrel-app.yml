@@ -1,0 +1,66 @@
+manifestVersion: "2.0"
+id: denny-wxnderlist
+name: Wxnderlist
+tagline: A shared to-do list for everyday tasks, family plans and projects
+category: files
+version: "2027.1.1"
+port: 8501
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: LIST_CHAT
+    services: [server]
+    default: "off"
+    options: ["off", "on"]
+    note: Add a chat to each list. Comments on individual tasks are always available.
+  - name: SMTP_HOST
+    services: [server]
+    note: Optional outgoing mail server. Leave empty to use sign-in links and device codes.
+  - name: SMTP_PORT
+    services: [server]
+    default: "587"
+    note: The outgoing mail port, usually 587 for STARTTLS or 465 for TLS.
+  - name: SMTP_TLS
+    services: [server]
+    default: starttls
+    options: [starttls, tls]
+    note: Choose the encryption method supported by your mail provider.
+  - name: SMTP_USERNAME
+    services: [server]
+    note: Your outgoing mail username.
+  - name: SMTP_PASSWORD
+    services: [server]
+    note: Use a dedicated app password from your email provider.
+  - name: MAIL_FROM
+    services: [server]
+    note: A sender address approved by your mail provider.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wxnderlist/logo.png
+description: |-
+  Put the shopping list next to tonight’s menu, plan a bike ride with friends or see everything due today. Open several lists side by side, star important tasks and break a bigger job into subtasks. Keep notes, files and comments on the task they belong to.
+
+  Open Wxnderlist from your Umbrel dashboard over HTTPS. Enter your name, email and the app password shown by Umbrel to create the first administrator. Use that email and app password to sign back in. You can start without an email provider. Add other people under Settings → People and share their one-time sign-in links privately.
+
+  Keep Require Umbrel login enabled. To connect a compatible client, choose your own server, enter the HTTPS address of this app including the port and use Settings → Account → Add a Device in the web app. The client must trust your Umbrel certificate. Client API requests, sync connections and signed file transfers use Wxnderlist’s own authentication.
+
+  This independent package runs the beta server, PostgreSQL and attachments on your Umbrel. Back up the entire app data folder before updates. You can enable email delivery and list chat in the Umbrel app settings.
+releaseNotes: |-
+  First Community Store package for AMD64 and ARM64. The browser setup creates a single administrator on a fresh installation. Lists, attachments and the session signing key stay in the app data folder.
+
+  The version identifies the package date. Based on https://github.com/myobie/wxnderlist/commit/84a7adcd95b7806260a8b3c28566b97d5668b4fc
+developer: Nathan Herald and Julius Yanik
+website: https://wxnderlist.app/
+repo: https://github.com/myobie/wxnderlist
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/748
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wxnderlist/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wxnderlist/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wxnderlist/3.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
