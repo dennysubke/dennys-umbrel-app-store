@@ -18,7 +18,9 @@ if [ -f var/db/.initializing ]; then
     sudo -E -u www-data php -r '
         $db=new PDO("sqlite:var/db/app.db");
         $q=$db->prepare("UPDATE users SET group_id=NULL, permissions_data=? WHERE id=1 AND name=?");
-        $q->execute(["[]","anonymous"]);
+        require "vendor/autoload.php";
+        $permissionData=json_encode(["\$ver"=>App\Entity\UserSystem\PermissionData::CURRENT_SCHEMA_VERSION],JSON_THROW_ON_ERROR);
+        $q->execute([$permissionData,"anonymous"]);
         if ($q->rowCount()!==1) exit(1);'
     rm var/db/.initializing
 fi

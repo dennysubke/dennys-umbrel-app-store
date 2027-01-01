@@ -153,7 +153,7 @@ for phase in "${phases[@]}"; do
     $q->execute(["Film capacitors"]);
     if ((int)$q->fetchColumn() !== 1) exit(1);
     $anon=$db->query("SELECT group_id,permissions_data FROM users WHERE id=1")->fetch(PDO::FETCH_ASSOC);
-    if (!$anon || $anon["group_id"]!==null || json_decode($anon["permissions_data"],true)!==[]) exit(1);'
+    if (!$anon || $anon["group_id"]!==null || json_decode($anon["permissions_data"],true)!==["\$ver"=>7]) exit(1);'
 
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
