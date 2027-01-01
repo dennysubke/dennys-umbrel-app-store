@@ -7,8 +7,9 @@ def access(page, key):
     page.locator('#apiKey').fill(key)
     page.locator('form button[type=submit]').click()
     page.get_by_role('button', name='Start swiping').click()
-    page.wait_for_function("getComputedStyle(document.querySelector('[role=status][aria-live=polite]')).opacity === '0'")
-    page.wait_for_function("Array.from(document.images).some(im => im.alt.startsWith('Lake-') && im.complete && im.naturalWidth > 0)")
+    page.get_by_role('button', name='Start swiping').wait_for(state='detached')
+    page.locator('[role=status].opacity-0').wait_for(state='attached')
+    page.locator('img[alt^="Lake-"]').first.evaluate('(image) => image.decode()')
 
 
 def views(page):
