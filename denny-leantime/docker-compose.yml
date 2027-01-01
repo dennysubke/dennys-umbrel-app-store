@@ -1,0 +1,98 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-leantime_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: leantime/leantime:3.19.1@sha256:c68d2bbaf41a0dd53eca9cb66019b89b72ad91b26c5a71706bcc24bb0f69633d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    entrypoint: ["/sbin/tini", "--", "/bin/sh", "/opt/bridge.sh"]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      LEAN_APP_URL: https://${DEVICE_DOMAIN_NAME}:6929
+      LEAN_DB_HOST: db
+      LEAN_DB_USER: lean
+      LEAN_DB_DATABASE: lean
+      LEAN_ALLOW_TELEMETRY: 'false'
+      LEAN_DB_PASSWORD: ${APP_DENNY_LEANTIME_LEAN_DB_PASSWORD:?Missing APP_DENNY_LEANTIME_LEAN_DB_PASSWORD}
+      LEAN_SESSION_PASSWORD: ${APP_DENNY_LEANTIME_LEAN_SESSION_PASSWORD:?Missing APP_DENNY_LEANTIME_LEAN_SESSION_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/bridge.sh.template:/opt/bridge.sh:ro
+      - ${APP_DATA_DIR}/data/files:/var/www/html/userfiles
+      - ${APP_DATA_DIR}/data/public:/var/www/html/public/userfiles
+      - ${APP_DATA_DIR}/data/plugins:/var/www/html/app/Plugins
+      - ${APP_DATA_DIR}/data/logs:/var/www/html/storage/logs
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fs
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8080/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    # Upstream access logs include one-time invitation paths.
+    logging:
+      driver: none
+  prepare:
+    image: leantime/leantime:3.19.1@sha256:c68d2bbaf41a0dd53eca9cb66019b89b72ad91b26c5a71706bcc24bb0f69633d
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["sh", "-ec", "chown www-data:www-data /files /public /plugins /logs"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APP_DATA_DIR}/data/files:/files
+      - ${APP_DATA_DIR}/data/public:/public
+      - ${APP_DATA_DIR}/data/plugins:/plugins
+      - ${APP_DATA_DIR}/data/logs:/logs
+  db:
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    command: ["--datadir=/var/lib/mysql/instance"]
+    environment:
+      MYSQL_DATABASE: lean
+      MYSQL_USER: lean
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_LEANTIME_MYSQL_ROOT_PASSWORD:?Missing APP_DENNY_LEANTIME_MYSQL_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${APP_DENNY_LEANTIME_LEAN_DB_PASSWORD:?Missing APP_DENNY_LEANTIME_LEAN_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$${MYSQL_PASSWORD} mysql -u lean -h127.0.0.1 lean -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  database:
+    internal: true
