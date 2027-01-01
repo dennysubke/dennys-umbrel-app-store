@@ -1,0 +1,28 @@
+"""Keep the Umbrel login cookie on LiteLLM's same-origin dashboard discovery."""
+import os
+import re
+from pathlib import Path
+
+
+DISCOVERY = re.compile(
+    rb'''(fetch\(\s*["'`]/litellm/\.well-known/litellm-ui-config["'`]\s*,\s*\{\s*headers:\s*\{\s*Accept:\s*["'`]application/json["'`]\s*\},\s*credentials:\s*["'`])(omit|same-origin)(["'`]\s*,\s*redirect:\s*["'`]error["'`])'''
+)
+
+
+def adapt(root):
+    found = 0
+    for path in root.rglob('*.js'):
+        data = path.read_bytes()
+        updated, count = DISCOVERY.subn(rb'\1same-origin\3', data)
+        found += count
+        if updated != data:
+            tmp = path.with_suffix('.js.new')
+            tmp.write_bytes(updated)
+            tmp.replace(path)
+    if not found:
+        raise RuntimeError('Review the upstream UI discovery contract before starting')
+
+
+if __name__ == '__main__':
+    adapt(Path('/var/lib/litellm/ui'))
+    os.execv('/app/docker-entrypoint.sh', ['/app/docker-entrypoint.sh', '--port', '4000'])
