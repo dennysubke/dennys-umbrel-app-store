@@ -1,0 +1,77 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-instatic_web_1
+      APP_PORT: 3001
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/corebunch/instatic:1.1.0@sha256:81465407347077e491500646bf0d7a2ef910dd638ed0b6167f44cf85fc3d3f29
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: sqlite:/app/data/cms.db
+      PUBLIC_ORIGIN: https://${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing
+        proxy port}
+      CMS_SEED: ${APP_SEED:?Missing Umbrel app seed}
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/app/data
+    - ${APP_DATA_DIR}/data/uploads:/app/uploads
+    healthcheck:
+      test:
+      - CMD
+      - bun
+      - run
+      - server/healthcheck.ts
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    cap_drop:
+    - ALL
+    entrypoint:
+    - sh
+    - -ec
+    - 'export INSTATIC_SECRET_KEY="$$(bun -e ''console.log(require("node:crypto").createHash("sha256").update(process.env.CMS_SEED).digest("base64"))'')"
+
+      unset CMS_SEED
+
+      test -n "$$INSTATIC_SECRET_KEY"
+
+      exec bun run server/index.ts'
+  prepare:
+    cap_add:
+    - CHOWN
+    cap_drop:
+    - ALL
+    entrypoint:
+    - sh
+    - -ec
+    - chown 1000:1000 /mnt/database /mnt/uploads
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    user: 0:0
+    volumes:
+    - ${APP_DATA_DIR}/data/database:/mnt/database
+    - ${APP_DATA_DIR}/data/uploads:/mnt/uploads
+networks:
+  frontend:
+    internal: true
