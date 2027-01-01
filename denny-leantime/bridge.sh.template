@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+# Only loopback, the proxy and our two Docker bridge gateways.
+proxies=127.0.0.1
+count=0
+while read -r dev dst via flags ref use metric mask rest; do
+  case "$dev:$via:$mask" in eth*:00000000:00000000|eth*:00000000:FFFFFFFF) continue;; eth*:00000000:*) ;; *) continue;; esac
+  octet() { printf '%d' "0x$(printf '%s' "$dst" | cut -c "$1")"; }
+  gateway="$(octet 7-8).$(octet 5-6).$(octet 3-4).$(($(octet 1-2)+1))"
+  proxies="$proxies,$gateway"
+  count=$((count+1))
+done < /proc/net/route
+[ "$count" -eq 2 ] || exit 1
+proxy=$(php -r '$ip=gethostbyname("app_proxy");if(filter_var($ip,FILTER_VALIDATE_IP))echo $ip;')
+export LEAN_TRUSTED_PROXIES="$proxies${proxy:+,$proxy}"
+exec /start.sh

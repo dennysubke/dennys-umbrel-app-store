@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-leantime
+name: Leantime
+category: automation
+version: "3.19.1"
+tagline: A project planner with boards and milestones
+port: 6929
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leantime/logo.png
+description: |-
+  Plan work across clients and projects. Break a goal into to-dos, move tasks across the board and use milestones to keep deadlines in view. My Work brings your assignments and calendar together.
+
+  Complete the setup wizard on first launch to create your owner account.
+releaseNotes: Leantime 3.19.1 fixes date handling, speeds up My Work and the to-do board, and adds plugin bundle installation.
+developer: Leantime
+website: https://github.com/Leantime/leantime
+repo: https://github.com/Leantime/leantime
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Leantime/leantime
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leantime/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leantime/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-leantime/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
