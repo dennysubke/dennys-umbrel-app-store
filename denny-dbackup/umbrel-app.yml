@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-dbackup
+name: DBackup
+category: files
+version: "5.1.0"
+tagline: A backup scheduler for databases and directories
+port: 6955
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dbackup/logo.png
+description: |-
+  Schedule database dumps and directory backups, then inspect each run from collection to verification. DBackup can compress and encrypt the archive before sending it to storage you configure.
+
+  Create the first administrator account immediately. Add a reachable source and an independent destination, then test a restore. The app cannot read other Umbrel apps or host directories directly. A local copy inside the app is not a disaster recovery plan.
+releaseNotes: DBackup 5.1.0 calculates archive checksums during writes and corrects health checks for read-only directory sources.
+developer: Skyfay
+website: https://github.com/Skyfay/DBackup
+repo: https://github.com/Skyfay/DBackup
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Skyfay/DBackup
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dbackup/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dbackup/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-dbackup/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
