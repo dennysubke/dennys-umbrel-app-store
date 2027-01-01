@@ -55,11 +55,14 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
         print('Login check:',type(exc).__name__,'buttons',page.get_by_role('button').count())
         raise SystemExit(1) from None
     print('Signed login confirmed')
+    sql = """UPDATE "User" SET "nostrProfile" = jsonb_build_object('name','Needle Room') WHERE (SELECT COUNT(*) FROM "User")=1;"""
+    result=subprocess.run(['docker','exec','-i','postgres','psql','-X','-v','ON_ERROR_STOP=1','-U','smartflow','-d','smartflow'],input=sql,text=True,capture_output=True,check=True)
+    assert 'UPDATE 1' in result.stdout
     for caption in ['Vinyl night starts at seven','Bring your headphones on Friday','The studio doors are open']:
         res=page.request.post(origin+'/dashboard/compose',headers={'Origin':origin},form={'_action':'save-draft','content':caption},max_redirects=0)
         print('Draft',res.status,'confirmation',b'draftSaved' in res.body())
-    for route in ['drafts','compose?type=poll','compose?type=thread','templates','queues','settings','calendar','compose?type=article']:
-        key=route.split('=')[-1]
+    for route in ['drafts','compose?type=poll','compose?type=thread','templates','templates/new/post','scheduled','analytics','calendar','compose?type=article']:
+        key=route.split('=')[-1].replace('/','-')
         res=page.goto('/dashboard/'+route,wait_until='domcontentloaded')
         print(key,res.status)
         if not res.ok:continue
@@ -68,6 +71,9 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
             if key=='drafts':page.get_by_text('Vinyl night',exact=False).first.wait_for(timeout=6000)
         except Exception:print('Check UI',key)
         page.evaluate('document.fonts.ready')
-        if page.locator('input[type=password]:visible').count() or re.search(r'(?:nsec1|npub1|[a-f0-9]{64})',page.locator('body').inner_text()):continue
+        sensitive=re.search(r'(nsec1)|(npub1)|([a-f0-9]{64})',page.locator('body').inner_text())
+        if page.locator('input[type=password]:visible').count() or sensitive:
+            print('Excluded private view',key,sensitive.lastindex if sensitive else 0)
+            continue
         page.screenshot(path='screens/'+key+'.png',animations='disabled')
     browser.close();server.shutdown()
