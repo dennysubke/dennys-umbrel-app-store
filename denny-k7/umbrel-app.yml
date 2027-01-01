@@ -1,0 +1,33 @@
+manifestVersion: "2.0"
+id: denny-k7
+name: K7
+category: media
+version: "1.21.1"
+tagline: A media server for movies, series and music
+port: 6957
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-k7/logo.png
+description: |-
+  Organize your own movies, series and music in separate libraries. Check server activity and adjust software transcoding for devices that cannot play a file directly.
+
+  Open K7 through Umbrel over HTTPS. Paste the password shown by Umbrel into the setup token field, then choose your administrator username and a new password. Place media under Downloads/K7 and add the corresponding folder under /media in K7. The mount is read-only. External clients and public sharing are limited by the Umbrel login.
+releaseNotes: K7 1.21.1 fixes initial connections to servers with a customized appearance and improves web startup.
+developer: kaybi-gh
+website: https://github.com/kaybi-gh/K7
+repo: https://github.com/kaybi-gh/K7
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/kaybi-gh/K7
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-k7/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-k7/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-k7/3.webp
+path: ""
+defaultUsername: "Setup token"
+deterministicPassword: true
+defaultPassword: ""
