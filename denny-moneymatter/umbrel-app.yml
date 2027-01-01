@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-moneymatter
+name: MoneyMatter
+category: finance
+version: "0.37.2"
+tagline: A personal ledger for spending and savings
+port: 6846
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moneymatter/logo.png
+description: |-
+  Keep cash, checking and savings accounts separate while seeing their combined balance. Split a grocery receipt between categories, attach a copy and compare the totals on your dashboard.
+
+  After signing in to Umbrel, register the single local account and choose your base currency. Use manual entries; bank linking, outbound email and live exchange rate updates are disabled.
+releaseNotes: MoneyMatter 0.37.2 adds two-factor authentication under Settings → Security. Keep recovery codes in a safe place.
+developer: letehaha
+website: https://moneymatter.app
+repo: https://github.com/letehaha/moneymatter
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/747
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moneymatter/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moneymatter/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moneymatter/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
