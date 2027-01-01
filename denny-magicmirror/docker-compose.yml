@@ -1,0 +1,70 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-magicmirror_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: karsten13/magicmirror:v2.39.0@sha256:ff4cbaf7349860e74458f67e8f1fe3311e0d51fd26c7652ac5be109b51d82703
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      MIRROR_ORIGIN: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      MM_CONFIG_FILE: /opt/magic_mirror/runtime/config.js
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/mirror:/settings
+    - ${APP_DATA_DIR}/setup.cjs.template:/run/setup.cjs:ro
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:8080/version').then(r=>r.text()).then(v=>process.exit(v.trim()==='2.39.0'?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    cap_drop:
+    - ALL
+    entrypoint:
+    - sh
+    - -ec
+    - node /run/setup.cjs && exec node ./serveronly/index.mjs
+    tmpfs:
+    - /opt/magic_mirror/runtime:uid=1000,gid=1000,mode=0700
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 1000:1000 /mnt/mirror
+    volumes:
+    - ${APP_DATA_DIR}/data/mirror:/mnt/mirror
+networks:
+  frontend:
+    internal: true

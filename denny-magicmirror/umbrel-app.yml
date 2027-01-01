@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-magicmirror
+name: MagicMirror²
+category: automation
+version: "2.39.0"
+tagline: A modular wall display for clocks, daylight and personal messages
+port: 6958
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-magicmirror/logo.png
+description: |-
+  Turn a browser into a quiet wall display. Compare time zones, follow sunrise and moon phases or leave a friendly reminder for the morning. MagicMirror² runs in server mode, without a desktop session or a connected monitor.
+
+  The starter layout pairs a digital clock with a daily message. To customize it, edit the stock module array in data/mirror/modules.json and restart the app. Use a wide display for multi-city layouts. The browser shows the result, not a settings editor.
+releaseNotes: MagicMirror² 2.39.0 updates Roboto fonts, improves week number translations and avoids unnecessary page reloads on reverse proxy errors.
+developer: MagicMirrorOrg
+website: https://magicmirror.builders
+repo: https://github.com/MagicMirrorOrg/MagicMirror
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/MagicMirrorOrg/MagicMirror
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-magicmirror/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-magicmirror/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-magicmirror/3.webp
+path: /
+defaultUsername: ""
+defaultPassword: ""
