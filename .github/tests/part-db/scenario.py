@@ -24,4 +24,7 @@ with sync_playwright() as pw:
     with page.expect_response(lambda r:r.request.method=='POST' and '/category/' in r.url) as saved:
         page.locator('button[name$="[save]"]:visible').first.click()
     assert saved.value.status in (200,302,303)
+    print('category status',saved.value.status)
+    page.wait_for_load_state('load')
+    print('validation errors',page.locator('.invalid-feedback:visible,.alert-danger:visible').count())
     browser.close()
