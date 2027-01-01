@@ -1,0 +1,37 @@
+import sys,secrets
+
+
+def verify(page,phase,fixture,version):
+    password=sys.stdin.readline().strip()
+    assert password and version=='3.25.4'
+    fresh=phase=='install'
+    origin=page.evaluate('location.origin')
+    import re
+    page.goto(origin+'/app/login')
+    def field(name):return page.locator('[id="form.'+name+'"]')
+    def go(name):page.locator('button:visible').filter(has_text=re.compile('^\\s*'+re.escape(name)+'\\s*$')).first.click()
+    field('email').fill('editor@example.org')
+    page.locator('button[type=submit]:visible').first.click()
+    field('password').fill(password)
+    page.locator('button[type=submit]:visible').first.click()
+    if fresh:
+        field('name').fill('Amber Studio')
+        field('name').blur()
+        field('slug').fill('amber-studio')
+        go('Continue')
+        page.get_by_text('How did you hear about us?',exact=True).first.wait_for()
+        go('Continue')
+        page.wait_for_url('**/amber-studio/setup*')
+        page.locator('[for$="onboarding_use_case-other"]').click()
+        go('Continue')
+        go('Get started')
+        page.wait_for_url(re.compile('/app/amber-studio(?:/(?!setup)|$)'))
+    else:page.wait_for_url(re.compile('/app/amber-studio(?:/|$)'))
+    page.goto(origin+'/app/amber-studio/companies')
+    if fresh:
+        for name in ['Harbor Textiles','Willow Ceramics','Northlight Press']:
+            go('New company')
+            page.locator('[id="mountedActionSchema0.name"]').fill(name)
+            go('Create')
+            page.get_by_text(name,exact=True).first.wait_for()
+    page.get_by_text('Harbor Textiles',exact=True).first.wait_for()

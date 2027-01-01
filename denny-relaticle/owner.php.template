@@ -1,0 +1,9 @@
+<?php
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (Illuminate\Support\Facades\DB::table('users')->exists()) { exit(0); }
+exit(Illuminate\Support\Facades\Artisan::call('make:filament-user', [
+    '--panel'=>'app', '--name'=>'Workspace Owner', '--email'=>'editor@example.org',
+    '--password'=>getenv('FIRST_OWNER'),
+]));
