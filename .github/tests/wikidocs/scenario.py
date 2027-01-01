@@ -3,7 +3,8 @@ import sys,secrets
 origin=sys.argv[1]
 with sync_playwright() as pw:
     browser=launch(pw)
-    page=browser.new_page(base_url=origin,locale='en-US',viewport={'width':1440,'height':692},device_scale_factor=2,reduced_motion='reduce',service_workers='block')
+    ctx=browser.new_context(base_url=origin,locale='en-US',viewport={'width':1440,'height':692},device_scale_factor=2,reduced_motion='reduce',service_workers='block')
+    page=ctx.new_page()
     page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
     import os
     fresh=True
