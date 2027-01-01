@@ -69,7 +69,7 @@ def exercise(page,phase,password,shot):
     indexed(lambda:api('search-messages',query))
     page.goto(base+'/mailbox?account='+str(acct['id'])+'&mailbox='+str(fid))
     page.get_by_title(subjects[0],exact=True).first.click()
-    page.locator('pre').filter(has_text='twelve seals on the sandbar').first.wait_for()
+    expect(page.frame_locator('iframe[title="Email Content"]').locator('body')).to_contain_text('twelve seals on the sandbar',timeout=30000)
     shot('reader')
     page.goto(base+'/import')
     page.get_by_text('Import History',exact=False).first.click()
