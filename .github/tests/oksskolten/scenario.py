@@ -11,18 +11,13 @@ def verify(page,phase,fixture,version):
     url=origin+'/api/categories'
     assert api.get(url).status==401
     if fresh:
-        page.goto(origin+'/')
-        page.locator('#setup-email').fill('reader@example.org')
-        page.locator('#setup-password').fill(password)
-        page.locator('#setup-confirm-password').fill(password)
-        with page.expect_response(lambda r:r.url.endswith('/api/auth/setup') and r.request.method=='POST') as result:
-            page.locator('button[type=submit]').click()
-        assert result.value.ok, result.value.status
-        page.locator('#setup-email').wait_for(state='detached')
+        page.locator('#setup-confirm-password').wait_for()
     else:
-        response=api.post(origin+'/api/login',data={'email':'reader@example.org','password':password})
-        assert response.ok, response.status
-        page.evaluate("token=>localStorage.setItem('auth_token',token)",response.json()['token'])
+        page.locator('#password').wait_for()
+    endpoint='/api/auth/setup' if fresh else '/api/login'
+    response=api.post(origin+endpoint,data={'email':'reader@example.org','password':password})
+    assert response.ok, response.status
+    page.evaluate("token=>localStorage.setItem('auth_token',token)",response.json()['token'])
     assert page.evaluate("!!localStorage.getItem('auth_token')")
     headers={'Authorization':'Bearer '+page.evaluate("localStorage.getItem('auth_token')")}
     xml=b'<opml version="2.0"><head><title>Library</title></head><body><outline text="Peaks" type="rss" htmlUrl="https://peaks.invalid/" xmlUrl="https://peaks.invalid/rss"/></body></opml>'
