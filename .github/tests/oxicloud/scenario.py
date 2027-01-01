@@ -32,6 +32,9 @@ def verify(p,phase,fixture,version):
         p.locator('form.auth-form').wait_for()
         p.locator('#app-splash,.app-splash').first.wait_for(state='hidden')
         assert p.evaluate('!!navigator.serviceWorker.controller')
+        assert p.evaluate("""navigator.serviceWorker.controller.scriptURL ===
+            location.origin + '/service-worker.js' && navigator.serviceWorker.controller.state === 'activated'""")
+        print(phase,'OxiCloud worker active, splash hidden, auth form visible')
         access(p,pw,phase=='install')
         print(phase,'signed in')
         names=['Alpine trails','Blue hour','Coastal walks','Field notes','Night skies','Outtakes']
@@ -41,6 +44,7 @@ def verify(p,phase,fixture,version):
             for title in names: folder(p,title)
             p.reload()
         for title in names: expect(p.get_by_text(title,exact=True)).to_be_visible()
+        print(phase,'all six folders visible')
         if phase=='install':
             p.mouse.move(8,8)
             p.evaluate('document.fonts.ready')
@@ -48,11 +52,12 @@ def verify(p,phase,fixture,version):
             p.locator('input[type=file][multiple]:not([webkitdirectory])').set_input_files({'name':name,'mimeType':'text/plain','buffer':data})
         file=p.locator('.file-item').filter(has=p.get_by_text(name,exact=True))
         expect(file).to_be_visible()
+        print(phase,'file visible')
         file.click(button='right')
         with p.expect_download() as downloaded:
             p.locator('.ctx-menu a[download]').click()
         assert downloaded.value.path().read_bytes()==data
-        print(phase,'original bytes verified')
+        print(phase,'original bytes verified:',len(data))
     except Exception as exc:
         print('boot',p.evaluate("[!!navigator.serviceWorker.controller,!!document.querySelector('#app-splash'),document.forms.length]"))
         worker=p.request.get('/service-worker.js',max_redirects=0)

@@ -30,6 +30,7 @@ services:
     - ALL
     volumes:
     - ${APP_DATA_DIR}/data/library:/app/storage
+    - ${APP_DATA_DIR}/start.sh:/app/start.sh:ro
     healthcheck:
       test:
       - CMD
@@ -48,7 +49,8 @@ services:
         max-size: 10m
         max-file: '3'
     entrypoint:
-    - /usr/local/bin/oxicloud
+    - /bin/sh
+    - /app/start.sh
     command: []
     depends_on:
       db:

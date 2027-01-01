@@ -8,7 +8,7 @@ port: 6915
 requiresHttps: true
 storage:
   dataRoot: data
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxicloud/logo.png
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/736ea24fda3928b7fc423832fc4ddd7b95153682/denny-oxicloud/logo.png
 description: |-
   Collect field notes, photos and project folders in a private library. Star the folders you visit most, search across your files and recover accidental deletions from the trash.
 
@@ -23,9 +23,9 @@ submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/720
 dependencies: []
 permissions: []
 gallery:
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxicloud/1.webp
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxicloud/2.webp
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oxicloud/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/736ea24fda3928b7fc423832fc4ddd7b95153682/denny-oxicloud/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/736ea24fda3928b7fc423832fc4ddd7b95153682/denny-oxicloud/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/736ea24fda3928b7fc423832fc4ddd7b95153682/denny-oxicloud/3.webp
 path: ""
 defaultUsername: ""
 defaultPassword: ""

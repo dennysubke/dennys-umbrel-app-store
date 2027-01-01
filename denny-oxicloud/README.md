@@ -12,6 +12,12 @@ Use the browser to upload and organize your files. This installation does not mo
 
 Stop the app before backing up its entire app directory, including `data/library`, `data/postgres` and the app secrets. Restore these together on a compatible version. Uninstalling removes local data.
 
+## Browser startup
+
+Chromium can omit the Umbrel gateway cookie when fetching a module service worker. The gateway then redirects to login, which the browser refuses during worker registration. The OxiCloud layout waits for that registration before dismissing the splash screen.
+
+For the pinned 0.10.1 image, `start.sh` selects classic registration for the self-contained signing worker in the container’s writable layer. It removes the stale compressed copies of the edited client chunk so all browsers receive the same registration code. The worker script, scope, DPoP signing and gateway authentication remain unchanged. The script stops on an unexpected registration pattern. Recheck the bundle and both native browser tests on updates.
+
 ## Source
 
 [OxiCloud](https://github.com/AtalayaLabs/OxiCloud) is distributed under the MIT license. This independent package uses its upstream image and a private PostgreSQL database.

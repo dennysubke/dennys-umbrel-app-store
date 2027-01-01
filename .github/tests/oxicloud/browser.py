@@ -21,6 +21,9 @@ def main():
         api=ctx.request
         r=api.get("/",max_redirects=0)
         assert r.status in (301,302,303,307,308) and "/app-auth" in r.headers["location"]
+        sw=api.get("/service-worker.js",max_redirects=0)
+        assert sw.status in (301,302,303,307,308) and "/app-auth" in sw.headers["location"]
+        print(phase,"anonymous access redirected for both root and signing worker")
         assert api.post(base+"/trpc/user.login", data={"password":owner}, headers={"Origin":base}).ok
         page=ctx.new_page()
         page.set_default_timeout(45000)
