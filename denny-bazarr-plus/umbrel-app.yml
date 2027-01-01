@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-bazarr-plus
+name: Bazarr+
+category: media
+version: "2.8.3"
+tagline: A subtitle manager for local libraries and connected media servers
+port: 6959
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bazarr-plus/logo.png
+description: |-
+  Index local movies and shows, choose subtitle languages and decide how caption files are named and stored. Bazarr+ is the independent LavX fork and can run without Sonarr or Radarr.
+
+  Put your own media in data/media, then add /media under Settings → Connections → Local folders. The app can write subtitle files alongside those videos. Use separate copies for testing. Online searches and downloads depend on your chosen providers.
+releaseNotes: Cortex 2.8.3 adds seven official plugins, including subtitle checks, terminology tools and MKV embedding, alongside stability fixes.
+developer: LavX
+website: https://lavx.github.io/bazarr/
+repo: https://github.com/LavX/bazarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/LavX/bazarr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bazarr-plus/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bazarr-plus/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bazarr-plus/3.webp
+path: /
+defaultUsername: ""
+defaultPassword: ""
