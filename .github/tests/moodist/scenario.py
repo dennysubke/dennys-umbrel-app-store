@@ -2,11 +2,12 @@ from playwright.sync_api import sync_playwright,expect
 from browser import launch
 
 def mix(page,shot):
+    page.locator('astro-island:not([ssr]) [aria-label="Waves sound"]').wait_for()
     for label in ('Waves','Campfire'):
-        page.locator('[aria-label="'+label+' sound"]').get_by_text(label,exact=True).click()
+        page.locator('[aria-label="'+label+' sound"]').press('Enter')
         page.locator('[aria-label="Oscillate '+label+' volume"]').wait_for()
     page.locator('[aria-label="Oscillate Waves volume"]').click()
-    page.evaluate('window.scrollTo(0,0)')
+    page.locator('[aria-label="Waves sound"]').evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
     shot('coast')
     save=page.locator('[aria-label="Save current mix"]')
     save.click()
