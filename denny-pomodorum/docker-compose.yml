@@ -1,0 +1,100 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-pomodorum_web_1
+      APP_PORT: 8788
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/makrron/pomodorum-web:0.4.4@sha256:45ff46224b1e32048466c98da04da2dee7bc26e5f97b493bf8d81ca70aba0595
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      WEB_SYNC_SERVER_URL: http://sync:8787
+      WEB_SYNC_PAIRING_SECRET: ${APP_DENNY_POMODORUM_WEB_SYNC_PAIRING_SECRET:?Missing APP_DENNY_POMODORUM_WEB_SYNC_PAIRING_SECRET}
+      WEB_E2EE_PASSPHRASE: ${APP_DENNY_POMODORUM_WEB_E2EE_PASSPHRASE:?Missing APP_DENNY_POMODORUM_WEB_E2EE_PASSPHRASE}
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/web:/data
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/8788; printf "GET /api/v1/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; read -r proto code rest <&3; test "$$code" = 200'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      sync:
+        condition: service_healthy
+    cap_drop:
+    - ALL
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 1000:1000 /data /index
+    volumes:
+    - ${APP_DATA_DIR}/data/web:/data
+    - ${APP_DATA_DIR}/data/sync:/index
+  sync:
+    image: ghcr.io/makrron/pomodorum-sync-server:0.4.4@sha256:a33d573a2bd1c225309cd5eca1cf4451f31b937c880108a94476c7de397ad2c7
+    user: 1000:1000
+    restart: on-failure
+    networks:
+    - backend
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      SYNC_PAIRING_SECRET: ${APP_DENNY_POMODORUM_WEB_SYNC_PAIRING_SECRET:?Missing APP_DENNY_POMODORUM_WEB_SYNC_PAIRING_SECRET}
+    volumes:
+    - ${APP_DATA_DIR}/data/sync:/data
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/8787; printf "GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; read -r proto code rest <&3; test "$$code" = 200'
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true
