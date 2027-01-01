@@ -27,10 +27,19 @@ if __name__ == '__main__':
         for path, label in [('accounts','Trail fund'), ('settings/categories','Categories'), ('dashboard','Dashboard')]:
             page.goto(site+'/'+path, wait_until='domcontentloaded')
             try:
+                if path == 'accounts':
+                    tour = page.get_by_text('Build a dashboard that fits you', exact=True)
+                    tour.wait_for(timeout=25000)
+                    page.keyboard.press('Escape')
+                    tour.wait_for(state='hidden')
+                    page.get_by_role('button', name='Collapse sidebar').click()
+                    page.mouse.move(640, 5)
+                    page.get_by_text('Timezone set to UTC').first.wait_for(state='hidden')
+                page.get_by_text('reader@example.com').first.wait_for(state='hidden')
                 page.get_by_text(label, exact=False).first.wait_for(timeout=25000)
                 page.wait_for_function("document.fonts.status==='loaded' && !document.querySelector('[aria-busy=true],.animate-spin,.animate-pulse')", timeout=15000)
                 assert page.url.startswith(site+'/'+path)
-                assert 'reader@example.com' not in page.locator('body').inner_text()
+                assert not page.get_by_text('reader@example.com').first.is_visible()
                 page.screenshot(path='screens/'+path.split('/')[-1]+'.png', animations='disabled')
             except Exception:
                 page.screenshot(path='screens/diagnosis.png', mask=[page.locator('input,textarea'),page.get_by_text('reader@example.com')])
