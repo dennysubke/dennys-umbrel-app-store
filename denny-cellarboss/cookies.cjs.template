@@ -1,0 +1,11 @@
+// The upstream web client expects unprefixed session names. Keep the
+// private HTTP API origin and enforce Secure on every outgoing cookie.
+const { ServerResponse } = require('node:http');
+const original = ServerResponse.prototype.setHeader;
+function protect(value) {
+  if (Array.isArray(value)) return value.map(protect);
+  return /;\s*secure(?:;|$)/i.test(value) ? value : value + '; Secure';
+}
+ServerResponse.prototype.setHeader = function (name, value) {
+  return original.call(this, name, name.toLowerCase() === 'set-cookie' ? protect(value) : value);
+};

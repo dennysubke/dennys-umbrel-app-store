@@ -20,9 +20,12 @@ services:
     security_opt:
       - no-new-privileges:true
     environment:
+      NODE_OPTIONS: --require=/opt/cookies.cjs
       CELLARBOSS_SERVER: http://backend:5000
       BETTER_AUTH_URL: http://backend:5000
       BETTER_AUTH_SECRET: ${APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET:?Missing APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/cookies.cjs.template:/opt/cookies.cjs:ro
     healthcheck:
       test:
         - CMD
@@ -51,7 +54,7 @@ services:
       DATABASE_URL: /config/cellarboss.sqlite
       UPLOAD_DIR: /uploads
       CORS: https://${DEVICE_DOMAIN_NAME}:6927
-      BETTER_AUTH_URL: https://${DEVICE_DOMAIN_NAME}:6927
+      BETTER_AUTH_URL: http://backend:5000
       BETTER_AUTH_SECRET: ${APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET:?Missing APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET}
       FIRST_ADMIN: ${APP_PASSWORD:?Missing APP_PASSWORD}
     volumes:

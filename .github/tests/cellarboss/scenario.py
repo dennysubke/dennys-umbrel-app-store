@@ -8,7 +8,10 @@ def verify(page, phase, fixture, version):
     page.goto('/login')
     page.locator('#username').fill('admin@example.org')
     page.locator('#password').fill(password)
-    page.locator('button[type=submit]').click()
+    with page.expect_response(lambda r:'/api/auth/sign-in/email' in r.url) as login:
+        page.locator('button[type=submit]').click()
+    assert login.value.ok, login.value.status
+    assert any(c['name']=='better-auth.session_token' and c['secure'] and c['httpOnly'] for c in page.context.cookies())
     page.wait_for_url('**/')
     if create:
         page.goto('/locations/new')
