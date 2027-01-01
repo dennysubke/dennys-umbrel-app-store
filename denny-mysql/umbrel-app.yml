@@ -1,0 +1,38 @@
+manifestVersion: "2.0"
+id: denny-mysql
+name: MySQL with phpMyAdmin
+category: developer
+version: "26.10.0.1"
+tagline: A MySQL database with a browser-based SQL editor
+port: 6964
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mysql/logo.png
+description: |-
+  Browse rows, change table structures, run SQL queries and export data with phpMyAdmin 5.2.3. MySQL Community Server stores your tables on your Umbrel.
+
+  Use the studio account and the password shown by Umbrel. This account manages the studio database only. No database port is published.
+releaseNotes: |-
+  Initial community package with MySQL 26.10.0.1 and phpMyAdmin 5.2.3.
+
+  https://github.com/mysql/mysql-server/tree/mysql-26.10.0.1
+  https://github.com/phpmyadmin/phpmyadmin/releases/tag/RELEASE_5_2_3
+developer: Oracle and the phpMyAdmin team
+website: https://www.mysql.com
+repo: https://github.com/docker-library/mysql
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/784
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mysql/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mysql/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mysql/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mysql/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mysql/5.webp
+path: /
+defaultUsername: studio
+deterministicPassword: true
+defaultPassword: ""

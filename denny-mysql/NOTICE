@@ -1,0 +1,8 @@
+MySQL Community Server — Oracle, GPL-2.0
+https://github.com/mysql/mysql-server/tree/mysql-26.10.0.1
+https://github.com/docker-library/mysql
+phpMyAdmin — phpMyAdmin contributors, GPL-2.0-or-later
+https://github.com/phpmyadmin/docker
+https://github.com/phpmyadmin/phpmyadmin/tree/RELEASE_5_2_3
+Sailboat: https://github.com/phpmyadmin/website/blob/4c896f268a6dacf14d3b466fd777b9f036e5f563/pmaweb/static/images/logo.svg
+BusyBox: https://busybox.net/license.html

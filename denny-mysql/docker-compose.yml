@@ -1,0 +1,105 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-mysql_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: phpmyadmin:5.2.3-apache@sha256:f56eda31dc741a8e2e785ca74afc825e368f1f6dc4ee2f85e70e69c47de5f0c1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    user: '33:33'
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/local.php:/etc/phpmyadmin/conf.d/local.php:ro
+    healthcheck:
+      test:
+      - CMD
+      - php
+      - -r
+      - exit(@fsockopen('127.0.0.1',80)?0:1);
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: &id001
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      PMA_HOST: db
+    tmpfs:
+    - /var/run/apache2:uid=33,gid=33
+    - /var/lock/apache2:uid=33,gid=33
+    - /sessions:uid=33,gid=33,mode=0700
+    depends_on:
+      db:
+        condition: service_healthy
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 999:999 /mnt/mysql
+    volumes:
+    - ${APP_DATA_DIR}/data/mysql:/mnt/mysql
+  db:
+    image: mysql:26.10.0.1@sha256:fc2e8fbc84d4faa389a761fa6033df1b4a40b21b4dc50b69eb5c2a8b0ac8adc3
+    restart: on-failure
+    stop_grace_period: 2m
+    networks:
+    - database
+    user: 999:999
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /proc/sys/kernel/random/uuid
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_USER: studio
+      MYSQL_DATABASE: studio
+      MYSQL_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    command:
+    - --mysqlx=OFF
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - --host=127.0.0.1
+      - --silent
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 6
+    logging: *id001
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true
