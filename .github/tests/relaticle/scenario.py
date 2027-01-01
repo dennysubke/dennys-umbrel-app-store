@@ -10,8 +10,6 @@ def verify(page,phase,fixture,version):
     page.goto(origin+'/app/login')
     def field(name):return page.locator('[id="form.'+name+'"]')
     def go(name):page.locator('button:visible').filter(has_text=re.compile('^\\s*'+re.escape(name)+'\\s*$')).first.click()
-    page.on('response',lambda r:print('XHR status',r.status) if r.request.resource_type in ('xhr','fetch') else None)
-    page.on('requestfailed',lambda r:print('blocked',r.request.resource_type,r.url.startswith(origin+'/')) if r.request.resource_type in ('xhr','fetch','script') else None)
     def ready():page.wait_for_function("window.Livewire?.all().length && window.Alpine && !document.querySelector('[x-load][x-ignore]')")
     ready()
     # Respect the application minimum form age, as in the upstream registration tests.
