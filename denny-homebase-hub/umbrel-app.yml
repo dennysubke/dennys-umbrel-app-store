@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-homebase-hub
+name: Homebase Hub
+category: files
+version: "1.90.2"
+tagline: A personal start page with tasks, notes and browser tools
+port: 6948
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homebase-hub/logo.png
+description: |-
+  See the day’s tasks over a mountain view, keep links together and work on images or PDFs in your browser. Type a task in the quick entry field and see it appear on your home page.
+
+  Set your private site password when you first open the app. Keep it and any encryption recovery material safe. The workspace is intended for one trusted household. The container has no direct internet access; use the Umbrel store for updates.
+releaseNotes: Initial community package for Homebase Hub 1.90.2 with a private workspace and browser-based tools.
+developer: Jackpison
+website: https://jackpison.github.io/Homebase-Hub/
+repo: https://github.com/Jackpison/Homebase-Hub
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Jackpison/Homebase-Hub
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homebase-hub/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homebase-hub/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homebase-hub/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

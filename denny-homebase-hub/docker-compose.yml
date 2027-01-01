@@ -1,0 +1,86 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-homebase-hub_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/jackpison/homebase-hub:1.90.2@sha256:11dfa3447ab9fb1589de441ee36a4c9a84d7d5bd5650b25c937c20bda2437c80
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    user: '33:33'
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/site-data:/var/www/html/site-data
+    healthcheck:
+      test:
+      - CMD
+      - php
+      - -r
+      - 'exit(@file_get_contents(''http://127.0.0.1/web/hub/core/assets/speculation-rules.json'')
+        === false ? 1 : 0);'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - 'set -eu
+
+      cd /var/www/html
+
+      unzip -qn /usr/src/homebase-hub/site.zip
+
+      test -s index.php
+
+      test -w site-data
+
+      exec apache2-foreground'
+    command: []
+    tmpfs:
+    - /var/www/html:uid=33,gid=33,mode=0755
+    - /var/run/apache2:uid=33,gid=33
+    - /var/lock/apache2:uid=33,gid=33
+    environment:
+      HUB_TRUSTED_PROXY: 172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+  prepare:
+    image: ghcr.io/jackpison/homebase-hub:1.90.2@sha256:11dfa3447ab9fb1589de441ee36a4c9a84d7d5bd5650b25c937c20bda2437c80
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    volumes:
+    - ${APP_DATA_DIR}/data/site-data:/data
+    entrypoint:
+    - chown
+    - '33:33'
+    - /data
+    command: []
+    healthcheck:
+      disable: true
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+networks:
+  frontend:
+    internal: true
