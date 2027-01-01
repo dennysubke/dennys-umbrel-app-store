@@ -18,6 +18,11 @@ def connect(page,origin,password):
     except Exception:
         if tip.is_visible():raise
     expect(page.locator('body')).to_contain_text(re.compile(r'Database:\s*neo4j',re.I),timeout=28000)
+    dismiss=page.get_by_text('Dismiss',exact=True).first
+    try:dismiss.click(timeout=5500)
+    except Exception:
+        if dismiss.is_visible():raise
+    expect(page.get_by_text('Work in tabs',exact=True)).not_to_be_visible()
     print('Selected database confirmed')
 
 def query(page,statement):
@@ -68,6 +73,8 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6963),Bridge) as server,sync_p
             if name=='map':
                 frame.locator('canvas,svg').last.wait_for(state='attached')
                 page.evaluate('new Promise(done=>{let n=0;function frame(){if(++n>100)done();else requestAnimationFrame(frame)}frame()})')
+            if page.get_by_text('Dismiss',exact=True).first.is_visible():page.get_by_text('Dismiss',exact=True).first.click()
+            expect(page.get_by_text('Work in tabs',exact=True)).not_to_be_visible()
             snap(name)
     except Exception as exc:
         print('Check UI',type(exc).__name__)
