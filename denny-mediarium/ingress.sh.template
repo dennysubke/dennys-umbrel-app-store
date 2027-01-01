@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Only the gateway on this dedicated bridge may supply ingress headers.
+TRUSTED_PROXIES=$(ip -4 route show default | awk '$1 == "default" && $2 == "via" {print $3}')
+case "$TRUSTED_PROXIES" in ''|*[!0-9.]*) exit 1;; esac
+export TRUSTED_PROXIES
+# Use the pinned image executable, not an update from writable storage.
+exec /sbin/tini -- /app/app
