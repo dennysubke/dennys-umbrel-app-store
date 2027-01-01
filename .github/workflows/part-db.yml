@@ -1,0 +1,23 @@
+name: Check part-db controls
+on:
+  push:
+    branches: [probe-part-db-2225]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash .github/tests/part-db/install.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: part-db-views
+          path: .github/tests/part-db/screens/*.png
+          if-no-files-found: error
+          retention-days: 1
