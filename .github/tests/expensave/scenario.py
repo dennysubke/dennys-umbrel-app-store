@@ -48,7 +48,7 @@ if __name__=='__main__':
         add(api,auth,calendar,'Travel','#596ce8',[(2,'Train',-68),(7,'Metro',-15),(19,'Ferry',-26)])
         add(api,auth,calendar,'Studio','#d57548',[(4,'Ink',-35),(12,'Paper',-64),(23,'Brushes',-18)])
         add(api,auth,calendar,'Home','#a56bcc',[(1,'Rent',-560),(11,'Heat',-84),(26,'Water',-42)])
-        add(api,auth,calendar,'Income','#5eac60',[(1,'Salary',1760)])
+        add(api,auth,calendar,'Studio fees','#5eac60',[(1,'Salary',1760)])
         browser=launch(pw)
         page=browser.new_page(base_url=origin,locale='en-US',viewport={'width':1440,'height':692},device_scale_factor=2,reduced_motion='reduce',service_workers='block')
         page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
