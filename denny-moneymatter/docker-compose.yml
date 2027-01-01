@@ -1,0 +1,247 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-moneymatter_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: letehaha/budget-tracker-fe:v0.37.2@sha256:0cc3b1c9a5a8633b5047bd96df17efa4e018fb2dae9a3c74be47f3a37a07c631
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      LISTEN_PORT: '8080'
+      IS_SELF_HOST: 'true'
+      DISABLE_BANK_LINKING: 'true'
+      SKIP_LANDING: 'true'
+      API_HTTP: ''
+      BACKEND_URL: http://backend:8081
+      API_VER: /api/v1
+      MCP_BASE_URL: ''
+      POSTHOG_KEY: ''
+      POSTHOG_HOST: ''
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8080/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      backend:
+        condition: service_healthy
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    restart: 'no'
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/data/attachments:/files
+    - ${APP_DATA_DIR}/data/rates:/rates
+    command:
+    - chown
+    - 1001:1001
+    - /files
+    - /rates
+  db:
+    image: postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - postgres
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    cap_add:
+    - CHOWN
+    - SETUID
+    - SETGID
+    - DAC_OVERRIDE
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_MONEYMATTER_PG_ADMIN:?Missing APP_DENNY_MONEYMATTER_PG_ADMIN}
+      APPLICATION_DB_PASSWORD: ${APP_DENNY_MONEYMATTER_APPLICATION_DB_PASSWORD:?Missing APP_DENNY_MONEYMATTER_APPLICATION_DB_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/db.sh.template:/docker-entrypoint-initdb.d/db.sh:ro
+  redis:
+    image: redis:7@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    user: redis
+    command:
+    - redis-server
+    - --save
+    - ''
+    - --appendonly
+    - 'no'
+    tmpfs:
+    - /data:rw,noexec,nosuid,nodev,size=64m,mode=1777
+  currency-rates-api:
+    image: letehaha/currency-rates-api:v0.2.2@sha256:983fce3a65571a93749578176cf65e58695f81bb2f960c4ce7eeaa4632d7bf41
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8080/health
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    user: 1001:1001
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    volumes:
+    - ${APP_DATA_DIR}/data/rates:/app/data
+    environment:
+      DATABASE_URL: sqlite:/app/data/currency_rates.db?mode=rwc
+      HOST: 0.0.0.0
+      PORT: '8080'
+      DEFAULT_API_BASE: USD
+      SEED_ON_STARTUP: 'true'
+      SYNC_ON_STARTUP: 'false'
+  backend:
+    image: letehaha/budget-tracker-be:v0.37.2@sha256:c0a9e02247295604738f197df4227393f6cc14767ea0f736c6f742d04a8636cc
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8081/health
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    environment:
+      NODE_ENV: production
+      IS_SELF_HOST: 'true'
+      SYSTEM_DEMO_DISABLED: 'true'
+      SYSTEM_MAX_SIGNUPS_ALLOWED: '1'
+      APPLICATION_PORT: '8081'
+      BETTER_AUTH_URL: https://${DEVICE_DOMAIN_NAME:?Missing hostname}:${APP_PROXY_PORT:?Missing proxy port}
+      AUTH_ORIGIN: https://${DEVICE_DOMAIN_NAME:?Missing hostname}:${APP_PROXY_PORT:?Missing proxy port}
+      BETTER_AUTH_COOKIE_PREFIX: denny_moneymatter
+      APPLICATION_DB_USERNAME: ledger
+      APPLICATION_DB_DATABASE: ledger
+      APPLICATION_DB_HOST: db
+      APPLICATION_DB_PORT: '5432'
+      APPLICATION_DB_DIALECT: postgres
+      APPLICATION_REDIS_HOST: redis
+      ATTACHMENTS_DIR: /app/packages/backend/data/attachments
+      CURRENCY_RATES_API_URL: http://currency-rates-api:8080
+      DISABLE_BANK_LINKING: 'true'
+      APPLICATION_JWT_SECRET: ${APP_DENNY_MONEYMATTER_APPLICATION_JWT_SECRET:?Missing APP_DENNY_MONEYMATTER_APPLICATION_JWT_SECRET}
+      APP_SESSION_ID_SECRET: ${APP_DENNY_MONEYMATTER_APP_SESSION_ID_SECRET:?Missing APP_DENNY_MONEYMATTER_APP_SESSION_ID_SECRET}
+      BETTER_AUTH_SECRET: ${APP_DENNY_MONEYMATTER_BETTER_AUTH_SECRET:?Missing APP_DENNY_MONEYMATTER_BETTER_AUTH_SECRET}
+      APPLICATION_DB_PASSWORD: ${APP_DENNY_MONEYMATTER_APPLICATION_DB_PASSWORD:?Missing APP_DENNY_MONEYMATTER_APPLICATION_DB_PASSWORD}
+      TRUSTED_PROXIES: loopback
+    volumes:
+    - ${APP_DATA_DIR}/data/attachments:/app/packages/backend/data/attachments
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      currency-rates-api:
+        condition: service_healthy
+networks:
+  frontend: {}
+  backend:
+    internal: true

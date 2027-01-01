@@ -1,0 +1,5 @@
+export APP_DENNY_MONEYMATTER_APPLICATION_JWT_SECRET="$(derive_entropy "app-denny-moneymatter-seed-jwt")"
+export APP_DENNY_MONEYMATTER_APP_SESSION_ID_SECRET="$(derive_entropy "app-denny-moneymatter-seed-session")"
+export APP_DENNY_MONEYMATTER_BETTER_AUTH_SECRET="$(derive_entropy "app-denny-moneymatter-seed-authentication")"
+export APP_DENNY_MONEYMATTER_APPLICATION_DB_PASSWORD="$(derive_entropy "app-denny-moneymatter-seed-ledger")"
+export APP_DENNY_MONEYMATTER_PG_ADMIN="$(derive_entropy "app-denny-moneymatter-seed-postgres-admin")"
