@@ -1,0 +1,29 @@
+manifestVersion: "2.0"
+id: denny-part-db
+name: Part-DB
+category: developer
+version: "2.22.5"
+tagline: An inventory for electronic components
+port: 6926
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-part-db/logo.png
+description: Track which components you have and where you put them. Group parts by category, attach datasheets and set minimum stock levels. Browse footprint images to check package shapes or estimate the number of parts left on a reel from its dimensions.
+releaseNotes: Part-DB 2.22.5 includes security fixes recommended by the upstream maintainers.
+developer: Jan Böhmer
+website: https://github.com/Part-DB/Part-DB-server
+repo: https://github.com/Part-DB/Part-DB-server
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Part-DB/Part-DB-server
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-part-db/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-part-db/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-part-db/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
