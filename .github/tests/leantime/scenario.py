@@ -41,7 +41,16 @@ with sync_playwright() as pw:
             page.wait_for_url('**/clients/showClient/**')
         page.goto('/clients/showAll')
         page.get_by_text('Copper Finch Press',exact=False).first.wait_for()
-        for path in ['clients/showAll','tickets/showKanban','dashboard/home','projects/showAll','tickets/roadmap','tickets/showProjectCalendar']:
+        page.goto('/tickets/showKanban')
+        if create:
+            for column,task in [(0,'Choose cover artwork'),(2,'Proofread the spring issue'),(3,'Confirm paper samples'),(4,'Book the print studio')]:
+                form=page.locator('form[data-quickadd-form]').nth(column)
+                form.wait_for(state='attached')
+                with page.expect_navigation(wait_until='domcontentloaded'):
+                    form.evaluate("(form,title)=>{form.elements.headline.value=title; form.requestSubmit()}",task)
+                page.get_by_text(task,exact=False).first.wait_for()
+        page.get_by_text('Proofread the spring issue',exact=False).first.wait_for()
+        for path in ['tickets/showKanban','tickets/showList','tickets/showProjectCalendar']:
             print(path)
             page.goto('/'+path,wait_until='load')
             page.evaluate('document.fonts.ready')
