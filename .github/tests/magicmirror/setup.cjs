@@ -11,4 +11,4 @@ if(!Array.isArray(modules) || !modules.length || modules.some(m=>!['clock','comp
 const config = {address:'0.0.0.0',port:8080,language:'en',timeFormat:24,units:'metric',
   ipWhitelist:['127.0.0.1','::1','::ffff:127.0.0.1','172.16.0.0/12','10.0.0.0/8','192.168.0.0/16'],
   allowedOrigins:[new URL(process.env.MIRROR_ORIGIN).origin],modules};
-fs.writeFileSync('/tmp/config.js','module.exports = '+JSON.stringify(config).replaceAll('$','\\u0024')+';\n',{mode:0o600});
+fs.writeFileSync('/opt/magic_mirror/runtime/config.js','module.exports = '+JSON.stringify(config).replaceAll('$','\\u0024')+';\n',{mode:0o600});
