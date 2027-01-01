@@ -22,7 +22,7 @@ website: https://neo4j.com
 repo: https://github.com/neo4j/docker-neo4j
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/neo4j/docker-neo4j
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/783
 dependencies: []
 permissions: []
 gallery:
