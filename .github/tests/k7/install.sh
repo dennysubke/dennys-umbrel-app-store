@@ -140,6 +140,8 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
+  backend=$(host docker inspect "$service" | jq -er '.[0].NetworkSettings.Networks | keys | select(length==2) | .[] | select(endswith("_backend"))')
+  host docker network inspect "$backend" | jq -e '.[0].Internal' >/dev/null
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"

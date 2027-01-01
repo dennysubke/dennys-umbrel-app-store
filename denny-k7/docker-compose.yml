@@ -22,7 +22,8 @@ services:
       Database__Name: K7
       Database__UserID: k7
       Security__ForceHttps: 'true'
-      Security__TrustPrivateProxies: 'false'
+      # Umbrel ingress can use either isolated bridge. K7 consumes only X-Forwarded-Proto.
+      Security__TrustPrivateProxies: 'true'
       BaseUrl: https://${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing proxy port}
       K7_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel setup token}
       Paths__Config: /data/config

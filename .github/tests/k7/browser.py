@@ -27,6 +27,12 @@ def main():
         assert api.post(base+"/trpc/user.login", data={"password":owner}, headers={"Origin":base}).ok
         page=ctx.new_page()
         page.set_default_timeout(45000)
+        from urllib.parse import urlsplit
+        def report(r):
+            if r.request.is_navigation_request():
+                url=urlsplit(r.url)
+                print('Document',r.status,url.scheme,url.path if url.path in ('/','/setup','/sign-in','/app-auth') else 'other')
+        page.on('response', report)
         page.goto("/",wait_until="domcontentloaded")
         if "/app-auth" in page.url:
             page.locator('input[type="password"]').fill(owner)
