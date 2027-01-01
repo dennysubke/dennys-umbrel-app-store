@@ -1,0 +1,38 @@
+import os
+import secrets
+from browser import launch, sync_playwright
+
+
+def seed(request, site):
+    def post(path, payload):
+        res = request.post(site+'/api/v1/'+path, data=payload, headers={'Origin': site}, max_redirects=0)
+        print(path, res.status, flush=True)
+        assert res.ok
+    credentials = dict(email='reader@example.com', password='W8!t'+secrets.token_hex(18))
+    post('auth/sign-up/email', dict(name='River', **credentials))
+    post('auth/sign-in/email', credentials)
+    post('user/currencies/base', dict(currencyCode='USD'))
+    post('user/settings/onboarding/setup', dict(answers=dict(goals=[], holdings=[], tagSets=[])))
+    for name, kind, value in [('Trail fund','saving',1450),('Everyday','current-account',2350),('Pocket money','cash',75),('Rainy days','saving',3800)]:
+        post('accounts', dict(name=name, accountCategory=kind, initialBalance=value, currencyCode='USD', type='system'))
+
+
+if __name__ == '__main__':
+    site = os.environ['SITE']
+    with sync_playwright() as pw:
+        browser = launch(pw)
+        page = browser.new_page(locale='en-GB', viewport={'width':1440,'height':692}, device_scale_factor=2, reduced_motion='reduce', service_workers='block')
+        page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(site+'/') else route.abort())
+        seed(page.request, site)
+        for path, label in [('accounts','Trail fund'), ('settings/categories','Categories'), ('dashboard','Dashboard')]:
+            page.goto(site+'/'+path, wait_until='domcontentloaded')
+            try:
+                page.get_by_text(label, exact=False).first.wait_for(timeout=25000)
+                page.wait_for_function("document.fonts.status==='loaded' && !document.querySelector('[aria-busy=true],.animate-spin,.animate-pulse')", timeout=15000)
+                assert page.url.startswith(site+'/'+path)
+                assert 'reader@example.com' not in page.locator('body').inner_text()
+                page.screenshot(path='screens/'+path.split('/')[-1]+'.png', animations='disabled')
+            except Exception:
+                page.screenshot(path='screens/diagnosis.png', mask=[page.locator('input,textarea'),page.get_by_text('reader@example.com')])
+                raise RuntimeError('View unavailable: '+path) from None
+        browser.close()
