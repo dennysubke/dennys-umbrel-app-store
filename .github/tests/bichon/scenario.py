@@ -70,14 +70,20 @@ def exercise(page,phase,password,shot):
     page.goto(base+'/mailbox?account='+str(acct['id'])+'&mailbox='+str(fid))
     page.get_by_title(subjects[0],exact=True).first.click()
     expect(page.frame_locator('iframe[title="Email Content"]').locator('body')).to_contain_text('twelve seals on the sandbar',timeout=30000)
-    shot('reader')
-    page.goto(base+'/import')
-    page.get_by_text('Import History',exact=False).first.click()
-    page.get_by_text('8 success',exact=True).first.wait_for()
-    shot('import')
+
+    page.goto(base+'/search')
+    box=page.get_by_placeholder(re.compile('^Search emails'))
+    box.fill('survey')
+    with page.expect_response(lambda r:'/api/v1/search-messages' in r.url and 'survey' in (r.request.post_data or '')) as search:
+        box.press('Enter')
+    assert search.value.ok
+    page.get_by_text(subjects[1],exact=False).first.wait_for()
+    box.blur()
+    shot('search')
     page.goto(base+'/')
     page.get_by_text('New Emails',exact=True).first.wait_for()
     page.get_by_text('Total Emails',exact=True).first.wait_for()
+    page.wait_for_function("() => [...document.querySelectorAll('.recharts-bar-rectangle path')].some(p=>p.getBoundingClientRect().height>2)")
     shot('dashboard')
     print(phase,'mail archive verified')
 
@@ -87,7 +93,7 @@ if __name__=='__main__':
     import secrets
     with sync_playwright() as pw:
         b=launch(pw)
-        page=b.new_page(locale='en-US',viewport={'width':1440,'height':692},device_scale_factor=2)
+        page=b.new_page(reduced_motion='reduce',locale='en-US',viewport={'width':1440,'height':692},device_scale_factor=2)
         base='http://127.0.0.1:6956/'
         page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
         def shot(name):
@@ -101,7 +107,7 @@ if __name__=='__main__':
             exercise(page,'install','Q7!'+secrets.token_urlsafe(27),shot)
         except Exception:
             print('forms,dialogs,buttons',*[page.locator(s).count() for s in ['form','[role=dialog]','button']])
-            if page.url.split('?')[0] in [base+'mailbox',base+'import',base+'accounts']:
+            if page.url.split('?')[0] in [base+'mailbox',base+'import',base+'accounts',base+'search',base]:
                 page.screenshot(path='screens/error.png',mask=[page.locator('input,textarea,[role=dialog]')])
             raise
         finally:b.close()
