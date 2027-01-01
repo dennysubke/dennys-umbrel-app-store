@@ -43,14 +43,16 @@ services:
       options:
         max-size: 10m
         max-file: '3'
-    command:
-    - --port
-    - '4000'
     cap_drop:
     - ALL
     depends_on:
       db:
         condition: service_healthy
+    entrypoint:
+    - python3
+    - /run/start.py
+    volumes:
+    - ${APP_DATA_DIR}/start.py.template:/run/start.py:ro
   prepare:
     image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
     network_mode: none
