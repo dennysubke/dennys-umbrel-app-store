@@ -1,0 +1,28 @@
+manifestVersion: "2.0"
+id: denny-wikidocs
+name: WikiDocs
+category: files
+version: "2.0.9"
+tagline: A private Markdown wiki without a database
+port: 6932
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wikidocs/logo.png
+description: Write Markdown guides, organize pages into folders and search their contents. WikiDocs stores documents and attachments as files. Open the setup screen to name your wiki and create the administrator account.
+releaseNotes: WikiDocs 2.0.9 uses the root document as the index and serves its web interface on internal port 3210.
+developer: Zavy86
+website: https://github.com/Zavy86/WikiDocs
+repo: https://github.com/Zavy86/WikiDocs
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/764
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wikidocs/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wikidocs/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-wikidocs/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
