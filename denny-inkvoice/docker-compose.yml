@@ -1,0 +1,48 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-inkvoice_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/pigontech/inkvoice:0.9.1@sha256:d982e6e8e1258cc46b32fceff823de1efe30dc4be84c40459237a1e65b2c5a7d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ADMIN_USER: admin
+      ADMIN_PASS: ${APP_PASSWORD:?Missing Umbrel app password}
+      HOST: "0.0.0.0"
+      PORT: '3000'
+      DATABASE_PATH: /app/data/invoice.db
+      TRUST_PROXY: 'false'
+      COOKIE_SECURE: 'true'
+      JWT_SECRET: ${APP_DENNY_INKVOICE_JWT_SECRET:?Missing APP_DENNY_INKVOICE_JWT_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/data
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
