@@ -1,0 +1,74 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-riffado_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/riffado/riffado:0.7.1@sha256:4bb9a7394515e9ce251bac703834dfe62825b42487186cb582d79e4f10eb5132
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:6930
+      DEFAULT_STORAGE_TYPE: local
+      LOCAL_STORAGE_PATH: /app/audio
+      HOSTNAME: "0.0.0.0"
+      DATABASE_URL: postgresql://riffado:${APP_DENNY_RIFFADO_POSTGRES_PASSWORD:?Missing APP_DENNY_RIFFADO_POSTGRES_PASSWORD}@db:5432/riffado
+      BETTER_AUTH_SECRET: ${APP_DENNY_RIFFADO_BETTER_AUTH_SECRET:?Missing APP_DENNY_RIFFADO_BETTER_AUTH_SECRET}
+      ENCRYPTION_KEY: ${APP_DENNY_RIFFADO_ENCRYPTION_KEY:?Missing APP_DENNY_RIFFADO_ENCRYPTION_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/audio:/app/audio
+      - ${APP_DATA_DIR}/data/storage:/app/storage
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    environment:
+      PGDATA: /var/lib/postgresql/data/instance
+      POSTGRES_DB: riffado
+      POSTGRES_USER: riffado
+      POSTGRES_PASSWORD: ${APP_DENNY_RIFFADO_POSTGRES_PASSWORD:?Missing APP_DENNY_RIFFADO_POSTGRES_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "riffado", "-d", "riffado"]
+      interval: 5s
+      retries: 15
+      timeout: 4s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  database:
+    internal: true
