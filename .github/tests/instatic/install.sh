@@ -11,13 +11,13 @@ host() { docker exec instatic-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec instatic-host umbreld client "$@"; }
 
 
-target=1.1.0
+target=1.1.1
 version=$target
 phases=(install restart)
 cp umbrel-app-store.yml "$repo/"
 if [[ ${SCENARIO:-fresh} == upgrade ]]; then
   cp -r "previous/$app" "$repo/"
-  version=1.1.0
+  version=1.1.1
   phases=(install upgrade restart)
 else
   cp -r "$app" "$repo/"

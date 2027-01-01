@@ -8,7 +8,7 @@ services:
       APP_PORT: 3001
       PROXY_AUTH_ADD: 'true'
   web:
-    image: ghcr.io/corebunch/instatic:1.1.0@sha256:81465407347077e491500646bf0d7a2ef910dd638ed0b6167f44cf85fc3d3f29
+    image: ghcr.io/corebunch/instatic:1.1.1@sha256:2ce0c214108290c00fcd743a57cb09b1d915f6fbd14df2a96f7fc1b006943e13
     restart: on-failure
     stop_grace_period: 1m
     networks:
