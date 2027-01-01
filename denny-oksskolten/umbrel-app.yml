@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-oksskolten
+name: Oksskolten
+category: files
+version: "0.7.2"
+tagline: An RSS reader with full text search
+port: 6941
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oksskolten/logo.png
+description: |-
+  Follow RSS feeds in one inbox, read extracted articles and save stories for later. Import subscriptions from an OPML file or add a feed, then choose a compact list or a magazine layout. Search runs locally with Meilisearch.
+
+  On first launch, create your reader account with an email address and a unique password. Standard reading works without an AI provider. Some sites restrict extraction or require a subscription.
+releaseNotes: Oksskolten 0.7.2 saves the initial language preference for translations and summaries. Use Re-detect RSS on previously failing feeds that still report an invalid URL.
+developer: babarot
+website: https://github.com/babarot/oksskolten
+repo: https://github.com/babarot/oksskolten
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/babarot/oksskolten
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oksskolten/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oksskolten/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-oksskolten/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
