@@ -11,7 +11,7 @@ host() { docker exec k7-host "$@"; }
 umbrel() { timeout --kill-after=5s 900 docker exec k7-host umbreld client "$@"; }
 
 
-target=1.21.1
+target=1.21.1-patch.1
 version=$target
 phases=(install restart)
 cp umbrel-app-store.yml "$repo/"
@@ -142,6 +142,11 @@ for phase in "${phases[@]}"; do
   wait_for_service "$service"
   backend=$(host docker inspect "$service" | jq -er '.[0].NetworkSettings.Networks | keys | select(length==2) | .[] | select(endswith("_backend"))')
   host docker network inspect "$backend" | jq -e '.[0].Internal' >/dev/null
+  if [[ $version == "$target" ]]; then
+    expected=$(host docker inspect "$service" | jq -er '.[0].NetworkSettings.Networks | [.[] | .Gateway] | sort | join(",")')
+    actual=$(host docker exec -u 911:911 "$service" bash -ec 'while IFS= read -r -d "" item; do case "$item" in Security__KnownProxies__*) echo "${item#*=}";; esac; done < /proc/1/environ' | sort | paste -sd,)
+    [[ -n $expected && $expected == "$actual" ]]
+  fi
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"

@@ -56,7 +56,7 @@ def exercise(page,phase,password,shot,setup):
 
 def verify(page,phase,fixture,version):
     import sys
-    assert version=='1.21.1' and phase in ('install','restart')
+    assert version in ('1.21.1','1.21.1-patch.1') and phase in ('install','upgrade','restart')
     password=sys.stdin.readline().strip()
     setup=sys.stdin.readline().strip()
     assert min(len(password),len(setup))>=32
