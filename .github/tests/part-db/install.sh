@@ -18,7 +18,8 @@ for n in {1..100}; do
   if curl -fsS -o /dev/null "$url/en/login" 2>/dev/null; then break; fi
   sleep 2
 done
-python scenario.py "$url"docker exec -u www-data parts php -r '
+python scenario.py "$url"
+docker exec -u www-data parts php -r '
 $db=new PDO("sqlite:var/db/app.db");
 $q=$db->prepare("SELECT COUNT(*) FROM categories WHERE name=?");
 $q->execute(["Film capacitors"]);
