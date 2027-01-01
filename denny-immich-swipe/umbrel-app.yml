@@ -19,7 +19,7 @@ website: https://github.com/dev-nick421/immich-swipe
 repo: https://github.com/dev-nick421/immich-swipe
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/dev-nick421/immich-swipe
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/749
 dependencies:
   - immich
 permissions: []
