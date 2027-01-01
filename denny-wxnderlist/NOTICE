@@ -1,0 +1,11 @@
+Wxnderlist beta, community package 2027.1.1
+Copyright (c) 2026 Nathan Herald and Julius Yanik
+MIT license (see LICENSE)
+https://github.com/myobie/wxnderlist/tree/84a7adcd95b7806260a8b3c28566b97d5668b4fc
+
+Independent Umbrel integration and image source
+https://github.com/dennysubke/wxnderlist-umbrel
+
+The icon comes from the original maskable app icon. The rounded typeface
+from the project website is Google Sans Flex, under the SIL Open Font License.
+https://github.com/myobie/wxnderlist/blob/84a7adcd95b7806260a8b3c28566b97d5668b4fc/site/public/fonts/OFL.txt
