@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-keptbox
+name: KeptBox
+category: files
+version: "0.10.10"
+tagline: A private file cabinet with a photo timeline and storage reports
+port: 6960
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keptbox/logo.png
+description: |-
+  Upload documents, browse photos by day and see how much room each type of file takes. KeptBox keeps files in ordinary folders alongside a local database.
+
+  Open the web interface through Umbrel, select the built-in SQLite database and create your administrator account. This private web installation does not expose a direct sync port or anonymous sharing links. External clients, remote databases and online model downloads are not supported here.
+releaseNotes: KeptBox 0.10.10 improves storage pool handling and adds support for separating database and thumbnail storage. This package keeps all files on app-managed storage.
+developer: KeptBox
+website: https://keptbox.github.io/keptbox/
+repo: https://github.com/keptbox/keptbox
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/keptbox/keptbox
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keptbox/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keptbox/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-keptbox/3.webp
+path: /
+defaultUsername: ""
+defaultPassword: ""
