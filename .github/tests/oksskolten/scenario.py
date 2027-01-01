@@ -13,7 +13,8 @@ with sync_playwright() as pw:
     if fresh:
         page.locator('input[type=password]').nth(1).fill(password)
     page.locator('button[type=submit]').click()
-    page.wait_for_function("!!localStorage.getItem('auth_token')")
+    page.locator('input[type=email]').wait_for(state='detached')
+    assert page.evaluate("!!localStorage.getItem('auth_token')")
     def shot(name,text):
         page.get_by_text(text,exact=False).first.wait_for()
         page.evaluate('document.fonts.ready')
