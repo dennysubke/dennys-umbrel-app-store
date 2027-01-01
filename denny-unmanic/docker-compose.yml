@@ -1,0 +1,66 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-unmanic_web_1
+      APP_PORT: 8888
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: josh5/unmanic:0.4.1@sha256:36a705923193db6b8ca7abd5b57b81a7309d04aedd320ec0ef4e9ac5970be885
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      HOME_DIR: /config
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/config
+    - ${UMBREL_ROOT}/home/Downloads/Unmanic:/library
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/8888; printf "GET /unmanic/api/v2/settings/libraries
+        HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; read -r proto code rest <&3; test
+        "$$code" = 200'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    cap_drop:
+    - ALL
+    entrypoint:
+    - /usr/bin/unmanic
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 1000:1000 /mnt/config
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/mnt/config
+networks:
+  frontend: {}
