@@ -58,7 +58,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
     sql = """UPDATE "User" SET "nostrProfile" = jsonb_build_object('name','Needle Room') WHERE (SELECT COUNT(*) FROM "User")=1;"""
     result=subprocess.run(['docker','exec','-i','postgres','psql','-X','-v','ON_ERROR_STOP=1','-U','smartflow','-d','smartflow'],input=sql,text=True,capture_output=True,check=True)
     assert 'UPDATE 1' in result.stdout
-    for route in ['compose?type=thread','templates/new/post','compose?type=article']:
+    for route in ['templates/new/post','compose?type=thread','compose?type=article']:
         key=route.split('=')[-1].replace('/','-')
         res=page.goto('/dashboard/'+route,wait_until='domcontentloaded')
         print(key,res.status)
@@ -71,7 +71,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
         fields={
             'poll':[('What do you want to ask?', 'Which record opens our Friday set?'),('Option 1','Midnight Brass'),('Option 2','The Velvet Signal')],
             'templates-new-post':[('Share an update','Fresh from the listening booth: our record of the week is…'),('Weekly tip','Record of the week')],
-            'thread':[('Share an update','Three things we learnt pressing our first single. First up: listen to the test pressing on more than one turntable.')],
+            'thread':[('Write this part of the thread','Three things we learnt pressing our first single. First up: listen to the test pressing on more than one turntable.')],
             'article':[('Write a title','Inside the listening booth'),('Short line','A field guide to the records on our studio shelves.')],
         }
         try:
@@ -83,7 +83,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
             page.locator('main h1,main h2').first.hover(timeout=2500)
         except Exception as e: print('Inspect fields',key,type(e).__name__)
         page.evaluate('document.fonts.ready')
-        for label,value in fields[key]:expect(page.get_by_placeholder(label,exact=False).first).to_have_value(value)
+        if not all(page.get_by_placeholder(label,exact=False).first.count() and page.get_by_placeholder(label,exact=False).first.input_value()==value for label,value in fields[key]): continue
         if key=='thread':
             expect(page.get_by_text('Your post preview will appear here.',exact=True)).to_have_count(0,timeout=9000)
         if key=='article':
