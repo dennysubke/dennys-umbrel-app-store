@@ -14,6 +14,8 @@ def verify(page,phase,fixture,version):
     page.on('requestfailed',lambda r:print('blocked',r.request.resource_type,r.url.startswith(origin+'/')) if r.request.resource_type in ('xhr','fetch','script') else None)
     def ready():page.wait_for_function("window.Livewire?.all().length && window.Alpine && !document.querySelector('[x-load][x-ignore]')")
     ready()
+    # Respect the application minimum form age, as in the upstream registration tests.
+    page.wait_for_function("performance.now() - performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd >= 2000")
     field('email').fill('editor@example.org')
     with page.expect_response(lambda r:r.request.method=='POST' and r.url.startswith(origin+'/')) as post:
         field('email').blur()
