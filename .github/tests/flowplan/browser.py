@@ -16,8 +16,11 @@ def main():
     origin=base+":6954"
     expect.set_options(timeout=30000)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(chromium_sandbox=True,args=["--no-proxy-server"])
-        ctx=browser.new_context(base_url=origin,locale="en-US")
+        import shutil
+        import tempfile
+        profile=Path(tempfile.mkdtemp(prefix='flowplan-'+phase,dir='/dev/shm'))
+        shutil.copyfile(Path.home()/'.pki/nssdb/cert9.db',profile/'cert9.db')
+        ctx=pw.firefox.launch_persistent_context(str(profile),base_url=origin,locale="en-US",firefox_user_prefs={"network.proxy.type":0,"network.trr.mode":5})
         api=ctx.request
         r=api.get("/",max_redirects=0)
         assert r.status in (301,302,303,307,308) and "/app-auth" in r.headers["location"]
@@ -31,7 +34,8 @@ def main():
         page.wait_for_url(origin+"/**")
         assert page.evaluate("window.isSecureContext && location.origin")==origin
         verify(page,phase,Path(tmp),version)
-        browser.close()
+        ctx.close()
+        shutil.rmtree(profile)
 
 
 if __name__=="__main__":
