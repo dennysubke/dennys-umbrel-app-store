@@ -139,7 +139,8 @@ for phase in "${phases[@]}"; do
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
     'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   wait_for_service "$service"
-  host docker exec "${app}_db_1" mysqld --version | grep -F '26.10.0.1'
+  host docker exec "${app}_db_1" mysqld --version | grep -F 'Ver 26.10.0 for Linux'
+  host docker exec "${app}_db_1" rpm -q --qf '%{VERSION}\n' mysql-community-server-minimal | grep -Fx '26.10.0.1'
   host docker exec "${app}_web_1" grep -F '5.2.3' /var/www/html/libraries/classes/Version.php >/dev/null
   for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
     image=$(host docker inspect -f '{{.Image}}' "$instance")
