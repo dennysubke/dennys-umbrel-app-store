@@ -8,6 +8,13 @@ def mix(page,shot):
         page.locator('[aria-label="Oscillate '+label+' volume"]').wait_for()
     page.locator('[aria-label="Oscillate Waves volume"]').click()
     page.locator('[aria-label="Waves sound"]').evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+    page.evaluate('document.fonts.ready')
+    page.wait_for_function("""() => {
+      const el=document.querySelector('[aria-label="Waves sound"]');
+      const y=el.getBoundingClientRect().top;
+      if(y>215 && y<355)return true;
+      window.scrollBy({top:y-275,behavior:'instant'});return false;
+    }""")
     shot('coast')
     save=page.locator('[aria-label="Save current mix"]')
     save.click()
@@ -18,6 +25,7 @@ def mix(page,shot):
     page.wait_for_function("localStorage.getItem('moodist-presets')?.includes('Bonfire by the sea')")
     save.click()
     page.locator('input[placeholder="Untitled"][value="Bonfire by the sea"]').wait_for()
+    page.get_by_text('Mix saved.',exact=True).wait_for(state='hidden')
     shot('presets')
     page.keyboard.press('Escape')
     field.wait_for(state='hidden')
