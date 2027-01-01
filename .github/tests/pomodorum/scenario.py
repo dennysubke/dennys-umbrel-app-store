@@ -21,7 +21,10 @@ with sync_playwright() as pw:
         page.wait_for_timeout(800)
         page.screenshot(path='screens/'+name+'.png')
     page.get_by_role('slider').first.wait_for()
-    page.get_by_role('textbox',name=re.compile('Session intention',re.I)).fill('Review the final page proofs')
+    print('runtime',page.locator('meta[name=pomodorum-runtime]').count(),'labels',page.locator('aside button,main input').evaluate_all("els=>els.map(e=>e.getAttribute('aria-label')||e.title)"),flush=True)
+    shot('initial')
+    page.get_by_placeholder('Intention',exact=True).fill('Review the final page proofs')
+    page.keyboard.press('Tab')
     shot('dial')
     for label in ('Tasks','Agenda','Settings','Focus'):
         page.locator('aside').get_by_role('button',name=re.compile('^'+label+'$',re.I)).click()
