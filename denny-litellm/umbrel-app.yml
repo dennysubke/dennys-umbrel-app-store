@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-litellm
+name: LiteLLM
+category: ai
+version: "1.116.0"
+tagline: An AI gateway for managing model access and team budgets
+port: 6947
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-litellm/logo.png
+description: |-
+  Group model access by team, assign spending limits and try prompts in the dashboard playground. For example, give an editorial team its own monthly budget before issuing a virtual key.
+
+  Sign in as admin with the password shown by Umbrel. The dashboard uses environment credentials. Add a compatible endpoint in Model Management to start sending requests. No model or provider account is included. Remote providers may receive prompts and charge for usage. Umbrel login protects all routes, so clients with only an API key cannot connect directly.
+releaseNotes: Initial community package for LiteLLM 1.116.0 with a private PostgreSQL database and protected dashboard.
+developer: BerriAI
+website: https://www.litellm.ai
+repo: https://github.com/BerriAI/litellm
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/BerriAI/litellm
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-litellm/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-litellm/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-litellm/3.webp
+path: /ui/
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
