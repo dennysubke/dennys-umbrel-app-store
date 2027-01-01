@@ -18,7 +18,7 @@ def verify(page,phase,fixture,version):
     with page.expect_response(lambda r:r.request.method=='POST' and r.url.startswith(origin+'/')) as post:
         field('email').blur()
     assert post.value.ok
-    page.wait_for_function("window.Livewire.all().some(c=>c.data?.email==='editor@example.org')")
+    page.wait_for_function("window.Livewire.all().some(c=>c.$wire?.data?.email==='editor@example.org')")
     page.locator('button[type=submit]:visible').first.click()
     field('password').fill(password)
     page.locator('button[type=submit]:visible').first.click()
