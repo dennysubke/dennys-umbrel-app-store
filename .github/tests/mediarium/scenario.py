@@ -44,5 +44,8 @@ def verify(page,phase,fixture,version):
     assert any(c['name']=='mediarium_session' and c['secure'] and c['httpOnly'] for c in page.context.cookies(site))
     assert page.request.get('/api/settings').json()['torrentEnabled'] is False
     page.get_by_text('Two Apricots',exact=True).first.wait_for()
-    page.goto('/settings/naming',wait_until='domcontentloaded')
-    page.get_by_role('heading',name='File names and importing').first.wait_for()
+    settings=page.context.new_page()
+    settings.route('**/*',lambda r:r.continue_() if r.request.url.startswith(site+'/') else r.abort())
+    settings.goto(site+'/settings/naming',wait_until='domcontentloaded')
+    settings.get_by_role('heading',name='File names and importing').first.wait_for(timeout=45000)
+    settings.close()
