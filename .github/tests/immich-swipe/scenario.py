@@ -7,7 +7,7 @@ def access(page, key):
     page.locator('#apiKey').fill(key)
     page.locator('form button[type=submit]').click()
     page.get_by_role('button', name='Start swiping').click()
-    page.get_by_text('Connected successfully!').wait_for(state='hidden')
+    page.wait_for_function("getComputedStyle(document.querySelector('[role=status][aria-live=polite]')).opacity === '0'")
     page.wait_for_function("Array.from(document.images).some(im => im.alt.startsWith('Lake-') && im.complete && im.naturalWidth > 0)")
 
 
