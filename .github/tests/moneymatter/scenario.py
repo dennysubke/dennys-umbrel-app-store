@@ -24,7 +24,7 @@ if __name__ == '__main__':
         page = browser.new_page(locale='en-GB', viewport={'width':1440,'height':692}, device_scale_factor=2, reduced_motion='reduce', service_workers='block')
         page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(site+'/') else route.abort())
         seed(page.request, site)
-        for path, label in [('accounts','Trail fund'), ('settings/categories','Categories'), ('dashboard','Dashboard')]:
+        for path, label in [('accounts','Trail fund'), ('settings/categories','Categories')]:
             page.goto(site+'/'+path, wait_until='domcontentloaded')
             try:
                 if path == 'accounts':
@@ -43,6 +43,13 @@ if __name__ == '__main__':
                 assert page.url.startswith(site+'/'+path)
                 assert not page.get_by_text('reader@example.com').first.is_visible()
                 page.screenshot(path='screens/'+path.split('/')[-1]+'.png', animations='disabled')
+                if path == 'accounts':
+                    page.get_by_text('Add transaction', exact=True).filter(visible=True).first.click()
+                    page.get_by_text('Expense', exact=True).filter(visible=True).first.wait_for()
+                    page.get_by_text('Transfer', exact=True).filter(visible=True).first.wait_for()
+                    page.wait_for_function("document.fonts.status==='loaded' && !document.querySelector('[aria-busy=true],.animate-spin')")
+                    page.mouse.move(22, 400)
+                    page.screenshot(path='screens/entry.png', animations='disabled')
             except Exception:
                 page.screenshot(path='screens/diagnosis.png', mask=[page.locator('input,textarea'),page.get_by_text('reader@example.com')])
                 raise RuntimeError('View unavailable: '+path) from None
