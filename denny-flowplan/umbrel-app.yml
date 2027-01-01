@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-flowplan
+name: Flowplan
+category: files
+version: "0.17.1"
+tagline: A team workspace for task boards and wikis
+port: 6954
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flowplan/logo.png
+description: |-
+  Keep the project roadmap and the team handbook in one workspace. Switch from a table of deadlines to a board grouped by status, then link meeting notes to the decisions they explain.
+
+  Open Flowplan through the Umbrel tile and register the first account immediately. That account administers the instance. Use the local Umbrel hostname over HTTPS. Public links and external clients cannot bypass the Umbrel login.
+releaseNotes: Flowplan 0.17.1 tightens role checks for workspace actions and preserves private spaces when a member becomes a guest.
+developer: yannicschuller
+website: https://github.com/yannicschuller/flowplan
+repo: https://github.com/yannicschuller/flowplan
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/740
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flowplan/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flowplan/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-flowplan/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
