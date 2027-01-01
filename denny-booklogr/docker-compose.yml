@@ -1,0 +1,85 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-booklogr_web_1
+      APP_PORT: 5000
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/client:/client
+      - ${APP_DATA_DIR}/data/instance:/instance
+    command: ["chown", "1000:1000", "/client", "/instance"]
+  client:
+    image: mozzo/booklogr-web:v1.12.0@sha256:e795ff9ddfc0d1900bb9f15e5c82f6a6f8f84c922faa4575d3f6df2e536664b3
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    network_mode: none
+    restart: 'no'
+    user: 1000:1000
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    environment:
+      SITE: https://${DEVICE_DOMAIN_NAME:?Missing hostname}:${APP_PROXY_PORT:?Missing port}
+    volumes:
+      - ${APP_DATA_DIR}/client.sh.template:/client.sh:ro
+      - ${APP_DATA_DIR}/data/client:/client
+    entrypoint: ["/bin/sh", "/client.sh"]
+  web:
+    depends_on:
+      client:
+        condition: service_completed_successfully
+    volumes:
+      - ${APP_DATA_DIR}/data/instance:/app/instance
+      - ${APP_DATA_DIR}/data/client:/client:ro
+      - ${APP_DATA_DIR}/reader.py.template:/app/reader.py:ro
+      - ${APP_DATA_DIR}/start.sh.template:/start.sh:ro
+    entrypoint: ["/bin/sh", "/start.sh"]
+    image: mozzo/booklogr:v1.12.0@sha256:f442678f8a8084488ffdb519d3ff9e33446bb16072735b5d4f6fde30369b6df1
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      AUTH_ALLOW_REGISTRATION: 'false'
+      BOOKLOGR_PASSWORD: ${APP_PASSWORD:?Missing reader password}
+      EXPORT_FOLDER: /app/instance/exports
+      PYTHONDONTWRITEBYTECODE: '1'
+      AUTH_SECRET_KEY: ${APP_DENNY_BOOKLOGR_AUTH_SECRET_KEY:?Missing APP_DENNY_BOOKLOGR_AUTH_SECRET_KEY}
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/',timeout=4)
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
