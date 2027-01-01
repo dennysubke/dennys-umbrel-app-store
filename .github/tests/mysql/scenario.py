@@ -41,8 +41,14 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6964),Bridge) as server,sync_p
     page.locator('#button_submit_query').click()
     page.wait_for_load_state('networkidle')
     page.wait_for_function("!document.querySelector('#loading_parent .ajax_notification') || document.body.innerText.includes('rows inserted')",timeout=15000)
-    for name in ['sql','table/structure','table/search','table/change','table/export','table/sql','table/operations']:
+    for name in ['table/sql','table/change']:
         go(name+'&db=studio&table=roasts')
         if name=='sql':page.get_by_text('River Mist',exact=True).first.wait_for(timeout=12000)
+        if name=='table/sql':
+            page.locator('#sqlqueryform .CodeMirror:visible').first.click();page.keyboard.press('Control+a');page.keyboard.insert_text('SELECT region, SUM(bags) AS stock\nFROM roasts\nGROUP BY region\nORDER BY stock DESC;');page.keyboard.press('Home')
+        if name=='table/change':
+            fields=page.locator('input[name^="fields["]:visible, textarea[name^="fields["]:visible')
+            for k,val in enumerate(['109','Ginger Snap','Rwanda','Light','27','16.80','2026-03-19']):fields.nth(k).fill(val,timeout=5000)
+            page.keyboard.press('Tab');page.evaluate('scrollTo(0,0)')
         snap(name.split('/')[-1] if name!='sql' else 'browse')
     browser.close()
