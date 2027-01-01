@@ -18,8 +18,10 @@ def capture(page):
         page.get_by_role('button',name='Sign in',exact=True).click()
     assert logged.value.ok
     expect(page.locator('input[type=password]:visible')).to_have_count(0)
+    session = logged.value.json()['data']['token']
+    assert session
     def call(method,path,body=None):
-        r=page.context.request.fetch(origin+'/api/v1/'+path,method=method,headers={'Origin':origin},data=body,max_redirects=0)
+        r=page.context.request.fetch(origin+'/api/v1/'+path,method=method,headers={'Origin':origin, 'Authorization':'Bearer '+session},data=body,max_redirects=0)
         assert r.ok,(method,path,r.status)
         return r.json().get('data')
     assert call('GET','auth/me')
