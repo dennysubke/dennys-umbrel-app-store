@@ -20,7 +20,7 @@ def verify(page, phase, fixture, version):
         assert post('auth/sign-up/email', dict(name='River', **credentials)).ok
     assert post('auth/sign-in/email', credentials).ok
     assert any('denny_moneymatter' in c['name'] and c['secure'] and c['httpOnly'] for c in page.context.cookies(origin))
-    assert api.get(url + 'auth/signups-open').json()['signupsOpen'] is False
+    assert api.get(url + 'auth/signups-open').json()['response']['signupsOpen'] is False
     if phase == 'install':
         assert post('auth/sign-up/email', dict(name='Second', email='second@example.com', password=password)).status == 403
         assert post('user/settings/onboarding/setup', dict(answers=dict(goals=[], holdings=[], tagSets=[]))).ok
