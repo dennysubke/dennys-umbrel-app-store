@@ -35,7 +35,7 @@ def verify(page,phase,fixture,version):
         page.get_by_label('Username or email').fill('robin')
         page.get_by_label('Password',exact=True).fill(pwd)
         page.get_by_role('button',name='Sign in',exact=True).click()
-    page.get_by_role('row').filter(has=page.get_by_text('Coast notes.txt',exact=True)).click(button='right')
+    page.get_by_text('Coast notes.txt',exact=True).first.click(button='right')
     with page.expect_download() as result:
         page.get_by_role('menuitem',name='Download').click()
     assert result.value.suggested_filename=='Coast notes.txt'
