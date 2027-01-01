@@ -23,7 +23,7 @@ website: https://www.mysql.com
 repo: https://github.com/docker-library/mysql
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/docker-library/mysql
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/784
 dependencies: []
 permissions: []
 gallery:
