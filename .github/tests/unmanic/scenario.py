@@ -29,12 +29,18 @@ with sync_playwright() as pw:
         if state['state']=='idle' and state['can_rescan']:break
         time.sleep(0.5)
     else: raise AssertionError('Scan did not complete')
-    for name,label in [('settings-library','Harbour films'),('dashboard','Pending Tasks'),('settings-workers','Group name')]:
+    if phase=='install':
+        data=dict(id=0,locked=False,name='Night shift',number_of_workers=1,worker_event_schedules=[],tags=[])
+        assert api.post(url+'settings/worker_group/write',data=data).ok
+    groups=api.get(url+'settings/worker_groups').json()['worker_groups']
+    assert any(g['name']=='Night shift' and g['number_of_workers']==1 for g in groups)
+    for name,label in [('settings-library','Harbour films'),('dashboard','Pending Tasks'),('settings-workers','Night shift')]:
         page.goto('/unmanic/ui/'+name)
         try:
             page.get_by_text(label,exact=False).first.wait_for(timeout=20000)
             page.locator('.q-inner-loading:visible').first.wait_for(state='hidden')
             page.locator('.q-notification:visible').first.wait_for(state='hidden')
+            if name=='dashboard':page.get_by_text('There are no workers',exact=False).first.wait_for(state='hidden')
             page.evaluate('document.fonts.ready')
             page.screenshot(path='screens/'+name+'.png',animations='disabled')
         except Exception:
