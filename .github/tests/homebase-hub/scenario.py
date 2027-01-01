@@ -13,7 +13,7 @@ def verify(page,phase,fixture,version):
     res=api.post(url+action,headers={'Origin':origin},data={'password':password,'siteName':'Paper Kite'},max_redirects=0)
     assert res.ok and res.json()['ok'],res.status
     page.goto('/web/tasks/',wait_until='domcontentloaded')
-    page.wait_for_function('window.HUB && HUB.isAdmin && HUB.isAdmin() && typeof openEditor === "function"')
+    expect(page.locator('#qadd')).to_be_editable()
     def add(name):
         page.locator('#qadd').fill(name)
         with page.expect_response(lambda x:x.request.method=='POST' and x.url==origin+'/web/tasks/api.php') as saved:
