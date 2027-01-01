@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-bichon
+name: Bichon
+category: files
+version: "2.5.0"
+tagline: A searchable archive for email and attachments
+port: 6956
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bichon/logo.png
+description: |-
+  Collect email from IMAP accounts or import existing EML and MBOX files into a local archive. Browse folders, search message text and reopen old correspondence without keeping the original mailbox connected.
+
+  Use the first-login instructions in the upstream Quick Start and set a new administrator password immediately. For an offline import, create a local NoSync account first. Large archives need space for messages, attachments and the search index.
+releaseNotes: Bichon 2.5.0 improves same-origin API paths behind proxies and adds Hungarian and Greek translations.
+developer: rustmailer
+website: https://github.com/rustmailer/bichon
+repo: https://github.com/rustmailer/bichon
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/rustmailer/bichon
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bichon/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bichon/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-bichon/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
