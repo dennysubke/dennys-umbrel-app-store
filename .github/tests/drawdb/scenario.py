@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     with page.expect_popup() as popup:target.click()
     editor=popup.value
     editor.get_by_text('users',exact=True).first.wait_for()
-    editor.get_by_text('posts',exact=True).first.wait_for()
+    editor.get_by_text('blog_posts',exact=True).first.wait_for()
     editor.evaluate('document.fonts.ready')
     snap('schema')
     editor.get_by_role('button',name='Add table',exact=True).first.click()
