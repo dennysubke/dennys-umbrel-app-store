@@ -2,7 +2,7 @@ manifestVersion: 1
 id: denny-roboden
 name: Roboden
 tagline: An autonomous robotic strategy game
-icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/master/denny-roboden/logo.png
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-roboden/logo.png
 category: media
 version: "9a5d355"
 port: 8375
