@@ -1,0 +1,34 @@
+manifestVersion: "2.0"
+id: denny-sftpgo
+name: SFTPGo
+category: files
+version: "2.8.0"
+tagline: A secure file transfer server with per-user folders
+port: 6903
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sftpgo/logo.png
+description: |-
+  Create separate file spaces, set storage limits and transfer files by SFTP or in a browser. Use WebAdmin to create users and /web/client to access their files.
+
+  SFTP listens directly on TCP port 6919. It requires a separate SFTPGo user, not your Umbrel password. Keep this port on a trusted network and never forward it to the internet. The web interface stays behind Umbrel login.
+
+  SFTPGo by Nicola Murino and contributors. Corresponding source: https://github.com/drakkan/sftpgo/tree/v2.8.0
+releaseNotes: Version 2.8.0 lets one virtual folder serve different subdirectories to different users or groups and adds ML-DSA support for SSH keys.
+developer: Nicola Murino
+website: https://sftpgo.com
+repo: https://github.com/drakkan/sftpgo
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/752
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sftpgo/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sftpgo/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sftpgo/3.webp
+path: /web/admin/login
+defaultUsername: "manager"
+deterministicPassword: true
+defaultPassword: ""
