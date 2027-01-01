@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-pomodorum
+name: Pomodorum
+category: files
+version: "0.4.4"
+tagline: A focus timer with a daily agenda and task estimates
+port: 6943
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pomodorum/logo.png
+description: |-
+  Plan a work session, choose an intention and start a focus timer. Organize a project into tasks, estimate each one and check your day in the agenda. The web client stores your workspace locally on Umbrel.
+
+  Open the gear icon and choose English under Idioma de la interfaz if the app opens in Spanish. Everyone with access through your Umbrel login shares the same workspace.
+releaseNotes: Pomodorum 0.4.4 keeps the planned focus duration separate from the breathing countdown during live synchronization and corrects the breathing progress indicator.
+developer: makrron
+website: https://github.com/makrron/pomodorum
+repo: https://github.com/makrron/pomodorum
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/768
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pomodorum/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pomodorum/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pomodorum/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
