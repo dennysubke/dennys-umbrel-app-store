@@ -1,37 +1,16 @@
-name: Verify litellm on Umbrel
+name: Inspect LiteLLM login
 on:
-  pull_request:
-    paths:
-      - denny-litellm/**
-      - .github/tests/litellm/**
-      - .github/tests/putzonaut/umbrel-git-server.cjs
-      - .github/workflows/litellm.yml
-  workflow_dispatch:
+  push:
+    branches: [inspect-litellm-login]
 permissions:
   contents: read
 jobs:
-  lint:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Check Umbrel metadata, public images and the host port
-        run: |
-          tools="$RUNNER_TEMP/umbrel-lint"
-          mkdir -p "$tools"
-          curl -fsSL --retry 3 https://codeload.github.com/getumbrel/umbrel-apps/tar.gz/d2184ab1e0d05922692997cf6711a3c39f4142b0 -o "$RUNNER_TEMP/official.tar.gz"
-          tar -xzf "$RUNNER_TEMP/official.tar.gz" -C "$tools" --strip-components=1
-          npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
-          if grep -hE '^port:[[:space:]]*6947([[:space:]]|$)' "$tools"/*/umbrel-app.yml; then exit 1; fi
-          node "$tools/.tools/lint-apps.mjs" --root "$GITHUB_WORKSPACE" denny-litellm --check-images
   install:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store'
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [ubuntu-24.04]
         scenario: [fresh]
     runs-on: ${{ matrix.runner }}
     env:

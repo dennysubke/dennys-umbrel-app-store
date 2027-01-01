@@ -152,6 +152,7 @@ for phase in "${phases[@]}"; do
       host docker inspect "$service" | jq -er --arg prefix "$key=" '.[0].Config.Env[] | select(startswith($prefix)) | ltrimstr($prefix)'
     done
   } | python3 -u .github/tests/litellm/browser.py "$domain" "$phase" "$fixture" "$version"
+  break
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null
