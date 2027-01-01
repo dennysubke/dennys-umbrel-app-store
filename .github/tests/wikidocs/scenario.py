@@ -25,8 +25,11 @@ with sync_playwright() as pw:
     page.locator('#password').fill(password)
     page.locator('#password').press('Enter')
     page.wait_for_function("!!localStorage.getItem('JWT')")
+    tab=page.context.new_page()
+    tab.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    page=tab
     page.goto(origin+'/#/seedlings')
-    page.get_by_text('Rotate the trays every morning').first.wait_for()
+    page.locator('app-document-viewer article h1').filter(has_text='Seedling calendar').wait_for()
     def snap(name):
         page.evaluate('document.fonts.ready')
         assert token not in page.locator('body').inner_text()
