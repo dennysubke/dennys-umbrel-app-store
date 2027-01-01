@@ -1,0 +1,117 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-oxicloud_web_1
+      APP_PORT: 8086
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/atalayalabs/oxicloud:0.10.1@sha256:e51843bdb8967ca825bc9b14dd3a35519591b52d4f9beadedd86646129077cf6
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      OXICLOUD_SERVER_PORT: '8086'
+      OXICLOUD_SERVER_HOST: 0.0.0.0
+      OXICLOUD_STORAGE_PATH: /app/storage
+      OXICLOUD_STATIC_PATH: /app/static
+      OXICLOUD_DB_CONNECTION_STRING: postgres://library:${APP_DENNY_OXICLOUD_DB_PASSWORD:?Missing APP_DENNY_OXICLOUD_DB_PASSWORD}@db/oxicloud
+      OXICLOUD_BASE_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      OXICLOUD_COOKIE_SECURE: 'true'
+      OXICLOUD_JWT_SECRET: ${APP_DENNY_OXICLOUD_AUTH_SECRET:?Missing APP_DENNY_OXICLOUD_AUTH_SECRET}
+    user: 1001:1001
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/library:/app/storage
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8086/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /usr/local/bin/oxicloud
+    command: []
+    depends_on:
+      db:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+  db:
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - NET_RAW
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - database
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_OXICLOUD_ROOT_PASSWORD:?Missing APP_DENNY_OXICLOUD_ROOT_PASSWORD}
+      POSTGRES_DB: oxicloud
+      LIBRARY_PASSWORD: ${APP_DENNY_OXICLOUD_DB_PASSWORD:?Missing APP_DENNY_OXICLOUD_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - library
+      - -d
+      - oxicloud
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 20s
+  prepare:
+    image: ghcr.io/atalayalabs/oxicloud:0.10.1@sha256:e51843bdb8967ca825bc9b14dd3a35519591b52d4f9beadedd86646129077cf6
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - ${APP_DATA_DIR}/data/library:/app/storage
+    entrypoint:
+    - /bin/sh
+    - -ec
+    - chown 1001:1001 /app/storage
+    command: []
+networks:
+  frontend: {}
+  database:
+    internal: true
