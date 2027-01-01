@@ -27,7 +27,14 @@ def exercise(page,phase,password,shot):
         execution=request(path,data)['executionId']
         return done(lambda:request('executions/'+execution)['data']),execution
     def button(name):return page.get_by_role('button',name=name,exact=True).first
-    def visit(path):page.goto(origin+'/dashboard/'+path,wait_until='domcontentloaded')
+    def visit(path):
+        nonlocal page
+        # First sign-in can still be navigating the old tab to setup.
+        previous=page
+        page=previous.context.new_page()
+        previous.close()
+        response=page.goto(origin+'/dashboard/'+path,wait_until='load')
+        assert response and response.ok
     if phase=='install':
         page.get_by_role('button',name=re.compile('^Start fresh')).click()
         page.get_by_label('Name',exact=True).fill('Mira West')
