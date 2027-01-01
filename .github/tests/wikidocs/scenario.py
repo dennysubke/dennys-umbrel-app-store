@@ -13,6 +13,7 @@ with sync_playwright() as pw:
     credentials=dict(account=account,password=password)
     if fresh:
         assert api.post(origin+'/api/initialize',data=dict(credentials,title='Garden Journal',firstname='Robin',lastname='Reed')).status==204
+    assert api.get(origin+'/api/health').status==204
     token=api.post(origin+'/api/authenticate',data=credentials).json()['jwt']
     auth={'Authorization':'Bearer '+token}
     for path,title,note in [('/seedlings','Seedling calendar','## March  •  Start indoors\n\nSow **tomatoes** in shallow trays. Keep the soil moist until the first leaves unfold.\n\n- Label each variety\n- Rotate the trays every morning\n- Check drainage after watering\n\n## April  •  Move to the greenhouse\n\nHarden off the seedlings for a week before transplanting.'),('/soil','Soil preparation','Mix leaf compost into the soil before planting.'),('/herbs','Kitchen herbs','Basil prefers warm soil and a sunny windowsill.')]:
