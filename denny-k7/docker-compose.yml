@@ -34,7 +34,7 @@ services:
       Security__ApiKeys__HashSecret: ${APP_DENNY_K7_API_HASH_SECRET:?Missing APP_DENNY_K7_API_HASH_SECRET}
     entrypoint: ["/bin/bash", "/gateway.sh"]
     volumes:
-      - ${APP_DATA_DIR}/gateway.sh:/gateway.sh:ro
+      - ${APP_DATA_DIR}/bridge.sh.template:/gateway.sh:ro
       - ${APP_DATA_DIR}/data/server:/data
       - ${UMBREL_ROOT}/home/Downloads/K7:/media:ro
     depends_on:
