@@ -14,21 +14,23 @@ with sync_playwright() as pw:
         url.fill('http://footage:8000/AlpineTrail.mp4')
         url.press('Enter')
         name=page.get_by_role('textbox',name=re.compile('Video name')).first
-        page.wait_for_function("() => [...document.querySelectorAll('input')].some(i=>i.value.includes('AlpineTrail') && !i.value.includes('http'))",timeout=65000)
+        page.get_by_text('AlpineTrail',exact=True).first.wait_for(timeout=65000)
         name.fill('Mountain Workshop')
         name.press('Enter')
         page.get_by_text('Video Quality',exact=False).first.wait_for()
+        url.evaluate("e=>e.scrollIntoView({block:'start'})")
         snap('source')
         for label,title in [('quality','Video Quality'),('extras','Video Embedding'),('advanced','Advanced Options')]:
             target=page.locator('summary').filter(has_text=title).first
             target.click()
             target.evaluate("e=>e.scrollIntoView({block:'start'})")
             page.locator('details[open]').first.wait_for()
+            page.evaluate('Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))')
             snap(label)
             target.click()
         page.get_by_role('button',name=re.compile(r'Download$')).first.click()
         for _ in range(60):
-            if subprocess.check_output(['docker','exec','cinema-app','find','/data/videos','-type','f','-size','+100k']).strip():
+            if subprocess.check_output(['docker','exec','cinema-app','find','/data/videos','-type','f','-size','+102400c']).strip():
                 break
             time.sleep(2)
         else:
