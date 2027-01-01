@@ -1,0 +1,29 @@
+manifestVersion: "2.0"
+id: denny-relaticle
+name: Relaticle
+category: files
+version: "3.25.4"
+tagline: A CRM for companies and sales opportunities
+port: 6934
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-relaticle/logo.png
+description: Create a workspace, add companies and track deals through a sales pipeline. Sign in with the generated account from Umbrel and choose manual setup. This private installation does not send emails or provide hosted AI services.
+releaseNotes: Relaticle 3.25.4 updates its passkey dependency to prevent excessive memory use during sign-in.
+developer: Relaticle
+website: https://github.com/relaticle/relaticle
+repo: https://github.com/relaticle/relaticle
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/766
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-relaticle/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-relaticle/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-relaticle/3.webp
+path: /app/login
+defaultUsername: editor@example.org
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true

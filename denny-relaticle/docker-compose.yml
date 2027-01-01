@@ -1,0 +1,363 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-relaticle_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/relaticle/relaticle:3.25.4@sha256:7373d2712a58d5b481299c685d07b70c808cf31316472ef662eb0467c45eca88
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - db
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:6934
+      TRUSTED_HOSTS: localhost,127.0.0.1
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: relaticle
+      DB_USERNAME: relaticle
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      BROADCAST_REVERB_HOST: reverb
+      BROADCAST_REVERB_PORT: '8080'
+      BROADCAST_REVERB_SCHEME: http
+      SESSION_SECURE_COOKIE: 'true'
+      MAIL_MAILER: array
+      LOG_LEVEL: error
+      AUTORUN_ENABLED: 'true'
+      AUTORUN_LARAVEL_MIGRATION: 'true'
+      RELATICLE_FEATURE_SETUP_CONVERSATION: 'false'
+      APP_KEY: ${APP_DENNY_RELATICLE_APP_KEY:?Missing APP_DENNY_RELATICLE_APP_KEY}
+      DB_PASSWORD: ${APP_DENNY_RELATICLE_DB_PASSWORD:?Missing APP_DENNY_RELATICLE_DB_PASSWORD}
+      REVERB_APP_SECRET: ${APP_DENNY_RELATICLE_REVERB_APP_SECRET:?Missing APP_DENNY_RELATICLE_REVERB_APP_SECRET}
+      SESSION_DRIVER: redis
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/var/www/html/storage/app
+    - ${APP_DATA_DIR}/bridge.sh.template:/opt/bridge.sh.template:ro
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - http://localhost:8080/up
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/bash
+    - /opt/bridge.sh.template
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 33:33 /data
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/data
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    networks:
+    - db
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - relaticle
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      POSTGRES_USER: relaticle
+      POSTGRES_PASSWORD: ${APP_DENNY_RELATICLE_DB_PASSWORD:?Missing APP_DENNY_RELATICLE_DB_PASSWORD}
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks:
+    - db
+    volumes:
+    - ${APP_DATA_DIR}/data/redis:/data
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+  owner:
+    image: ghcr.io/relaticle/relaticle:3.25.4@sha256:7373d2712a58d5b481299c685d07b70c808cf31316472ef662eb0467c45eca88
+    stop_grace_period: 1m
+    networks:
+    - db
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:6934
+      TRUSTED_HOSTS: localhost,127.0.0.1
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: relaticle
+      DB_USERNAME: relaticle
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      BROADCAST_REVERB_HOST: reverb
+      BROADCAST_REVERB_PORT: '8080'
+      BROADCAST_REVERB_SCHEME: http
+      SESSION_SECURE_COOKIE: 'true'
+      MAIL_MAILER: array
+      LOG_LEVEL: error
+      AUTORUN_ENABLED: 'false'
+      AUTORUN_LARAVEL_MIGRATION: 'true'
+      RELATICLE_FEATURE_SETUP_CONVERSATION: 'false'
+      APP_KEY: ${APP_DENNY_RELATICLE_APP_KEY:?Missing APP_DENNY_RELATICLE_APP_KEY}
+      DB_PASSWORD: ${APP_DENNY_RELATICLE_DB_PASSWORD:?Missing APP_DENNY_RELATICLE_DB_PASSWORD}
+      REVERB_APP_SECRET: ${APP_DENNY_RELATICLE_REVERB_APP_SECRET:?Missing APP_DENNY_RELATICLE_REVERB_APP_SECRET}
+      SESSION_DRIVER: redis
+      FIRST_OWNER: ${APP_PASSWORD:?Missing APP_PASSWORD}
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/var/www/html/storage/app
+    - ${APP_DATA_DIR}/owner.php.template:/opt/owner.php.template:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      web:
+        condition: service_healthy
+    entrypoint:
+    - php
+    - /opt/owner.php.template
+  horizon:
+    image: ghcr.io/relaticle/relaticle:3.25.4@sha256:7373d2712a58d5b481299c685d07b70c808cf31316472ef662eb0467c45eca88
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - db
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:6934
+      TRUSTED_HOSTS: localhost,127.0.0.1
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: relaticle
+      DB_USERNAME: relaticle
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      BROADCAST_REVERB_HOST: reverb
+      BROADCAST_REVERB_PORT: '8080'
+      BROADCAST_REVERB_SCHEME: http
+      SESSION_SECURE_COOKIE: 'true'
+      MAIL_MAILER: array
+      LOG_LEVEL: error
+      AUTORUN_ENABLED: 'false'
+      AUTORUN_LARAVEL_MIGRATION: 'true'
+      RELATICLE_FEATURE_SETUP_CONVERSATION: 'false'
+      APP_KEY: ${APP_DENNY_RELATICLE_APP_KEY:?Missing APP_DENNY_RELATICLE_APP_KEY}
+      DB_PASSWORD: ${APP_DENNY_RELATICLE_DB_PASSWORD:?Missing APP_DENNY_RELATICLE_DB_PASSWORD}
+      REVERB_APP_SECRET: ${APP_DENNY_RELATICLE_REVERB_APP_SECRET:?Missing APP_DENNY_RELATICLE_REVERB_APP_SECRET}
+      SESSION_DRIVER: redis
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/var/www/html/storage/app
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck-horizon
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      web:
+        condition: service_healthy
+    command:
+    - php
+    - /var/www/html/artisan
+    - horizon
+  scheduler:
+    image: ghcr.io/relaticle/relaticle:3.25.4@sha256:7373d2712a58d5b481299c685d07b70c808cf31316472ef662eb0467c45eca88
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - db
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:6934
+      TRUSTED_HOSTS: localhost,127.0.0.1
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: relaticle
+      DB_USERNAME: relaticle
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      BROADCAST_REVERB_HOST: reverb
+      BROADCAST_REVERB_PORT: '8080'
+      BROADCAST_REVERB_SCHEME: http
+      SESSION_SECURE_COOKIE: 'true'
+      MAIL_MAILER: array
+      LOG_LEVEL: error
+      AUTORUN_ENABLED: 'false'
+      AUTORUN_LARAVEL_MIGRATION: 'true'
+      RELATICLE_FEATURE_SETUP_CONVERSATION: 'false'
+      APP_KEY: ${APP_DENNY_RELATICLE_APP_KEY:?Missing APP_DENNY_RELATICLE_APP_KEY}
+      DB_PASSWORD: ${APP_DENNY_RELATICLE_DB_PASSWORD:?Missing APP_DENNY_RELATICLE_DB_PASSWORD}
+      REVERB_APP_SECRET: ${APP_DENNY_RELATICLE_REVERB_APP_SECRET:?Missing APP_DENNY_RELATICLE_REVERB_APP_SECRET}
+      SESSION_DRIVER: redis
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/var/www/html/storage/app
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck-schedule
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      web:
+        condition: service_healthy
+    command:
+    - php
+    - /var/www/html/artisan
+    - schedule:work
+  reverb:
+    image: ghcr.io/relaticle/relaticle:3.25.4@sha256:7373d2712a58d5b481299c685d07b70c808cf31316472ef662eb0467c45eca88
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - db
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:6934
+      TRUSTED_HOSTS: localhost,127.0.0.1
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: relaticle
+      DB_USERNAME: relaticle
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      BROADCAST_REVERB_HOST: reverb
+      BROADCAST_REVERB_PORT: '8080'
+      BROADCAST_REVERB_SCHEME: http
+      SESSION_SECURE_COOKIE: 'true'
+      MAIL_MAILER: array
+      LOG_LEVEL: error
+      AUTORUN_ENABLED: 'false'
+      AUTORUN_LARAVEL_MIGRATION: 'true'
+      RELATICLE_FEATURE_SETUP_CONVERSATION: 'false'
+      APP_KEY: ${APP_DENNY_RELATICLE_APP_KEY:?Missing APP_DENNY_RELATICLE_APP_KEY}
+      DB_PASSWORD: ${APP_DENNY_RELATICLE_DB_PASSWORD:?Missing APP_DENNY_RELATICLE_DB_PASSWORD}
+      REVERB_APP_SECRET: ${APP_DENNY_RELATICLE_REVERB_APP_SECRET:?Missing APP_DENNY_RELATICLE_REVERB_APP_SECRET}
+      SESSION_DRIVER: redis
+    volumes:
+    - ${APP_DATA_DIR}/data/storage:/var/www/html/storage/app
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck-reverb
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      web:
+        condition: service_healthy
+    command:
+    - php
+    - /var/www/html/artisan
+    - reverb:start
+    - --host=0.0.0.0
+    - --port=8080
+networks:
+  frontend: {}
+  db:
+    internal: true
