@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-riffado
+name: Riffado
+category: ai
+version: "0.7.1"
+tagline: A recording library with transcription tools
+port: 6930
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-riffado/logo.png
+description: |-
+  Upload recordings, search your library and play audio from its waveform. Riffado, formerly OpenPlaud, can also sync recordings from a Plaud account. Transcription can run in a supported browser or through a provider you configure.
+
+  Create your local account on first launch. Skip the Plaud and AI setup steps to use local files only. External services may charge fees and receive your audio when enabled.
+releaseNotes: Riffado 0.7.1 prevents repeated delivery attempts to addresses that permanently reject transactional email.
+developer: Riffado
+website: https://github.com/riffado/riffado
+repo: https://github.com/riffado/riffado
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/riffado/riffado
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-riffado/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-riffado/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-riffado/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
