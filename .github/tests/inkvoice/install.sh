@@ -4,7 +4,6 @@ cd "$(dirname "$0")"
 python3 -m venv "$RUNNER_TEMP/probe"
 source "$RUNNER_TEMP/probe/bin/activate"
 pip install --only-binary=:all: playwright==1.62.0
-python browser.py
 docker pull ghcr.io/pigontech/inkvoice:0.9.1@sha256:d982e6e8e1258cc46b32fceff823de1efe30dc4be84c40459237a1e65b2c5a7d
 trap 'docker rm -fv inkvoice-probe >/dev/null' EXIT
 export ADMIN_PASS="$(openssl rand -hex 24)" JWT_SECRET="$(openssl rand -hex 48)"

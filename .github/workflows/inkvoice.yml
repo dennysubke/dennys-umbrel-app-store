@@ -14,3 +14,9 @@ jobs:
         with:
           persist-credentials: false
       - run: bash .github/tests/inkvoice/install.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: inkvoice-views
+          path: .github/tests/inkvoice/screens/*.png
+          if-no-files-found: error
+          retention-days: 1
