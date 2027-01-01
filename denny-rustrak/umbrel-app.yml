@@ -1,0 +1,29 @@
+manifestVersion: "2.0"
+id: denny-rustrak
+name: Rustrak
+category: developer
+version: "0.42.0"
+tagline: An error tracker for application exceptions
+port: 6931
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rustrak/logo.png
+description: Group exceptions by cause, see which releases are affected and investigate individual stack frames. Configure alerts for regressions and new issues. Umbrel login protects all routes, so event senders also need an authenticated Umbrel session.
+releaseNotes: Rustrak 0.42.0 adds GitLab repository links from stack frames and supports linking errors to GitLab issues.
+developer: Rustrak
+website: https://github.com/rustrak/rustrak
+repo: https://github.com/rustrak/rustrak
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/763
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rustrak/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rustrak/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rustrak/3.webp
+path: ""
+defaultUsername: admin@example.org
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
