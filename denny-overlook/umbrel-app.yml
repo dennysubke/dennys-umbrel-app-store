@@ -1,0 +1,39 @@
+manifestVersion: "2.0"
+id: denny-overlook
+name: Overlook
+folderAccess:
+  - id: dashboard
+    name: Dashboard configuration
+    note: Choose a private folder containing overlook.yaml and optional icons. Access is read-only. Restart after changes.
+    mounts:
+      - service: web
+        targetPath: /selected
+        readOnly: true
+category: networking
+version: "0.9.0"
+tagline: A homelab dashboard for service health and shortcuts
+port: 6902
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overlook/logo.png
+description: |-
+  See which part of your homelab needs attention. Overlook groups checks by area and lets you jump to apps and tools with a keyboard shortcut.
+
+  The starter dashboard includes documentation links. To show live data, select a dedicated folder containing overlook.yaml in the app settings and restart Overlook. Monitoring services such as Gatus are configured separately.
+releaseNotes: Overlook 0.9.0 adds Qui download and rule information, shows Beszel hubs with no systems online and reports data it cannot display.
+developer: bnlqn
+website: https://github.com/bnlqn/overlook
+repo: https://github.com/bnlqn/overlook
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/751
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overlook/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overlook/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-overlook/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
