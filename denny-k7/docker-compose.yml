@@ -1,0 +1,87 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-k7_web_1
+      APP_PORT: 7080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/kaybi-gh/k7:1.21.1@sha256:1ce8e83b2b8804f77364d7745d213efc18f02361b4be5fef810e64fccf832082
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      Database__Provider: Postgres
+      Database__Server: db
+      Database__Name: K7
+      Database__UserID: k7
+      Security__ForceHttps: 'true'
+      # Umbrel ingress can use either isolated bridge. K7 consumes only X-Forwarded-Proto.
+      Security__TrustPrivateProxies: 'true'
+      BaseUrl: https://${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing proxy port}
+      K7_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel setup token}
+      Paths__Config: /data/config
+      Paths__Metadatas: /data/metadatas
+      Paths__Logs: /data/logs
+      Paths__Transcoding: /data/transcoding
+      Database__Password: ${APP_DENNY_K7_DATABASE_PASSWORD:?Missing APP_DENNY_K7_DATABASE_PASSWORD}
+      Security__ApiKeys__HashSecret: ${APP_DENNY_K7_API_HASH_SECRET:?Missing APP_DENNY_K7_API_HASH_SECRET}
+    entrypoint: ["/bin/bash", "/gateway.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/gateway.sh:/gateway.sh:ro
+      - ${APP_DATA_DIR}/data/server:/data
+      - ${UMBREL_ROOT}/home/Downloads/K7:/media:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE]
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:7080/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_K7_PG_ADMIN:?Missing database initialization secret}
+      K7_DB_PASSWORD: ${APP_DENNY_K7_DATABASE_PASSWORD:?Missing app database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+      - ${APP_DATA_DIR}/db.sh:/docker-entrypoint-initdb.d/db.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true
