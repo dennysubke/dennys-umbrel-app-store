@@ -7,6 +7,7 @@ with sync_playwright() as pw:
     page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
     def snap(label):
         page.evaluate('document.fonts.ready')
+        page.wait_for_function("() => !document.querySelector('[data-stale=true]') && ![...document.querySelectorAll('input,summary')].some(e=>Number(getComputedStyle(e).opacity)<0.5)")
         page.screenshot(path='screens/'+label+'.png',animations='disabled')
     try:
         page.goto('/')
@@ -18,16 +19,20 @@ with sync_playwright() as pw:
         name.fill('Mountain Workshop')
         name.press('Enter')
         page.get_by_text('Video Quality',exact=False).first.wait_for()
-        url.evaluate("e=>e.scrollIntoView({block:'start'})")
+        page.locator('[data-stale="true"]').first.wait_for(state='hidden')
+        page.get_by_text('AlpineTrail',exact=True).first.evaluate("e=>e.scrollIntoView({block:'start'})")
         snap('source')
-        for label,title in [('quality','Video Quality'),('extras','Video Embedding'),('advanced','Advanced Options')]:
+        for label,title in [('extras','Video Embedding'),('advanced','Advanced Options'),('quality','Video Quality')]:
             target=page.locator('summary').filter(has_text=title).first
             target.click()
             target.evaluate("e=>e.scrollIntoView({block:'start'})")
-            page.locator('details[open]').first.wait_for()
+            text={'extras':'Embed subtitles into the video','advanced':'Remove temporary files after successful download','quality':'Select a download quality profile mode:'}[label]
+            page.get_by_text(text,exact=False).first.wait_for()
+            page.locator('[data-stale="true"]').first.wait_for(state='hidden')
             page.evaluate('Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))')
             snap(label)
             target.click()
+            page.get_by_text(text,exact=False).first.wait_for(state='hidden')
         page.get_by_role('button',name=re.compile(r'Download$')).first.click()
         for _ in range(60):
             if subprocess.check_output(['docker','exec','cinema-app','find','/data/videos','-type','f','-size','+102400c']).strip():
