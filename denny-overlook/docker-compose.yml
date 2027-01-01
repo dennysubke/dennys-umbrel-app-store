@@ -1,0 +1,91 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-overlook_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    cap_add: [CHOWN]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/tools:/tools
+    command:
+      - sh
+      - -ec
+      - |
+        chown 0:0 /tools /config
+        cp /bin/busybox /tools/.busybox.new
+        mv /tools/.busybox.new /tools/busybox
+        if [ ! -e /config/overlook.yaml ]; then
+          cat > /config/.starter <<'EOF'
+        apps:
+          - name: Overlook Guide
+            url: https://github.com/bnlqn/overlook#readme
+            description: Configuration and supported services
+          - name: Release Notes
+            url: https://github.com/bnlqn/overlook/releases
+            description: Changes in Overlook
+        EOF
+          mv /config/.starter /config/overlook.yaml
+        fi
+    logging:
+      driver: json-file
+      options: {max-size: 1m, max-file: '2'}
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    entrypoint: [/tools/busybox, sh, -ec]
+    command:
+      - |
+        if [ -f /selected/overlook.yaml ]; then
+          exec /overlook -config /selected/overlook.yaml
+        fi
+        test -f /etc/overlook/overlook.yaml
+        exec /overlook -config /etc/overlook/overlook.yaml
+    image: ghcr.io/bnlqn/overlook:0.9.0@sha256:05eb5814fc977cb3ac40559445e23085223f5ff82487ed79c9bdf9ad51d446e7
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    user: 65532:65532
+    read_only: true
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/etc/overlook:ro
+      - ${APP_DATA_DIR}/data/tools:/tools:ro
+    healthcheck:
+      test:
+        - CMD
+        - /tools/busybox
+        - wget
+        - -q
+        - -T
+        - '5'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/snapshot
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
