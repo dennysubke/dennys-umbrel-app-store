@@ -1,0 +1,106 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-litellm_web_1
+      APP_PORT: 4000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/berriai/litellm:v1.116.0@sha256:3da50b8ad7c69c7188b1da1bde3c42f0b60d87abdf4d931a374e916dfc041c31
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+      LITELLM_TELEMETRY: 'False'
+      STORE_MODEL_IN_DB: 'True'
+      UI_USERNAME: admin
+      LITELLM_MASTER_KEY: sk-${APP_DENNY_LITELLM_LITELLM_MASTER_KEY:?Missing APP_DENNY_LITELLM_LITELLM_MASTER_KEY}
+      LITELLM_SALT_KEY: ${APP_DENNY_LITELLM_LITELLM_SALT_KEY:?Missing APP_DENNY_LITELLM_LITELLM_SALT_KEY}
+      DATABASE_URL: postgresql://gateway:${APP_DENNY_LITELLM_POSTGRES_PASSWORD:?Missing
+        APP_DENNY_LITELLM_POSTGRES_PASSWORD}@db:5432/gateway
+      UI_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+    user: 65532:65532
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness',
+        timeout=4)
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    cap_drop:
+    - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+    - python3
+    - /run/start.py
+    volumes:
+    - ${APP_DATA_DIR}/start.py.template:/run/start.py:ro
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    restart: 'no'
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/store
+    command:
+    - chown
+    - 70:70
+    - /store
+    cap_add:
+    - CHOWN
+    security_opt: &id001
+    - no-new-privileges:true
+    cap_drop: &id002
+    - ALL
+  db:
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    user: 70:70
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    networks:
+    - database
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: ${APP_DENNY_LITELLM_POSTGRES_PASSWORD:?Missing APP_DENNY_LITELLM_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    tmpfs:
+    - /var/run/postgresql:uid=70,gid=70
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - gateway
+      interval: 5s
+      timeout: 4s
+      retries: 25
+    security_opt: *id001
+    cap_drop: *id002
+networks:
+  frontend: {}
+  database:
+    internal: true
