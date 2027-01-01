@@ -4,8 +4,15 @@ import datetime, secrets
 def register(api, password):
     result=api.post('/api/auth/register',data=dict(email='studio@example.org',password=password,confirmPassword=password,fullName='River Studio'))
     assert result.ok, result.status
+    result=api.post('/api/auth/login',data=dict(email='studio@example.org',password=password))
+    assert result.ok,result.status
     auth={'Authorization':'Bearer '+result.json()['token']}
-    calendars=api.get('/api/calendar',headers=auth).json()
+    response=api.get('/api/calendar',headers=auth)
+    assert response.ok, response.status
+    calendars=response.json()
+    if isinstance(calendars,dict):
+        calendars=list(calendars.values())
+    assert all(isinstance(c,dict) and 'name' in c for c in calendars)
     calendar=next(c['id'] for c in calendars if c['name']=='Personal')
     return auth,calendar
 
