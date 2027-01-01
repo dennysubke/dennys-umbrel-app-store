@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-prismarr
+name: Prismarr
+category: media
+version: "1.4.0"
+tagline: A dashboard for your media services
+port: 6923
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismarr/logo.png
+description: |-
+  See what is playing on Plex and check upcoming episodes without switching between tabs. Connect Radarr and Sonarr to manage movies and shows, then choose which sections appear on your dashboard.
+
+  Prismarr connects to services you already run. It does not include a media server or provide any media.
+releaseNotes: Live Plex sessions now show an estimated finish time for each stream.
+developer: Shoshuo
+website: https://github.com/Shoshuo/Prismarr
+repo: https://github.com/Shoshuo/Prismarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Shoshuo/Prismarr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-prismarr/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
