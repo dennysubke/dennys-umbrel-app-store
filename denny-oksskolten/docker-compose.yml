@@ -1,0 +1,85 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-oksskolten_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["sh", "-ec", "chown 1000:1000 /data /index"]
+    volumes:
+      - ${APP_DATA_DIR}/data/reader:/data
+      - ${APP_DATA_DIR}/data/index:/index
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      search:
+        condition: service_started
+    image: ghcr.io/babarot/oksskolten:0.7.2@sha256:780416e0ac781b1174d883f7bec94c229fc0026526e99e7be7bba5f032581e2f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: file:/app/data/rss.db
+      MEILI_URL: http://search:7700
+      PARSE_MAX_THREADS: '2'
+      MEILI_MASTER_KEY: ${APP_DENNY_OKSSKOLTEN_MEILI_MASTER_KEY:?Missing APP_DENNY_OKSSKOLTEN_MEILI_MASTER_KEY}
+    user: 1000:1000
+    volumes:
+      - ${APP_DATA_DIR}/data/reader:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:3000/api/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  search:
+    image: getmeili/meilisearch:v1.13.3@sha256:bed3fb650e62da53145777204891159242f6ea4ce69e215b36223af4aa64a0ae
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MEILI_MASTER_KEY: ${APP_DENNY_OKSSKOLTEN_MEILI_MASTER_KEY:?Missing APP_DENNY_OKSSKOLTEN_MEILI_MASTER_KEY}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: 'true'
+      MEILI_DB_PATH: /meili_data/data.ms
+    volumes:
+      - ${APP_DATA_DIR}/data/index:/meili_data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  backend:
+    internal: true
