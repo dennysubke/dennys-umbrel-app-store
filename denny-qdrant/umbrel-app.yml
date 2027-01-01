@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-qdrant
+name: Qdrant
+category: developer
+version: "1.21.0"
+tagline: A vector database with a built-in search console
+port: 6944
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdrant/logo.png
+description: |-
+  Store vectors alongside metadata and find similar records in the Qdrant dashboard. Create a collection, choose a vector size and distance metric, then insert your own points in the console. Inspect payloads, compare neighbors and visualize clusters.
+
+  This single-node workspace uses your Umbrel login. Everyone with access has full database administration rights. There is no separate API port for external clients.
+releaseNotes: Qdrant 1.21.0 enables PiPNN by default for HNSW index construction and adds indexing effort and algorithm controls.
+developer: Qdrant
+website: https://github.com/qdrant/qdrant
+repo: https://github.com/qdrant/qdrant
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/qdrant/qdrant
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdrant/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdrant/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-qdrant/3.webp
+path: /dashboard
+defaultUsername: ""
+defaultPassword: ""
