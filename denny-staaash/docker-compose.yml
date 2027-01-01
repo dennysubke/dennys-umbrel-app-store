@@ -1,0 +1,151 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-staaash_web_1
+      APP_PORT: 2113
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/itsmeares/staaash:v2.3.1@sha256:81b885c0a0c0d502effbdab669619cd7a4a1ba07efcff3925ed9b7a0521670bd
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DB_DATABASE_NAME: staaash
+      DB_USERNAME: staaash
+      NODE_ENV: production
+      PORT: '2113'
+      SECURE_COOKIES: 'true'
+      STAAASH_PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing
+        port}
+      UPLOAD_LOCATION: /data/files
+      DB_PASSWORD: ${APP_DENNY_STAAASH_DB_PASSWORD:?Missing APP_DENNY_STAAASH_DB_PASSWORD}
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/files:/data/files
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:2113/api/health/live
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    cap_drop:
+    - ALL
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 1000:1000 /mnt/files && chown 70:70 /mnt/postgres
+    volumes:
+    - ${APP_DATA_DIR}/data/files:/mnt/files
+    - ${APP_DATA_DIR}/data/postgres:/mnt/postgres
+  db:
+    cap_drop:
+    - ALL
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_STAAASH_ROOT_PASSWORD:?Missing APP_DENNY_STAAASH_ROOT_PASSWORD}
+      DB_PASSWORD: ${APP_DENNY_STAAASH_DB_PASSWORD:?Missing APP_DENNY_STAAASH_DB_PASSWORD}
+      POSTGRES_DB: staaash
+    healthcheck:
+      interval: 5s
+      retries: 20
+      start_period: 20s
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - staaash
+      - -d
+      - staaash
+      timeout: 4s
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    logging:
+      driver: json-file
+      options:
+        max-file: '3'
+        max-size: 10m
+    networks:
+    - database
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    stop_grace_period: 1m
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    user: 70:70
+    tmpfs:
+    - /var/run/postgresql:uid=70,gid=70
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+  worker:
+    image: ghcr.io/itsmeares/staaash:v2.3.1@sha256:81b885c0a0c0d502effbdab669619cd7a4a1ba07efcff3925ed9b7a0521670bd
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DB_DATABASE_NAME: staaash
+      DB_USERNAME: staaash
+      NODE_ENV: production
+      UPLOAD_LOCATION: /data/files
+      DB_PASSWORD: ${APP_DENNY_STAAASH_DB_PASSWORD:?Missing APP_DENNY_STAAASH_DB_PASSWORD}
+    user: 1000:1000
+    volumes:
+    - ${APP_DATA_DIR}/data/files:/data/files
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      web:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    cap_drop:
+    - ALL
+    command:
+    - node
+    - /worker/dist/index.js
+networks:
+  frontend:
+    internal: true
+  database:
+    internal: true

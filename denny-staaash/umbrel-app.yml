@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-staaash
+name: Staaash
+category: files
+version: "2.3.1"
+tagline: A private file workspace with activity history and space cleanup
+port: 6961
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-staaash/logo.png
+description: |-
+  Organize your work in folders, trace recent uploads and review files that take up the most space. Recover misplaced folders from the trash before their retention period ends.
+
+  Open Staaash through Umbrel to create the owner account. This installation is for the private web interface. Share links remain behind Umbrel login. External clients, remote storage and third-party sign-in are not configured.
+releaseNotes: Version 2.3.1 corrects two share-link visibility issues and improves recovery of damaged files from backups.
+developer: itsmeares
+website: https://staaash.org
+repo: https://github.com/itsmeares/staaash
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/781
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-staaash/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-staaash/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-staaash/3.webp
+path: /
+defaultUsername: ""
+defaultPassword: ""
