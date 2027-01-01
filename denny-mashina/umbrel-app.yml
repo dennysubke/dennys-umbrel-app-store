@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-mashina
+name: MASHINA
+category: files
+version: "1.24.0"
+tagline: A vehicle logbook for fuel, repairs and running costs
+port: 6949
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mashina/logo.png
+description: |-
+  Add your car and its first odometer reading, then record fuel stops, service invoices and maintenance reminders. Compare running costs across vehicles and keep documents with each car.
+
+  Use the password displayed by Umbrel as the one-time setup code. Choose a separate owner name and a different password for future visits. The demo garage uses temporary fictional data. Back up the entire garage before importing records. The server runs on an internal network without external notification services.
+releaseNotes: Initial community package for MASHINA 1.24.0 with secure session cookies and a private persistent garage.
+developer: MASHINA contributors
+website: https://kosavan.github.io/mashina/
+repo: https://github.com/kosavan/mashina
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/kosavan/mashina
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mashina/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mashina/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mashina/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
