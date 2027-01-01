@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-hometube
+name: HomeTube
+category: media
+version: "2.16.0"
+tagline: A video downloader for your home media library
+port: 6922
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometube/logo.png
+description: |-
+  Organize videos that you own or have permission to save. Give a clip a name, choose a quality profile and decide whether to include subtitles and chapter markers.
+
+  Finished files appear in Downloads/HomeTube. Use only trusted sources and keep the app behind your Umbrel login. Do not supply personal browser profiles or session cookies.
+releaseNotes: Version 2.16.0 restricts output paths to the destination folder and fixes two issues that could allow writes outside it.
+developer: EgalitarianMonkey
+website: https://github.com/EgalitarianMonkey/hometube
+repo: https://github.com/EgalitarianMonkey/hometube
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/754
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometube/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometube/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-hometube/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

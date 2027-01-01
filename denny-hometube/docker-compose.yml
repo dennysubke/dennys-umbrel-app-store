@@ -1,0 +1,78 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-hometube_web_1
+      APP_PORT: 8501
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - ${UMBREL_ROOT}/data/storage/downloads/HomeTube:/exchange
+      - ${APP_DATA_DIR}/data/tmp:/workspace
+    command:
+      - sh
+      - -ec
+      - |
+        owner=$$(stat -c '%u:%g' /exchange)
+        entries=$$(ls -A /exchange)
+        if [ "$$owner" = '0:0' ] && [ -z "$$entries" ]; then
+          chown 1000:1000 /exchange
+        fi
+        chown 1000:1000 /workspace
+    logging:
+      driver: json-file
+      options: {max-size: 1m, max-file: '2'}
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    command: ["python", "-m", "streamlit", "run", "app/main.py", "--server.headless=true", "--server.address=0.0.0.0", "--server.enableCORS=true", "--server.enableXsrfProtection=true"]
+    image: ghcr.io/egalitarianmonkey/hometube:2.16.0@sha256:82b94bc3281853ee4f94fbb6789c286ab4b401973a0074d16375ed7fde2d3930
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      UI_LANGUAGE: en
+      VIDEOS_FOLDER: /data/videos
+      TMP_DOWNLOAD_FOLDER: /data/tmp
+      STREAMLIT_BROWSER_SERVER_ADDRESS: ${DEVICE_DOMAIN_NAME}
+      STREAMLIT_BROWSER_SERVER_PORT: '6922'
+      YTDLP_UNSAFE_CUSTOM_ARGS: 'false'
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/tmp:/data/tmp
+      - ${UMBREL_ROOT}/data/storage/downloads/HomeTube:/data/videos
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8501/_stcore/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
