@@ -9,7 +9,10 @@ def verify(page, phase, fixture, version):
     page.wait_for_function('window.app && window.config && window.config.csrf_token')
     page.fill('#username','admin')
     page.fill('#password',password)
-    page.click('#login')
+    with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/login')) as auth:
+        page.click('#login')
+    print('Login HTTP status:',auth.value.status,'cookie issued:',bool(auth.value.header_values('set-cookie')))
+    assert auth.value.ok
     page.wait_for_function('window.app && Number(app.user.uid)>0')
     title='A repair café for the neighborhood'
     if create:

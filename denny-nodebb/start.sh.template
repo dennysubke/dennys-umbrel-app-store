@@ -10,6 +10,7 @@ if [ ! -s "$CONFIG" ]; then
   test -s "$CONFIG"
 fi
 unset NODEBB_ADMIN_PASSWORD NODEBB_DB_PASSWORD
+node /opt/proxy.cjs
 if [ ! -s build/public/nodebb.min.js ]; then
   echo 'Compiling forum assets'
   ./nodebb build --config="$CONFIG"

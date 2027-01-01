@@ -37,6 +37,7 @@ services:
       - ${APP_DATA_DIR}/data/config:/opt/config
       - ${APP_DATA_DIR}/data/uploads:/usr/src/app/public/uploads
       - ${APP_DATA_DIR}/start.sh.template:/opt/start.sh:ro
+      - ${APP_DATA_DIR}/proxy.cjs.template:/opt/proxy.cjs:ro
     healthcheck:
       test:
         - CMD
