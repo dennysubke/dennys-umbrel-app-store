@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-part-db_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: jbtronics/part-db1:2.22.5@sha256:9dcdf6da71e5c16767ad19f8687acef9365eb1624408034b1cffd2836368e8db
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_URL: sqlite:///%kernel.project_dir%/var/db/app.db
+      DATABASE_SQLITE_ENFORCE_FOREIGN_KEYS: '1'
+      DEFAULT_LANG: en
+      ALLOW_ATTACHMENT_DOWNLOADS: '0'
+      USE_GRAVATAR: '0'
+      TRUSTED_PROXIES: 127.0.0.1,REMOTE_ADDR
+      APP_SECRET: ${APP_DENNY_PART_DB_APP_SECRET:?Missing APP_DENNY_PART_DB_APP_SECRET}
+      FIRST_ADMIN: ${APP_PASSWORD:?Missing APP_PASSWORD}
+    command: ["sh", "/bootstrap"]
+    volumes:
+      - ${APP_DATA_DIR}/bootstrap.sh.template:/bootstrap:ro
+      - ${APP_DATA_DIR}/data/database:/var/www/html/var/db
+      - ${APP_DATA_DIR}/data/uploads:/var/www/html/uploads
+      - ${APP_DATA_DIR}/data/media:/var/www/html/public/media
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - 'exit(@file_get_contents(''http://127.0.0.1/en/login'') === false ? 1 : 0);'
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
