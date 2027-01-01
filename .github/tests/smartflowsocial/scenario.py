@@ -1,0 +1,73 @@
+import json,re,secrets,subprocess
+from playwright.sync_api import expect
+
+def signer(page,origin,secret):
+    def respond(source,event=None):
+        if source['frame']!=page.main_frame or not page.url.startswith(origin+'/'):raise ValueError('Origin')
+        if event is not None:
+            lines=event['content'].splitlines()
+            if event['kind']!=27235 or event['tags'] or len(lines)!=6 or lines[2]!='Origin: '+origin or lines[4]!='Purpose: login':raise ValueError('Login only')
+        js="""import {getPublicKey,finalizeEvent} from 'nostr-tools/pure';import fs from 'node:fs';
+        let [hex,event]=JSON.parse(fs.readFileSync(0,'utf8'));let key=Buffer.from(hex,'hex');
+        console.log(JSON.stringify(event?finalizeEvent(event,key):getPublicKey(key)))"""
+        p=subprocess.run(['docker','exec','-i','web','node','--input-type=module','-e',js],capture_output=True,text=True,input=json.dumps([secret,event]),timeout=15)
+        if p.returncode:raise ValueError('Ephemeral signer failed')
+        return json.loads(p.stdout)
+    page.expose_binding('fixtureSign',respond)
+    page.add_init_script("if(location.origin==="+json.dumps(origin)+"){window.nostr={getPublicKey:()=>window.fixtureSign(null),signEvent:e=>window.fixtureSign(e)}}")
+
+def login(page,origin,secret):
+    signer(page,origin,secret)
+    page.goto(origin+'/login',wait_until='domcontentloaded')
+    ext=page.get_by_role('button',name=re.compile('Browser Extension',re.I))
+    expect(ext).to_be_enabled(timeout=18000)
+    with page.expect_response(lambda r:r.url==origin+'/auth/nostr/verify' and r.request.method=='POST',timeout=30000) as verification:
+        ext.click()
+    assert verification.value.ok,verification.value.status
+    page.wait_for_url(origin+'/dashboard**',timeout=30000)
+
+from browser import launch,sync_playwright
+import socket,threading,socketserver,select
+class Bridge(socketserver.BaseRequestHandler):
+    def handle(self):
+        with socket.create_connection(('172.26.31.10',3000)) as upstream:
+            a=self.request
+            while True:
+                ready=select.select([a,upstream],[],[],45)[0]
+                if not ready:return
+                for src in ready:
+                    data=src.recv(65536)
+                    if not data:return
+                    (a if src is upstream else upstream).sendall(data)
+
+origin='http://localhost:6962'
+with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_playwright() as pw:
+    server.daemon_threads=True
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=launch(pw)
+    page=browser.new_page(base_url=origin,locale='en-US',viewport={'width':1500,'height':930},device_scale_factor=2,reduced_motion='reduce',service_workers='block')
+    page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
+    page.route_web_socket('**/*',lambda ws:ws.close())
+    page.on('response',lambda r:print('Local auth',r.status) if '/auth/nostr/' in r.url else None)
+    try:
+        login(page,origin,secrets.token_hex(32))
+    except Exception as exc:
+        print('Login check:',type(exc).__name__,'buttons',page.get_by_role('button').count())
+        raise SystemExit(1) from None
+    print('Signed login confirmed')
+    for caption in ['Vinyl night starts at seven','Bring your headphones on Friday','The studio doors are open']:
+        res=page.request.post(origin+'/dashboard/compose',headers={'Origin':origin},form={'_action':'save-draft','content':caption},max_redirects=0)
+        print('Draft',res.status,'confirmation',b'draftSaved' in res.body())
+    for route in ['drafts','compose?type=poll','compose?type=thread','templates','queues','settings','calendar','compose?type=article']:
+        key=route.split('=')[-1]
+        res=page.goto('/dashboard/'+route,wait_until='domcontentloaded')
+        print(key,res.status)
+        if not res.ok:continue
+        try:
+            page.locator('main:visible').first.wait_for(timeout=5000)
+            if key=='drafts':page.get_by_text('Vinyl night',exact=False).first.wait_for(timeout=6000)
+        except Exception:print('Check UI',key)
+        page.evaluate('document.fonts.ready')
+        if page.locator('input[type=password]:visible').count() or re.search(r'(?:nsec1|npub1|[a-f0-9]{64})',page.locator('body').inner_text()):continue
+        page.screenshot(path='screens/'+key+'.png',animations='disabled')
+    browser.close();server.shutdown()
