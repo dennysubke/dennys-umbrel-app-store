@@ -1,0 +1,23 @@
+name: Check BookLogr library and progress
+on:
+  push:
+    branches: [probe-booklogr-1120]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash .github/tests/booklogr/install.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: booklogr-views
+          path: .github/tests/booklogr/screens/*.png
+          if-no-files-found: error
+          retention-days: 1
