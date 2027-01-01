@@ -143,7 +143,10 @@ for phase in "${phases[@]}"; do
   backend=$(host docker inspect "$service" | jq -er '.[0].NetworkSettings.Networks | keys | select(length==2) | .[] | select(endswith("_backend"))')
   host docker network inspect "$backend" | jq -e '.[0].Internal' >/dev/null
   if [[ $version == "$target" ]]; then
-    expected=$(host docker inspect "$service" | jq -er '.[0].NetworkSettings.Networks | [.[] | .Gateway] | sort | join(",")')
+    # Internal endpoints have no default gateway. Inspect the bridge IPAM, not endpoint routes.
+    mapfile -t nets < <(host docker inspect "$service" | jq -r '.[0].NetworkSettings.Networks | keys[]')
+    [[ ${#nets[@]} == 2 ]]
+    expected=$(host docker network inspect "${nets[@]}" | jq -er '[.[].IPAM.Config[].Gateway | select(. != null and contains(":")==false)] | unique | select(length==2) | join(",")')
     actual=$(host docker exec -u 911:911 "$service" bash -ec 'while IFS= read -r -d "" item; do case "$item" in Security__KnownProxies__*) echo "${item#*=}";; esac; done < /proc/1/environ' | sort | paste -sd,)
     [[ -n $expected && $expected == "$actual" ]]
   fi
