@@ -1,0 +1,148 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-smartflowsocial_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/smartflowsocial/smartflowsocial:v1.1.0@sha256:8f070f6530f986ddd76f7eb9b94e17404ce3cf5602b6a187a6b1a1db9a7f8fdb
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - database
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      SFS_DEPLOYMENT_MODE: self_hosted
+      APP_URL: https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT:?Missing port}
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${APP_DENNY_SMARTFLOWSOCIAL_SESSION_SECRET:?Missing APP_DENNY_SMARTFLOWSOCIAL_SESSION_SECRET}
+      CRON_SECRET: ${APP_DENNY_SMARTFLOWSOCIAL_CRON_SECRET:?Missing APP_DENNY_SMARTFLOWSOCIAL_CRON_SECRET}
+      DATABASE_URL: postgresql://smartflow:${APP_DENNY_SMARTFLOWSOCIAL_DB_PASSWORD:?Missing APP_DENNY_SMARTFLOWSOCIAL_DB_PASSWORD}@db:5432/smartflow
+    user: 1000:1000
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 999:999 /mnt/postgres /mnt/redis
+    volumes:
+    - ${APP_DATA_DIR}/data/redis:/mnt/redis
+    - ${APP_DATA_DIR}/data/postgres:/mnt/postgres
+  db:
+    cap_drop:
+    - ALL
+    environment:
+      POSTGRES_PASSWORD: ${APP_DENNY_SMARTFLOWSOCIAL_ROOT_PASSWORD:?Missing APP_DENNY_SMARTFLOWSOCIAL_ROOT_PASSWORD}
+      DB_PASSWORD: ${APP_DENNY_SMARTFLOWSOCIAL_DB_PASSWORD:?Missing APP_DENNY_SMARTFLOWSOCIAL_DB_PASSWORD}
+      POSTGRES_DB: smartflow
+    healthcheck:
+      interval: 5s
+      retries: 20
+      start_period: 20s
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - smartflow
+      - -d
+      - smartflow
+      timeout: 4s
+    image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    logging:
+      driver: json-file
+      options:
+        max-file: '3'
+        max-size: 10m
+    networks:
+    - database
+    restart: on-failure
+    security_opt:
+    - no-new-privileges:true
+    stop_grace_period: 1m
+    volumes:
+    - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    - ${APP_DATA_DIR}/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    user: 999:999
+    tmpfs:
+    - /var/run/postgresql:uid=999,gid=999
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+  redis:
+    user: 999:999
+    networks:
+    - database
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-file: '3'
+        max-size: 10m
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    restart: on-failure
+    stop_grace_period: 1m
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    - --maxmemory-policy
+    - noeviction
+    volumes:
+    - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 5s
+      timeout: 4s
+      retries: 20
+networks:
+  frontend: {}
+  database:
+    internal: true
