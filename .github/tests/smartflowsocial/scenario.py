@@ -58,7 +58,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
     sql = """UPDATE "User" SET "nostrProfile" = jsonb_build_object('name','Needle Room') WHERE (SELECT COUNT(*) FROM "User")=1;"""
     result=subprocess.run(['docker','exec','-i','postgres','psql','-X','-v','ON_ERROR_STOP=1','-U','smartflow','-d','smartflow'],input=sql,text=True,capture_output=True,check=True)
     assert 'UPDATE 1' in result.stdout
-    for route in ['compose?type=poll']:
+    for route in ['compose?type=thread','templates/new/post','compose?type=article']:
         key=route.split('=')[-1].replace('/','-')
         res=page.goto('/dashboard/'+route,wait_until='domcontentloaded')
         print(key,res.status)
@@ -84,7 +84,14 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
         except Exception as e: print('Inspect fields',key,type(e).__name__)
         page.evaluate('document.fonts.ready')
         for label,value in fields[key]:expect(page.get_by_placeholder(label,exact=False).first).to_have_value(value)
-        expect(page.get_by_text('Midnight Brass',exact=True).last).to_be_visible(timeout=7000)
+        if key=='thread':
+            expect(page.get_by_text('Your post preview will appear here.',exact=True)).to_have_count(0,timeout=9000)
+        if key=='article':
+            ed=page.locator('.ProseMirror[contenteditable=true]').first
+            ed.click(timeout=10000)
+            page.keyboard.insert_text('We start every Friday with a blind listen. Today the first clue was a muted trumpet, followed by a bass line nobody could sit still for.')
+            expect(ed).to_contain_text('muted trumpet')
+        page.locator('main').first.click(position={'x':4,'y':5})
         sensitive=re.search(r'(nsec1)|(npub1)|([a-f0-9]{64})',page.locator('body').inner_text())
         if page.locator('input[type=password]:visible').count() or sensitive:
             print('Excluded private view',key,sensitive.lastindex if sensitive else 0)
