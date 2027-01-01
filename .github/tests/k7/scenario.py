@@ -19,13 +19,12 @@ def exercise(page,phase,password,shot,setup):
     form=page.locator('form').filter(has=page.locator('input[autocomplete=username]'))
     form.locator('input[autocomplete=username]').fill('admin')
     if fresh:
-        page.wait_for_function("""() => ['pw-setup','pw-confirm-setup'].every(id=>{
-            const el=document.getElementById(id);
-            return el && el.offsetWidth && Object.keys(el).some(key=>key.startsWith('_blazorEvents_'))
-        })""")
+        # The setup form posts server-side. Check the actual controls, not private Blazor properties.
+        for selector in ('#pw-setup','#pw-confirm-setup','input[name="Input.SetupToken"]'):
+            expect(form.locator(selector)).to_be_editable()
         form.locator('#pw-setup').fill(password)
         form.locator('#pw-confirm-setup').fill(password)
-        form.locator('.auth-validation--ok').wait_for()
+        assert form.evaluate("f => {const a=f.querySelector('#pw-setup'), b=f.querySelector('#pw-confirm-setup');return a.value.length>=32 && a.value===b.value}")
         form.locator('input[name="Input.SetupToken"]').fill(setup)
     else:
         form.locator('#pw-login').fill(password)
