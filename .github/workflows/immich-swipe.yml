@@ -1,0 +1,23 @@
+name: Check Immich Swipe with disposable photos
+on:
+  push:
+    branches: [probe-immich-swipe-10]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash .github/tests/immich-swipe/install.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: immich-swipe-views
+          path: .github/tests/immich-swipe/screens/*.png
+          if-no-files-found: error
+          retention-days: 1
