@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-rss-bridge
+name: RSS-Bridge
+category: media
+version: '2026-12-19'
+tagline: A feed generator for sites without RSS
+port: 6925
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rss-bridge/logo.png
+description: |-
+  Follow new releases from a GitHub repository or turn featured Wikipedia articles into a feed. Search for a bridge, choose the fields to include and generate a feed in your preferred format. FeedMerge can also combine several sources and remove duplicate items.
+
+  Umbrel authentication stays enabled. Readers that cannot sign in through Umbrel cannot refresh protected feed URLs on their own.
+releaseNotes: This release requires PHP 8.2 and moves logging options into the configuration file.
+developer: RSS-Bridge
+website: https://github.com/RSS-Bridge/rss-bridge
+repo: https://github.com/RSS-Bridge/rss-bridge
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/RSS-Bridge/rss-bridge
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rss-bridge/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rss-bridge/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-rss-bridge/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
