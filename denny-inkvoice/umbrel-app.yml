@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-inkvoice
+name: Inkvoice
+category: finance
+version: "0.9.1"
+tagline: An invoicing app for quotes, payments and expenses
+port: 6951
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inkvoice/logo.png
+description: |-
+  Turn a quote into an invoice, record partial payments and see which customers still owe you money. Keep expenses alongside your sales and export invoices as PDFs.
+
+  Sign in as admin with the password shown by Umbrel. Set your business details and currency before issuing your first invoice. The Umbrel login protects all routes, including customer links and callbacks. Share exported PDFs instead of public links.
+releaseNotes: Inkvoice 0.9.1 fixes permission issues involving administrator roles, customer links and API tokens. This community package uses the unmodified upstream image on AMD64 and ARM64.
+developer: Inkvoice Contributors
+website: https://inkvoice.app
+repo: https://github.com/pigontech/inkvoice
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/737
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inkvoice/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inkvoice/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-inkvoice/3.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: ""
