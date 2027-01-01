@@ -1,0 +1,91 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-mediarium_web_1
+      APP_PORT: 8264
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/rdborg/mediarium:4.2.3@sha256:d5289da0c20cad104afeca79da5792ea2ad7d854bf1d592db0727fd9c308b296
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DOWNLOADS_DIR: /data/downloads
+      MOVIES_DIR: /data/movies
+      TV_DIR: /data/tv
+      MUSIC_DIR: /data/music
+      EBOOKS_DIR: /data/ebooks
+      AUDIOBOOKS_DIR: /data/audiobooks
+      OTHER_DIR: /data/other
+      MEDIARIUM_DISABLE_STATS: '1'
+      MEDIARIUM_ADMIN_USERNAME: curator
+      TZ: Etc/UTC
+      CONFIG_DIR: /config
+      MEDIARIUM_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing curator password}
+    user: 1000:1000
+    read_only: true
+    tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/config
+    - ${APP_DATA_DIR}/data/media:/data
+    - ${APP_DATA_DIR}/ingress.sh.template:/ingress.sh:ro
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -T
+      - '5'
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8264/api/version
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    entrypoint:
+    - /bin/sh
+    - /ingress.sh
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    restart: 'no'
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+    - ${APP_DATA_DIR}/data/config:/config
+    - ${APP_DATA_DIR}/data/media:/data
+    command:
+    - chown
+    - 1000:1000
+    - /config
+    - /data
+networks:
+  frontend: {}

@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-mediarium
+name: Mediarium
+category: media
+version: "4.2.3"
+tagline: A home library for movies, shows, music and books
+port: 6878
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mediarium/logo.png
+description: |-
+  Organize movies, TV shows, music, ebooks and audiobooks in one catalog. Turn media types on or off, add books by hand and choose how imports handle existing files.
+
+  Open Mediarium through Umbrel, sign in as curator with the password shown by Umbrel and complete setup. Use only material you have the right to access. No indexer or external media server is required for manual cataloging.
+releaseNotes: Version 4.2.3 adds optional Soulseek searches for music and lets you choose how long a download waits in a remote queue.
+developer: rdborg
+website: https://mediarium.app
+repo: https://github.com/rdborg/Mediarium
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/750
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mediarium/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mediarium/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mediarium/3.webp
+path: ""
+defaultUsername: "curator"
+deterministicPassword: true
+defaultPassword: ""
