@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-homelab-diagram
+name: Homelab Diagram
+category: networking
+version: "0.7.0"
+tagline: A visual network editor for switch ports, VLANs and virtual machines
+port: 6952
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homelab-diagram/logo.png
+description: |-
+  Draw the path from your router to a virtual machine, then switch to Inventory to check each address and network. Load the example lab to try different cable layouts and export an image with private details hidden.
+
+  Diagrams autosave in this browser only. Download a .homelab.json project before clearing browser data or moving to another device. Umbrel backups do not include browser storage.
+releaseNotes: Version 0.7.0 adds custom cards, multiple IP addresses per device, shared Wi-Fi names, patch panels and custom links and ports.
+developer: Goblinmine
+website: https://goblinmine.github.io/homelab-diagram/
+repo: https://github.com/Goblinmine/homelab-diagram
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/738
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homelab-diagram/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homelab-diagram/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homelab-diagram/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
