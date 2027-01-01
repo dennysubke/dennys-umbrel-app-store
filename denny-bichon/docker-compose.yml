@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-bichon_web_1
+      APP_PORT: 15630
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: rustmailer/bichon:2.5.0@sha256:b2c6dbba816d473f0be05dc7ad4804b7186e2f90274f9a8683395ae1bd02fa26
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      BICHON_ROOT_DIR: /data
+      BICHON_ENCRYPT_PASSWORD: ${APP_DENNY_BICHON_BICHON_ENCRYPT_PASSWORD:?Missing APP_DENNY_BICHON_BICHON_ENCRYPT_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - --max-time
+        - '4'
+        - http://127.0.0.1:15630/api/status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
