@@ -1,0 +1,37 @@
+manifestVersion: "2.0"
+id: denny-neo4j
+name: Neo4j Community
+category: developer
+version: "2026.11.0"
+tagline: A graph database with an interactive Cypher workspace
+port: 6963
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neo4j/logo.png
+description: |-
+  Explore relationships as a graph, inspect individual nodes, and compare query plans in Neo4j Browser. The Community edition stores your graphs on your Umbrel.
+
+  Use the HTTPS app address and the Neo4j credentials shown by Umbrel. Choose bolt+s with the same hostname and port as the app. No separate database port is exposed.
+releaseNotes: |-
+  Initial community package of Neo4j 2026.11.0 with a private database network.
+
+  https://github.com/neo4j/neo4j/tree/2026.11.0
+developer: Neo4j
+website: https://neo4j.com
+repo: https://github.com/neo4j/docker-neo4j
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/783
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neo4j/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neo4j/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neo4j/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neo4j/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-neo4j/5.webp
+path: /browser/
+defaultUsername: neo4j
+deterministicPassword: true
+defaultPassword: ""
