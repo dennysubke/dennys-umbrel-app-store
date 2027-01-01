@@ -6,7 +6,7 @@ def register(api, password):
     assert result.ok, result.status
     result=api.post('/api/auth/login',data=dict(email='studio@example.org',password=password))
     assert result.ok,result.status
-    auth={'Authorization':'Bearer '+result.json()['token']}
+    auth={'Content-Type':'application/json','Authorization':'Bearer '+result.json()['token']}
     response=api.get('/api/calendar',headers=auth)
     assert response.ok, response.status
     calendars=response.json()
