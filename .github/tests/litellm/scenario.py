@@ -22,17 +22,17 @@ def verify(page,phase,fixture,version):
     from urllib.parse import urlsplit
     from playwright.sync_api import TimeoutError
     def kind(url):
-        path=urlsplit(url).path
-        return path if path in ('/ui/','/ui/login','/ui/login/','/','/login','/app-auth') else ('asset' if '_next' in path else 'other')
-    errors=set()
-    page.on('response', lambda x: errors.add((kind(x.url),x.status)) if x.status>=300 else None)
-    page.on('pageerror',lambda e: errors.add(('JS',type(e).__name__)))
-    page.on('requestfailed',lambda req:errors.add((kind(req.url),req.resource_type)))
-    for path in ['/ui/login/','/ui/','/ui/login','/ui/teams/']:
-        try:
-            res=page.goto(path,wait_until='domcontentloaded')
-            try: page.locator('input[autocomplete=username]:visible').wait_for(timeout=15000)
-            except TimeoutError: pass
-            print('Observed',path,res.status,kind(page.url),page.locator('input:visible').count(),page.locator('input[type=password]:visible').count(),page.locator('input[autocomplete=username]:visible').count(),len(page.locator('body').inner_text()),sorted(errors,key=str))
-        except Exception as exc: print('Observed',path,type(exc).__name__,sorted(errors,key=str))
-        errors.clear()
+        u=urlsplit(url)
+        return (u.scheme,'same' if u.netloc==urlsplit(origin).netloc else 'other','/'.join(x if x in {'ui','login','api','config','litellm','litellm-asset-prefix','_next','static','app-auth','favicon.ico','.well-known','litellm-ui-config','runtime-config','sso','auth','assets','get','health','logo.png','logo','public','server_root_path'} else '_' for x in u.path.split('/')[:6]))
+    seen=set()
+    page.on('response', lambda x: seen.add((kind(x.url),x.status,x.request.resource_type)) if x.request.resource_type in ('document','fetch','xhr') or x.status>=300 else None)
+    page.on('requestfailed',lambda req:seen.add((kind(req.url),0,req.resource_type)))
+    page.on('console',lambda msg:print('Browser category',msg.type,[s for s in ['cookie','CSP','CORS','Content Security','Mixed Content','chunk','fetch','404','failed','redirect','network','TypeError','SyntaxError','loading','blocked','policy'] if s.lower() in msg.text.lower()]) if msg.type=='error' else None)
+    for path in ['/ui/login/','/ui/']:
+        page.goto(path,wait_until='domcontentloaded')
+        try: page.locator('input[autocomplete=username]:visible').wait_for(timeout=20000)
+        except TimeoutError: pass
+        text=page.locator('body').inner_text().lower()
+        allowed='welcome enter password login denied authentication required access blocked user gateway missing valid failed not found error application client server exception loading litellm page proxy javascript something wrong could connection secure credentials please enable cookie cookies admin local http dns domain authorized 404 401 403 502 internal bad invalid endpoint unavailable disabled host configured ui dashboard environment api docs token master key database connected sign in url connecting retry try again open settings browser check console details'.split()
+        print('Observed',path,[x if x in allowed else '_' for x in re.findall('[a-z0-9]+',text)[:24]],sorted(seen),page.locator('input:visible').count())
+        seen.clear()
