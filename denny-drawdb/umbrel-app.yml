@@ -1,0 +1,28 @@
+manifestVersion: "2.0"
+id: denny-drawdb
+name: drawDB
+category: developer
+version: "1.9.0"
+tagline: A visual database schema editor and SQL generator
+port: 6933
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drawdb/logo.png
+description: Start from a template, add tables and connect columns to design a database. Generate SQL from the diagram. This standalone editor saves work in the current browser, not on the Umbrel server. Export diagrams before clearing site data or switching devices.
+releaseNotes: drawDB 1.9.0 can build a diagram from metadata you paste into File → Import from database. Run the provided read-only query yourself in your database client.
+developer: drawDB
+website: https://github.com/drawdb-io/drawdb
+repo: https://github.com/drawdb-io/drawdb
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/drawdb-io/drawdb
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drawdb/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drawdb/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-drawdb/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
