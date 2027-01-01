@@ -53,13 +53,8 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6965),Bridge) as server,sync_p
             print(re.findall(r'Permission denied|Operation not permitted|Exception|could not|fail|not found|unreachable|No response|ERROR|Unknown option|Invalid|No such file|not defined|does not exist|not responding|not resolve',(r.stdout+r.stderr).decode(errors='ignore'),re.I)[:6]);raise ValueError('Device fixture')
     device('device:add --v2c --community="$LIBRENMS_SNMP_COMMUNITY" --display-name="Atlas Studio" atlas')
     device('device:discover atlas');device('device:poll atlas')
-    for target,label in [('db','Archive Bay'),('redis','Signal Cache')]:
-        device('device:add --ping-only --display-name="'+label+'" '+target)
-        device('device:poll '+target)
-    for name,p in [('devices','devices'),('poller','poller'),('settings','poller/settings'),('log','eventlog'),('add','device/add'),('queue','poller/queues')]:
+    for name,p in [('portsedit','device/1/edit/ports'),('rules','device/1/edit/alert-rules'),('stats','alert-stats'),('alert','alert-schedule'),('preferences','preferences'),('general','settings')]:
         res=page.goto('/'+p);page.wait_for_load_state('networkidle')
-        if name=='devices':page.get_by_text('Archive Bay',exact=False).first.wait_for(timeout=15000)
-        if name=='add':page.locator('#hostname').fill('harbor.example.test');page.keyboard.press('Tab')
         print(name,res.status)
         if not res.ok or '/install' in page.url or page.locator('input[type=password]:visible').count():continue
         body=page.locator('body').inner_text();assert not any(os.environ[k] in body for k in ['DB_PASSWORD','LIBRENMS_SNMP_COMMUNITY']) and secret not in body
