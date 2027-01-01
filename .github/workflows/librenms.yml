@@ -1,0 +1,16 @@
+name: Check librenms controls
+on:
+  push:
+    branches: [probe-librenms-26122]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'dennysubke/dennys-umbrel-app-store'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash .github/tests/librenms/install.sh
