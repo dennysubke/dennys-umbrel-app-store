@@ -27,6 +27,10 @@ def verify(page,phase,fixture,version):
                 if api.get(origin+'/api/projects/1/events/sentry/'+json.loads(data.splitlines()[0])['event_id']).ok:break
                 time.sleep(.5)
             else:raise AssertionError(kind)
+    # Keep dashboard redirects on the landing tab, sharing only its authenticated context.
+    landing=page
+    page=landing.context.new_page()
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
     page.goto(origin+'/projects/1/issues')
     link=page.get_by_role('link',name='KeyError: map_tile')
     link.wait_for()
