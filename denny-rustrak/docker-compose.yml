@@ -1,0 +1,54 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-rustrak_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["sh", "-ec", "chown 65532:65532 /data"]
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: rustrak/rustrak-server:v0.42.0@sha256:8579e9837c24c69b148f95675621aaf2a0ff676b4c2637c163166b10455654b3
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RUSTRAK_TELEMETRY: 'false'
+      PUBLIC_URL: https://${DEVICE_DOMAIN_NAME}:6931
+      CREATE_SUPERUSER: admin@example.org:${APP_PASSWORD:?Missing APP_PASSWORD}
+      SESSION_SECRET_KEY: ${APP_DENNY_RUSTRAK_SESSION_SECRET_KEY:?Missing APP_DENNY_RUSTRAK_SESSION_SECRET_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - /app/rustrak
+        - healthcheck
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
