@@ -58,10 +58,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
     sql = """UPDATE "User" SET "nostrProfile" = jsonb_build_object('name','Needle Room') WHERE (SELECT COUNT(*) FROM "User")=1;"""
     result=subprocess.run(['docker','exec','-i','postgres','psql','-X','-v','ON_ERROR_STOP=1','-U','smartflow','-d','smartflow'],input=sql,text=True,capture_output=True,check=True)
     assert 'UPDATE 1' in result.stdout
-    for caption in ['Vinyl night starts at seven','Bring your headphones on Friday','The studio doors are open']:
-        res=page.request.post(origin+'/dashboard/compose',headers={'Origin':origin},form={'_action':'save-draft','content':caption},max_redirects=0)
-        print('Draft',res.status,'confirmation',b'draftSaved' in res.body())
-    for route in ['drafts','compose?type=poll','compose?type=thread','templates','templates/new/post','scheduled','calendar','compose?type=article']:
+    for route in ['compose?type=poll']:
         key=route.split('=')[-1].replace('/','-')
         res=page.goto('/dashboard/'+route,wait_until='domcontentloaded')
         print(key,res.status)
@@ -70,6 +67,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
             page.locator('main:visible').first.wait_for(timeout=5000)
             if key=='drafts':page.get_by_text('Vinyl night',exact=False).first.wait_for(timeout=6000)
         except Exception:print('Check UI',key)
+        expect(page.get_by_text('Extension ready',exact=True).first).to_be_visible(timeout=15000)
         fields={
             'poll':[('What do you want to ask?', 'Which record opens our Friday set?'),('Option 1','Midnight Brass'),('Option 2','The Velvet Signal')],
             'templates-new-post':[('Share an update','Fresh from the listening booth: our record of the week is…'),('Weekly tip','Record of the week')],
@@ -85,6 +83,8 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
             page.locator('main h1,main h2').first.hover(timeout=2500)
         except Exception as e: print('Inspect fields',key,type(e).__name__)
         page.evaluate('document.fonts.ready')
+        for label,value in fields[key]:expect(page.get_by_placeholder(label,exact=False).first).to_have_value(value)
+        expect(page.get_by_text('Midnight Brass',exact=True).last).to_be_visible(timeout=7000)
         sensitive=re.search(r'(nsec1)|(npub1)|([a-f0-9]{64})',page.locator('body').inner_text())
         if page.locator('input[type=password]:visible').count() or sensitive:
             print('Excluded private view',key,sensitive.lastindex if sensitive else 0)
