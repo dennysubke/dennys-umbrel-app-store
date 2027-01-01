@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-cellarboss_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/cellarboss/cellarboss-web:0.10.6@sha256:e51f3d071b7a11de96d81e368121e17940bc25134286bbf823a4b0b41bc2c239
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - cellar
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CELLARBOSS_SERVER: http://backend:5000
+      BETTER_AUTH_URL: http://backend:5000
+      BETTER_AUTH_SECRET: ${APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET:?Missing APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  backend:
+    image: ghcr.io/cellarboss/cellarboss-backend:0.10.6@sha256:4dbb9f371f49d311fede01fd6907aa95c7db3a766b71579a2523dd9a4a737141
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - cellar
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_TYPE: sqlite
+      DATABASE_URL: /config/cellarboss.sqlite
+      UPLOAD_DIR: /uploads
+      CORS: https://${DEVICE_DOMAIN_NAME}:6927
+      BETTER_AUTH_URL: https://${DEVICE_DOMAIN_NAME}:6927
+      BETTER_AUTH_SECRET: ${APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET:?Missing APP_DENNY_CELLARBOSS_BETTER_AUTH_SECRET}
+      FIRST_ADMIN: ${APP_PASSWORD:?Missing APP_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+      - ${APP_DATA_DIR}/owner.mjs.template:/app/dist/src/seeds/000_admin_user.js:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(5000,'127.0.0.1',()=>process.exit(0))"]
+      start_period: 90s
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  cellar:
+    internal: true

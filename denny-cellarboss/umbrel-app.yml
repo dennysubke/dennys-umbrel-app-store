@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-cellarboss
+name: CellarBoss
+category: files
+version: "0.10.6"
+tagline: A wine cellar inventory and tasting journal
+port: 6927
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cellarboss/logo.png
+description: |-
+  Record the wines you own, from grape varieties and regions to individual vintages. Assign bottles to storage locations, keep tasting notes and check the dashboard before opening another bottle.
+
+  Sign in as admin@example.org with the initial password shown by Umbrel. Change it in your profile.
+releaseNotes: CellarBoss 0.10.6 adds an optional 30-day session, limits sign-in attempts and corrects bottle counts for nested storage locations.
+developer: CellarBoss
+website: https://github.com/CellarBoss/cellarboss
+repo: https://github.com/CellarBoss/cellarboss
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/CellarBoss/cellarboss
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cellarboss/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cellarboss/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-cellarboss/3.webp
+path: ""
+defaultUsername: admin@example.org
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
