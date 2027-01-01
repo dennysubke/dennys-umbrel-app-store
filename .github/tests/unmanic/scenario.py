@@ -22,11 +22,19 @@ with sync_playwright() as pw:
     assert result['name']=='Harbour films' and result['enable_scanner'] and result['path']=='/library'
     assert api.post(url+'pending/rescan').ok
     assert api.get(url+'pending/rescan/status').ok
-    for name,label in [('settings-library','Harbour films'),('dashboard','Pending Tasks'),('settings-workers','Worker groups')]:
+    import time
+    deadline=time.monotonic()+80
+    while time.monotonic()<deadline:
+        state=api.get(url+'pending/rescan/status').json()
+        if state['state']=='idle' and state['can_rescan']:break
+        time.sleep(0.5)
+    else: raise AssertionError('Scan did not complete')
+    for name,label in [('settings-library','Harbour films'),('dashboard','Pending Tasks'),('settings-workers','Group name')]:
         page.goto('/unmanic/ui/'+name)
         try:
             page.get_by_text(label,exact=False).first.wait_for(timeout=20000)
             page.locator('.q-inner-loading:visible').first.wait_for(state='hidden')
+            page.locator('.q-notification:visible').first.wait_for(state='hidden')
             page.evaluate('document.fonts.ready')
             page.screenshot(path='screens/'+name+'.png',animations='disabled')
         except Exception:
