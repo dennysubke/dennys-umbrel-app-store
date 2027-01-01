@@ -1,0 +1,41 @@
+from browser import launch, sync_playwright
+import sys, re, subprocess, time
+origin=sys.argv[1]
+with sync_playwright() as pw:
+    browser=launch(pw)
+    page=browser.new_page(base_url=origin,locale='en-US',viewport={'width':1440,'height':692},device_scale_factor=2,reduced_motion='reduce',service_workers='block')
+    page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
+    def snap(label):
+        page.evaluate('document.fonts.ready')
+        page.screenshot(path='screens/'+label+'.png',animations='disabled')
+    try:
+        page.goto('/')
+        url=page.get_by_placeholder('https://www.youtube.com/watch?v=...')
+        url.fill('http://footage:8000/AlpineTrail.mp4')
+        url.press('Enter')
+        name=page.get_by_role('textbox',name=re.compile('Video name')).first
+        page.wait_for_function("() => [...document.querySelectorAll('input')].some(i=>i.value.includes('AlpineTrail') && !i.value.includes('http'))",timeout=65000)
+        name.fill('Mountain Workshop')
+        name.press('Enter')
+        page.get_by_text('Video Quality',exact=False).first.wait_for()
+        snap('source')
+        for label,title in [('quality','Video Quality'),('extras','Video Embedding'),('advanced','Advanced Options')]:
+            target=page.locator('summary').filter(has_text=title).first
+            target.click()
+            target.evaluate("e=>e.scrollIntoView({block:'start'})")
+            page.locator('details[open]').first.wait_for()
+            snap(label)
+            target.click()
+        page.get_by_role('button',name=re.compile(r'Download$')).first.click()
+        for _ in range(60):
+            if subprocess.check_output(['docker','exec','cinema-app','find','/data/videos','-type','f','-size','+100k']).strip():
+                break
+            time.sleep(2)
+        else:
+            raise AssertionError('No saved media')
+        snap('saved')
+    except Exception:
+        snap('diagnosis')
+        raise
+    finally:
+        browser.close()
