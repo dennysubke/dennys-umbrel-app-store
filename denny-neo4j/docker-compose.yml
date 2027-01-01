@@ -92,9 +92,9 @@ services:
     healthcheck:
       test:
       - CMD
-      - curl
-      - -fs
-      - -o
+      - wget
+      - -q
+      - -O
       - /dev/null
       - http://127.0.0.1:7474/browser/
       interval: 10s
