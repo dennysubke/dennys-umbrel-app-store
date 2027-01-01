@@ -91,7 +91,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',6962),Bridge) as server,sync_p
             ed.click(timeout=10000)
             page.keyboard.insert_text('We start every Friday with a blind listen. Today the first clue was a muted trumpet, followed by a bass line nobody could sit still for.')
             expect(ed).to_contain_text('muted trumpet')
-        page.locator('main').first.click(position={'x':4,'y':5})
+        page.mouse.move(2,2)
         sensitive=re.search(r'(nsec1)|(npub1)|([a-f0-9]{64})',page.locator('body').inner_text())
         if page.locator('input[type=password]:visible').count() or sensitive:
             print('Excluded private view',key,sensitive.lastindex if sensitive else 0)
