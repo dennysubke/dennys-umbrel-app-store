@@ -12,7 +12,7 @@ def capture(page):
     origin='http://127.0.0.1:6951'
     page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
     page.goto(origin+'/')
-    page.locator('input[type=text]:visible').fill('admin')
+    page.locator('input[autocomplete=username]:visible').fill('admin')
     page.locator('input[type=password]:visible').fill(os.environ['ADMIN_PASS'])
     with page.expect_response(lambda r:r.url.endswith('/api/v1/auth/login') and r.request.method=='POST') as logged:
         page.get_by_role('button',name='Sign in',exact=True).click()
