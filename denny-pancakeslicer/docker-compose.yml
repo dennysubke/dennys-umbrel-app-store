@@ -1,0 +1,56 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-pancakeslicer_web_1
+      APP_PORT: 6868
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    network_mode: none
+    restart: 'no'
+    user: 0:0
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${APP_DATA_DIR}/data/workspace:/workspace
+    command: ["chown", "65532:65532", "/workspace"]
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: zimengxiong/pancakeslicer:0.6.7@sha256:6908b52b274282f8dc02c6f6328c68b226ab2d2965c51268a4423ba3b679e37d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ORCA_WEB_ALLOWED_HOSTS: ${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}
+      PANCAKE_URL: http://127.0.0.1:6868
+    user: 65532:65532
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/workspace:/data
+    healthcheck:
+      test:
+        - CMD
+        - /usr/bin/pancakeslicer
+        - status
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
