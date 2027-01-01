@@ -23,7 +23,7 @@ services:
       Database__UserID: k7
       Security__ForceHttps: 'true'
       # Umbrel ingress can use either isolated bridge. K7 consumes only X-Forwarded-Proto.
-      Security__TrustPrivateProxies: 'true'
+      Security__TrustPrivateProxies: 'false'
       BaseUrl: https://${DEVICE_DOMAIN_NAME:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing proxy port}
       K7_SETUP_TOKEN: ${APP_PASSWORD:?Missing Umbrel setup token}
       Paths__Config: /data/config
@@ -34,7 +34,7 @@ services:
       Security__ApiKeys__HashSecret: ${APP_DENNY_K7_API_HASH_SECRET:?Missing APP_DENNY_K7_API_HASH_SECRET}
     entrypoint: ["/bin/bash", "/gateway.sh"]
     volumes:
-      - ${APP_DATA_DIR}/gateway.sh:/gateway.sh:ro
+      - ${APP_DATA_DIR}/bridge.sh.template:/gateway.sh:ro
       - ${APP_DATA_DIR}/data/server:/data
       - ${UMBREL_ROOT}/home/Downloads/K7:/media:ro
     depends_on:
