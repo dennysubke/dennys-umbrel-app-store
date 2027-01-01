@@ -1,0 +1,104 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nodebb_web_1
+      APP_PORT: 4567
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: ghcr.io/nodebb/nodebb:4.17.4@sha256:4596011d8e2ad7126e1636f0372768c51c3a8c0a5564070d1e51e4982e4d502f
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    entrypoint: ["tini", "--", "sh", "/opt/start.sh"]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODEBB_URL: https://${DEVICE_DOMAIN_NAME}:6928
+      NODEBB_PORT: '4567'
+      NODEBB_ADMIN_USERNAME: admin
+      NODEBB_ADMIN_EMAIL: admin@example.org
+      NODEBB_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing APP_PASSWORD}
+      NODEBB_DB: redis
+      NODEBB_DB_HOST: db
+      NODEBB_DB_PORT: '6379'
+      NODEBB_DB_NAME: '0'
+      NODEBB_DB_PASSWORD: ${APP_DENNY_NODEBB_NODEBB_DB_PASSWORD:?Missing APP_DENNY_NODEBB_NODEBB_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/opt/config
+      - ${APP_DATA_DIR}/data/uploads:/usr/src/app/public/uploads
+      - ${APP_DATA_DIR}/start.sh.template:/opt/start.sh:ro
+      - ${APP_DATA_DIR}/proxy.cjs.template:/opt/proxy.cjs:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:4567/api/config').then(r=>process.exit(r.ok?0:1))
+      start_period: 240s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  prepare:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    network_mode: none
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - chown 1001:1001 /config /uploads; chown redis:redis /data
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+      - ${APP_DATA_DIR}/data/redis:/data
+  db:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    user: redis
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    networks: [database]
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_NODEBB_NODEBB_DB_PASSWORD:?Missing APP_DENNY_NODEBB_NODEBB_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        printf 'requirepass %s\nappendonly yes\n' "$${REDISCLI_AUTH}" | exec redis-server -
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  database:
+    internal: true

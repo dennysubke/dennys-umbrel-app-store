@@ -1,0 +1,25 @@
+// Only accept forwarded HTTPS from the isolated proxy and Docker gateways.
+const fs = require('node:fs');
+function bridges(routes) {
+  const ips = [];
+  for (const line of routes.trim().split('\n')) {
+    const [dev, dest, via,,,,, mask] = line.trim().split(/\s+/);
+    if (!/^eth\d+$/.test(dev) || via !== '00000000' || !/^[A-F0-9]{8}$/.test(dest) || !mask || ['00000000','FFFFFFFF'].includes(mask)) continue;
+    const ip = Buffer.from(dest, 'hex').reverse();
+    ip[3]++;
+    ips.push([...ip].join('.'));
+  }
+  if (ips.length !== 2) throw Error('Expected two Docker bridge networks');
+  return ips;
+}
+async function main() {
+  const ips = bridges(fs.readFileSync('/proc/net/route','utf8'));
+  const proxy = await require('node:dns').promises.lookup('app_proxy',{family:4}).catch(()=>null);
+  if (proxy) ips.push(proxy.address);
+  const file=process.env.CONFIG;
+  const cfg=JSON.parse(fs.readFileSync(file,'utf8'));
+  cfg.trust_proxy=ips;
+  fs.writeFileSync(file+'.new', JSON.stringify(cfg,null,2),{mode:0o600});
+  fs.renameSync(file+'.new',file);
+}
+main().catch(()=>process.exit(1));

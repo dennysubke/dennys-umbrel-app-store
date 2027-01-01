@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-nodebb
+name: NodeBB
+category: social
+version: "4.17.4"
+tagline: A discussion forum for your community
+port: 6928
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodebb/logo.png
+description: |-
+  Organize discussions into categories and follow recent topics as people post. Members can reply, mention each other and watch conversations.
+
+  Use the admin account and the initial password shown by Umbrel. Registration and federation start disabled. This forum is intended for use behind the Umbrel login.
+releaseNotes: NodeBB 4.17.4 protects exports when user IDs are reused, validates language codes and fixes category watches and group invitations.
+developer: NodeBB
+website: https://github.com/NodeBB/NodeBB
+repo: https://github.com/NodeBB/NodeBB
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/760
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodebb/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodebb/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nodebb/3.webp
+path: ""
+defaultUsername: admin
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
