@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-sentinel-web
+name: Sentinel Web
+category: bitcoin
+tagline: A watch-only Bitcoin wallet for Dojo and RoninDojo
+version: "1.0.0"
+port: 8517
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sentinel-web/logo.png
+description: |-
+  Check balances, follow Bitcoin transactions and share a receiving address with a QR code. Watch several accounts in one dashboard, hide balances on screen and choose individual confirmed outputs when preparing an unsigned transaction.
+
+  Open Sentinel Web over HTTPS and enter the app password shown in Umbrel. Pair a synced Dojo or RoninDojo using its Tor wallet pairing JSON or a QR image. A separate Dojo server is required. It can run on your Umbrel or another device. Only pair a server you trust because it can see the public keys and addresses you watch.
+
+  Import an account-level XPUB (legacy), YPUB (nested SegWit), ZPUB (native SegWit) or a single Bitcoin address. For PSBT export, use a full account and the master fingerprint from your signing wallet. Check receiving addresses, transaction outputs, change and fees on a trusted signing device. Never enter private keys or recovery words. This app cannot sign or broadcast transactions.
+
+  This is an independent community web app inspired by Sentinel for Android. It has not been independently audited. Keep Require Umbrel login enabled.
+releaseNotes: |-
+  The first release includes encrypted watch lists, local QR decoding, Tor pairing, transaction history, receiving addresses, manual coin selection and unsigned PSBT files for separate signing. Mainnet and Dojo test network pairing codes are supported.
+developer: Denny Subke
+website: https://github.com/dennysubke/sentinel-web
+repo: https://github.com/dennysubke/sentinel-web
+support: https://github.com/dennysubke/sentinel-web/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/sentinel-web
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sentinel-web/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sentinel-web/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-sentinel-web/3.webp
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
