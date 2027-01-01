@@ -1,0 +1,55 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-wikidocs_web_1
+      APP_PORT: 3210
+      PROXY_AUTH_ADD: 'true'
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["sh", "-ec", "chown 1000:1000 /data"]
+    volumes:
+      - ${APP_DATA_DIR}/data/datasets:/data
+  web:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: zavy86/wikidocs:2.0.9@sha256:ea90e73380fc7a18329749bc233f45b2ab4432268f5b2e4b0192276c64dcf60d
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MODE: private
+      SECRET: ${APP_DENNY_WIKIDOCS_SECRET:?Missing APP_DENNY_WIKIDOCS_SECRET}
+    volumes:
+      - ${APP_DATA_DIR}/data/datasets:/var/lib/wikidocs/datasets
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:3210/
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
