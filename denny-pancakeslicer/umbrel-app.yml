@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-pancakeslicer
+name: PancakeSlicer
+category: files
+version: "0.6.7"
+tagline: A browser slicer for 3D models and layer previews
+port: 6953
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pancakeslicer/logo.png
+description: |-
+  Drop a model onto the build plate and inspect its layers before printing. PancakeSlicer runs the OrcaSlicer engine on your Umbrel while the browser renders the workspace.
+
+  Open the application menu and choose Setup to select a printer, profile and filament. Skip the connection step to slice offline. Large models can require substantial CPU, memory and storage. Check printer compatibility and toolpaths before using any output.
+releaseNotes: Version 0.6.7 preserves explicit no-pause choices for queued prints and includes a fix for upload-only workflows.
+developer: ZimengXiong
+website: https://github.com/ZimengXiong/PancakeSlicer
+repo: https://github.com/ZimengXiong/PancakeSlicer
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/ZimengXiong/PancakeSlicer
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pancakeslicer/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pancakeslicer/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-pancakeslicer/3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
