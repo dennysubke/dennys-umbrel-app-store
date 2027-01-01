@@ -1,0 +1,76 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-expensave_web_1
+      APP_PORT: 18000
+      PROXY_AUTH_ADD: 'true'
+  database:
+    image: mariadb:11@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ['no-new-privileges:true']
+    networks: [ledger]
+    environment:
+      MARIADB_DATABASE: expensave
+      MARIADB_USER: expensave
+      MARIADB_PASSWORD: ${APP_DENNY_EXPENSAVE_DATABASE_PASS:?Missing database password}
+      MARIADB_ROOT_PASSWORD: ${APP_DENNY_EXPENSAVE_ROOT_PASS:?Missing database root password}
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  web:
+    depends_on:
+      database:
+        condition: service_healthy
+    image: algirdasc/expensave:v1.2.0@sha256:c1c188be51b8b020c665c5cb269734229b8a9ef80465de01f4ed5a84d364a655
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - ledger
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      LOCALE: en
+      REGISTRATION_DISABLED: 'no'
+      TZ: UTC
+      DATABASE_HOST: database
+      DATABASE_NAME: expensave
+      DATABASE_USER: expensave
+      DATABASE_PASS: ${APP_DENNY_EXPENSAVE_DATABASE_PASS:?Missing APP_DENNY_EXPENSAVE_DATABASE_PASS}
+      APP_SECRET: ${APP_DENNY_EXPENSAVE_APP_SECRET:?Missing APP_DENNY_EXPENSAVE_APP_SECRET}
+      JWT_PASSPHRASE: ${APP_DENNY_EXPENSAVE_JWT_PASSPHRASE:?Missing APP_DENNY_EXPENSAVE_JWT_PASSPHRASE}
+    volumes:
+      - ${APP_DATA_DIR}/data/jwt:/opt/expensave/config/jwt
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:18000/ui/config.json
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+  ledger:
+    internal: true

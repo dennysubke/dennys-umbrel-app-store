@@ -1,0 +1,31 @@
+manifestVersion: "2.0"
+id: denny-expensave
+name: Expensave
+category: finance
+version: "1.2.0"
+tagline: A calendar for personal and family expenses
+port: 6920
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-expensave/logo.png
+description: |-
+  Track expenses and income on a calendar. Give categories their own colors, record recurring bills and compare your daily and monthly spending in reports.
+
+  Register inside the app after signing in through Umbrel. Use a separate password and keep the service private. Anyone with access through your Umbrel login can register.
+releaseNotes: Expensave 1.2.0 updates the calendar interface to Angular 22 and refreshes the chart library used by spending reports.
+developer: algirdasc
+website: https://github.com/algirdasc/expensave
+repo: https://github.com/algirdasc/expensave
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/753
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-expensave/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-expensave/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-expensave/3.webp
+path: /ui/
+defaultUsername: ""
+defaultPassword: ""
