@@ -1,4 +1,4 @@
-name: Check Flowplan browser and upstream sign-in
+name: Diagnose Flowplan editor readiness in Firefox
 on:
   push:
     branches: [probe-flowplan-0171]
