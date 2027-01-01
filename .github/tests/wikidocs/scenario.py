@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     auth={'Authorization':'Bearer '+token}
     for path,title,note in [('/seedlings','Seedling calendar','## March  •  Start indoors\n\nSow **tomatoes** in shallow trays. Keep the soil moist until the first leaves unfold.\n\n- Label each variety\n- Rotate the trays every morning\n- Check drainage after watering\n\n## April  •  Move to the greenhouse\n\nHarden off the seedlings for a week before transplanting.'),('/soil','Soil preparation','Mix leaf compost into the soil before planting.'),('/herbs','Kitchen herbs','Basil prefers warm soil and a sunny windowsill.')]:
         url=origin+'/api/document'
-        if fresh:assert api.post(url,params={'path':path},headers=auth,data={'raw':'# '+title+'\n\n'+note}).status==204
+        if fresh:assert api.post(url,params={'path':path},headers=auth,data={'raw':'---yaml\ntitle: '+title+'\n---\n'+note}).status==204
         assert api.get(url,params={'path':path},headers=auth).json()['metadata']['title']==title
     page.goto(origin+'/#/authenticate')
     page.locator('#account').fill(account)
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     tab.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
     page=tab
     page.goto(origin+'/#/seedlings')
-    page.locator('app-document-viewer article h1').filter(has_text='Seedling calendar').wait_for()
+    page.locator('app-document-viewer article > h1').filter(has_text='Seedling calendar').wait_for()
     def snap(name):
         page.evaluate('document.fonts.ready')
         assert token not in page.locator('body').inner_text()
