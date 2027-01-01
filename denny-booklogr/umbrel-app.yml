@@ -1,0 +1,32 @@
+manifestVersion: "2.0"
+id: denny-booklogr
+name: BookLogr
+category: files
+version: "1.12.0"
+tagline: A personal reading log for your books
+port: 6845
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklogr/logo.png
+description: |-
+  Keep a reading list, record the page you reached and see how much of each book remains. Add titles manually or search for books, then organize them by reading status, notes and ratings.
+
+  Use the credentials shown by Umbrel for the private reader account. Registration is disabled. Book searches and cover requests may share titles or ISBNs with external book services.
+releaseNotes: BookLogr 1.12.0 supports reading progress, personal notes and custom fields.
+developer: Mozzo1000
+website: https://github.com/Mozzo1000/booklogr
+repo: https://github.com/Mozzo1000/booklogr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Mozzo1000/booklogr
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklogr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklogr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-booklogr/3.webp
+path: ""
+defaultUsername: "reader@example.com"
+deterministicPassword: true
+defaultPassword: ""
