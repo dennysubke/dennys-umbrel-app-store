@@ -18,13 +18,21 @@ with sync_playwright() as pw:
     print('Setup status',setup.value.status,flush=True)
     assert setup.value.ok
     page.locator('input[type=password]').wait_for(state='hidden')
-    for name in ['dashboard','branches','data','site']:
-        page.goto('/admin/'+name)
-        page.wait_for_load_state('networkidle')
-        snap(name)
+    page.goto('/admin/email')
+    page.get_by_role('button',name='New broadcast').first.click()
+    page.get_by_label('Name, for your own list').fill('Studio notes')
+    page.get_by_label('Subject').fill('Spring inks and paper samples')
+    page.get_by_role('button',name='Design',exact=True).click()
+    page.get_by_text('Newsletter',exact=True).click()
+    page.wait_for_function("Array.from(document.querySelectorAll('iframe')).some(f=>f.contentDocument?.body?.innerText.includes('A headline worth opening'))")
+    snap('letter')
+    page.goto('/admin/site')
     panel=page.get_by_role('complementary',name='Explorer')
     op=page.get_by_role('button',name='Open Explorer panel')
-    panel.or_(op).first.wait_for()
+    try: panel.or_(op).first.wait_for(timeout=15000)
+    except Exception:
+        snap('layout')
+        raise
     if not panel.is_visible(): op.click()
     tab=panel.get_by_role('button',name='Site',exact=True)
     if tab.get_attribute('aria-pressed')!='true': tab.click()
