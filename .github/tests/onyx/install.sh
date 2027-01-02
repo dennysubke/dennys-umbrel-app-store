@@ -76,7 +76,7 @@ for attempt in 1 2 3; do
     echo "Install failed. Diagnostic categories on the empty CI host"
     grep -Eio 'unhealthy|permission denied|no matching manifest|not found|timed? out|connection refused|is not set|cannot start|pull access denied|invalid [a-z]+|missing [a-z]+|unsupported [a-z]+|failed to [a-z]+|operation not permitted' "$fixture/install.log" | sort -u || true
     host docker ps -a --filter name=denny-onyx --format '{{.Names}} {{.Status}}' || true
-    for service in postgres search garage redis queue backend web worker gateway; do
+    for service in postgres search models cache api web worker gateway; do
       host docker logs --tail 60 "${app}_${service}_1" 2>&1 | grep -Ei 'error|unhealthy|denied|fatal|exception|cannot|failed|unsupported|not found|refused|already in use' |
         grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer|ENCRYPTION' |
         sed -E 's/[a-zA-Z0-9_-]{20,}/[redacted]/g' | head -6 | cut -c1-180 || true
@@ -110,6 +110,7 @@ esac
 wait_for_service() {
   local name=$1
   for attempt in {1..180}; do
+    if [[ $name == *_worker_1 && $attempt -gt 55 ]]; then break; fi
     if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
     if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
     sleep 2
@@ -129,16 +130,25 @@ diagnostics() {
       grep -Eiv 'password|secret|token|key|auth|cookie|credential|seed|://|bearer|ENCRYPTION' |
       sed -E 's/[a-zA-Z0-9_-]{20,}/[redacted]/g' | tail -16 | cut -c1-200 || true
   done
+  host docker exec "${app}_worker_1" supervisorctl -c /tmp/onyx-supervisor.conf status || true
+  for component in celery_worker_primary celery_worker_user_file_processing celery_beat celery_worker_docprocessing; do
+    echo "$component"
+    host docker exec "${app}_worker_1" tail -100 "/var/log/$component.log" 2>&1 |
+      grep -Ei 'Traceback|[Ee]rror|[Ee]xception|line [0-9]+|[Ff]ailed|[Rr]eadiness|[Uu]nable|denied|exiting|succeeded|ready|refused|not found|fatal' |
+      grep -Eiv 'password|secret|token=|api.key=|auth|cookie|credential|seed|://|bearer|ENCRYPTION' |
+      sed -E 's/[a-zA-Z0-9_-]{32,}/[redacted]/g' | tail -26 | cut -c1-220 || true
+  done
+  host docker exec "${app}_worker_1" sh -c 'ls /tmp/onyx_k8s*' || true
   df -h /
 }
-trap 'diagnostics' ERR
+trap - ERR
 for phase in install restart; do
   echo "Checking $phase on Onyx $version ($arch)"
   umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" '
     any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
   for unit in postgres cache search models api worker web gateway; do
     container="${app}_${unit}_1"
-    wait_for_service "$container"
+    wait_for_service "$container" || { diagnostics; exit 1; }
     host docker inspect "$container" | jq -e '.[0] |
       .State.Running and (.HostConfig.Privileged | not) and
       (.HostConfig.PortBindings | length == 0) and
@@ -151,7 +161,7 @@ for phase in install restart; do
     docker exec -i onyx-host docker exec -i "${app}_api_1" sh -ec 'cat > /tmp/provider.py' < .github/tests/onyx/provider.py
     host docker exec -d "${app}_api_1" python /tmp/provider.py
   fi
-  printf '%s\n%s\n' "$password" "$login" | python3 -u .github/tests/onyx/browser.py "$domain" "$phase"
+  printf '%s\n%s\n' "$password" "$login" | python3 -u .github/tests/onyx/browser.py "$domain" "$phase" || { diagnostics; exit 1; }
   host docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' | grep denny-onyx || true
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null

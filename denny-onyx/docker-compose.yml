@@ -108,7 +108,16 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
     networks: [frontend, database, index, outbound]
-    command: ["/app/scripts/supervisord_entrypoint.sh"]
+    # Run the bundled supervisor and its children as the image's onyx user.
+    # Place state and rotated logs in directories writable without root rights.
+    user: "1001:1001"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        sed -e 's/^user=root/user=onyx/' -e 's#^logfile=/var/log/supervisord.log#pidfile=/tmp/supervisord.pid\nlogfile=/var/log/supervisord.log#' /etc/supervisor/conf.d/supervisord.conf > /tmp/onyx-supervisor.conf
+        exec supervisord -c /tmp/onyx-supervisor.conf
+    tmpfs: ["/var/log:uid=1001,gid=1001,mode=0700,size=256m"]
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_USER: onyx
@@ -131,7 +140,9 @@ services:
       INDEXING_MODEL_SERVER_HOST: models
       API_SERVER_HOST: api
       CELERY_WORKER_LIGHT_CONCURRENCY: "4"
-      CELERY_WORKER_PRIMARY_CONCURRENCY: "2"
+      HOME: /home/onyx
+      TIKTOKEN_CACHE_DIR: /tmp/onyx-tiktoken
+      CELERY_WORKER_PRIMARY_CONCURRENCY: "4"
       CELERY_WORKER_HEAVY_CONCURRENCY: "1"
       CELERY_WORKER_DOCPROCESSING_CONCURRENCY: "2"
       CELERY_WORKER_DOCCONVERSION_CONCURRENCY: "1"
@@ -141,11 +152,11 @@ services:
     depends_on:
       api: {condition: service_healthy}
     healthcheck:
-      test: ["CMD-SHELL", "supervisorctl -c /etc/supervisor/conf.d/supervisord.conf status celery_worker_primary | grep -q RUNNING"]
+      test: ["CMD-SHELL", "test -f /tmp/onyx_k8s_primary_readiness.txt && test -f /tmp/onyx_k8s_userfileprocessing_readiness.txt && supervisorctl -c /tmp/onyx-supervisor.conf status celery_worker_primary | grep -q RUNNING"]
       interval: 20s
       timeout: 10s
       retries: 5
-      start_period: 3m
+      start_period: 2m
 
   postgres:
     image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
