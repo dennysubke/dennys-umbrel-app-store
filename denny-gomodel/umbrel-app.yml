@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-gomodel
+name: GoModel
+tagline: An AI gateway with per-app keys, model routing and spending limits
+category: ai
+version: "0.2.16"
+port: 18901
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomodel/logo.png
+description: |-
+  Give your coding assistant and your home automation tools separate keys to the same AI gateway. Choose which models each can use, set budgets and follow token usage and estimated costs in one dashboard. A virtual model lets you switch providers without changing the model name in every app.
+
+  Open GoModel over HTTPS and enter the app password shown by Umbrel as the master key. The dashboard remembers it in this browser. Add a provider under Providers, then create a restricted key under API Keys for each client. You can connect a local model server or bring your own provider credentials. Models and credits are not included.
+
+  Keep Require Umbrel login enabled. The dashboard needs an Umbrel session. Supported model endpoints accept a GoModel key directly. For OpenAI-compatible clients use https://umbrel.local:18901/v1 with your actual Umbrel hostname and trust its local certificate authority.
+
+  Your chosen provider receives the requests and may charge for them. GoModel downloads a public model and pricing catalog from GitHub. It stores request metadata and usage on your Umbrel. Logging of request and response bodies and headers is disabled.
+releaseNotes: |-
+  First Community Store release of GoModel 0.2.16 for AMD64 and ARM64. Includes persistent SQLite storage, encrypted provider credentials and an HTTPS dashboard.
+
+  https://github.com/ENTERPILOT/GoModel/releases/tag/v0.2.16
+developer: ENTERPILOT
+website: https://gomodel.enterpilot.io/
+repo: https://github.com/ENTERPILOT/GoModel
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/804
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomodel/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomodel/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomodel/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomodel/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-gomodel/5.webp
+dependencies: []
+permissions: []
+path: /admin/dashboard
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true

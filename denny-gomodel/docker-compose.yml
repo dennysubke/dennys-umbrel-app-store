@@ -1,0 +1,51 @@
+services:
+  app_proxy:
+    networks: [default, gateway]
+    environment:
+      APP_HOST: denny-gomodel_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Only model clients authenticate directly with a GoModel key.
+      PROXY_AUTH_WHITELIST: "/v1/models,/v1/models/*,/v1/chat/completions,/v1/responses,/v1/responses/*,/v1/embeddings,/v1/messages,/v1/messages/count_tokens,/v1beta/models,/v1beta/models/*,/v1beta/decisions"
+
+  web:
+    image: enterpilot/gomodel:0.2.16@sha256:d6c65aadf61ba2a9dda762d344d6e352341d7d98aa4f23ff497953247f1ad608
+    networks: [gateway]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PORT: "8080"
+      GOMODEL_MASTER_KEY: ${APP_PASSWORD:?Missing Umbrel app password}
+      GOMODEL_ENCRYPTION_KEY: ${APP_DENNY_GOMODEL_ENCRYPTION_KEY:?Missing provider encryption key}
+      GOMODEL_VERSION_CHECK_ENABLED: "false"
+      STORAGE_TYPE: sqlite
+      SQLITE_PATH: /app/data/gomodel.db
+      GOMODEL_CACHE_DIR: /app/.cache
+      LOGGING_LOG_BODIES: "false"
+      LOGGING_LOG_HEADERS: "false"
+      LOGGING_LOG_GUARDRAIL_STEPS: "false"
+      LOGGING_RETENTION_DAYS: "30"
+      USAGE_RETENTION_DAYS: "90"
+    volumes:
+      - ${APP_DATA_DIR}/data/gateway:/app/data
+    tmpfs:
+      - /app/.cache:uid=1000,gid=1000,mode=0700,size=64m
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+    healthcheck:
+      test: ["CMD", "/gomodel", "--health"]
+      start_period: 40s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  gateway: {}
