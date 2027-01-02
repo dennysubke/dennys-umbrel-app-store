@@ -1,0 +1,78 @@
+manifestVersion: "2.0"
+id: denny-andesine
+name: Andesine
+tagline: A shared workspace for team handbooks, guides and API docs
+category: files
+version: "2027.1.1"
+port: 18897
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: SMTP_HOST
+    services: [backend]
+    note: Optional outgoing mail server for invitations and email sign-in.
+  - name: SMTP_PORT
+    services: [backend]
+    default: "587"
+    note: Your provider's SMTP port, often 587 for STARTTLS or 465 for implicit TLS.
+  - name: SMTP_SECURE
+    services: [backend]
+    default: "false"
+    options: ["false", "true"]
+    note: Choose true for implicit TLS on port 465. Leave false for STARTTLS.
+  - name: SMTP_USERNAME
+    services: [backend]
+    note: The username for your outgoing mail server.
+  - name: SMTP_PASSWORD
+    services: [backend]
+    note: Use a dedicated SMTP password from your email provider.
+  - name: SENDER_EMAIL
+    services: [backend]
+    default: owner@umbrel.invalid
+    note: Replace this placeholder with a verified sender address when configuring mail.
+  - name: AI_API_KEY
+    services: [backend, worker]
+    note: Optional. Enabling AI can send documents, images and queries to your provider and incur charges.
+  - name: AI_BASE_URL
+    services: [backend, worker]
+    default: https://openrouter.ai/api/v1
+    note: OpenAI-compatible provider endpoint. Leave the API key empty to keep AI off.
+  - name: SEARCH_EMBEDDING_MODEL
+    services: [backend, worker]
+    default: text-embedding-3-small
+    note: An embedding model supported by your provider with 1536 output dimensions.
+  - name: SEARCH_ASK_MODEL
+    services: [backend, worker]
+    note: Optional model ID for Ask AI and image analysis. Leave empty to use the Andesine default.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-andesine/logo.png
+description: |-
+  Write your team handbook, document an API or build a personal knowledge base. Organize pages into collections, add code and images, and use required fields to keep entries consistent. Review suggested edits and reply to comments next to the relevant text. Full-text search helps you find a passage even when you forget the page title.
+
+  Open Andesine from your Umbrel dashboard over HTTPS. Enter the app password shown by Umbrel and select Open local workspace. Choose a starter workspace on your first visit. Your local owner account works without a mail server.
+
+  Keep Require Umbrel login enabled. For invitations and additional accounts, configure SMTP and a verified sender address in the app settings. Everyone also needs access to this Umbrel. This package is designed for private workspaces. Public sites and external OAuth providers are not configured.
+
+  Documents, uploaded images and the search index live on your Umbrel. AI features are off by default. Adding an AI key can send content to the selected provider and incur charges.
+releaseNotes: |-
+  First Community Store package for AMD64 and ARM64. Includes local owner sign-in, collaborative editing, private image storage and full-text search.
+
+  The version identifies the upstream snapshot dated January 1, 2027. Based on https://github.com/vriteio/andesine/commit/997a828a5a8cae15e7adeff410ec562ace6e1459
+developer: Vrite, Inc.
+website: https://andesine.app/
+repo: https://github.com/vriteio/andesine
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-andesine
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-andesine/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-andesine/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-andesine/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-andesine/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-andesine/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: "${APP_PASSWORD}"
+deterministicPassword: true
