@@ -1,0 +1,290 @@
+services:
+  app_proxy:
+    networks: [default, entrance]
+    environment:
+      APP_HOST: denny-andesine_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  gateway:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    networks: [entrance, frontend, images]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=64m"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web: {condition: service_healthy}
+      backend: {condition: service_healthy}
+      garage: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "8", "-O", "/dev/null", "http://127.0.0.1:8080/auth/sign-in"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+
+  web:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:198a96049c90f4129b958ab6dfc8497f26c9fc0b8bc347a740c914e2f75f47b3
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
+    networks: [frontend]
+    environment:
+      PUBLIC_APP_HOST: ${APP_DENNY_ANDESINE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      INTERNAL_API_URL: http://backend:3333
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/auth/sign-in').then(async r=>process.exit(r.ok && (await r.text()).includes('Open local workspace') ? 0 : 1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 2m
+
+  backend:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:198a96049c90f4129b958ab6dfc8497f26c9fc0b8bc347a740c914e2f75f47b3
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
+    networks: [frontend, database, images, outbound]
+    working_dir: /app/backend
+    # Umbrel can restart the stack without recreating a completed job.
+    # Run the idempotent migrations before each API start.
+    command: ["sh", "-ec", "node dist/migrate.js && exec node dist/index.js"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      queue: {condition: service_healthy}
+      search: {condition: service_healthy}
+      garage: {condition: service_started}
+    environment:
+      PUBLIC_API_HOST: ${APP_DENNY_ANDESINE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      PUBLIC_SECURE: "true"
+      DATABASE_URL: postgresql://andesine:${APP_DENNY_ANDESINE_DB:?Missing db password}@postgres:5432/andesine
+      REDIS_URL: redis://:${APP_DENNY_ANDESINE_REDIS:?Missing Redis password}@redis:6379
+      QUEUE_REDIS_URL: redis://:${APP_DENNY_ANDESINE_QUEUE:?Missing queue password}@queue:6379
+      TYPESENSE_URL: http://search:8108
+      TYPESENSE_API_KEY: ${APP_DENNY_ANDESINE_SEARCH:?Missing search key}
+      ENCRYPTION_KEYS: '[{"id":"umbrel","key":"${APP_DENNY_ANDESINE_KEY:?Missing encryption key}"}]'
+      ASSET_S3_BUCKET: andesine-files
+      ASSET_S3_ENDPOINT: http://garage:3900
+      ASSET_S3_REGION: garage
+      ASSET_S3_FORCE_PATH_STYLE: "true"
+      ASSET_S3_ACCESS_KEY_ID: GK${APP_DENNY_ANDESINE_ID:?Missing storage ID}
+      ASSET_S3_SECRET_ACCESS_KEY: ${APP_DENNY_ANDESINE_S3:?Missing storage key}
+      BILLING_ENABLED: "false"
+      PUBLIC_EXTENSIONS_ENABLED: "false"
+      PORT: "3333"
+      PUBLIC_APP_HOST: ${APP_DENNY_ANDESINE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      SECRET: ${APP_DENNY_ANDESINE_AUTH:?Missing signing secret}
+      UMBREL_APP_PASSWORD: ${APP_PASSWORD:?Missing app password}
+      SENDER_NAME: Andesine
+      SENDER_EMAIL: owner@umbrel.invalid
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3333/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+      start_period: 3m
+
+  worker:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:198a96049c90f4129b958ab6dfc8497f26c9fc0b8bc347a740c914e2f75f47b3
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
+    networks: [database, images, outbound]
+    working_dir: /app/worker
+    command: ["node", "dist/index.js"]
+    environment:
+      PUBLIC_API_HOST: ${APP_DENNY_ANDESINE_HOST:?Missing host}:${APP_PROXY_PORT:?Missing port}
+      PUBLIC_SECURE: "true"
+      DATABASE_URL: postgresql://andesine:${APP_DENNY_ANDESINE_DB:?Missing db password}@postgres:5432/andesine
+      REDIS_URL: redis://:${APP_DENNY_ANDESINE_REDIS:?Missing Redis password}@redis:6379
+      QUEUE_REDIS_URL: redis://:${APP_DENNY_ANDESINE_QUEUE:?Missing queue password}@queue:6379
+      TYPESENSE_URL: http://search:8108
+      TYPESENSE_API_KEY: ${APP_DENNY_ANDESINE_SEARCH:?Missing search key}
+      ENCRYPTION_KEYS: '[{"id":"umbrel","key":"${APP_DENNY_ANDESINE_KEY:?Missing encryption key}"}]'
+      ASSET_S3_BUCKET: andesine-files
+      ASSET_S3_ENDPOINT: http://garage:3900
+      ASSET_S3_REGION: garage
+      ASSET_S3_FORCE_PATH_STYLE: "true"
+      ASSET_S3_ACCESS_KEY_ID: GK${APP_DENNY_ANDESINE_ID:?Missing storage ID}
+      ASSET_S3_SECRET_ACCESS_KEY: ${APP_DENNY_ANDESINE_S3:?Missing storage key}
+      BILLING_ENABLED: "false"
+      PUBLIC_EXTENSIONS_ENABLED: "false"
+      WORKER_CONCURRENCY: "2"
+      WEBHOOK_WORKER_CONCURRENCY: "2"
+    depends_on:
+      backend: {condition: service_healthy}
+
+  postgres:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    networks: [database]
+    environment:
+      POSTGRES_DB: andesine
+      POSTGRES_USER: andesine
+      POSTGRES_PASSWORD: ${APP_DENNY_ANDESINE_DB:?Missing db password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "andesine", "-d", "andesine"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 2m
+
+  redis:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [database]
+    read_only: true
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_ANDESINE_REDIS:?Missing Redis password}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec redis-server - --save 60 1 <<EOF
+        requirepass $$REDISCLI_AUTH
+        EOF
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  queue:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [database]
+    read_only: true
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_ANDESINE_QUEUE:?Missing queue password}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec redis-server - --appendonly yes --appendfsync everysec --maxmemory-policy noeviction <<EOF
+        requirepass $$REDISCLI_AUTH
+        EOF
+    volumes:
+      - ${APP_DATA_DIR}/data/queue:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  search:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: typesense/typesense:30.2@sha256:610f2d34b1f93d00762869da2c67736775e5798d19a2c8b91b014b8a0cc1e110
+    networks: [database]
+    environment:
+      TYPESENSE_API_KEY: ${APP_DENNY_ANDESINE_SEARCH:?Missing search key}
+      TYPESENSE_DATA_DIR: /data
+      TYPESENSE_THREAD_POOL_SIZE: "4"
+    volumes:
+      - ${APP_DATA_DIR}/data/search:/data
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - 'exec 3<>/dev/tcp/127.0.0.1/8108 && printf "GET /health HTTP/1.0\r\n\r\n" >&3 && grep -q "\"ok\":true" <&3'
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 2m
+
+  garage:
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    networks: [images]
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_RPC_SECRET: ${APP_DENNY_ANDESINE_RPC:?Missing storage RPC secret}
+      GARAGE_DEFAULT_BUCKET: andesine-files
+      GARAGE_DEFAULT_ACCESS_KEY: GK${APP_DENNY_ANDESINE_ID:?Missing storage ID}
+      GARAGE_DEFAULT_SECRET_KEY: ${APP_DENNY_ANDESINE_S3:?Missing storage key}
+    volumes:
+      - ${APP_DATA_DIR}/garage.toml:/etc/garage.toml:ro
+      - ${APP_DATA_DIR}/data/garage:/var/lib/garage
+
+networks:
+  entrance: {}
+  frontend: {internal: true}
+  database: {internal: true}
+  images: {internal: true}
+  outbound: {}

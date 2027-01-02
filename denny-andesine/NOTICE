@@ -1,0 +1,15 @@
+Andesine, copyright Vrite, Inc. and the Andesine contributors.
+Based on https://github.com/vriteio/andesine/commit/997a828a5a8cae15e7adeff410ec562ace6e1459.
+Community changes dated January 2, 2027 cover packaging, same-origin routing,
+local owner access, email configuration and private image delivery. They are
+provided under AGPL-3.0-only without warranty. This is an independent build.
+
+The upstream license is distributed as LICENSE. Original notices and the
+separate terms for individual files remain in the source archive, including
+MIT for public packages and templates and Elastic License 2.0 for billing.
+The archive is available at /andesine-source.tar.gz and inside the image
+at /app/web/dist/client/andesine-source.tar.gz.
+
+Original mark and product screenshots from vriteio/andesine. The gallery
+also includes a screenshot captured in a local test workspace. All marks
+belong to their respective owners. This package is maintained independently.
