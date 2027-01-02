@@ -1,0 +1,16 @@
+Made & Paid 1.0.6 — Copyright © 2026 Yuri Nezdemkovski and contributors.
+Unmodified upstream image, AGPL-3.0-only. See LICENSE and the upstream
+third-party notices at https://github.com/nezdemkovski/made-and-paid/tree/v1.0.6/LICENSES
+Corresponding source https://github.com/nezdemkovski/made-and-paid/tree/v1.0.6
+
+Denny's independent community package is based on the upstream author's
+Umbrel submission https://github.com/getumbrel/umbrel-apps/pull/6842
+Revision b2d16ed7163a2d303d2d1d0c847e474d023dd3d8. Changes on 2027-01-02 include
+the package ID, port, HTTPS policy, service isolation, proxy paths, metadata,
+tests and gallery layout. No upstream endorsement is implied.
+
+The original mark and demo screenshots identify the upstream application.
+https://github.com/nezdemkovski/umbrel-apps/tree/bd0493e0aee381495e0529aaf8cde6ed2d62dc27
+Original illustrations and brand guidelines
+https://github.com/nezdemkovski/made-and-paid/tree/v1.0.6/resources/js/components/layout/cats/web
+https://github.com/nezdemkovski/made-and-paid/blob/v1.0.6/TRADEMARK.md
