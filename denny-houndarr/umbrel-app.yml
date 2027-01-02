@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-houndarr
+name: Houndarr
+category: media
+version: "1.15.0"
+tagline: A search scheduler for missing items and quality upgrades in your media library
+port: 6977
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-houndarr/logo.png
+description: |-
+  Houndarr asks your existing media managers to look for missing titles and better versions of items below your quality cutoff. Instead of starting one large search, you can spread the work over time with batch sizes, hourly caps and cooldowns.
+
+  Connect a supported service such as Sonarr or Radarr using its reachable URL and API key. Check the connection, start with conservative limits and review the search log before adding more services.
+
+  Houndarr does not include a media manager, indexer or download client. Use it with content you are authorized to access. Both Umbrel login and a separate local administrator account protect the dashboard.
+releaseNotes: Initial Umbrel package for Houndarr 1.15.0 with secure session cookies and persistent local data.
+developer: av1155
+website: https://av1155.github.io/houndarr/
+repo: https://github.com/av1155/houndarr
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/799
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-houndarr/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-houndarr/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-houndarr/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-houndarr/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-houndarr/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
