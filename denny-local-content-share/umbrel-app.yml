@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-local-content-share
+name: Local Content Share
+category: files
+version: '37'
+tagline: A shared clipboard for text and files on your local network
+port: 6967
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-content-share/logo.png
+description: |-
+  Copy a travel itinerary on your laptop and pick it up on your phone. Local Content Share keeps text snippets and files together on your Umbrel. Open the same page on another device to read a note or download a file.
+
+  Give a snippet a short name so it is easy to find. Set an expiry time for a one-off transfer or choose Never to keep the item until you delete it. Upload files separately from text because a file takes precedence when you submit both.
+
+  Keep Require Umbrel login enabled. There are no separate user accounts or private folders inside the app. Everyone who can open it shares the same collection and can change or delete items.
+releaseNotes: First Community Store package for Local Content Share v37 with persistent local storage and Umbrel authentication on AMD64 and ARM64.
+developer: Tanishq Rupaal
+website: https://github.com/Tanq16/local-content-share
+repo: https://github.com/Tanq16/local-content-share
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Tanq16/local-content-share
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-content-share/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-content-share/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-content-share/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-content-share/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-local-content-share/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
