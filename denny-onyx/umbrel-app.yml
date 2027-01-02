@@ -1,0 +1,42 @@
+manifestVersion: "2.0"
+id: denny-onyx
+name: Onyx
+tagline: An AI workspace for searching documents and chatting with your files
+category: ai
+version: "6.0.4"
+port: 18898
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onyx/logo.png
+description: |-
+  Ask a question across your documents, check the sources behind an answer and keep related chats and files together in a project. Create custom agents for recurring tasks and connect supported services to keep your knowledge base in sync.
+
+  This is Onyx Standard. Plan for a host with at least 16 GB of RAM and 30 GB of free storage, plus room for your documents and search index. The first download is several gigabytes and startup can take several minutes.
+
+  Open Onyx over HTTPS from your Umbrel dashboard and sign up with your own email address and password. The first account becomes the administrator. Keep Require Umbrel login enabled.
+
+  Add a reachable local model or a hosted provider under Admin Panel → AI Providers and choose a default chat model. The included embedding model indexes documents. A chat model and API credits are not included. Hosted providers may receive prompts and document excerpts and may charge for usage.
+
+  PostgreSQL stores chats, files and configuration on your Umbrel. OpenSearch keeps the search index on the same device. Back up the entire app before migrating. Chat sandboxes and external webhook and MCP servers are disabled.
+releaseNotes: |-
+  Initial release of Onyx Standard for AMD64 and ARM64. Includes local document indexing, connectors, projects and custom agents. One embedding service handles both indexing and retrieval.
+
+  https://github.com/onyx-dot-app/onyx/releases/tag/v6.0.4
+developer: Onyx
+website: https://www.onyx.app/
+repo: https://github.com/onyx-dot-app/onyx
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/801
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onyx/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onyx/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onyx/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onyx/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onyx/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

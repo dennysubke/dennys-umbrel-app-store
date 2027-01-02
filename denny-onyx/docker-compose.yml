@@ -1,0 +1,277 @@
+services:
+  app_proxy:
+    networks: [default, entrance]
+    environment:
+      APP_HOST: denny-onyx_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    user: "1000:1000"
+    networks: [entrance, frontend]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=64m"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web: {condition: service_healthy}
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "8", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+
+  web:
+    image: onyxdotapp/onyx-web-server:v6.0.4@sha256:87882415352b078778a730b8e202af4f334e25662dcc4260389a4f799a0a635a
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    networks: [frontend]
+    environment:
+      INTERNAL_URL: http://api:8080
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 1m
+
+  api:
+    image: onyxdotapp/onyx-backend:v6.0.4@sha256:61859565462ccd72371d2941d6e72183249c9a326f69a44259f99a38cc067b5e
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    networks: [frontend, database, index, outbound]
+    command: ["/bin/sh", "-ec", "alembic upgrade head && exec uvicorn onyx.main:app --host 0.0.0.0 --port 8080"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: onyx
+      POSTGRES_DB: onyx
+      POSTGRES_PASSWORD: ${APP_DENNY_ONYX_DB:?Missing database password}
+      FILE_STORE_BACKEND: postgres
+      WEB_DOMAIN: https://${APP_DENNY_ONYX_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      USER_AUTH_SECRET: ${APP_DENNY_ONYX_AUTH:?Missing session key}
+      ENCRYPTION_KEY_SECRET: ${APP_DENNY_ONYX_KEY:?Missing credentials key}
+      DISABLE_TELEMETRY: "true"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      LOG_TO_FILE: "false"
+      MCP_SERVER_ENABLED: "false"
+      REDIS_HOST: cache
+      REDIS_PASSWORD: ${APP_DENNY_ONYX_REDIS:?Missing Redis password}
+      OPENSEARCH_HOST: search
+      OPENSEARCH_ADMIN_PASSWORD: Ox9!${APP_DENNY_ONYX_INDEX:?Missing search password}
+      OPENSEARCH_INDEX_NUM_REPLICAS: "0"
+      MODEL_SERVER_HOST: models
+      INDEXING_MODEL_SERVER_HOST: models
+      PASSWORD_AUTH_ENABLED: "true"
+    depends_on:
+      postgres: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      search: {condition: service_healthy}
+      models: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=10)"]
+      interval: 10s
+      timeout: 15s
+      retries: 8
+      start_period: 10m
+
+  worker:
+    image: onyxdotapp/onyx-backend:v6.0.4@sha256:61859565462ccd72371d2941d6e72183249c9a326f69a44259f99a38cc067b5e
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    networks: [frontend, database, index, outbound]
+    # Run the bundled supervisor and its children as the image's onyx user.
+    # Place state and rotated logs in directories writable without root rights.
+    user: "1001:1001"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        # Bound each of the 13 child logs and the manager log to 2 x 4 MiB.
+        sed -e 's/^user=root/user=onyx/' \
+            -e 's#^logfile=/var/log/supervisord.log#pidfile=/tmp/supervisord.pid\nlogfile_maxbytes=4MB\nlogfile_backups=1\n&#' \
+            -e 's/^stdout_logfile_maxbytes=16MB/stdout_logfile_maxbytes=4MB\nstdout_logfile_backups=1/' \
+            /etc/supervisor/conf.d/supervisord.conf > /tmp/onyx-supervisor.conf
+        exec supervisord -c /tmp/onyx-supervisor.conf
+    tmpfs: ["/var/log:uid=1001,gid=1001,mode=0700,size=256m"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: onyx
+      POSTGRES_DB: onyx
+      POSTGRES_PASSWORD: ${APP_DENNY_ONYX_DB:?Missing database password}
+      FILE_STORE_BACKEND: postgres
+      WEB_DOMAIN: https://${APP_DENNY_ONYX_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      USER_AUTH_SECRET: ${APP_DENNY_ONYX_AUTH:?Missing session key}
+      ENCRYPTION_KEY_SECRET: ${APP_DENNY_ONYX_KEY:?Missing credentials key}
+      DISABLE_TELEMETRY: "true"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      LOG_TO_FILE: "false"
+      MCP_SERVER_ENABLED: "false"
+      REDIS_HOST: cache
+      REDIS_PASSWORD: ${APP_DENNY_ONYX_REDIS:?Missing Redis password}
+      OPENSEARCH_HOST: search
+      OPENSEARCH_ADMIN_PASSWORD: Ox9!${APP_DENNY_ONYX_INDEX:?Missing search password}
+      OPENSEARCH_INDEX_NUM_REPLICAS: "0"
+      MODEL_SERVER_HOST: models
+      INDEXING_MODEL_SERVER_HOST: models
+      API_SERVER_HOST: api
+      CELERY_WORKER_LIGHT_CONCURRENCY: "4"
+      HOME: /home/onyx
+      TIKTOKEN_CACHE_DIR: /tmp/onyx-tiktoken
+      CELERY_WORKER_PRIMARY_CONCURRENCY: "4"
+      CELERY_WORKER_HEAVY_CONCURRENCY: "1"
+      CELERY_WORKER_DOCPROCESSING_CONCURRENCY: "2"
+      CELERY_WORKER_DOCCONVERSION_CONCURRENCY: "1"
+      CELERY_WORKER_USER_FILE_PROCESSING_CONCURRENCY: "1"
+      CELERY_WORKER_SCHEDULED_TASKS_CONCURRENCY: "2"
+      INDEXING_EMBEDDING_MODEL_NUM_THREADS: "2"
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/onyx_k8s_primary_readiness.txt && test -f /tmp/onyx_k8s_userfileprocessing_readiness.txt && supervisorctl -c /tmp/onyx-supervisor.conf status celery_worker_primary | grep -q RUNNING"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    user: "1000:1000"
+    networks: [database]
+    shm_size: 512m
+    command: ["postgres", "-c", "max_connections=250"]
+    environment:
+      POSTGRES_DB: onyx
+      POSTGRES_USER: onyx
+      POSTGRES_PASSWORD: ${APP_DENNY_ONYX_DB:?Missing database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "onyx", "-d", "onyx"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 2m
+
+  cache:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    user: "1000:1000"
+    networks: [database]
+    read_only: true
+    tmpfs: ["/data:uid=1000,gid=1000,mode=0700,size=64m"]
+    environment:
+      REDISCLI_AUTH: ${APP_DENNY_ONYX_REDIS:?Missing Redis password}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec redis-server - --save "" --appendonly no <<EOF
+        requirepass $$REDISCLI_AUTH
+        EOF
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  search:
+    image: opensearchproject/opensearch:3.10.1@sha256:e4376b22e50c281676aba06a35eefcb28c6481d956ac751c71f2a4551eb4a108
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    user: "1000:1000"
+    networks: [index]
+    environment:
+      discovery.type: single-node
+      node.store.allow_mmap: "false"
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: Ox9!${APP_DENNY_ONYX_INDEX:?Missing search password}
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g -XX:ActiveProcessorCount=2"
+      DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI: "true"
+    ulimits:
+      nofile: {soft: 65536, hard: 65536}
+    volumes:
+      - ${APP_DATA_DIR}/data/search:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -kfsS -u "admin:$$OPENSEARCH_INITIAL_ADMIN_PASSWORD" "https://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=5s" >/dev/null']
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 3m
+
+  # Share one local embedding service for indexing and queries on home hardware.
+  models:
+    image: onyxdotapp/onyx-model-server:v6.0.4@sha256:8ac19356173e3dff88dcb64698cab5652af7d7f57adaa595eb687e67d59d7de1
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    networks: [index, model_egress]
+    environment:
+      LOG_TO_FILE: "false"
+      OMP_NUM_THREADS: "2"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/api/health',timeout=8)"]
+      interval: 10s
+      timeout: 12s
+      retries: 6
+      start_period: 10m
+
+networks:
+  entrance: {}
+  frontend: {internal: true}
+  database: {internal: true}
+  index: {internal: true}
+  outbound: {}
+  model_egress: {}
