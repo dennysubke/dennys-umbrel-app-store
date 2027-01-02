@@ -1,0 +1,41 @@
+manifestVersion: "2.0"
+id: denny-myfin
+name: MyFin Budget
+tagline: A budget planner for tracking spending, account balances and savings goals
+category: finance
+version: "10.14.0"
+port: 18900
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myfin/logo.png
+description: |-
+  How much can you set aside after paying this month's bills? Enter your income and planned expenses, then compare your budget with the transactions you record. Link a savings account to a goal and watch your progress as the balance grows.
+
+  Paste transactions from a bank statement, set rules for recurring purchases and split a payment across categories. Compare spending and savings by year or track investments with manually entered values.
+
+  Open MyFin Budget from your Umbrel dashboard over HTTPS. Keep Require Umbrel login enabled. On first launch, choose your currency and create your own MyFin account. Save the password in a password manager. Additional signups and password recovery by email are disabled.
+
+  The database stays on your Umbrel. This package runs without external market price lookups or MCP access. Use the profile page to export your records and protect the resulting JSON file like a bank statement.
+releaseNotes: |-
+  Initial release for Umbrel with MyFin Budget 10.14.0 and MyFin API 5.10.0. Compare savings and investments across years and browse accounts in pages.
+
+  https://github.com/afaneca/myfin/releases/tag/10.14.0
+  https://github.com/afaneca/myfin-api/releases/tag/5.10.0
+developer: António Faneca
+website: https://myfinbudget.com/
+repo: https://github.com/afaneca/myfin
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/803
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myfin/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myfin/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myfin/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myfin/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-myfin/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

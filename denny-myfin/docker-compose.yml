@@ -1,0 +1,104 @@
+services:
+  app_proxy:
+    networks: [default, entrance]
+    environment:
+      APP_HOST: denny-myfin_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/afaneca/myfin:10.14.0@sha256:4153214313ca8d49cd4d2d2d0305ebdf1f69b079fdc74da53dd6053ae4a40ada
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [entrance, backend]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=96m"]
+    entrypoint: ["/bin/sh", "/opt/myfin/web.sh"]
+    volumes:
+      - ${APP_DATA_DIR}/web.sh:/opt/myfin/web.sh:ro
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ | grep -q '<title>MyFin Budget</title>' && wget -qO- http://127.0.0.1:8080/api/ | grep -q 'MyFin API'"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  api:
+    image: ghcr.io/afaneca/myfin-api:5.10.0@sha256:1192707d5544979d2e4b13d36723ba87edd7f53e738c8010bc67f46093e52d7b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [backend, database]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=96m"]
+    environment:
+      HOME: /tmp
+      CHECKPOINT_DISABLE: "1"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: myfin
+      DB_USER: myfin
+      DB_PW: ${APP_DENNY_MYFIN_DB:?Missing MyFin database password}
+      PORT: "3001"
+      TRUST_PROXY: "1"
+      LOGGING: "false"
+      BYPASS_SESSION_CHECK: "false"
+      ENABLE_USER_SIGNUP: "false"
+      MCP_ENABLED: "false"
+      MARKET_DATA_ENABLED: "false"
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3001/"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+      start_period: 90s
+    logging: *logging
+
+  db:
+    image: mysql:8.4.13.1@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    restart: on-failure
+    stop_grace_period: 2m
+    networks: [database]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command:
+      - --datadir=/var/lib/mysql/db
+      - --mysqlx=OFF
+      - --secure-file-priv=NULL
+      - --skip-log-bin
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${APP_DENNY_MYFIN_ROOT:?Missing MyFin database admin password}
+      MYSQL_DATABASE: myfin
+      MYSQL_USER: myfin
+      MYSQL_PASSWORD: ${APP_DENNY_MYFIN_DB:?Missing MyFin database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/mysql:/var/lib/mysql
+    tmpfs: ["/var/run/mysqld:uid=1000,gid=1000,mode=0700,size=16m"]
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -umyfin -D myfin -e "SELECT 1" >/dev/null']
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 90s
+    logging: *logging
+
+networks:
+  entrance: {}
+  backend: {internal: true}
+  database: {internal: true}
