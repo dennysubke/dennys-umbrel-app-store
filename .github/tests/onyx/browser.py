@@ -79,12 +79,16 @@ with sync_playwright() as pw:
                 'file_names': source['file_names'], 'zip_metadata_file_id': None},
             'refresh_freq': None, 'prune_freq': None, 'indexing_start': None,
             'access_type': 'public', 'groups': []}))
-        for name, desc in [
-            ('Field assistant', 'Turn survey notes into a checklist for the crew.'),
-            ('Research editor', 'Review field reports for missing sources and dates.'),
-            ('Trip planner', 'Plan a coastal route around the tides.')]:
+        for name, desc, instructions in [
+            ('Field assistant', 'Turn survey notes into a checklist for the crew.',
+             'Group tasks by location and list the equipment you need at each stop.'),
+            ('Research editor', 'Review field reports for missing sources and dates.',
+             'Identify observations without a date and flag claims that need a source.'),
+            ('Trip planner', 'Plan a coastal route around the tides.',
+             'Use the tide report to plan our stops along the coast. Include walking times, '
+             'a packing list and the return time for the harbour.')]:
             agent = checked(api.post('/api/persona', data=dict(
-                name=name, description=desc, system_prompt=desc, task_prompt='',
+                name=name, description=desc, system_prompt=instructions, task_prompt='',
                 datetime_aware=True, document_set_ids=[], is_public=False,
                 users=[], groups=[], tool_ids=[], integrations=[]))).json()
         screenshot('connectors', '/admin/connectors', 1390, 960)

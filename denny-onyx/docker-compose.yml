@@ -115,7 +115,11 @@ services:
       - /bin/sh
       - -ec
       - |
-        sed -e 's/^user=root/user=onyx/' -e 's#^logfile=/var/log/supervisord.log#pidfile=/tmp/supervisord.pid\nlogfile=/var/log/supervisord.log#' /etc/supervisor/conf.d/supervisord.conf > /tmp/onyx-supervisor.conf
+        # Bound each of the 13 child logs and the manager log to 2 x 4 MiB.
+        sed -e 's/^user=root/user=onyx/' \
+            -e 's#^logfile=/var/log/supervisord.log#pidfile=/tmp/supervisord.pid\nlogfile_maxbytes=4MB\nlogfile_backups=1\n&#' \
+            -e 's/^stdout_logfile_maxbytes=16MB/stdout_logfile_maxbytes=4MB\nstdout_logfile_backups=1/' \
+            /etc/supervisor/conf.d/supervisord.conf > /tmp/onyx-supervisor.conf
         exec supervisord -c /tmp/onyx-supervisor.conf
     tmpfs: ["/var/log:uid=1001,gid=1001,mode=0700,size=256m"]
     environment:
