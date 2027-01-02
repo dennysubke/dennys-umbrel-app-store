@@ -29,6 +29,8 @@ def main():
             page.locator('input[type="password"]').fill(owner)
             page.get_by_role("button",name=re.compile("^Open ")).click()
         page.wait_for_url(origin+"/**")
+        # The app can redirect again after Umbrel authentication on restart.
+        page.wait_for_function('expected => document.readyState === "complete" && window.isSecureContext && location.origin === expected && !location.pathname.includes("/app-auth")', arg=origin)
         assert page.evaluate("window.isSecureContext && location.origin")==origin
         verify(page,phase,Path(tmp),version)
         browser.close()
