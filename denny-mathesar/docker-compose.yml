@@ -1,0 +1,83 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-mathesar_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: mathesar/mathesar:0.12.0@sha256:091757cb01fec9718d627aa672fdd565d76a2da6b53cdab6264e9fbc031472a4
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    command: [bash, ./bin/mathesar, run, -nse]
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: mathesar_django
+      POSTGRES_USER: mathesar
+      POSTGRES_HOST: db
+      POSTGRES_PORT: '5432'
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      ALLOWED_HOSTS: ${APP_DENNY_MATHESAR_HOST:?Missing local hostname},localhost,127.0.0.1
+      DEBUG: 'false'
+      WEB_CONCURRENCY: '2'
+      POSTGRES_PASSWORD: ${APP_DENNY_MATHESAR_POSTGRES_PASSWORD:?Missing APP_DENNY_MATHESAR_POSTGRES_PASSWORD}
+      SECRET_KEY: ${APP_DENNY_MATHESAR_SECRET_KEY:?Missing APP_DENNY_MATHESAR_SECRET_KEY}
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/code/.media
+      - ${APP_DATA_DIR}/data/keys:/code/.secrets
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8000/healthz/ready/
+      interval: 30s
+      start_period: 3m
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - database
+    environment:
+      POSTGRES_USER: mathesar
+      POSTGRES_DB: mathesar_django
+      POSTGRES_PASSWORD: ${APP_DENNY_MATHESAR_POSTGRES_PASSWORD:?Missing APP_DENNY_MATHESAR_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, mathesar, -d, mathesar_django]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  database:
+    internal: true
+  frontend: {}
