@@ -1,0 +1,75 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-nimbus_web_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: turboot/nimbus:2.2.0@sha256:11ef20c9c75d4345fcc7ee5e22b1b3ea54911bda13cbced4906a1e685bf5a7ea
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DB_HOST: db
+      DB_USER: nimbus
+      DB_NAME: nimbus
+      DB_PASSWORD: ${APP_DENNY_NIMBUS_DB_PASSWORD:?Missing APP_DENNY_NIMBUS_DB_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/backend/uploads
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:3000/api/v1/health
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  db:
+    image: turboot/nimbus-postgres:18@sha256:09662943851457d04d269fa2af3469535b8ea651a857d6effd79522bb9de4e04
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - database
+    environment:
+      POSTGRES_USER: nimbus
+      POSTGRES_DB: nimbus
+      POSTGRES_PASSWORD: ${APP_DENNY_NIMBUS_DB_PASSWORD:?Missing APP_DENNY_NIMBUS_DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, nimbus, -d, nimbus]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  database:
+    internal: true
+  frontend: {}
