@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-nimbus
+name: Nimbus
+category: networking
+version: "2.2.0"
+tagline: A home dashboard for service links, widgets and status checks
+port: 6970
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nimbus/logo.png
+description: |-
+  Keep the links you use every day on one board and put occasional maintenance tools on another. Nimbus combines shortcuts with widgets and status checks so you can see which services are reachable before opening them.
+
+  Create the first administrator account and add your services by hand. Organize boards around a task or share one with other Nimbus users. Keep boards with private addresses and management links private.
+
+  This package does not connect to the Docker socket. Automatic container discovery and Docker controls are unavailable. Use network addresses that Nimbus can reach and keep Umbrel login enabled.
+releaseNotes: Initial Community Store package for Nimbus 2.2.0 with PostgreSQL 18, persistent uploads and no host Docker access.
+developer: Thijs Herman
+website: https://nimbus.turboot.com
+repo: https://github.com/Turbootzz/Nimbus
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/Turbootzz/Nimbus
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nimbus/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nimbus/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nimbus/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nimbus/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-nimbus/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
