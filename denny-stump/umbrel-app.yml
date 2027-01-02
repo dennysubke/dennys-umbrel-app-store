@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-stump
+name: Stump
+category: files
+version: "0.1.16"
+tagline: A private library and reader for comics, manga and digital books
+port: 6976
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stump/logo.png
+description: |-
+  Organize a comic collection by series, keep novels in a separate library and return to the book you were reading. Stump scans your files, reads their metadata and presents the collection in a browser.
+
+  Create the owner account on first launch. Add books to the app's books folder and choose /data when creating your library. Keep an independent copy of the original files.
+
+  Stump is beta software. Back up your collection and configuration before updates. Umbrel login protects the web interface, so standalone OPDS clients that cannot sign in through Umbrel may not connect.
+releaseNotes: Initial beta package for Stump 0.1.16 with separate persistent folders for books and server configuration.
+developer: Aaron Leopold
+website: https://stumpapp.dev
+repo: https://github.com/stumpapp/stump
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/798
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stump/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stump/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stump/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stump/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-stump/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

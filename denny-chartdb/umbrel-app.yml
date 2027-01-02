@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-chartdb
+name: ChartDB
+category: developer
+version: "1.21.0"
+tagline: A visual editor for relational database diagrams
+port: 6975
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chartdb/logo.png
+description: |-
+  Sketch a database before writing the first migration. Add tables for customers and orders, choose column types and draw the relationships between them. The diagram makes it easier to spot a missing key or explain how data fits together.
+
+  For an existing database, use the import instructions for your database engine to bring in schema metadata. You can arrange related tables together and export the result to share with a colleague.
+
+  Your diagrams live in this browser profile, not on the Umbrel server. Export a JSON copy before changing browsers, clearing site data or moving to a different address. This installation keeps Umbrel login enabled and does not configure an AI service.
+releaseNotes: Initial Umbrel package for ChartDB 1.21.0 with browser-local diagrams and analytics disabled.
+developer: ChartDB
+website: https://chartdb.io
+repo: https://github.com/chartdb/chartdb
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/797
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chartdb/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chartdb/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chartdb/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chartdb/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-chartdb/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

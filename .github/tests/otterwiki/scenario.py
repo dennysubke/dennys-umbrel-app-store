@@ -1,5 +1,7 @@
 """Register a local editor and verify a Markdown page across a restart."""
 import secrets
+from urllib.parse import urlsplit
+
 from playwright.sync_api import expect
 
 
@@ -24,14 +26,20 @@ def verify(page, phase, fixture, version):
     expect(page.locator("#password")).to_have_count(0)
     if new:
         page.goto("/Harbour/edit")
-        page.locator(".cm-content").first.click()
+        editor = page.locator(".cm-content").first
+        editor.click()
         page.keyboard.press("Control+a")
         page.keyboard.insert_text("## Pier schedule\n\nRead the **tide tables** before leaving.")
-        with page.expect_response(lambda r: r.request.method == "POST" and r.request.is_navigation_request()):
-            page.locator("#saveform").evaluate("""form => {
-                form.elements.commit.value = 'Add departure checklist';
-                form.requestSubmit();
-            }""")
+        expect(editor).to_contain_text("tide tables")
+        page.locator("#save-page-btn").click()
+        page.locator("#commit-message").fill("Add departure checklist")
+        with page.expect_response(
+            lambda r: r.request.method == "POST" and urlsplit(r.url).path == "/Harbour/save"
+        ) as saving:
+            page.locator('#saveform input[type="submit"]').click()
+        response = saving.value
+        assert response.status in (302, 303), f"Saving Harbour returned HTTP {response.status}"
+        assert urlsplit(response.headers["location"]).path == "/Harbour"
         page.wait_for_url("**/Harbour", wait_until="domcontentloaded")
     else:
         page.goto("/Harbour", wait_until="domcontentloaded")

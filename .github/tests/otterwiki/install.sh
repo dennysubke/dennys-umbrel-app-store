@@ -146,7 +146,14 @@ for phase in "${phases[@]}"; do
   image=$(host docker inspect -f '{{.Image}}' "$service")
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
-  printf '%s\n' "$password" | python3 -u .github/tests/otterwiki/browser.py "$domain" "$phase" "$fixture" "$version"
+  if ! printf '%s\n' "$password" | python3 -u .github/tests/otterwiki/browser.py "$domain" "$phase" "$fixture" "$version"; then
+    # Limit diagnostics to the test page's status, source locations and
+    # error types. Keep cookies, credentials and submitted content out of CI.
+    host docker logs --tail 150 "$service" 2>&1 |
+      grep -Eo '(POST|GET) /Harbour[^ ?"]* HTTP/[0-9.]+" [0-9]{3}|File "[^"]+\.py", line [0-9]+, in [[:alnum:]_]+|[[:alnum:]_.]+(Error|Exception):|[Pp]ermission denied|dubious ownership|[Rr]ead-only file system|[Nn]o space left on device|[Uu]nknown option|[Uu]nable to create|fatal: [[:alpha:] ]+' |
+      tail -35 || true
+    exit 1
+  fi
   if [[ $phase != restart && $version == "$target" ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null
