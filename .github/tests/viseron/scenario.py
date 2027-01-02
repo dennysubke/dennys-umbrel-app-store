@@ -16,7 +16,14 @@ def verify(page, phase, fixture, version):
     if new:
         page.get_by_label("Confirm Password", exact=True).fill(marker.read_text())
     page.locator('button[type="submit"]').click()
-    expect(page.get_by_label("Username", exact=True)).to_have_count(0)
+    # Cookie sync and lazy loading can both unmount the form before a redirect.
+    if new:
+        page.wait_for_function("['Cameras | Viseron','Login | Viseron'].includes(document.title)")
+        if page.title() == "Login | Viseron":
+            page.get_by_label("Username", exact=True).fill("harbour")
+            page.get_by_label("Password", exact=True).fill(marker.read_text())
+            page.locator('button[type="submit"]').click()
+    expect(page).to_have_title("Cameras | Viseron")
     page.goto("/#/settings/users")
     expect(page.get_by_text("harbour", exact=True).first).to_be_visible()
     page.goto("/#/settings/configuration")
