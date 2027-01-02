@@ -17,12 +17,23 @@ def setup(page,secret):
     print('Setup completed')
 
 def login(page,secret):
-    page.goto('/')
-    page.locator('#username').fill('operator',timeout=15000)
-    page.locator('#password').fill(secret)
-    page.locator('#login').first.click()
-    page.wait_for_load_state('networkidle')
-    assert not page.locator('#password:visible').count()
+    # The dashboard can redirect to a different landing page after setup.
+    response=page.goto('/login',wait_until='domcontentloaded')
+    assert response.status==200
+    form=page.locator('form[name=logonform]')
+    expect(form).to_be_visible()
+    assert form.evaluate("f=>f.method==='post' && f.action===location.origin+'/login'")
+    form.locator('#username').fill('operator')
+    form.locator('#password').fill(secret)
+    with page.expect_response(lambda r:r.request.method=='POST' and r.url==response.url) as result:
+        form.evaluate('f=>f.requestSubmit(f.querySelector("#login"))')
+    print('Login HTTP',result.value.status)
+    assert result.value.status in (302,303)
+    page.wait_for_url(lambda url:url!=response.url,wait_until='domcontentloaded')
+    protected=page.goto('/devices',wait_until='domcontentloaded')
+    assert protected.status==200 and page.url==response.url.removesuffix('/login')+'/devices'
+    expect(page.locator('#password')).to_have_count(0)
+    assert any(c['secure'] and c['httpOnly'] for c in page.context.cookies(page.url) if c['name']=='denny_librenms_session')
     print('Login complete')
 
 def verify(page,phase,fixture,version):
@@ -34,7 +45,7 @@ def verify(page,phase,fixture,version):
         setup(page,secret)
     login(page,secret)
     if phase=='install':
-        for step in ['device:add --v2c --community="$LIBRENMS_SNMP_COMMUNITY" --display-name="Atlas Studio" localhost','device:discover localhost','device:poll localhost']:
+        for step in ['device:add --v2c --community="$LIBRENMS_SNMP_COMMUNITY" --display-name="Atlas Studio" web','device:discover web','device:poll web']:
             print('Checking own fixture:',step.split()[0])
             job=subprocess.run(['docker','exec','librenms-host','docker','exec','-u','1000:1000','denny-librenms_web_1','sh','-ec','cd /opt/librenms && ./lnms '+step],capture_output=True,timeout=140)
             if job.returncode:
