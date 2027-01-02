@@ -1,0 +1,116 @@
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-onloc_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+      # Android uses Onloc credentials and Socket.IO. Keep setup and admin behind Umbrel.
+      PROXY_AUTH_WHITELIST: "/api/status,/api/auth/login,/api/auth/refresh,/api/devices,/api/devices/*,/api/locations,/api/locations/batch,/api/users,/api/users/*,/api/tokens,/api/unifiedpush/register,/api/unifiedpush/unregister,/ws,/ws/*,/uploads/avatars/*"
+      PROXY_AUTH_BLACKLIST: "/api/users/admin"
+
+  web:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    networks: [frontend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    volumes:
+      - ${APP_DATA_DIR}/Caddyfile.template:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=8m
+      - /config:uid=1000,gid=1000,mode=0700,size=8m
+    depends_on:
+      api: {condition: service_healthy}
+      ui: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ | grep -q '<title>Onloc</title>' && wget -qO- http://127.0.0.1:8080/api/health | grep -q 'database'"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 20s
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  ui:
+    image: ghcr.io/onloc-app/onloc-ui:1.3.4@sha256:85b6d06639e5d3f1fa0ccee6431a943d0c600a66126dcb6819243ae6f292f9ca
+    networks: [frontend]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    tmpfs:
+      - /var/cache/nginx:uid=1000,gid=1000,mode=0700,size=32m
+      - /run:uid=1000,gid=1000,mode=0700,size=4m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ | grep -q '<title>Onloc</title>'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging: *logging
+
+  api:
+    image: ghcr.io/onloc-app/onloc-api:1.4.1@sha256:a2560f213cf01a4c028f7c0a2e9b0d7b61e913d6856ae0a8d35613a8baca52df
+    networks: [frontend, database]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    environment:
+      HOME: /tmp
+      PORT: "4000"
+      CHECKPOINT_DISABLE: "1"
+      ACCESS_TOKEN_SECRET: ${APP_DENNY_ONLOC_AUTH:?Missing Onloc signing key}
+      DATABASE_URL: postgresql://onloc:${APP_DENNY_ONLOC_DB:?Missing Onloc database password}@db:5432/onloc?schema=public
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/uploads
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=128m
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 90s
+    logging: *logging
+
+  db:
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    networks: [database]
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: onloc
+      POSTGRES_USER: onloc
+      POSTGRES_PASSWORD: ${APP_DENNY_ONLOC_DB:?Missing Onloc database password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "onloc", "-d", "onloc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    logging: *logging
+
+networks:
+  frontend: {}
+  database:
+    internal: true
