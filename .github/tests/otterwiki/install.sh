@@ -150,7 +150,7 @@ for phase in "${phases[@]}"; do
     # Limit diagnostics to the test page's status, source locations and
     # error types. Keep cookies, credentials and submitted content out of CI.
     host docker logs --tail 150 "$service" 2>&1 |
-      grep -Eo '(POST|GET) /Harbour[^ ?"]* HTTP/[0-9.]+" [0-9]{3}|File "[^"]+\.py", line [0-9]+, in [[:alnum:]_]+|[[:alnum:]_.]+(Error|Exception):|[Pp]ermission denied|dubious ownership|[Rr]ead-only file system|[Nn]o space left on device|[Uu]nknown option|[Uu]nable to create|fatal: [[:alpha:] ]+' |
+      grep -Eo 'CSRF Error: [[:alpha:] .]+url: https?://[[:alnum:].:-]+/|(POST|GET) /(-/(register|login)|Harbour(/save|/history)?) HTTP/[0-9.]+" [0-9]{3}|File "[^"]+\.py", line [0-9]+, in [[:alnum:]_]+|[[:alnum:]_.]+(Error|Exception):|[Pp]ermission denied|dubious ownership|[Rr]ead-only file system|[Nn]o space left on device|[Uu]nknown option|[Uu]nable to create|fatal: [[:alpha:] ]+' |
       tail -35 || true
     exit 1
   fi

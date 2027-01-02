@@ -1,6 +1,6 @@
 """Register a local editor and verify a Markdown page across a restart."""
 import secrets
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
 
@@ -22,8 +22,6 @@ def submit(page, path, button, target=None):
             "Invalid email address or password", "Bad Request", "Forbidden",
         )
         reason = next((msg for msg in reasons if msg in body), "unexpected response")
-        form = parse_qs(response.request.post_data or "")
-        print(f"Form token present: {bool(form.get('csrf_token'))}")
         raise AssertionError(f"POST {path} returned HTTP {response.status} ({reason})")
     destination = urlsplit(response.headers["location"]).path
     if target is not None:
@@ -49,7 +47,7 @@ def verify(page, phase, fixture, version):
     page.locator("#email").fill(email)
     page.locator("#password").fill(marker.read_text())
     submit(page, "/-/login", page.locator('form:has(#password) input[type=submit]'))
-    page.wait_for_url("**/", wait_until="domcontentloaded")
+    expect(page.locator('a[href="/-/logout"]').first).to_be_attached()
     if new:
         page.goto("/Harbour?edit")
         editor = page.locator(".cm-content").first
@@ -65,4 +63,7 @@ def verify(page, phase, fixture, version):
         page.goto("/Harbour", wait_until="domcontentloaded")
     expect(page.locator("h2").filter(has_text="Pier schedule").first).to_be_visible()
     expect(page.locator("strong").filter(has_text="tide tables").first).to_be_visible()
-    print(f"{phase}: wiki login and formatted page verified")
+    page.goto("/Harbour/history")
+    change = page.get_by_role("row").filter(has_text="Add departure checklist")
+    expect(change).to_contain_text("Local Editor")
+    print(f"{phase}: wiki login, formatted page and Git history verified")
