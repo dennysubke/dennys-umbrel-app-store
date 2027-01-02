@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-librenms
+name: LibreNMS
+category: networking
+version: "26.12.2"
+tagline: A network monitor for devices, interfaces and alerts
+port: 6965
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librenms/logo.png
+description: |-
+  Track availability, port status and resource usage across the devices you manage. Compare recent events with performance graphs and set alert rules in LibreNMS.
+
+  Create the first administrator in the setup wizard. Add only systems you own or have permission to monitor. No incoming trap or syslog ports are exposed.
+releaseNotes: |-
+  Initial community package with a dedicated dispatcher and private MariaDB and Redis services.
+
+  https://github.com/librenms/docker/releases/tag/26.12.2-r0
+developer: LibreNMS
+website: https://www.librenms.org
+repo: https://github.com/librenms/docker
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/785
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librenms/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librenms/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librenms/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librenms/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-librenms/5.webp
+path: /
+defaultUsername: ""
+defaultPassword: ""
