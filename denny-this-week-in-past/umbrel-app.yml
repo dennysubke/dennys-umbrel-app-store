@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-this-week-in-past
+name: This Week in Past
+category: media
+version: "4.1.24"
+tagline: A slideshow of photos from this week in previous years
+port: 6966
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-this-week-in-past/logo.png
+description: |-
+  Revisit a walk, a birthday or a trip around the same date each year. This Week in Past reads capture dates from your pictures and shows a rotating selection from the seven days around today. When no dates match, it picks photos at random.
+
+  In Umbrel Files, copy trusted JPEGs into the app’s data/photos folder and restart the app. A new installation has no photos. Click the middle of a picture to pause or resume and the sides to move between pictures. The crossed-out eye hides a picture without deleting the file.
+
+  Only the dedicated photo folder is mounted as a read-only source. Location names are resolved locally. Anyone who can open the app can view the collection and its metadata, including hidden files through the API. Keep Umbrel login enabled.
+releaseNotes: First community package. Uses the latest available numbered multi-platform Docker image, 4.1.24, with local place lookup, read-only photo input and a persistent index. Later source releases through 4.1.28 have no matching numbered container image at packaging time.
+developer: Rouven Himmelstein
+website: https://github.com/RouHim/this-week-in-past
+repo: https://github.com/RouHim/this-week-in-past
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/788
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-this-week-in-past/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-this-week-in-past/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-this-week-in-past/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-this-week-in-past/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-this-week-in-past/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
