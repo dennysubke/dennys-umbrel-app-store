@@ -1,0 +1,195 @@
+services:
+  app_proxy:
+    networks:
+    - default
+    - frontend
+    environment:
+      APP_HOST: denny-librenms_web_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: librenms/librenms:26.12.2@sha256:8be9c44610046c425789dd180e062d7962b7686ff106ac67c0e48949129e5760
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - frontend
+    - backend
+    - monitor
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      REDIS_HOST: redis
+      DB_HOST: db
+      DB_TIMEOUT: '120'
+      LISTEN_IPV6: 'false'
+      SESSION_DRIVER: redis
+      CACHE_DRIVER: redis
+      SESSION_COOKIE: denny_librenms_session
+      DB_PASSWORD: ${APP_DENNY_LIBRENMS_DB_PASSWORD:?Missing APP_DENNY_LIBRENMS_DB_PASSWORD}
+      LIBRENMS_SNMP_COMMUNITY: ${APP_DENNY_LIBRENMS_LIBRENMS_SNMP_COMMUNITY:?Missing APP_DENNY_LIBRENMS_LIBRENMS_SNMP_COMMUNITY}
+    volumes:
+    - ${APP_DATA_DIR}/data/nms:/data
+    - ${APP_DATA_DIR}/launch.sh:/usr/local/bin/umbrel-launch:ro
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/bin/healthcheck
+      start_period: 180s
+      interval: 25s
+      timeout: 20s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    cap_drop:
+    - AUDIT_WRITE
+    - MKNOD
+    - SETFCAP
+    - SETPCAP
+    - SYS_CHROOT
+    entrypoint:
+    - /bin/sh
+    - /usr/local/bin/umbrel-launch
+  dispatcher:
+    image: librenms/librenms:26.12.2@sha256:8be9c44610046c425789dd180e062d7962b7686ff106ac67c0e48949129e5760
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+    - backend
+    - monitor
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      REDIS_HOST: redis
+      DB_HOST: db
+      DB_TIMEOUT: '120'
+      LISTEN_IPV6: 'false'
+      SESSION_DRIVER: redis
+      CACHE_DRIVER: redis
+      SESSION_COOKIE: denny_librenms_session
+      DB_PASSWORD: ${APP_DENNY_LIBRENMS_DB_PASSWORD:?Missing APP_DENNY_LIBRENMS_DB_PASSWORD}
+      LIBRENMS_SNMP_COMMUNITY: ${APP_DENNY_LIBRENMS_LIBRENMS_SNMP_COMMUNITY:?Missing APP_DENNY_LIBRENMS_LIBRENMS_SNMP_COMMUNITY}
+      SIDECAR_DISPATCHER: '1'
+      DISPATCHER_NODE_ID: worker1
+    volumes:
+    - ${APP_DATA_DIR}/data/nms:/data
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/bin/healthcheck
+      start_period: 180s
+      interval: 25s
+      timeout: 20s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      web:
+        condition: service_healthy
+    cap_drop:
+    - AUDIT_WRITE
+    - MKNOD
+    - SETFCAP
+    - SETPCAP
+    - SYS_CHROOT
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    user: 0:0
+    network_mode: none
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    entrypoint:
+    - sh
+    - -ec
+    - chown 999:999 /mnt/db
+    volumes:
+    - ${APP_DATA_DIR}/data/db:/mnt/db
+  db:
+    image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    restart: on-failure
+    stop_grace_period: 2m
+    networks:
+    - backend
+    user: 999:999
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    volumes:
+    - ${APP_DATA_DIR}/data/db:/var/lib/mysql
+    environment:
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD_FILE: /proc/sys/kernel/random/uuid
+      MARIADB_DATABASE: librenms
+      MARIADB_USER: librenms
+      MARIADB_PASSWORD: ${APP_DENNY_LIBRENMS_DB_PASSWORD:?Missing APP_DENNY_LIBRENMS_DB_PASSWORD}
+    command:
+    - --innodb-file-per-table=1
+    - --lower-case-table-names=0
+    - --character-set-server=utf8mb4
+    - --collation-server=utf8mb4_unicode_ci
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck.sh
+      - --connect
+      - --innodb_initialized
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 6
+    logging: &id001
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  redis:
+    image: redis:7.2.17-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
+    user: 999:999
+    networks:
+    - backend
+    restart: on-failure
+    stop_grace_period: 30s
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    tmpfs:
+    - /data:uid=999,gid=999,mode=0700
+    command:
+    - redis-server
+    - --save
+    - ''
+    logging: *id001
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 15s
+      timeout: 5s
+      retries: 6
+networks:
+  frontend:
+    internal: true
+  backend:
+    internal: true
+  monitor: {}
