@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-mathesar
+name: Mathesar
+category: files
+version: "0.12.0"
+tagline: A spreadsheet interface for working with PostgreSQL data
+port: 6974
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mathesar/logo.png
+description: |-
+  Organize a lending library, inventory or research project in PostgreSQL without writing SQL for everyday edits. Mathesar shows database tables as grids where you can enter records, filter rows and follow links between related tables.
+
+  Create a database and explore the sample library to see how books and loans fit together. Import a CSV when you are ready to use your own data. Review column types and relationships before inviting collaborators.
+
+  Create your administrator account on first launch. This package includes a private PostgreSQL server. Keep Umbrel login enabled, restrict access to trusted users and back up your data before changing tables.
+releaseNotes: Mathesar 0.12.0 with a dedicated PostgreSQL 17 service, persistent uploads and no database ports exposed to the LAN.
+developer: Mathesar Foundation
+website: https://mathesar.org
+repo: https://github.com/mathesar-foundation/mathesar
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/mathesar-foundation/mathesar
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mathesar/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mathesar/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mathesar/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mathesar/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-mathesar/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
