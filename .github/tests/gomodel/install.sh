@@ -124,8 +124,6 @@ wait_for_service() {
 
 container="${app}_web_1"
 # Reach the fixture only from the GoModel network namespace.
-docker cp .github/tests/gomodel/provider.py gomodel-host:/tmp/provider.py
-host chmod 0444 /tmp/provider.py
 for phase in install restart; do
   echo "Checking $phase on GoModel $version ($arch)"
   master=$(umbrel apps.list.query | jq -er --arg id "$app" --arg v "$version" '
@@ -142,8 +140,7 @@ for phase in install restart; do
   test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   host docker run -d --name test-provider --network "container:$container" \
     --cap-drop=ALL --user 1000:1000 --read-only --security-opt no-new-privileges \
-    -v /tmp/provider.py:/provider.py:ro \
-    python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e python /provider.py
+    python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e python -c "$(cat .github/tests/gomodel/provider.py)"
   printf '%s\n%s\n' "$password" "$master" | python3 -u .github/tests/gomodel/browser.py "$domain" "$phase" "$fixture" || { diagnostics; exit 1; }
   host docker rm -f test-provider
   if [[ $phase == install ]]; then
