@@ -32,7 +32,9 @@ def verify(page, phase, fixture, version):
                 form.elements.commit.value = 'Add departure checklist';
                 form.requestSubmit();
             }""")
-    page.goto("/Harbour")
+        page.wait_for_url("**/Harbour", wait_until="domcontentloaded")
+    else:
+        page.goto("/Harbour", wait_until="domcontentloaded")
     expect(page.locator("h2").filter(has_text="Pier schedule").first).to_be_visible()
     expect(page.locator("strong").filter(has_text="tide tables").first).to_be_visible()
     print(f"{phase}: wiki login and formatted page verified")
