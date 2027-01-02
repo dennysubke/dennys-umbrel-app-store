@@ -22,7 +22,9 @@ def login(page,secret):
     assert response.status==200
     form=page.locator('form[name=logonform]')
     expect(form).to_be_visible()
-    assert form.evaluate("f=>f.method==='post' && f.action===location.origin+'/login'")
+    checks=form.evaluate("""f=>{const a=new URL(f.action);return [f.method==='post',a.protocol===location.protocol,a.hostname===location.hostname,a.port===location.port,a.pathname==='/login',a.href===location.origin+'/login']}""")
+    print('Form method, scheme, host, port, path, exact:',checks)
+    assert all(checks)
     form.locator('#username').fill('operator')
     form.locator('#password').fill(secret)
     with page.expect_response(lambda r:r.request.method=='POST' and r.url==response.url) as result:
@@ -33,7 +35,9 @@ def login(page,secret):
     protected=page.goto('/devices',wait_until='domcontentloaded')
     assert protected.status==200 and page.url==response.url.removesuffix('/login')+'/devices'
     expect(page.locator('#password')).to_have_count(0)
-    assert any(c['secure'] and c['httpOnly'] for c in page.context.cookies(page.url) if c['name']=='denny_librenms_session')
+    cookies=[c for c in page.context.cookies(page.url) if c['name']=='denny_librenms_session']
+    print('Session flags',[(c['secure'],c['httpOnly']) for c in cookies])
+    assert cookies and all(c['secure'] and c['httpOnly'] for c in cookies)
     print('Login complete')
 
 def verify(page,phase,fixture,version):
