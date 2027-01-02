@@ -1,0 +1,7 @@
+LibreNMS and original mark — GPL-3.0-or-later
+https://github.com/librenms/librenms/tree/26.12.2
+https://github.com/librenms/librenms/blob/26.12.2/html/images/librenms_logo_only_dark.svg
+Docker packaging: https://github.com/librenms/docker/tree/26.12.2-r0
+MariaDB: https://github.com/MariaDB/mariadb-docker
+Redis: https://github.com/redis/redis/tree/7.2.17
+BusyBox: https://busybox.net/license.html
