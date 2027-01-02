@@ -31,13 +31,25 @@ with sync_playwright() as pw:
     page.on("websocket", lambda socket: sockets.append(urlsplit(socket.url).path))
     page.on("response", lambda r: images.append(r.status)
             if urlsplit(r.url).path.startswith("/andesine-files/") else None)
+    page.on("response", lambda r: print("HTTP error", r.status, urlsplit(r.url).path.split("/")[1][:20])
+            if r.status >= 400 else None)
     page.goto("/", wait_until="domcontentloaded")
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     page.locator('input[type=password]').fill(owner)
     page.get_by_text("Open local workspace", exact=True).click()
     print("Signed in through the app password")
     if phase == "install":
-        page.get_by_text("Knowledge base", exact=True).first.click()
+        page.wait_for_url("**/auth/welcome*")
+        template = page.get_by_role("button", name="Knowledge base", exact=False).first
+        template.wait_for()
+        # The server sends markup first. Solid attaches the delegated click handler
+        # while hydrating the page. A click on static markup cannot create a workspace.
+        page.wait_for_function("el => Boolean(el.$$click)", arg=template.element_handle())
+        with page.expect_response(lambda r: urlsplit(r.url).path == "/rpc/workspaces/applyTemplate") as setup:
+            template.click()
+        print("Knowledge base template response", setup.value.status)
+        assert setup.value.ok
+        page.get_by_text("Your workspace is ready", exact=True).wait_for()
         page.get_by_text("Skip the tour", exact=True).click()
     editor = page.locator(".ProseMirror").first
     editor.wait_for()
@@ -66,8 +78,11 @@ with sync_playwright() as pw:
     page.wait_for_function("""() => [...document.querySelectorAll('.ProseMirror img')]
       .some(im => im.naturalWidth === 180 && im.naturalHeight === 120)""")
     assert "/collab" in sockets
-    if phase == "restart":
-        assert 200 in images, "Stored image must load from a signed URL"
+    for _ in range(80):
+        if 200 in images:
+            break
+        page.wait_for_timeout(500)
+    assert 200 in images, "Stored image must load from a signed URL"
     print("Verified the document, image and live editing connection")
     deadline = time.monotonic() + 70
     while True:
