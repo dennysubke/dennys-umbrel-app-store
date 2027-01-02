@@ -87,6 +87,8 @@ gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moinpdf/1.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moinpdf/2.webp
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moinpdf/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moinpdf/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-moinpdf/5.webp
 releaseNotes: >-
   Updates MoinPDF to 0.36.0. Transfer encrypted phone scans to the desktop by QR code with receipt confirmation. Add PDF form action buttons, empty digital signature fields and custom metadata. Import GIF, JPEG 2000, JPEG XR and PNM images. Add RFC 3161 document timestamps through FreeTSA with signature and document-digest checks. Includes dependency security fixes and German/English documentation. Full changelog: https://github.com/MoinPDF/moinpdf/blob/v0.36.0/CHANGELOG.en.md
 dependencies: []
