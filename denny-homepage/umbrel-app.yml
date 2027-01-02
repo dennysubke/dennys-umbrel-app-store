@@ -46,8 +46,8 @@ repo: https://github.com/gethomepage/homepage
 support: https://github.com/gethomepage/homepage/issues
 gallery:
   - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homepage/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homepage/1.jpg
-  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homepage/1.jpg
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homepage/2.jpg
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-homepage/3.jpg
 releaseNotes: >-
   This version focuses on improving stability and refinement across several parts of the application. 
   
