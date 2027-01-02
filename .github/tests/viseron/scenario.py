@@ -7,7 +7,8 @@ def verify(page, phase, fixture, version):
     marker = fixture / "recorder-user"
     new = phase == "install"
     page.goto("/")
-    username = page.get_by_label("Username", exact=True)
+    # Onboarding drops the label when it updates a field's value.
+    username = page.get_by_test_id("text-field-input-username")
     if new:
         marker.write_text(secrets.token_hex(18))
         marker.chmod(0o600)
@@ -44,6 +45,6 @@ def verify(page, phase, fixture, version):
         expect(save).to_be_disabled()
         # The button is also disabled during the write. Wait for the
         # success callback to return focus to Monaco before stopping the app.
-        expect(page.locator(".monaco-editor.focused")).to_be_visible()
+        expect(page.locator(".monaco-editor:focus-within")).to_be_visible()
     expect(lines).to_contain_text("days: 3")
     print(f"{phase}: recorder retention and admin verified")
