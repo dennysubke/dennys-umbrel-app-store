@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-viseron
+name: Viseron
+category: media
+version: "3.7.0"
+tagline: A local video recorder for your network cameras
+port: 6971
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-viseron/logo.png
+description: |-
+  Connect your own network cameras and review recordings in a browser. Viseron can record events, detect motion and keep clips on your Umbrel. Use the timeline to find out what happened without watching hours of footage.
+
+  Create an administrator account on first launch. Open the configuration editor to add a camera and choose what to record. The starting configuration has no cameras or credentials and keeps event recordings for up to seven days.
+
+  This package uses the CPU without access to host devices. Start with one low-resolution stream and check processor load and available disk space before adding more. Keep both Umbrel login and Viseron authentication enabled.
+releaseNotes: Viseron 3.7.0 for AMD64 and ARM64 uses the standard CPU images with persistent configuration, database and recording folders. No GPU or privileged access is requested.
+developer: Jesper Nilsson
+website: https://viseron.netlify.app
+repo: https://github.com/roflcoopter/viseron
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/793
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-viseron/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-viseron/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-viseron/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-viseron/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-viseron/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""

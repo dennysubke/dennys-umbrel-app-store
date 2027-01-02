@@ -1,0 +1,9 @@
+webserver:
+  auth: {}
+storage:
+  recorder:
+    tiers:
+      - path: /
+        events:
+          max_age:
+            days: 7
