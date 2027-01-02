@@ -1,6 +1,5 @@
 """Exercise the editor and carry only the diagram database across browser processes."""
 import json
-import re
 from urllib.parse import urlsplit
 from playwright.sync_api import expect
 
@@ -10,7 +9,7 @@ def verify(page, phase, fixture, version):
     title = "Harbour inventory"
     if phase == "install":
         page.goto("/")
-        page.get_by_text(re.compile("^PostgreSQL$", re.I)).first.click()
+        page.get_by_alt_text("PostgreSQL", exact=True).first.click()
         page.get_by_role("button", name="Empty database", exact=True).click()
         page.wait_for_url("**/diagrams/**")
         page.locator("h1:visible").first.dblclick()
