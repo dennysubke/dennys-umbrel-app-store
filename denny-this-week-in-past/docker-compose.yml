@@ -1,0 +1,67 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-this-week-in-past_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  # The upstream scratch image has no HTTP client. Copy a static probe only.
+  probe:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    network_mode: none
+    restart: 'no'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - probe-bin:/out
+    command: ['sh', '-ec', 'cp /bin/busybox /out/new && chmod 0555 /out/new && mv -f /out/new /out/busybox']
+  web:
+    depends_on:
+      probe:
+        condition: service_completed_successfully
+    image: rouhim/this-week-in-past:4.1.24@sha256:43196e60bc510ada5858defa4cd5e1a6f2164da845b6c05fcf72e5cccfdb24ff
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SHOW_HIDE_BUTTON: 'true'
+      WEATHER_ENABLED: 'false'
+      SLIDESHOW_INTERVAL: '30'
+    user: 1000:1000
+    read_only: true
+    cap_drop:
+      - ALL
+    volumes:
+      - ${APP_DATA_DIR}/data/photos:/resources:ro
+      - probe-bin:/probe:ro
+      - ${APP_DATA_DIR}/data/state:/data
+    healthcheck:
+      test:
+        - CMD
+        - /probe/busybox
+        - wget
+        - -q
+        - -T
+        - '4'
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/api/resources/week/count
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
+volumes:
+  probe-bin: {}
