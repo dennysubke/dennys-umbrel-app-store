@@ -1,0 +1,41 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-karaoke-eternal_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: radrootllc/karaoke-eternal:2.1.0@sha256:3114c1eb59b0a212579ad795ee424a874a71649ec13d7025cf7e610b4c5d9752
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      KES_PROXY_TRUST: loopback,private
+      PUID: '1000'
+      PGID: '1000'
+    volumes:
+      - ${APP_DATA_DIR}/data/database:/config
+      - ${UMBREL_ROOT}/home/Music:/mnt/karaoke:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:8080/',{headers:{'X-Forwarded-Proto':'https'}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}

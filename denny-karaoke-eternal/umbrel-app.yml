@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-karaoke-eternal
+name: Karaoke Eternal
+category: media
+version: "2.1.0"
+tagline: A karaoke party where guests queue songs from their phones
+port: 6968
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karaoke-eternal/logo.png
+description: |-
+  Turn a computer connected to your TV and speakers into a karaoke player. Open Karaoke Eternal on a phone to browse your collection and queue the next song without interrupting the singer.
+
+  Create separate rooms for different groups and manage who can join. Change the pitch to suit a singer or save a preferred setting for a song. Your Umbrel hosts the library and queue while the browser on your player handles playback.
+
+  Create the first administrator account, then add /mnt/karaoke under Media Folders. This folder shows your Umbrel Music library in read-only mode. Bring your own karaoke files. Guests need access through Umbrel before they can join a room.
+releaseNotes: Karaoke Eternal 2.1.0 adds pitch shifting and support for song providers. This Community Store package uses the local music library and does not install any providers.
+developer: RadRoot LLC
+website: https://www.karaoke-eternal.com
+repo: https://github.com/bhj/KaraokeEternal
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/790
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karaoke-eternal/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karaoke-eternal/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karaoke-eternal/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karaoke-eternal/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-karaoke-eternal/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
