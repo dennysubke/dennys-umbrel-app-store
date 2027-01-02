@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-onloc
+name: Onloc
+tagline: A device tracker with location history and remote controls for Android
+category: files
+version: "1.1.7"
+port: 6144
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onloc/logo.png
+description: |-
+  Find your phone on a map, check its last reported battery level or make it ring. Pick a date to retrace a route and export it as a GPX file. You can share individual devices with other Onloc users and decide which controls they can use.
+
+  Open Onloc from Umbrel and register the first account to become the administrator. In Devices, add a Mobile App device. Install the Onloc Android app separately, trust your Umbrel HTTPS certificate on the phone and sign in with your Onloc account. Use your Umbrel address with port 6144, for example https://umbrel.local:6144. Select the device and turn on the location service.
+
+  Keep Require Umbrel login enabled. For updates away from home, your phone needs a secure route back to the server, such as a VPN with a reachable HTTPS hostname. Ring, flash and lock require the corresponding Android permissions.
+
+  Onloc stores your history on Umbrel. The web map loads tiles from Onloc and can send coordinates to Photon for place names. Track only your own devices or devices whose users have agreed.
+releaseNotes: |-
+  First Community Store release of Onloc 1.1.7 for AMD64 and ARM64. Includes web UI 1.3.4, API 1.4.1, persistent PostgreSQL storage and Android access over HTTPS.
+
+  https://github.com/onloc-app/onloc/releases/tag/v1.1.7
+developer: Onloc Maintainers
+website: https://onloc.app/
+repo: https://github.com/onloc-app/onloc
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/805
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onloc/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onloc/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onloc/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onloc/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-onloc/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

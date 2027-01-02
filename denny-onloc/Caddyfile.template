@@ -1,0 +1,26 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	@backend path /api/* /ws /ws/* /docs /docs/*
+	handle @backend {
+		reverse_proxy api:4000
+	}
+
+	# Android loads the avatar URL without a bearer token. Only serve images.
+	@avatar path_regexp avatar (?i)^/uploads/avatars/[a-f0-9-]+[.](png|jpe?g|webp)$
+	handle @avatar {
+		header X-Content-Type-Options nosniff
+		header Content-Security-Policy "default-src 'none'; sandbox"
+		reverse_proxy api:4000
+	}
+	handle /uploads/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy ui:3000
+	}
+}
