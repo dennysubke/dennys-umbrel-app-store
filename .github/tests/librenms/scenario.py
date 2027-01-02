@@ -32,13 +32,20 @@ def login(page,secret):
     print('Login HTTP',result.value.status)
     assert result.value.status in (302,303)
     page.wait_for_url(lambda url:url!=response.url,wait_until='domcontentloaded')
+    # The dashboard can still navigate after DOMContentLoaded in Firefox.
+    # Use a fresh tab in the same authenticated and network-restricted context.
+    dashboard=page
+    page=dashboard.context.new_page()
+    page.set_default_timeout(45000)
     protected=page.goto('/devices',wait_until='domcontentloaded')
+    dashboard.close()
     assert protected.status==200 and page.url==response.url.removesuffix('/login')+'/devices'
     expect(page.locator('#password')).to_have_count(0)
     cookies=[c for c in page.context.cookies(page.url) if c['name']=='denny_librenms_session']
     print('Session flags',[(c['secure'],c['httpOnly']) for c in cookies])
     assert cookies and all(c['secure'] and c['httpOnly'] for c in cookies)
     print('Login complete')
+    return page
 
 def verify(page,phase,fixture,version):
     assert version=='26.12.2'
@@ -47,7 +54,7 @@ def verify(page,phase,fixture,version):
     if phase=='install':
         page.goto('/')
         setup(page,secret)
-    login(page,secret)
+    page=login(page,secret)
     if phase=='install':
         for step in ['device:add --v2c --community="$LIBRENMS_SNMP_COMMUNITY" --display-name="Atlas Studio" web','device:discover web','device:poll web']:
             print('Checking own fixture:',step.split()[0])

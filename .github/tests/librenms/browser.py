@@ -27,7 +27,7 @@ def main():
         assert api.post(base+"/trpc/user.login", data={"password":owner}, headers={"Origin":base}).ok
         page=ctx.new_page()
         page.set_default_timeout(45000)
-        page.route('**/*',lambda r:r.continue_() if r.request.url.startswith((origin+'/',base+'/')) else r.abort())
+        ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith((origin+'/',base+'/')) else r.abort())
         page.goto("/",wait_until="domcontentloaded")
         if "/app-auth" in page.url:
             page.locator('input[type="password"]').fill(owner)
