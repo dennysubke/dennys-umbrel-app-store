@@ -42,7 +42,7 @@ services:
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
-    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:ed93388ac7d0dc12fd1b5f30876a3fd0f159e3db21addb6f0e10b273370d6940
+    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:198a96049c90f4129b958ab6dfc8497f26c9fc0b8bc347a740c914e2f75f47b3
     read_only: true
     tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
     networks: [frontend]
@@ -67,7 +67,7 @@ services:
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
-    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:ed93388ac7d0dc12fd1b5f30876a3fd0f159e3db21addb6f0e10b273370d6940
+    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:198a96049c90f4129b958ab6dfc8497f26c9fc0b8bc347a740c914e2f75f47b3
     read_only: true
     tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
     networks: [frontend, database, images, outbound]
@@ -120,7 +120,7 @@ services:
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
-    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:ed93388ac7d0dc12fd1b5f30876a3fd0f159e3db21addb6f0e10b273370d6940
+    image: ghcr.io/dennysubke/andesine-umbrel:2027.1.1@sha256:198a96049c90f4129b958ab6dfc8497f26c9fc0b8bc347a740c914e2f75f47b3
     read_only: true
     tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
     networks: [database, images, outbound]

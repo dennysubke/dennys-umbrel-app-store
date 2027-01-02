@@ -136,7 +136,18 @@ for phase in install restart; do
     image=$(host docker inspect -f '{{.Image}}' "$container")
     test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
   done
-  printf '%s\n%s\n' "$password" "$login" | python3 -u .github/tests/andesine/browser.py "$domain" "$phase"
+  printf '%s\n%s\n' "$password" "$login" | python3 -u .github/tests/andesine/browser.py "$domain" "$phase" || {
+    echo "Component health on this disposable CI installation"
+    host docker ps -a --filter name=denny-andesine --format '{{.Names}} {{.Status}}' || true
+    for component in backend worker garage gateway; do
+      printf '%s\n' "$component"
+      host docker logs --tail 260 "${app}_${component}_1" 2>&1 |
+        grep -Eio 'ImageMagick|sharp|NoSuchBucket|NoSuchKey|InvalidAccessKeyId|SignatureDoesNotMatch|InvalidArgument|InvalidRequest|AccessDenied|BadRequest|Unauthorized|ETIMEDOUT|ECONNREFUSED|ECONNRESET|ENOTFOUND|EACCES|EAI_AGAIN|ERR_[A-Z_]+|[A-Za-z]+Error|error [0-9]{3}|HTTP/[12].[01] [0-9]{3}|connection refused|permission denied|no such file|read-only file system|fetch failed|database is locked|GET /workspaces|PUT /workspaces|GET /staging|PUT /staging|failed to [a-z]+|not found' |
+        sort | uniq -c | head -32 || true
+    done
+    host docker exec "${app}_postgres_1" psql -U andesine -d andesine -Atc "select status,count(*) from assets group by status" || true
+    exit 1
+  }
   if [[ $phase == install ]]; then
     umbrel apps.stop.mutate --appId "$app" >/dev/null
     umbrel apps.start.mutate --appId "$app" >/dev/null

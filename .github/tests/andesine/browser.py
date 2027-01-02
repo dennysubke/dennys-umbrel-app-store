@@ -31,8 +31,16 @@ with sync_playwright() as pw:
     page.on("websocket", lambda socket: sockets.append(urlsplit(socket.url).path))
     page.on("response", lambda r: images.append(r.status)
             if urlsplit(r.url).path.startswith("/andesine-files/") else None)
-    page.on("response", lambda r: print("HTTP error", r.status, urlsplit(r.url).path.split("/")[1][:20])
-            if r.status >= 400 else None)
+    def report(response):
+        route = urlsplit(response.url).path
+        if route.startswith("/rpc/assets/"):
+            print("Asset operation", route.split("/")[3][:18], response.status)
+        if route.startswith("/andesine-files/"):
+            print("Image download status", response.status)
+        if response.status >= 400:
+            print("HTTP error", response.status, route.split("/")[1][:20])
+
+    page.on("response", report)
     page.goto("/", wait_until="domcontentloaded")
     assert page.evaluate("window.isSecureContext && location.origin") == origin
     page.locator('input[type=password]').fill(owner)
@@ -90,6 +98,8 @@ with sync_playwright() as pw:
         page.wait_for_timeout(600)
         page.keyboard.type("Larkspur")
         page.wait_for_timeout(1500)
+        if time.monotonic() > deadline:
+            print("Search results panel visible", page.get_by_text("Entries", exact=True).first.is_visible())
         results = page.locator("body").inner_text().rsplit("Entries", 1)
         if len(results) == 2 and "Larkspur" in results[-1]:
             break
