@@ -1,0 +1,28 @@
+services:
+  app_proxy:
+    networks: [default, podcore]
+    environment:
+      APP_HOST: denny-podcore_web_1
+      APP_PORT: 18896
+      # Feed readers use a revocable per-show token issued by PodCore.
+      PROXY_AUTH_WHITELIST: "/rss/*"
+
+  web:
+    image: ghcr.io/itsnoted/podcore:4127fbc32301c4b559b925059be3fdb444b576c4@sha256:29406cf2bbdff4f189c909db6fbb5c51c893856e68cb868db9e850ae60f0fb04
+    user: "1000:1000"
+    restart: on-failure
+    networks: [podcore]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PODCORE_PUBLIC_URL: https://${APP_DENNY_PODCORE_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  podcore: {}

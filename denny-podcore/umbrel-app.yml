@@ -1,0 +1,40 @@
+manifestVersion: "2.0"
+id: denny-podcore
+name: PodCore
+category: media
+tagline: A podcast player that saves new episodes on your Umbrel
+version: "2027.1.2"
+port: 18896
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-podcore/logo.png
+description: |-
+  Pick a podcast, save a few episodes and start listening in your browser. PodCore remembers where you stopped, so you can pause on your computer and pick up on your phone.
+
+  Search Apple Podcasts, paste a public RSS feed or import your subscriptions from an OPML file. Following a show adds it to your library. Choose which older episodes to save and switch on automatic downloads for the shows you want to keep current. Check the queue and free space before downloading a large archive.
+
+  Open PodCore from your Umbrel dashboard over HTTPS. Keep Require Umbrel login enabled, set a separate PodCore password and sign in after setup. One password protects a shared library. Search and new downloads need internet access.
+
+  Prefer a different player? Create a private RSS link for a show. Your player must be able to reach your Umbrel and trust its certificate. Anyone who can reach the link can listen to the saved episodes for that show. Keep it private and revoke it if needed.
+releaseNotes: |-
+  First Community Store package for PodCore. This date identifies the upstream snapshot from January 2, 2027. Back up the entire app data folder, including your downloaded audio.
+
+  https://github.com/ItsNoted/PodCore/commit/4127fbc32301c4b559b925059be3fdb444b576c4
+developer: ItsNoted
+website: https://github.com/ItsNoted/PodCore
+repo: https://github.com/ItsNoted/PodCore
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/787
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-podcore/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-podcore/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-podcore/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-podcore/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-podcore/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
