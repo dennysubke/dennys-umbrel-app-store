@@ -76,10 +76,23 @@ umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
 # failures, never a migration, startup failure or timed-out CLI operation.
 for attempt in 1 2 3; do
   echo "Installing $app on $(uname -m), attempt $attempt"
+  # Only emit fixed readiness labels, never raw service logs.
+  (
+    for _ in {1..18}; do
+      sleep 30
+      for name in db redis web dispatcher; do
+        host docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "${app}_${name}_1" 2>/dev/null | xargs -r echo "$name" || true
+        host docker logs --tail 40 "${app}_${name}_1" 2>&1 | grep -Eio 'Permission denied|Operation not permitted|Docker bridge missing|Access denied|Unknown database|Database ready|Setting Nginx configuration|No such file|Dispatcher configuration ready|failed to connect|not writable' | sort -u | xargs -r echo "$name" || true
+      done
+    done
+  ) &
+  observer=$!
   if umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1; then
+    kill "$observer" 2>/dev/null || true
     break
   else
     status=$?
+    kill "$observer" 2>/dev/null || true
   fi
   if [[ $status != 1 || $attempt == 3 ]] ||
      ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
