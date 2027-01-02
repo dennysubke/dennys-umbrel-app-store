@@ -1,0 +1,53 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-otterwiki_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: redimp/otterwiki:2.29.0@sha256:ce37d84eff8d3a7aec99cf0f27acc08bc3c27913cd390c354cb21fbd8e051183
+    # Keep the original Host including Umbrel's nonstandard HTTPS port.
+    # Flask-WTF compares it with the browser's Referer on every form POST.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        sed -i '/^[[:space:]]*uwsgi_param[[:space:]]\+HTTP_HOST[[:space:]]/d' /etc/nginx/uwsgi_params
+        printf '%s\n' 'uwsgi_param HTTP_HOST $$http_host;' >> /etc/nginx/uwsgi_params
+        nginx -t
+        exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+    volumes:
+      - ${APP_DATA_DIR}/data/wiki:/app-data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -A
+        - docker-healthcheck
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8080/-/healthz
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
