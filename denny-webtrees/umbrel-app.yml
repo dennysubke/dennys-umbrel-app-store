@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-webtrees
+name: webtrees
+category: files
+version: "2.2.9"
+tagline: A family tree you can research and edit with relatives
+port: 6969
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtrees/logo.png
+description: |-
+  Start with a name and a date, then connect parents, partners and children across generations. Attach a census record to a fact or add a photograph to a person’s history. Charts let you follow a single branch or see how two relatives are connected.
+
+  Create a family tree from scratch or import a GEDCOM file from another genealogy program. Review privacy settings for living people and decide which relatives may edit the records.
+
+  On first launch, choose SQLite in the setup wizard and create your administrator account. The database and media stay on your Umbrel. Keep Umbrel login enabled and give access only to trusted people.
+releaseNotes: This Community Store package uses webtrees 2.2.9 in Nathan Vaughn’s multi-platform Apache image. It stores SQLite data and uploaded media together and uses the Umbrel HTTPS proxy.
+developer: Greg Roach and the webtrees contributors
+website: https://webtrees.net
+repo: https://github.com/fisharebest/webtrees
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/791
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtrees/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtrees/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtrees/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtrees/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-webtrees/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
