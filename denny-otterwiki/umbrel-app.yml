@@ -1,0 +1,35 @@
+manifestVersion: "2.0"
+id: denny-otterwiki
+name: An Otter Wiki
+category: files
+version: "2.29.0"
+tagline: A Markdown wiki with Git history for every page
+port: 6973
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-otterwiki/logo.png
+description: |-
+  Write down how you set up your home server, keep a list of spare parts or share a checklist with your household. An Otter Wiki stores pages as Markdown files in a Git repository on your Umbrel.
+
+  Link related pages, attach a document and add a short note when you save a change. The page history lets you compare revisions and bring back an earlier version if a useful detail disappears.
+
+  Register the first account to become the administrator. Review who can read, edit and register before inviting other people. Keep Umbrel login enabled as the first layer of access control.
+releaseNotes: First Community Store package for An Otter Wiki 2.29.0. The Git repository, settings and account database share one persistent data folder.
+developer: Ralph Thesen
+website: https://otterwiki.com
+repo: https://github.com/redimp/otterwiki
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/redimp/otterwiki
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-otterwiki/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-otterwiki/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-otterwiki/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-otterwiki/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-otterwiki/5.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
