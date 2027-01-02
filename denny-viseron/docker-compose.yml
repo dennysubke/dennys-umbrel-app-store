@@ -1,0 +1,45 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-viseron_web_1
+      APP_PORT: 8888
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: roflcoopter/viseron:3.7.0@sha256:73ed6822f4878f2eb52b423e48d6077dbbc8c6aeb6d7636d5452b5c1271145e3
+    restart: on-failure
+    shm_size: 1024mb
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/segments:/segments
+      - ${APP_DATA_DIR}/data/snapshots:/snapshots
+      - ${APP_DATA_DIR}/data/thumbnails:/thumbnails
+      - ${APP_DATA_DIR}/data/event_clips:/event_clips
+      - ${APP_DATA_DIR}/data/timelapse:/timelapse
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/api/v1/auth/enabled', timeout=5).close()
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
