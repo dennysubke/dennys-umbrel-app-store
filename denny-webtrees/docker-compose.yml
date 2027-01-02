@@ -1,0 +1,39 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-webtrees_web_1
+      APP_PORT: 80
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: nathanvaughn/webtrees:2.2.9@sha256:3258ffb353afe110efe50ca85269d02aa4f4b597260214491ad1f961d6731dbf
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PRETTY_URLS: '1'
+      BASE_URL: https://${APP_DENNY_WEBTREES_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing app port}
+      DB_TYPE: sqlite
+      DB_NAME: webtrees
+    volumes:
+      - ${APP_DATA_DIR}/data/genealogy:/var/www/webtrees/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /docker-healthcheck.sh >/dev/null 2>&1
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
