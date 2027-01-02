@@ -72,16 +72,98 @@ password=$(openssl rand -hex 18)
 echo "::add-mask::$password"
 umbrel user.register.mutate --name Owner --password "$password" >/dev/null
 umbrel appStore.addRepository.mutate --url "$(cat "$fixture/url")" >/dev/null
-umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1 &
-installer=$!
-for i in {1..37};do
-  sleep 12
-  host docker ps -a --filter name=denny-librenms --format '{{.Names}} {{.Status}}' | cut -c1-90
-  for svc in web db dispatcher redis prepare;do
-    c="${app}_${svc}_1"
-    { host docker logs --tail 60 "$c" 2>&1;host docker inspect -f '{{json .State.Health}}' "$c" 2>/dev/null; } | grep -Eio 'App proxy not available|Cannot find|Permission denied|Operation not permitted|No such file|Read-only file system|ERROR: Failed to connect|[a-zA-Z]+Exception|Database ready|Enabling First Run Wizard|Updating database schema|Clear cache|Setting Nginx configuration|Dispatcher configuration ready|Access denied|Unknown database|Unknown column|is not running|is accessible|Unknown option|could not be resolved|could not resolve|Connection refused|failed to open|not found|not writable|not allowed|fatal error|unhealthy|not ready|invalid argument|could not connect|timed out|invalid password|Bad Gateway|too many redirects|connection reset|command not found|unexpected end|InvalidArgument|failed to start|not started|refused|not permitted|503 Service|500 Internal|404 Not|permission error' |sort -u | xargs -r echo "$svc" || true
-  done
-  kill -0 "$installer" 2>/dev/null || break
+# Umbrel rolls back a failed image pull. Retry only transient registry
+# failures, never a migration, startup failure or timed-out CLI operation.
+for attempt in 1 2 3; do
+  echo "Installing $app on $(uname -m), attempt $attempt"
+  # Only emit fixed readiness labels, never raw service logs.
+  (
+    for _ in {1..18}; do
+      sleep 30
+      for name in db redis web dispatcher; do
+        host docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "${app}_${name}_1" 2>/dev/null | xargs -r echo "$name" || true
+        host docker logs --tail 40 "${app}_${name}_1" 2>&1 | grep -Eio 'Permission denied|Operation not permitted|Docker bridge missing|Access denied|Unknown database|Database ready|Setting Nginx configuration|No such file|Dispatcher configuration ready|failed to connect|not writable' | sort -u | xargs -r echo "$name" || true
+      done
+    done
+  ) &
+  observer=$!
+  if umbrel apps.install.mutate --appId "$app" >"$fixture/install.log" 2>&1; then
+    kill "$observer" 2>/dev/null || true
+    break
+  else
+    status=$?
+    kill "$observer" 2>/dev/null || true
+  fi
+  if [[ $status != 1 || $attempt == 3 ]] ||
+     ! grep -Eiq 'https://(ghcr\.io|registry-1\.docker\.io|auth\.docker\.io)/.*(Client\.Timeout|TLS handshake timeout|i/o timeout|connection reset by peer|context deadline exceeded)' "$fixture/install.log"; then
+    exit "$status"
+  fi
+  echo 'Registry download interrupted. Retrying after a short delay.'
+  sleep "$((attempt * 15))"
 done
-grep -Eio 'unhealthy|failed to start|exited|timeout|pull access denied|toomanyrequests|context deadline exceeded|not found|error response from daemon|no space left|not permitted|failed to resolve|permission denied|manifest unknown' "$fixture/install.log" |sort -u || true
-wait "$installer"
+echo "Umbrel installed $app"
+details=$(umbrel apps.details.query --appId "$app")
+jq -e '.requiresHttps and .port == 6965' <<< "$details" >/dev/null
+
+initial="Aa4-$(openssl rand -hex 20)"
+echo "::add-mask::$initial"
+domain=$(host busctl call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostNameFqdn | cut -d '"' -f2)
+[[ $domain =~ ^[A-Za-z0-9.-]+\.local$ ]]
+printf '%s %s\n' "$host_ip" "$domain" | sudo tee -a /etc/hosts >/dev/null
+export NODE_EXTRA_CA_CERTS="$fixture/ca.crt"
+umbrel lanIngress.getCertificateStatus.query | jq -er .caCertificate > "$NODE_EXTRA_CA_CERTS"
+mkdir -p "$HOME/.pki/nssdb"
+if [[ ! -f "$HOME/.pki/nssdb/cert9.db" ]]; then
+  certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
+fi
+certutil -A -d "sql:$HOME/.pki/nssdb" -t 'C,,' -n librenms-umbrel-ci -i "$NODE_EXTRA_CA_CERTS"
+
+case "$(uname -m)" in
+  x86_64) arch=amd64 ;;
+  aarch64) arch=arm64 ;;
+  *) exit 1 ;;
+esac
+
+wait_for_service() {
+  local name=$1
+  for attempt in {1..120}; do
+    if [[ $(host docker inspect -f '{{.State.Health.Status}}' "$name" 2>/dev/null || true) == healthy ]]; then return 0; fi
+    if [[ $(host docker inspect -f '{{.RestartCount}}' "$name" 2>/dev/null || echo 0) -gt 3 ]]; then break; fi
+    sleep 2
+  done
+  echo "$name did not become healthy" >&2
+  return 1
+}
+
+service="${app}_web_1"
+for phase in "${phases[@]}"; do
+  if [[ $phase == upgrade ]]; then
+    git -C "$repo" rm -qr -- "$app"
+    cp -R "$app" "$repo/$app"
+    git -C "$repo" add "$app"
+    git -C "$repo" -c user.name=CI -c user.email=ci@example.invalid commit -qm "Offer librenms $target"
+    store_url=$(cat "$fixture/url")
+    umbrel appStore.removeRepository.mutate --url "$store_url" >/dev/null
+    umbrel appStore.addRepository.mutate --url "$store_url" >/dev/null
+    umbrel apps.updates.query | jq -e --arg id "$app" --arg v "$target" 'any(.[]; .id == $id and .version == $v)' >/dev/null
+    umbrel apps.update.mutate --appId "$app" >/dev/null
+    version=$target
+  fi
+  echo "Checking $phase on librenms $version"
+  umbrel apps.list.query | jq -e --arg id "$app" --arg v "$version" \
+    'any(.[]; .id == $id and .version == $v and .appProxyAuth.enabled)' >/dev/null
+  wait_for_service "$service"
+  wait_for_service "${app}_dispatcher_1"
+  host docker exec "${app}_dispatcher_1" /usr/local/bin/healthcheck >/dev/null
+  host docker exec -u 1000:1000 "$service" /usr/sbin/fping 127.0.0.1
+  for instance in $(host docker ps -q --filter "label=com.docker.compose.project=$app"); do
+    image=$(host docker inspect -f '{{.Image}}' "$instance")
+    test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
+    host docker inspect "$instance" | jq -e '.[0] | .State.Running and (.HostConfig.Privileged | not)' >/dev/null
+  done
+  image=$(host docker inspect -f '{{.Image}}' "$service")
+  test "$(host docker image inspect -f '{{.Architecture}}' "$image")" = "$arch"
+  host docker inspect "$service" | jq -e '.[0] | .State.Running and (.HostConfig.PortBindings | length == 0)' >/dev/null
+  printf '%s\n' "$password" "$initial" | python3 -u .github/tests/librenms/browser.py "$domain" "$phase" "$fixture" "$version"
+  break
+done

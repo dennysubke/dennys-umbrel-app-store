@@ -1,29 +1,43 @@
-import socket
-from playwright.sync_api import sync_playwright, Error
+"""Run against the authenticated, isolated umbrelOS test VM in CI."""
+import os
+import re
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from scenario import verify
 
 
-def check_error(message):
-    if 'net::ERR_CONNECTION_REFUSED' not in message:
-        raise ValueError('Port check failed')
+def main():
+    domain, phase, tmp, version = sys.argv[1:]
+    if os.getenv("GITHUB_ACTIONS")!="true" or not re.fullmatch(r"[a-zA-Z0-9.-]+\.local",domain):
+        raise SystemExit(2)
+    owner=sys.stdin.readline().strip()
+    base="https://"+domain
+    origin=base+":6965"
+    expect.set_options(timeout=30000)
+    with sync_playwright() as pw:
+        import shutil
+        import tempfile
+        profile=Path(tempfile.mkdtemp(prefix='librenms-'+phase,dir='/dev/shm'))
+        shutil.copyfile(Path.home()/'.pki/nssdb/cert9.db',profile/'cert9.db')
+        ctx=pw.firefox.launch_persistent_context(str(profile),base_url=origin,locale="en-US",firefox_user_prefs={"network.proxy.type":0,"network.trr.mode":5})
+        api=ctx.request
+        r=api.get("/",max_redirects=0)
+        assert r.status in (301,302,303,307,308) and "/app-auth" in r.headers["location"]
+        assert api.post(base+"/trpc/user.login", data={"password":owner}, headers={"Origin":base}).ok
+        page=ctx.new_page()
+        page.set_default_timeout(45000)
+        page.route('**/*',lambda r:r.continue_() if r.request.url.startswith((origin+'/',base+'/')) else r.abort())
+        page.goto("/",wait_until="domcontentloaded")
+        if "/app-auth" in page.url:
+            page.locator('input[type="password"]').fill(owner)
+            page.get_by_role("button",name=re.compile("^Open ")).click()
+        page.wait_for_url(origin+"/**")
+        assert page.evaluate("window.isSecureContext && location.origin")==origin
+        verify(page,phase,Path(tmp),version)
+        ctx.close()
+        shutil.rmtree(profile)
 
 
-def launch(p):
-    return p.chromium.launch(channel='chrome', chromium_sandbox=True, args=['--no-proxy-server'])
-
-
-if __name__ == '__main__':
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 6965))
-    with sync_playwright() as p:
-        b = launch(p)
-        page = b.new_page()
-        page.goto('chrome://sandbox')
-        page.get_by_text('You are adequately sandboxed.', exact=False).wait_for(timeout=10000)
-        try:
-            page.goto('https://127.0.0.1:6965/')
-        except Error as e:
-            check_error(str(e))
-            print('Sandbox enabled; Chromium permits port 6965')
-        else:
-            raise AssertionError('Unexpected listener')
-        b.close()
+if __name__=="__main__":
+    main()
