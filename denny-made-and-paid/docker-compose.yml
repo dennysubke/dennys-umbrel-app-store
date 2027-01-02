@@ -1,0 +1,164 @@
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-runtime: &runtime
+  image: ghcr.io/nezdemkovski/made-and-paid:1.0.6@sha256:c826fb6b107f8802cea33bee1e822cf316d52716dc506be23de444c706ef57dd
+  networks: [frontend, backend]
+  restart: on-failure
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_DENNY_MADE_AND_PAID_KEY:?Missing app key}
+    APP_URL: https://${DEVICE_DOMAIN_NAME:?Missing Umbrel domain}:${APP_PROXY_PORT:?Missing app port}
+    # Umbreld connects via the host bridge of this project's private Docker networks.
+    TRUSTED_PROXIES: "172.16.0.0/12,192.168.0.0/16,10.0.0.0/8"
+    # Made & Paid also accepts the host in APP_URL when a custom domain is set.
+    TRUSTED_HOSTS: ${DEVICE_DOMAIN_NAME},${APP_HIDDEN_SERVICE}
+    MCP_ENABLED: auto
+    LANDING_ENABLED: "false"
+    ALLOW_SIGNUP: "false"
+    DATABASE_URL: postgres://mp:${APP_DENNY_MADE_AND_PAID_POSTGRES_PASSWORD:?Missing database password}@postgres/mp?sslmode=disable
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    BROADCAST_CONNECTION: discard
+    FILESYSTEM_DISK: s3
+    AWS_ENDPOINT: http://storage:9000
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_BUCKET: made-and-paid
+    AWS_USE_PATH_STYLE_ENDPOINT: "true"
+    AWS_ACCESS_KEY_ID: made-and-paid
+    AWS_SECRET_ACCESS_KEY: ${APP_DENNY_MADE_AND_PAID_STORAGE_SECRET:?Missing file storage secret}
+    MAIL_MAILER: smtp
+    MAIL_SMTP_URL: ""
+    MAIL_FROM_ADDRESS: ""
+    PDF_SERVICE_URL: http://pdf:3000
+    PDF_SERVICE_TOKEN: ${APP_DENNY_MADE_AND_PAID_PDF_PASSWORD:?Missing PDF password}
+  depends_on:
+    bucket: {condition: service_completed_successfully}
+    migrate: {condition: service_completed_successfully}
+    pdf: {condition: service_healthy}
+
+services:
+  app_proxy:
+    networks: [default, frontend]
+    environment:
+      APP_HOST: denny-made-and-paid_web_1
+      APP_PORT: 8000
+      # Keep setup, login, health, OAuth consent and MCP approvals behind Umbrel.
+      # Only shared documents, static assets and external API/MCP routes skip it.
+      PROXY_AUTH_WHITELIST: "/public/invoices/*,/public/estimates/*,/build/*,/favicon.ico,/favicon.svg,/api/user,/api/accounts/*,/.well-known/oauth-authorization-server,/.well-known/oauth-protected-resource/mcp,/mcp,/mcp/register,/mcp/token,/mcp/revoke"
+
+  web:
+    <<: *runtime
+
+  worker:
+    <<: *runtime
+    command: ["queue:work"]
+    stop_grace_period: 5m
+
+  scheduler:
+    <<: *runtime
+    command: ["schedule:work"]
+
+  migrate:
+    <<: *runtime
+    networks: [backend]
+    restart: "no"
+    command: ["migrate", "--force"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    environment:
+      POSTGRES_USER: mp
+      POSTGRES_DB: mp
+      POSTGRES_PASSWORD: ${APP_DENNY_MADE_AND_PAID_POSTGRES_PASSWORD:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mp", "-d", "mp"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  storage:
+    image: &rustfs rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    user: "1000:1000"
+    networks: [backend]
+    restart: on-failure
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+    environment:
+      RUSTFS_ACCESS_KEY: made-and-paid
+      RUSTFS_SECRET_KEY: ${APP_DENNY_MADE_AND_PAID_STORAGE_SECRET:?Missing file storage secret}
+      RUSTFS_REGION: us-east-1
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - ${APP_DATA_DIR}/data/objects:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health/ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  bucket:
+    image: *rustfs
+    networks: [backend]
+    user: "1000:1000"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: "no"
+    logging: *logging
+    depends_on:
+      storage: {condition: service_healthy}
+    environment:
+      STORAGE_SECRET: ${APP_DENNY_MADE_AND_PAID_STORAGE_SECRET:?Missing file storage secret}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        bucket() {
+          curl -sS --aws-sigv4 aws:amz:us-east-1:s3 -u "made-and-paid:$$STORAGE_SECRET" "$$@" http://storage:9000/made-and-paid
+        }
+        case $$(bucket -I -o /dev/null -w '%{http_code}') in
+          200) exit 0 ;;
+          404) bucket -f -X PUT ;;
+          *) echo 'Cannot access the storage bucket.' >&2; exit 1 ;;
+        esac
+
+  pdf:
+    image: gotenberg/gotenberg:9.14.0-chromium@sha256:4d87a96aa26346e9b767239bff1827e01819fb34765e1c5c8ece1ede0d00bdd6
+    networks: [backend]
+    restart: on-failure
+    logging: *logging
+    environment:
+      GOTENBERG_API_BASIC_AUTH_USERNAME: made-and-paid
+      GOTENBERG_API_BASIC_AUTH_PASSWORD: ${APP_DENNY_MADE_AND_PAID_PDF_PASSWORD:?Missing PDF password}
+    command:
+      - gotenberg
+      - --api-enable-basic-auth
+      - --chromium-disable-javascript
+      - --chromium-deny-private-ips
+      - --chromium-deny-public-ips
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+networks:
+  frontend: {}
+  backend: {internal: true}

@@ -1,0 +1,52 @@
+manifestVersion: "2.0"
+id: denny-made-and-paid
+name: Made & Paid
+category: finance
+tagline: An invoicing and bookkeeping app for freelancers and small teams
+version: "1.0.6"
+port: 8518
+requiresHttps: true
+storage:
+  dataRoot: data
+environment:
+  - name: APP_URL
+    services: [web, worker, scheduler]
+    note: Leave empty for your Umbrel address. If you already have a public HTTPS domain for this app, enter its origin without a trailing slash. This changes document links and disconnects existing AI assistants.
+  - name: MAIL_SMTP_URL
+    services: [web, worker, scheduler]
+    note: Optional SMTP URL for invitations and password resets. Use a dedicated mail credential. Configure invoice delivery separately in your company settings.
+  - name: MAIL_FROM_ADDRESS
+    services: [web, worker, scheduler]
+    note: Sender address authorized by your email provider for system messages.
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-made-and-paid/logo.png
+description: |-
+  See what clients owe you, which invoices are overdue and how much cash you expect in the next 30 days. Turn an accepted estimate into an invoice, schedule recurring work and record partial payments as they arrive.
+
+  Attach receipts to expenses and match transactions from a bank statement. Compare revenue and costs by month or export your records for your accountant. The interface is available in English, German and Czech.
+
+  Open the app over HTTPS and create the owner account right away. Choose your company country carefully. You cannot change it later. Keep Require Umbrel login enabled. New team members need an invitation.
+
+  Download PDFs without an email account. To email documents, connect your company's SMTP server inside Made & Paid. System email for password resets is optional and configured in Umbrel. Your Umbrel address works on your own network. Share a PDF with clients who cannot reach it.
+
+  Shared document links grant access to anyone who has the link and can reach your server. Keep them private. External API and MCP clients use the app's own authorization. An assistant needs to trust your HTTPS certificate. Only grant it the permissions it needs.
+releaseNotes: |-
+  First Community Store release of Made & Paid 1.0.6. Includes PostgreSQL, private file storage, PDF rendering, a queue worker and a scheduler. Back up the entire app together with the original Umbrel recovery information.
+
+  https://github.com/nezdemkovski/made-and-paid/releases/tag/v1.0.6
+developer: Yuri Nezdemkovski
+website: https://madeandpaid.app
+repo: https://github.com/nezdemkovski/made-and-paid
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-made-and-paid
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-made-and-paid/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-made-and-paid/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-made-and-paid/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-made-and-paid/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-made-and-paid/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
