@@ -1,0 +1,132 @@
+services:
+  app_proxy:
+    networks: [default, entrance]
+    environment:
+      APP_HOST: denny-opensign_gateway_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [entrance, frontend]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=128m"]
+    volumes:
+      - ${APP_DATA_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web: {condition: service_healthy}
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "8", "-O", "/dev/null", "http://127.0.0.1:8080/api/app/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  web:
+    image: opensign/opensign:main@sha256:0fb0c583ff8e4c8999ad5630780db88b298b4922372493a74863da097ecca596
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
+    read_only: true
+    entrypoint: ["/bin/sh", "/opt/opensign/web.sh"]
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=96m"]
+    volumes:
+      - ${APP_DATA_DIR}/web.sh:/opt/opensign/web.sh:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 8
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  api:
+    image: opensign/opensignserver:main@sha256:4acc86f17ddde025fc9713f45109dc8d6f561795fde42139d3bdc1cd1492ad7e
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend, database, outbound]
+    read_only: true
+    entrypoint: ["/bin/sh", "/opt/opensign/start.sh"]
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=512m"]
+    volumes:
+      - ${APP_DATA_DIR}/start.sh:/opt/opensign/start.sh:ro
+      - ${APP_DATA_DIR}/data/identity:/var/lib/opensign/identity
+      - ${APP_DATA_DIR}/data/files:/var/lib/opensign/files
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      HOME: /tmp
+      npm_config_offline: "true"
+      npm_config_update_notifier: "false"
+      APP_ID: opensign
+      PARSE_MOUNT: /app
+      USE_LOCAL: "true"
+      MASTER_KEY: ${APP_DENNY_OPENSIGN_MASTER:?Missing OpenSign key}
+      MONGODB_URI: mongodb://opensign:${APP_DENNY_OPENSIGN_DB:?Missing database password}@db:27017/OpenSignDB
+      PUBLIC_URL: https://${APP_DENNY_OPENSIGN_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}
+      SERVER_URL: https://${APP_DENNY_OPENSIGN_HOST:?Missing Umbrel hostname}:${APP_PROXY_PORT:?Missing Umbrel port}/api/app
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/app/health').then(r=>r.json()).then(j=>process.exit(j.status==='ok'?0:1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    restart: on-failure
+    stop_grace_period: 1m
+    networks: [database]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.5"]
+    environment:
+      HOME: /tmp
+      MONGOSH_DISABLE_TELEMETRY: "1"
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${APP_DENNY_OPENSIGN_ROOT:?Missing database admin password}
+      MONGO_INITDB_DATABASE: OpenSignDB
+      OPENSIGN_DB_PASSWORD: ${APP_DENNY_OPENSIGN_DB:?Missing database password}
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/data/db
+      - ${APP_DATA_DIR}/data/configdb:/data/configdb
+      - ${APP_DATA_DIR}/database.js:/docker-entrypoint-initdb.d/opensign.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--host", "db", "OpenSignDB", "--eval", "db.auth('opensign',process.env.OPENSIGN_DB_PASSWORD); quit(db.runCommand({listCollections:1,nameOnly:true}).ok===1?0:1)"]
+      interval: 15s
+      timeout: 12s
+      retries: 10
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  entrance: {}
+  frontend: {internal: true}
+  database: {internal: true}
+  outbound: {}

@@ -1,0 +1,45 @@
+manifestVersion: "2.0"
+id: denny-opensign
+name: OpenSign
+tagline: A PDF signing workspace with reusable templates and an audit trail
+category: files
+version: "3.3.4"
+port: 18899
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opensign/logo.png
+description: |-
+  Sign a PDF in your browser, add a date or initials and download the finished document with a separate completion certificate. Save repeat paperwork as a template, organize files in folders and track signature requests.
+
+  Open OpenSign over HTTPS from your Umbrel dashboard and create the first administrator account. Use the same Umbrel hostname each time. Keep Require Umbrel login enabled. Only people who can already access this app on your Umbrel can open signing links. Do not share your Umbrel password.
+
+  You can sign your own files without email. To send invitations or password resets, configure your own SMTP server as described in the setup guide. The browser loads some styles and icons from external services.
+
+  Each installation creates a self-signed certificate. PDF readers can report an unknown issuer. Back up the entire app, including the signing identity, and keep your Umbrel recovery words safe.
+
+  MongoDB requires AVX on x86-64 or ARMv8.2-A or newer on ARM64. Raspberry Pi 4 is unsupported.
+
+  Setup guide
+  https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-opensign
+releaseNotes: |-
+  Initial Umbrel release for AMD64 and ARM64. OpenSign 3.3.4 adds controls for completion emails and keyboard shortcuts to duplicate PDF fields.
+
+  https://github.com/OpenSignLabs/OpenSign/releases/tag/v3.3.4
+developer: OpenSign Labs
+website: https://www.opensignlabs.com/
+repo: https://github.com/OpenSignLabs/OpenSign
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/802
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opensign/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opensign/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opensign/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opensign/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-opensign/5.webp
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
