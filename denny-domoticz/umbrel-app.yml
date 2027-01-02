@@ -1,0 +1,36 @@
+manifestVersion: "2.0"
+id: denny-domoticz
+name: Domoticz
+category: automation
+version: "2027.1"
+tagline: A home automation hub for sensors, switches and scenes
+port: 6972
+requiresHttps: true
+storage:
+  dataRoot: data
+icon: https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-domoticz/logo.png
+description: |-
+  Check a room temperature, review energy use or switch several lights together. Domoticz brings readings and controls from compatible devices into one dashboard. Group actions into scenes and use timers to run them on a schedule.
+
+  Sign in with the administrator credentials shown by Umbrel. Open Setup and add a supported network gateway or MQTT broker under Hardware. Give the devices you want to use a name, then add them to a room or a scene.
+
+  This package uses network connections rather than direct USB access. Enter device addresses manually if discovery does not cross the container network. Keep Umbrel login enabled and use the browser interface for administration.
+releaseNotes: First Community Store package for Domoticz 2027.1 with persistent user data and a unique initial administrator password supplied by Umbrel.
+developer: Domoticz Team
+website: https://www.domoticz.com
+repo: https://github.com/domoticz/domoticz
+support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
+submitter: dennysubke
+submission: https://github.com/domoticz/domoticz
+dependencies: []
+permissions: []
+gallery:
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-domoticz/1.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-domoticz/2.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-domoticz/3.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-domoticz/4.webp
+  - https://raw.githubusercontent.com/dennysubke/dennys-umbrel-app-gallery/main/denny-domoticz/5.webp
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+defaultPassword: "${APP_PASSWORD}"

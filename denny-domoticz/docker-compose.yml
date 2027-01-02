@@ -1,0 +1,44 @@
+services:
+  app_proxy:
+    networks:
+      - default
+      - frontend
+    environment:
+      APP_HOST: denny-domoticz_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'true'
+  web:
+    image: domoticz/domoticz:2027.1@sha256:abf4c98e4398a45a0b4f154d5322af6337b76172c1449118e524c0a240594f5b
+    restart: on-failure
+    stop_grace_period: 1m
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DOMOTICZ_ADMIN_USERNAME: admin
+      DOMOTICZ_ADMIN_PASSWORD: ${APP_PASSWORD:?Missing initial administrator credential}
+      SSL_PORT: '0'
+    volumes:
+      - ${APP_DATA_DIR}/data/userdata:/opt/domoticz/userdata
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - --max-time
+        - '5'
+        - -o
+        - /dev/null
+        - http://127.0.0.1:8080/json.htm?type=command&param=getsetuprequired
+      start_period: 90s
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  frontend: {}
