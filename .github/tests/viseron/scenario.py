@@ -11,9 +11,10 @@ def verify(page, phase, fixture, version):
         marker.write_text(secrets.token_hex(18))
         marker.chmod(0o600)
         page.get_by_label("Display Name", exact=True).fill("Harbour")
-        page.get_by_label("Confirm Password", exact=True).fill(marker.read_text())
     page.get_by_label("Username", exact=True).fill("harbour")
     page.get_by_label("Password", exact=True).fill(marker.read_text())
+    if new:
+        page.get_by_label("Confirm Password", exact=True).fill(marker.read_text())
     page.locator('button[type="submit"]').click()
     expect(page.get_by_label("Username", exact=True)).to_have_count(0)
     page.goto("/#/settings/users")
