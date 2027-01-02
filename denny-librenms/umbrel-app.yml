@@ -22,7 +22,7 @@ website: https://www.librenms.org
 repo: https://github.com/librenms/docker
 support: https://github.com/dennysubke/dennys-umbrel-app-store/issues
 submitter: dennysubke
-submission: https://github.com/librenms/docker
+submission: https://github.com/dennysubke/dennys-umbrel-app-store/pull/785
 dependencies: []
 permissions: []
 gallery:
